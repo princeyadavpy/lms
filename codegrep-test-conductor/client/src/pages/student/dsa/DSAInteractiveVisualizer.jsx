@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import DataStructureIntroVisualizer from './DataStructureIntroVisualizer';
 import PointersStringsArraysVisualizer from './PointersStringsArraysVisualizer';
 import ElapsedTimeVisualizer from './ElapsedTimeVisualizer';
 import DynamicMemoryVisualizer from './DynamicMemoryVisualizer';
@@ -2445,7 +2446,7 @@ export default function DSAInteractiveVisualizer({
         }
         const mTitle = (currentModule?.title || '').toLowerCase();
         const lTitle = (currentLessonDoc?.title || '').toLowerCase();
-        if (mTitle.includes('algorithm') || mTitle.includes('01') || lTitle.includes('pointer') || lTitle.includes('array')) return 1;
+        if (mTitle.includes('algorithm') || mTitle.includes('01') || mTitle.includes('foundation') || lTitle.includes('adt') || lTitle.includes('classification') || lTitle.includes('pointer') || lTitle.includes('array')) return 1;
         if (mTitle.includes('stack') || mTitle.includes('02')) return 2;
         if (mTitle.includes('list') || mTitle.includes('queue') || mTitle.includes('03')) return 3;
         if (mTitle.includes('recursion') || mTitle.includes('04')) return 4;
@@ -5035,8 +5036,10 @@ void rabinKarp(char pat[], char txt[]) {
 
     return (
         <div className="space-y-5">
-            {/* ── MODULE 1.3–9.2 INTERACTIVE STUDIOS OR TWO-COLUMN SPLIT ──── */}
-            {activeModuleNumber === 1 && selectedTopicId === 3 ? (
+            {/* ── MODULE 1.1–9.2 INTERACTIVE STUDIOS OR TWO-COLUMN SPLIT ──── */}
+            {activeModuleNumber === 1 && selectedTopicId === 1 ? (
+                <DataStructureIntroVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 1 && selectedTopicId === 3 ? (
                 <PointersStringsArraysVisualizer onLog={addLog} />
             ) : activeModuleNumber === 1 && selectedTopicId === 4 ? (
                 <ElapsedTimeVisualizer onLog={addLog} />
