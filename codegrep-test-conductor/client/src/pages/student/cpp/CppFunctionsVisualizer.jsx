@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import InteractiveEditorWithArrow, { getStepTransitionInfo } from '../python/InteractiveEditorWithArrow';
-import CppExecutionInspector from './CppExecutionInspector';
-import CppStackFootprint from './CppStackFootprint';
+import CppTopicInteractiveLab from './CppTopicInteractiveLab';
 import {
     Play,
     RotateCcw,
@@ -79,66 +78,51 @@ int main() {
     },
     {
         topicId: 3,
-        matchPattern: /static class members/i,
-        label: '4.4 Static Class Members',
+        matchPattern: /inline function/i,
+        label: '5.3 Inline Function',
         code: `#include <iostream>
 
-class Counter {
-public:
-    static int totalCount; // Shared across ALL instances
-
-    Counter() { totalCount++; }
-    static int getTotal() { return totalCount; }
-};
-
-// Definition outside class in static data segment
-int Counter::totalCount = 0;
+inline int square(int x) {
+    return x * x; // Compiler substitutes x * x directly at call site!
+}
 
 int main() {
-    Counter c1;
-    Counter c2;
-    Counter c3;
-
-    std::cout << "Total instances created: " << Counter::getTotal() << std::endl;
+    int a = 6;
+    int res = square(a); // Zero function-call stack overhead
+    std::cout << "square(6) = " << res << std::endl;
     return 0;
 }`,
         steps: [
-            { lineNum: 15, action: 'instantiate', detail: 'Counter c1 created', explanation: 'Constructor increments shared Counter::totalCount to 1.', vars: { 'Counter::totalCount': '1' }, output: [] },
-            { lineNum: 16, action: 'instantiate', detail: 'Counter c2 created', explanation: 'Constructor increments shared Counter::totalCount to 2.', vars: { 'Counter::totalCount': '2' }, output: [] },
-            { lineNum: 17, action: 'instantiate', detail: 'Counter c3 created', explanation: 'Constructor increments shared Counter::totalCount to 3.', vars: { 'Counter::totalCount': '3' }, output: [] },
-            { lineNum: 19, action: 'print', detail: 'Invoke Counter::getTotal()', explanation: 'Static function accessed directly via class name without object qualifier.', vars: { 'Counter::totalCount': '3' }, output: ['Total instances created: 3'] },
-            { lineNum: 20, action: 'return', detail: 'return 0', explanation: 'Exit.', vars: {}, output: ['Total instances created: 3', '[Process completed with code 0]'] }
+            { lineNum: 8, action: 'init', detail: 'int a = 6', explanation: 'Allocates local variable a = 6.', vars: { a: '6' }, output: [] },
+            { lineNum: 9, action: 'inline', detail: 'square(a) expanded inline -> 6 * 6', explanation: 'Compiler replaces square(a) with 6 * 6 directly, avoiding stack frame push/pop.', vars: { a: '6', res: '36' }, output: [] },
+            { lineNum: 10, action: 'print', detail: 'Print square(6) = 36', explanation: 'Outputs 36.', vars: { res: '36' }, output: ['square(6) = 36'] },
+            { lineNum: 11, action: 'return', detail: 'return 0', explanation: 'Done.', vars: {}, output: ['square(6) = 36', '[Process completed with code 0]'] }
         ]
     },
     {
         topicId: 4,
-        matchPattern: /virtual functions/i,
-        label: '4.6 Virtual Functions & VTable',
+        matchPattern: /recursion|lambda/i,
+        label: '5.4 Recursion & Lambda Expressions',
         code: `#include <iostream>
 
-class Base {
-public:
-    virtual void print() { std::cout << "Base::print" << std::endl; }
-};
-
-class Derived : public Base {
-public:
-    void print() override { std::cout << "Derived::print" << std::endl; }
-};
+int factorial(int n) {
+    if (n <= 1) return 1; // Base case
+    return n * factorial(n - 1);
+}
 
 int main() {
-    Base* ptr = new Derived();
-    // Dynamic binding via VPTR -> VTable lookup at runtime!
-    ptr->print();
+    int factor = 2;
+    auto scale = [factor](int v) { return v * factor; }; // Lambda capture
 
-    delete ptr;
+    int f4 = factorial(4); // 4 * 3 * 2 * 1 = 24
+    std::cout << "4! = " << f4 << " | scaled = " << scale(f4) << std::endl;
     return 0;
 }`,
         steps: [
-            { lineNum: 14, action: 'alloc', detail: 'Base* ptr = new Derived()', explanation: 'Allocates Derived instance on heap with invisible __vptr pointing to Derived VTable.', vars: { ptr: '0x10a20', '__vptr': '&Derived::vtable' }, output: [] },
-            { lineNum: 16, action: 'dispatch', detail: 'ptr->print() virtual call', explanation: 'Follows ptr->__vptr -> looks up slot 0 -> dynamically invokes Derived::print().', vars: { invoked: 'Derived::print()' }, output: ['Derived::print'] },
-            { lineNum: 18, action: 'free', detail: 'delete ptr', explanation: 'Frees heap instance.', vars: { ptr: 'freed' }, output: ['Derived::print'] },
-            { lineNum: 19, action: 'return', detail: 'return 0', explanation: 'Done.', vars: {}, output: ['Derived::print', '[Process completed with code 0]'] }
+            { lineNum: 10, action: 'lambda', detail: 'Lambda scale captures factor=2', explanation: 'Creates inline closure capturing factor by value.', vars: { factor: '2' }, output: [] },
+            { lineNum: 12, action: 'recurse', detail: 'factorial(4) -> 4 * factorial(3) ... -> 1', explanation: 'Call stack unwinds: 1 -> 2 -> 6 -> 24.', vars: { f4: '24' }, output: [] },
+            { lineNum: 13, action: 'call', detail: 'scale(24) returns 48', explanation: 'Invokes lambda closure: 24 * 2 = 48.', vars: { f4: '24', 'scale(24)': '48' }, output: ['4! = 24 | scaled = 48'] },
+            { lineNum: 14, action: 'return', detail: 'return 0', explanation: 'Done.', vars: {}, output: ['4! = 24 | scaled = 48', '[Process completed with code 0]'] }
         ]
     }
 ];
@@ -227,22 +211,6 @@ export default function CppFunctionsVisualizer({ activeLesson, lessonOrder, less
                         &bull; {selectedExample.label}
                     </span>
                 </div>
-
-                <div className="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200/80">
-                    {TOPIC_PRESETS.map(ex => (
-                        <button
-                            key={ex.topicId}
-                            onClick={() => handleSelectExample(ex)}
-                            className={`px-2.5 py-1 rounded text-xs font-semibold transition-all cursor-pointer ${
-                                selectedExample.topicId === ex.topicId
-                                    ? 'bg-blue-600 text-white shadow-xs'
-                                    : 'text-slate-600 hover:text-slate-900 hover:bg-white'
-                            }`}
-                        >
-                            {ex.label.split(' ')[0]}
-                        </button>
-                    ))}
-                </div>
             </div>
 
             {/* Split Screen Workspace */}
@@ -287,7 +255,15 @@ export default function CppFunctionsVisualizer({ activeLesson, lessonOrder, less
                         stepCounterText={`Step ${stepIdx + 1} / ${simulationSteps.length}`}
                         badgeText="C++ Engine"
                         fileName="main.cpp"
+                        maxCodeHeight="260px"
+                        hideOutputConsole
                     />
+                </div>
+
+                {/* Right Column: Live Execution & VTable Architecture (6 Cols) */}
+                <div className="lg:col-span-6 space-y-4">
+                    {/* Live Execution & State Mutation (Right-Top Aligned with Code) */}
+<CppTopicInteractiveLab moduleNum={4} topicId={selectedExample.topicId} topicLabel={selectedExample.label} currentStep={currentStep} stepIdx={stepIdx} totalSteps={simulationSteps.length} />
 
                     {/* Terminal Output */}
                     <div className="bg-[#0f172a] rounded-xl border border-slate-800 p-3 font-mono text-xs shadow-inner">
@@ -308,17 +284,6 @@ export default function CppFunctionsVisualizer({ activeLesson, lessonOrder, less
                             )}
                         </div>
                     </div>
-                </div>
-
-                {/* Right Column: Live Execution & VTable Architecture (6 Cols) */}
-                <div className="lg:col-span-6 space-y-4">
-                    {/* Live Execution & State Mutation (Right-Top Aligned with Code) */}
-                    <CppExecutionInspector
-                        currentStep={currentStep}
-                        stepIdx={stepIdx}
-                        totalSteps={simulationSteps.length}
-                        topicLabel={selectedExample.label}
-                    />
 
                     {/* Visual VTable & Dynamic Binding Card */}
                     <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
@@ -366,14 +331,6 @@ export default function CppFunctionsVisualizer({ activeLesson, lessonOrder, less
                     </div>
                 </div>
             </div>
-
-            {/* Memory Address & Token Architecture • Stack Footprint */}
-            <CppStackFootprint
-                vars={currentStep.vars}
-                currentStep={currentStep}
-                stackFrameName={currentStep.action?.includes('swap') ? 'swap(int&, int&)' : 'main()'}
-                topicLabel={selectedExample.label}
-            />
         </div>
     );
 }

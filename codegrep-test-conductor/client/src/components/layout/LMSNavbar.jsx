@@ -92,12 +92,12 @@ const LMSNavbar = () => {
                             </div>
                             <div className="flex flex-col justify-center min-w-0">
                                 <span
-                                    className="text-base sm:text-[22px] font-black tracking-tight leading-none text-slate-950 font-serif truncate"
-                                    style={{ fontFamily: 'Georgia, Cambria, "Times New Roman", Times, serif', letterSpacing: '-0.02em' }}
+                                    className="text-base sm:text-[20px] font-extrabold tracking-tight leading-none text-[#273044] truncate"
+                                    style={{ fontFamily: 'var(--font-heading)', letterSpacing: '-0.02em' }}
                                 >
                                     HiGen Labs
                                 </span>
-                                <span className="hidden sm:block text-[11px] font-medium text-slate-500 tracking-normal mt-1 leading-none">
+                                <span className="hidden sm:block text-[10.5px] font-medium text-[#64748B] tracking-normal mt-1 leading-none">
                                     Empowering the Future with AI
                                 </span>
                             </div>
@@ -113,15 +113,15 @@ const LMSNavbar = () => {
                                         key={link.to}
                                         to={link.to}
                                         style={{
-                                            color: active ? '#0f172a' : '#475569',
-                                            background: active ? '#f1f5f9' : 'transparent',
+                                            color: active ? '#195EC8' : '#4B5563',
+                                            background: active ? 'rgba(25, 94, 200, 0.08)' : 'transparent',
                                             textDecoration: 'none',
                                             display: 'inline-flex',
                                             alignItems: 'center',
                                             gap: '7px',
                                             padding: '7px 12px',
                                             borderRadius: '8px',
-                                            fontSize: '13px',
+                                            fontSize: '13.5px',
                                             fontWeight: active ? 600 : 500,
                                             transition: 'all 0.15s ease',
                                             whiteSpace: 'nowrap',
@@ -129,18 +129,18 @@ const LMSNavbar = () => {
                                         }}
                                         onMouseEnter={(e) => {
                                             if (!active) {
-                                                e.currentTarget.style.background = '#f8fafc';
-                                                e.currentTarget.style.color = '#0f172a';
+                                                e.currentTarget.style.background = '#F5F7FA';
+                                                e.currentTarget.style.color = '#195EC8';
                                             }
                                         }}
                                         onMouseLeave={(e) => {
                                             if (!active) {
                                                 e.currentTarget.style.background = 'transparent';
-                                                e.currentTarget.style.color = '#475569';
+                                                e.currentTarget.style.color = '#4B5563';
                                             }
                                         }}
                                     >
-                                        <Icon style={{ width: '15px', height: '15px', flexShrink: 0, color: active ? '#0f172a' : '#64748b' }} />
+                                        <Icon style={{ width: '15px', height: '15px', flexShrink: 0, color: active ? '#195EC8' : '#64748B' }} />
                                         <span>{link.label}</span>
                                     </Link>
                                 );
@@ -154,7 +154,7 @@ const LMSNavbar = () => {
                         {/* Exam Button (Tablet & Desktop top bar; moved into mobile menu on < sm) */}
                         <Link
                             to="/student/exams"
-                            className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-[13px] font-semibold text-white bg-[#0f172a] hover:bg-[#1e293b] shadow-2xs no-underline transition-all shrink-0"
+                            className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-[13px] font-semibold text-white bg-[#195EC8] hover:bg-[#144EA6] shadow-2xs no-underline transition-all shrink-0"
                         >
                             <Award className="w-3.5 h-3.5 shrink-0" />
                             <span>Exam</span>

@@ -156,15 +156,16 @@ exports.toggleUserStatus = async (req, res) => {
 exports.createUser = async (req, res) => {
     try {
         const { name, email, password, role = 'Student' } = req.body;
-        if (!name || !email || !password) {
+        const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+        if (!name || !normalizedEmail || !password) {
             return res.status(400).json({ success: false, msg: 'name, email, and password are required' });
         }
-        const existing = await User.findOne({ email });
+        const existing = await User.findByEmail(normalizedEmail);
         if (existing) return res.status(409).json({ success: false, msg: 'Email already registered' });
 
         const hashed = await bcrypt.hash(password, 10);
-        const user = await User.create({ name, email, password: hashed, role });
-        res.status(201).json({ success: true, data: { _id: user._id, name, email, role } });
+        const user = await User.create({ name, email: normalizedEmail, password: hashed, role });
+        res.status(201).json({ success: true, data: { _id: user._id, name, email: normalizedEmail, role } });
     } catch (err) {
         res.status(500).json({ success: false, msg: err.message });
     }
@@ -185,7 +186,7 @@ exports.bulkCreateUsers = async (req, res) => {
         for (const u of users) {
             try {
                 if (!u.name || !u.email) { results.skipped++; continue; }
-                const exists = await User.findOne({ email: u.email.toLowerCase() });
+                const exists = await User.findByEmail(u.email);
                 if (exists) { results.skipped++; continue; }
 
                 const defaultPwd = u.password || `Higen@${Math.random().toString(36).slice(-6)}`;
@@ -223,7 +224,7 @@ exports.quickBulkCreateUsers = async (req, res) => {
                 const email = emailRaw.toLowerCase().trim();
                 if (!email) continue;
                 
-                const exists = await User.findOne({ email });
+                const exists = await User.findByEmail(email);
                 if (exists) { results.skipped++; continue; }
                 
                 const defaultPwd = `Higen@${Math.random().toString(36).slice(-6)}`;

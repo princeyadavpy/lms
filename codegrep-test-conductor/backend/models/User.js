@@ -3,7 +3,7 @@ const bcrypt = require('bcryptjs');
 
 const userSchema = new mongoose.Schema({
     name: { type: String, required: true },
-    email: { type: String, required: true, unique: true },
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     password: { type: String, default: null }, // null for OAuth-only users
     role: {
         type: String,
@@ -44,6 +44,17 @@ userSchema.pre('save', function () {
 userSchema.methods.matchPassword = function (enteredPassword) {
     if (!this.password) return false;
     return bcrypt.compareSync(enteredPassword, this.password);
+};
+
+/**
+ * Case-insensitive, whitespace-trimmed email lookup (handles legacy mixed-case records).
+ */
+userSchema.statics.findByEmail = function (email) {
+    if (typeof email !== 'string') return Promise.resolve(null);
+    const normalized = email.trim().toLowerCase();
+    if (!normalized) return Promise.resolve(null);
+    const escaped = normalized.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return this.findOne({ email: { $regex: new RegExp(`^${escaped}$`, 'i') } });
 };
 
 module.exports = mongoose.model('User', userSchema);

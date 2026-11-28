@@ -15,12 +15,12 @@ export function Web3Layout({ children }: { children: React.ReactNode }) {
     }, []);
 
     return (
-        <section className="relative isolate min-h-screen flex flex-col overflow-hidden" style={{ background: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
+        <section className="relative isolate min-h-screen flex flex-col overflow-x-clip" style={{ background: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
             <Web3Background />
 
             {/* ══ NAV ══════════════════════════════════════════════════ */}
             <header
-                className="relative w-full z-40 transition-all duration-300"
+                className="sticky top-0 w-full z-40 transition-all duration-300"
                 style={{
                     background: scrolled ? 'rgba(10,14,26,0.92)' : 'rgba(10,14,26,0.7)',
                     backdropFilter: 'blur(16px)',

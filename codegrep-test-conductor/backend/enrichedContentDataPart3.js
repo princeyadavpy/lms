@@ -1,841 +1,1081 @@
 /**
- * Enriched Content Data Part 3
- * Covers Modules 9 through 12:
- * - Module 9: Python Regular Expressions
- * - Module 10: Python Multithreaded Programming
- * - Module 11: Using Databases in Python
- * - Module 12: Data Science Using Python
+ * Enriched Content Data Part 3 (Modules 9–12)
+ * Covers:
+ * - Module 9: Python Regular Expressions (9-1 to 9-4)
+ * - Module 10: Python Multithreaded Programming (10-1 to 10-5)
+ * - Module 11: Using Databases in Python (11-1 to 11-6)
+ * - Module 12: Data Science Using Python (12-1 to 12-8)
  */
 
 module.exports = {
     // ── MODULE 9: PYTHON REGULAR EXPRESSIONS ──────────────────────────────────
     "9-1": {
-        content: `### 9.1 Regular Expression (RegEx) Fundamentals
-Regular expressions provide declarative pattern-matching syntax for text search, validation, and parsing via the standard library \`re\` module.
+        content: `### 9.1 Regular Expressions & Why Raw Strings (\`r"..."\`) Matter
+A **Regular Expression (RegEx)** is a declarative mini-language for searching, validating, parsing, and transforming text via Python's built-in \`re\` module.
 
-### Core Metacharacter Reference
-| Symbol | Meaning | Example | Matches |
-| :--- | :--- | :--- | :--- |
-| \`.\` | Any single character except newline | \`c.t\` | \`cat\`, \`cot\`, \`c#t\` |
-| \`^\` | Start of string | \`^Hello\` | String beginning with "Hello" |
-| \`$\` | End of string | \`end$\` | String ending with "end" |
-| \`*\` | 0 or more occurrences (greedy) | \`go*l\` | \`gl\`, \`gol\`, \`goool\` |
-| \`+\` | 1 or more occurrences (greedy) | \`go+l\` | \`gol\`, \`goool\` (NOT \`gl\`) |
-| \`?\` | 0 or 1 occurrence (optional) | \`colou?r\` | \`color\`, \`colour\` |
-| \`\\d\` | Any numeric digit \`[0-9]\` | \`\\d{3}\` | \`101\`, \`999\` |
-| \`\\w\` | Alphanumeric or underscore \`[a-zA-Z0-9_]\` | \`\\w+\` | \`user_99\` |
-| \`\\s\` | Any whitespace (space, tab, newline) | \`\\s+\` | Spaces and tabs |
+#### The Raw String Rule
+In normal Python strings, \`\\n\`, \`\\t\`, and \`\\b\` are interpreted by Python's string parser *before* the regex engine ever sees them:
+- \`"\\bword\\b"\` becomes \`<ASCII Backspace>word<ASCII Backspace>\`—and silently fails to match word boundaries!
+- Always prefix regex literals with \`r\` (**raw string**, e.g., \`r"\\bword\\b"\`) so backslashes pass straight through to \`re\`.
 
-> **Pro Tip:** Always prefix RegEx pattern strings with \`r\` (raw string, e.g. \`r"\\d+\"\`) so Python does not interpret backslashes as string escape sequences!`,
+### 9.2 Core Metacharacters, Quantifiers & Character Classes
+| Symbol | Category | Meaning | Example | Matches |
+| :--- | :--- | :--- | :--- | :--- |
+| \`.\` | Wildcard | Any single char except \`\\n\` | \`c.t\` | \`cat\`, \`cot\`, \`c9t\` |
+| \`^\` / \`$\` | Anchors | Start / End of string (or line with \`re.M\`) | \`^Hi$\` | Exact \`"Hi"\` |
+| \`*\` / \`+\` / \`?\` | Quantifiers | \`0+\`, \`1+\`, or \`0–1\` repetitions | \`go+l\` | \`gol\`, \`goool\` |
+| \`{m,n}\` | Bounded Quantifier | Between \`m\` and \`n\` repetitions (\`{m}\` exact) | \`\\d{2,4}\` | \`12\`, \`2026\` |
+| \`[abc]\` / \`[^abc]\` | Character Sets | Any char in set / Any char **not** in set | \`[^0-9]\` | Any non-digit |
+| \`\\d\` / \`\\D\` | Shorthand | Digit \`[0-9]\` / Non-digit | \`\\d+\` | \`404\` |
+| \`\\w\` / \`\\W\` | Shorthand | Word char \`[a-zA-Z0-9_]\` / Non-word | \`\\w+\` | \`user_99\` |
+| \`\\s\` / \`\\S\` | Shorthand | Whitespace (\` \\t\\n\\r\`) / Non-whitespace | \`\\s+\` | Spaces, tabs |
+| \`\\b\` / \`\\B\` | Boundary | Word boundary / Non-word boundary | \`\\bcat\\b\` | \`cat\` (not \`cater\`) |
+| \`\\|\` / \`(...)\` | Alternation / Group | Logical OR / Capturing group | \`(cat\\|dog)\` | \`cat\` or \`dog\` |
+
+> **Escaping Literals:** To match a literal dot \`.\`, dollar \`$\`, or bracket \`[\`, escape it with a backslash: \`r"\\$9\\.99"\` or use \`re.escape(user_text)\`.
+
+### 9.3 \`re.compile()\` & Regex Flags
+If you use a pattern repeatedly inside a loop or request handler, pre-compile it once with \`re.compile(pattern, flags)\`:
+- **\`re.IGNORECASE\` (\`re.I\`):** Case-insensitive matching (\`[a-z]\` matches \`A-Z\`).
+- **\`re.MULTILINE\` (\`re.M\`):** Makes \`^\` and \`$\` match the start/end of **each line** rather than just the whole string.
+- **\`re.DOTALL\` (\`re.S\`):** Makes \`.\` match **every** character including \`\\n\`.
+- **\`re.VERBOSE\` (\`re.X\`):** Allows multi-line whitespace and \`#\` comments inside complex regexes for readability.`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'Basic Pattern Matching with re.search',
-                code: `import re\n\nlog = "2026-11-19 [ERROR] Database timeout on port 5432"\n\nmatch = re.search(r"\\[([A-Z]+)\\]", log)\nif match:\n    print("Log Level:", match.group(1))\n\nport_match = re.search(r"port (\\d+)", log)\nif port_match:\n    print("Target Port:", port_match.group(1))`
+                title: 'Raw Strings, Word Boundaries & re.compile Flags',
+                code: `import re
+
+log = "2026-11-29 [ERROR] Port 5432 failed; error code 99"
+pattern = re.compile(r"\\b(error)\\b", flags=re.IGNORECASE)
+
+print("Matches:", pattern.findall(log))
+port = re.search(r"Port (\\d{4})", log)
+if port:
+    print("Port number:", port.group(1))`
             }
         ],
         aiSummary: {
-            summary: 'The re module provides regex pattern matching. Always use raw strings (r"\\d+") to prevent unintended backslash escape conflicts.',
-            keyConcepts: ['re Module Overview', 'Raw String Notation (r"...")', 'Metacharacters (., ^, $, *, +, ?)', 'Character Classes (\\d, \\w, \\s)'],
-            revisionNotes: 'Always prefix regex pattern literals with r to keep backslashes raw: r"\\d+" instead of "\\\\d+".'
+            summary: 'The `re` module provides pattern matching. Always use raw strings (`r"..."`), master metacharacters/character classes (`\\d`, `\\w`, `\\s`, `\\b`), and use `re.compile()` with flags for reuse.',
+            keyConcepts: ['Raw Strings r"..."', 'Metacharacters & Quantifiers', 'Character Classes (\\d, \\w, \\s, \\b)', 're.compile() & Flags'],
+            revisionNotes: 'Forgetting `r` in `r"\\bword\\b"` turns `\\b` into an ASCII backspace character instead of a word boundary!'
         }
     },
 
     "9-2": {
-        content: `### 9.2 Key Search Methods: \`match\` vs \`search\` vs \`fullmatch\`
-- **\`re.match(pattern, string)\`:** Checks for a match **only at the beginning** of the string.
-- **\`re.search(pattern, string)\`:** Scans through the string looking for the **first occurrence anywhere**.
-- **\`re.fullmatch(pattern, string)\`:** Requires the **entire string** to match the pattern (ideal for form validation).
+        content: `### 9.4 \`re.match()\` vs \`re.search()\` vs \`re.fullmatch()\`
+Choosing the wrong matching function is one of the most frequent sources of subtle regex bugs in Python:
 
-\`\`\`python
-import re
+| Function | Anchor Behavior | Return Value | Best Use Case |
+| :--- | :--- | :--- | :--- |
+| **\`re.match(pat, s)\`** | Anchored at **index 0** (start of string) only | \`Match\` or \`None\` | Lexers / tokenizing from start |
+| **\`re.search(pat, s)\`** | Scans **anywhere** in \`s\`, stops at **first** match | \`Match\` or \`None\` | Finding a pattern inside text/logs |
+| **\`re.fullmatch(pat, s)\`** | Must match the **entire** string from start to end | \`Match\` or \`None\` | Input validation (emails, IDs, ZIPs) |
 
-text = "Error 404: Page not found"
+> **Validation Trap:** \`re.match(r"\\d{4}", "2026abc")\` returns a **match** (\`"2026"\`) because it only checks the prefix! Always use \`re.fullmatch(r"\\d{4}", s)\` when the *whole* string must conform.
 
-print(bool(re.match(r"\d+", text)))       # False (string starts with "Error")
-print(bool(re.search(r"\d+", text)))      # True (finds "404")
-print(bool(re.fullmatch(r"Error.*", text)))# True (entire string matches)
-\`\`\``,
+### 9.5 Inspecting the \`Match\` Object & Capturing Groups
+All three functions return a \`Match\` object (truthy) or \`None\` (falsy). **Always** guard with \`if m:\` before calling \`.group()\` to avoid \`AttributeError: 'NoneType' object has no attribute 'group'\`.
+- **\`m.group(0)\` / \`m.group()\`:** The entire matched substring.
+- **\`m.group(1)\`, \`m.group(2)\`, ...:** Individual parenthesized \`(...)\` capture groups, numbered left-to-right by opening parenthesis.
+- **\`m.groups()\`:** Tuple of all captured subgroups.
+- **\`m.start()\`, \`m.end()\`, \`m.span()\`:** Start index, exclusive end index, and \`(start, end)\` tuple.
+
+### 9.6 Named Capturing Groups (\`(?P<name>...)\`)
+Instead of fragile numeric indices like \`m.group(3)\` that break when you add a group, name your groups:
+- Syntax: \`(?P<year>\\d{4})-(?P<month>\\d{2})\`
+- Access via \`m.group("year")\` or extract all named groups as a dictionary with \`m.groupdict()\`.`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'match vs search vs fullmatch Demonstration',
-                code: `import re\n\npin = "560001"\n# fullmatch validates strict 6-digit postal pin\nis_valid = bool(re.fullmatch(r"\\d{6}", pin))\nprint(f"PIN '{pin}' is valid?", is_valid)\n\ninvalid_pin = "560001-XYZ"\nprint(f"PIN '{invalid_pin}' is valid?", bool(re.fullmatch(r"\\d{6}", invalid_pin)))`
+                title: 'match vs search vs fullmatch & Named Groups',
+                code: `import re
+
+text = "Order ID: ORD-2026"
+
+print("match    :", bool(re.match(r"ORD-\\d+", text)))      # False (not at index 0)
+print("search   :", bool(re.search(r"ORD-\\d+", text)))     # True  (found inside)
+print("fullmatch:", bool(re.fullmatch(r"ORD-\\d+", "ORD-2026")))  # True
+
+# Named capturing groups
+m = re.search(r"(?P<prefix>[A-Z]+)-(?P<year>\\d{4})", text)
+if m:
+    print("Dict:", m.groupdict(), "| Span:", m.span())`
             }
         ],
         aiSummary: {
-            summary: 'match checks from the start, search scans anywhere, and fullmatch validates the complete string against the pattern.',
-            keyConcepts: ['re.match() Start Constraint', 're.search() Scanning', 're.fullmatch() Validation', 'Match Objects & .group()'],
-            revisionNotes: 'Use re.fullmatch() for user input validation (passwords, postal codes, IDs) to ensure no rogue characters sneak past.'
+            summary: '`re.match` checks only the start, `re.search` scans anywhere, and `re.fullmatch` validates the entire string. Named groups `(?P<name>...)` make `Match` extraction self-documenting.',
+            keyConcepts: ['match vs search vs fullmatch', 'Match Object (.group, .span)', 'Named Groups (?P<name>...)', 'None Check Before .group()'],
+            revisionNotes: 'Use `re.fullmatch()` for form/API validation instead of `re.match()`, which allows trailing garbage unless `$` is added.'
         }
     },
 
     "9-3": {
-        content: `### 9.3 Extracting Multi-Matches: \`findall\` & \`finditer\`
-- **\`re.findall(pattern, string)\`:** Returns all non-overlapping matches as a list of strings.
-- **\`re.finditer(pattern, string)\`:** Yields an iterator of \`Match\` objects with start/end character positions.
+        content: `### 9.7 Extracting All Matches: \`re.findall()\` vs \`re.finditer()\`
+When you need *every* occurrence of a pattern in a document rather than just the first:
+- **\`re.findall(pat, s)\`:** Scans the whole string and returns a \`list\` of all non-overlapping matches.
+  - **Capturing-Group Caveat:**
+    - *No groups:* Returns \`list[str]\` of full matches.
+    - *1 group \`(...)\`:* Returns \`list[str]\` of **only** that group's text!
+    - *2+ groups:* Returns \`list[tuple[str, ...]]\` of group tuples.
+    - *(Use non-capturing \`(?:...)\` if you only need grouping for \`|\` without altering \`findall\` output!)*
+- **\`re.finditer(pat, s)\`:** Returns a **lazy iterator** yielding full \`Match\` objects one at a time.
+  - Uses O(1) memory on multi-megabyte log files.
+  - Preserves \`.start()\`, \`.end()\`, \`.span()\`, and named groups (\`.group("name")\`) for every match!
 
-\`\`\`python
-import re
-
-text = "Prices: \$45.00, \$12.50, and \$99.99"
-prices = re.findall(r"\$(\d+\.\d{2})", text)
-print("Extracted prices:", prices) # ['45.00', '12.50', '99.99']
-\`\`\`
-
-### 9.4 String Substitution with \`re.sub()\`
-Replace matching patterns with a replacement string or a dynamic callback function:
-\`\`\`python
-# Masking sensitive account numbers
-raw_text = "Account: 4123-5566-7788-9900"
-masked = re.sub(r"\\d{4}-\\d{4}-\\d{4}-(\\d{4})", r"****-****-****-\\1", raw_text)
-print("Masked:", masked) # ****-****-****-9900
-\`\`\``,
+### 9.8 Text Replacement & Splitting: \`re.sub()\`, \`re.subn()\` & \`re.split()\`
+- **\`re.sub(pat, repl, s, count=0)\`:** Replaces all (or up to \`count\`) matches of \`pat\` in \`s\`:
+  - **String Replacement:** Supports group backreferences like \`r"\\2-\\1"\` or \`r"\\g<name>"\` to reorder matched tokens.
+  - **Callable Replacement:** Pass a function \`repl(match) -> str\` when the replacement must be computed dynamically (e.g., applying a discount, redacting passwords, or formatting dates).
+- **\`re.subn(pat, repl, s)\`:** Identical to \`re.sub()\`, but returns a tuple \`(new_string, num_replacements)\`.
+- **\`re.split(pat, s, maxsplit=0)\`:** Splits \`s\` wherever \`pat\` matches—far more flexible than \`str.split()\` when delimiters vary (e.g., \`r"[,;\\s]+"\`).`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 're.findall and re.sub Data Sanitization',
-                code: `import re\n\nhtml = "<p>Welcome to <b>HiGen Labs</b>! Contact: support@higenlabs.in</p>"\nclean_text = re.sub(r"<[^>]+>", "", html)\nprint("Sanitized Text:", clean_text)\n\nemails = re.findall(r"[\\w.-]+@[\\w.-]+\\.\\w+", html)\nprint("Found emails:", emails)`
+                title: 'finditer, Dynamic re.sub() & re.split()',
+                code: `import re
+
+prices_text = "Laptop: $900, Mouse: $25, Monitor: $300"
+
+# finditer preserves full Match positions
+for m in re.finditer(r"\\$(\\d+)", prices_text):
+    print(f"Found {m.group(0)} at {m.span()}")
+
+# Dynamic re.sub with a callback (apply 10% discount)
+discounted = re.sub(
+    r"\\$(\\d+)",
+    lambda m: f"\${int(m.group(1)) * 0.9:.0f}",
+    prices_text
+)
+print("Discounted:", discounted)
+
+# Split on comma, semicolon, or whitespace
+tokens = re.split(r"[,;\\s]+", "alpha, beta; gamma   delta")
+print("Tokens:", tokens)`
             }
         ],
         aiSummary: {
-            summary: 'findall returns all matches as a list, finditer provides span offsets, and re.sub sanitizes text via regex substitution.',
-            keyConcepts: ['re.findall() Multi-extraction', 're.finditer() Match Offsets', 're.sub() Pattern Replacement', 'Backreferences (\\\\1, \\\\2)'],
-            revisionNotes: 'Compile regex patterns used in high-volume loops via re.compile(pattern) to avoid parsing overhead on each iteration.'
+            summary: 'Use `findall()` for quick lists, `finditer()` for lazy `Match` objects with positions, `re.sub()` (with strings or callbacks) for replacements, and `re.split()` for regex delimiters.',
+            keyConcepts: ['findall() Group Caveat', 'Lazy finditer()', 're.sub() with Callables', 're.split()'],
+            revisionNotes: 'Passing a function `lambda m: ...` to `re.sub()` lets you compute replacements dynamically from each match.'
         }
     },
 
     "9-4": {
-        content: `### 9.5 Greedy vs Non-Greedy (Lazy) Matching
-By default, quantifiers (\`*\`, \`+\`, \`{m,n}\`) are **greedy**—they match as much text as possible. Append \`?\` to make them **lazy/non-greedy**:
+        content: `### 9.9 Greedy vs Lazy (Non-Greedy) Quantifiers
+By default, all regex quantifiers (\`*\`, \`+\`, \`?\`, \`{m,n}\`) are **greedy**—the engine tries to match the **longest** possible substring before backtracking.
+- Appending \`?\` (\`.*?\`, \`.+?\`, \`??\`, \`{m,n}?\`) makes a quantifier **lazy (non-greedy)**, stopping at the **shortest** valid match!
+- **Example on \`"<b>hi</b> <b>bye</b>"\`:**
+  - Greedy \`r"<b>.*</b>"\` matches the **entire** string \`"<b>hi</b> <b>bye</b>"\`!
+  - Lazy \`r"<b>.*?</b>"\` matches \`"<b>hi</b>"\` and \`"<b>bye</b>"\` separately.
 
-\`\`\`python
-import re
+### 9.10 Non-Capturing Groups & Zero-Width Lookarounds
+- **Non-Capturing Group \`(?:...)\`:** Groups sub-patterns for \`|\` or quantifiers without creating a numbered capture group (keeps \`findall()\` and \`groups()\` clean).
+- **Lookarounds (Zero-Width Assertions):** Assert what precedes or follows the current position **without consuming characters**!
 
-html = "<div>First</div><div>Second</div>"
+| Syntax | Name | Meaning |
+| :--- | :--- | :--- |
+| \`(?=pat)\` | Positive Lookahead | Must be **followed** by \`pat\` |
+| \`(?!pat)\` | Negative Lookahead | Must **not** be followed by \`pat\` |
+| \`(?<=pat)\` | Positive Lookbehind | Must be **preceded** by \`pat\` (fixed-width in \`re\`) |
+| \`(?<!pat)\` | Negative Lookbehind | Must **not** be preceded by \`pat\` |
 
-# Greedy: consumes everything up to the final </div>
-print(re.findall(r"<div>.*</div>", html))
-# Output: ['<div>First</div><div>Second</div>']
-
-# Lazy: matches the shortest possible span
-print(re.findall(r"<div>.*?</div>", html))
-# Output: ['<div>First</div>', '<div>Second</div>']
-\`\`\`
-
-### 9.6 Pre-compiling with \`re.compile\`
-\`\`\`python
-EMAIL_REGEX = re.compile(r"^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$")
-if EMAIL_REGEX.fullmatch("user@domain.com"):
-    print("Valid Email")
-\`\`\``,
+### 9.11 Practical Validation Patterns
+Combine \`re.fullmatch()\` with lookaheads for multi-rule validation (such as strong passwords requiring at least one uppercase letter, one digit, and minimum length) and clean extraction of emails, URLs, or currency values.`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'Greedy vs Lazy Quantifier Comparison',
-                code: `import re\n\ntext = '{"key1": "val1"}, {"key2": "val2"}'\ngreedy = re.findall(r'\\{.*\\}', text)\nlazy = re.findall(r'\\{.*?\\}', text)\n\nprint("Greedy count:", len(greedy))\nprint("Lazy count:", len(lazy))\nprint("Lazy matches:", lazy)`
+                title: 'Greedy vs Lazy, Lookarounds & Password Validation',
+                code: `import re
+
+html = "<b>One</b> and <b>Two</b>"
+print("Greedy:", re.findall(r"<b>.*</b>", html))
+print("Lazy  :", re.findall(r"<b>.*?</b>", html))
+
+# Lookbehind: extract numbers preceded by '$' without capturing '$'
+text = "USD $120, EUR 90, USD $45"
+print("USD amounts:", re.findall(r"(?<=\\$)\\d+", text))
+
+# Strong password: >=8 chars, 1 uppercase, 1 digit
+pw_pat = re.compile(r"^(?=.*[A-Z])(?=.*\\d).{8,}$")
+for pw in ["weak", "StrongPass1", "NoDigitsHere"]:
+    print(f"{pw:14} -> valid={bool(pw_pat.fullmatch(pw))}")`
             }
         ],
         aiSummary: {
-            summary: 'Greedy quantifiers consume maximal text; adding ? makes them lazy. re.compile() caches regex bytecode for high-throughput loops.',
-            keyConcepts: ['Greedy vs Lazy (* vs *?)', 're.compile() Performance Cache', 'Regex Flag Modifiers (re.IGNORECASE)', 'Email & Form Validation'],
-            revisionNotes: 'When parsing tags or quotes, always use lazy quantifiers like .*? or [^"]* to avoid overmatching across multiple blocks.'
+            summary: 'Append `?` (`*?`, `+?`) to switch from greedy to lazy matching. Use `(?:...)` for non-capturing groups and lookaheads/lookbehinds (`(?=...)`, `(?<=...)`) for zero-width assertions.',
+            keyConcepts: ['Greedy vs Lazy (*? / +?)', 'Non-Capturing (?:...)', 'Lookaheads & Lookbehinds', 'Password Validation'],
+            revisionNotes: 'When matching delimited text like quotes or tags, `".*?"` (lazy) prevents matching across multiple pairs.'
         }
     },
 
     // ── MODULE 10: PYTHON MULTITHREADED PROGRAMMING ───────────────────────────
     "10-1": {
-        content: `### 10.1 Processes vs Threads
-- **Process:** An independent program in execution with its own private virtual memory address space. Expensive context switching.
-- **Thread:** A lightweight sub-execution path sharing the memory heap of its parent process. Very fast communication, but risks race conditions.
-
-### 10.2 The Global Interpreter Lock (GIL) in CPython
-CPython's memory management is not fully thread-safe due to its reference counting garbage collector. The **GIL** is a mutual exclusion lock preventing multiple native OS threads from executing Python bytecode simultaneously on multiple CPU cores:
-
-| Workload Type | Bottleneck | Concurrency Solution |
+        content: `### 10.1 Processes vs Threads: Memory & Scheduling
+Modern operating systems execute programs using **processes** and **threads**:
+| Dimension | Process | Thread |
 | :--- | :--- | :--- |
-| **I/O-Bound** (Network, disk, DB queries) | Waiting on external I/O | \`threading\` or \`asyncio\` (GIL released during I/O!) |
-| **CPU-Bound** (Matrix math, compression, ML) | Raw CPU cycles | \`multiprocessing\` (Separate processes, separate GILs) |
+| **Memory Space** | Isolated virtual address space | **Shared** heap & globals inside one process |
+| **Creation & Context Switch** | Heavyweight (OS \`fork\`/\`spawn\`) | Lightweight (shares process page tables) |
+| **Communication** | IPC (pipes, sockets, \`multiprocessing.Queue\`) | Direct shared objects (requires \`Lock\` / \`Queue\`) |
+| **Fault Isolation** | One crash does not kill sibling processes | Unhandled C-level crash terminates entire process |
 
-> **Crucial Takeaway:** Multithreading in Python provides massive speedups for I/O-bound tasks because CPython releases the GIL while waiting on network or disk!`,
+### 10.2 The CPython Global Interpreter Lock (GIL)
+In standard **CPython**, every Python object maintains a **reference count** for memory management. To protect those reference counts from corruption without adding fine-grained locks to every object, CPython uses a single process-wide mutex called the **GIL**:
+\`\`\`
+Thread 1 ──▶ [ Acquires GIL ] ──▶ Runs Python Bytecode ──▶ [ Releases GIL on I/O or 5ms ]
+Thread 2 ─────────────────────────(waits for GIL)─────────▶ [ Acquires GIL ] ──▶ Runs
+\`\`\`
+- **Only one thread executes Python bytecode at a time** per process!
+
+### 10.3 Choosing the Right Concurrency Model
+| Workload Type | Bottleneck | Recommended Tool | Why? |
+| :--- | :--- | :--- | :--- |
+| **I/O-Bound** (APIs, DBs, files, \`sleep\`) | Waiting on network/disk | **\`threading\`** or **\`asyncio\`** | Threads **release the GIL** while waiting on OS I/O! |
+| **CPU-Bound** (math, video, ML) | CPU clock cycles | **\`multiprocessing\`** | Spawns separate processes, each with its **own GIL** |
+| **Vectorized Math** | Array loops | **NumPy / C-Extensions** | C extensions release the GIL during native computation |`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'Thread Information & Active Count Inspection',
-                code: `import threading\n\ncurrent = threading.current_thread()\nprint(f"Main Thread: {current.name} (ID: {current.ident})")\nprint(f"Total Active Threads: {threading.active_count()}")`
+                title: 'Concurrency Choice & I/O-Bound Speedup Demo',
+                code: `import threading
+import time
+
+def io_task(name):
+    time.sleep(0.2)  # Simulates network/DB I/O (releases GIL)
+
+start = time.perf_counter()
+threads = [threading.Thread(target=io_task, args=(i,)) for i in range(5)]
+for t in threads: t.start()
+for t in threads: t.join()
+print(f"5 I/O tasks concurrently: {time.perf_counter() - start:.2f}s (vs 1.00s sequential)")`
             }
         ],
         aiSummary: {
-            summary: 'Threads share process memory. The CPython GIL limits bytecode execution to 1 thread at a time, making threads ideal for I/O-bound tasks.',
-            keyConcepts: ['Process vs Thread Architecture', 'CPython Global Interpreter Lock (GIL)', 'I/O-Bound vs CPU-Bound Tasks', 'multiprocessing vs threading'],
-            revisionNotes: 'For CPU-heavy math tasks, use multiprocessing. For web requests and database queries, use threading or asyncio.'
+            summary: 'Processes have isolated memory while threads share process memory. CPython’s GIL serializes Python bytecode, making `threading` ideal for I/O-bound work and `multiprocessing` ideal for CPU-bound work.',
+            keyConcepts: ['Process vs Thread', 'CPython GIL', 'I/O-Bound (threading/asyncio)', 'CPU-Bound (multiprocessing)'],
+            revisionNotes: 'Threads in Python do NOT speed up pure-Python CPU loops because of the GIL—use `multiprocessing` for CPU parallelism.'
         }
     },
 
     "10-2": {
-        content: `### 10.3 Starting Threads with the \`threading\` Module
-Define a worker target function and spawn a thread using \`threading.Thread\`:
+        content: `### 10.4 Creating & Managing Threads (\`threading.Thread\`)
+Python's \`threading\` module wraps OS native threads:
+1. **Instantiate:** \`t = threading.Thread(target=fn, args=(arg1,), kwargs={"k": v})\`.
+   - **Common Pitfall:** Pass \`target=fn\` (the function object), **not** \`target=fn()\` (which would call \`fn\` synchronously on the main thread!).
+   - **Single-Arg Tuple Trap:** Always write \`args=(x,)\` with a trailing comma—\`args=(x)\` unpacks \`x\` if \`x\` is a string or list!
+2. **Start:** Call \`t.start()\` to allocate and launch the new OS thread. *(Calling \`t.run()\` directly executes on the current thread without concurrency!)*
+3. **Wait (\`t.join(timeout=None)\`):** Blocks the calling thread until \`t\` finishes, ensuring results are ready before proceeding.
+4. **Subclassing \`Thread\`:** Override \`__init__\` (calling \`super().__init__()\`) and \`run(self)\` when encapsulating stateful worker objects.
 
-\`\`\`python
-import threading
-import time
-
-def fetch_api(endpoint):
-    print(f"[{threading.current_thread().name}] Fetching {endpoint}...")
-    time.sleep(1) # Simulates network latency
-    print(f"[{threading.current_thread().name}] Finished {endpoint}!")
-
-t1 = threading.Thread(target=fetch_api, args=("https://api.one.com",), name="Worker-1")
-t2 = threading.Thread(target=fetch_api, args=("https://api.two.com",), name="Worker-2")
-
-t1.start() # Spawns native OS thread
-t2.start()
-
-t1.join()  # Blocks caller until t1 finishes execution
-t2.join()  # Blocks caller until t2 finishes execution
-print("All network requests settled.")
-\`\`\``,
+### 10.5 Modern Thread Pools: \`concurrent.futures.ThreadPoolExecutor\`
+Spawning 1,000 raw \`Thread\` objects wastes OS memory and causes thrashing. In production, use \`ThreadPoolExecutor\` inside a \`with\` block:
+- **\`pool.map(fn, items)\`:** Applies \`fn\` concurrently and yields results in the **original input order**.
+- **\`pool.submit(fn, arg)\`:** Returns a \`Future\` object immediately. Use \`concurrent.futures.as_completed(futures)\` to process each result as soon as it finishes, and \`fut.result()\` to retrieve the return value (or re-raise any exception thrown inside the worker).`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'Concurrent Thread Spawning & join()',
-                code: `import threading\nimport time\n\ndef worker(task_id):\n    time.sleep(0.1)\n    print(f"Task {task_id} completed by {threading.current_thread().name}")\n\nthreads = []\nfor i in range(3):\n    t = threading.Thread(target=worker, args=(i,))\n    threads.append(t)\n    t.start()\n\nfor t in threads:\n    t.join()\nprint("All worker threads joined successfully.")`
+                title: 'Thread.start()/join() & ThreadPoolExecutor',
+                code: `from concurrent.futures import ThreadPoolExecutor, as_completed
+import threading
+import time
+
+def fetch_url(url_id):
+    time.sleep(0.1)
+    return f"Response {url_id} from {threading.current_thread().name}"
+
+with ThreadPoolExecutor(max_workers=3, thread_name_prefix="Worker") as pool:
+    futures = [pool.submit(fetch_url, i) for i in range(5)]
+    for fut in as_completed(futures):
+        print(fut.result())`
             }
         ],
         aiSummary: {
-            summary: 'Spawn threads with threading.Thread(target, args). Call .start() to launch and .join() to wait for completion.',
-            keyConcepts: ['threading.Thread Creation', '.start() vs .run()', '.join() Barrier Synchronization', 'Thread Naming Conventions'],
-            revisionNotes: 'Never call t.run() directly; calling .run() executes code sequentially in the main thread without spawning a new thread.'
+            summary: 'Spawn threads with `t.start()` (never `t.run()`) and wait with `t.join()`. In production, prefer `ThreadPoolExecutor` for bounded worker pools and `Future` results.',
+            keyConcepts: ['threading.Thread(target, args)', 'start() vs run()', 'join() Synchronization', 'ThreadPoolExecutor & Futures'],
+            revisionNotes: 'Always remember the trailing comma in `args=(single_arg,)`—without it, Python unpacks the argument itself!'
         }
     },
 
     "10-3": {
-        content: `### 10.4 Race Conditions & Shared State Hazards
-When multiple threads read and mutate shared memory simultaneously without coordination, race conditions corrupt data:
-
-\`\`\`python
-# Danger: Non-atomic increment (read -> add -> write)
-shared_counter = 0
-
-def unsafe_worker():
-    global shared_counter
-    for _ in range(100_000):
-        shared_counter += 1 # Not atomic in bytecode!
+        content: `### 10.6 Race Conditions: Why Shared State Breaks
+A **race condition** occurs when two or more threads read and modify shared mutable state concurrently, and the final outcome depends on unpredictable OS thread scheduling.
+Even a single line like \`counter += 1\` is **not atomic**—Python compiles it into separate bytecode steps:
 \`\`\`
+Thread 1: LOAD counter (0) ──▶ ADD 1 (1) ───────────────▶ STORE 1
+Thread 2: ───────▶ LOAD counter (0) ──▶ ADD 1 (1) ──▶ STORE 1   (Lost update!)
+\`\`\`
+Despite two increments, \`counter\` ends up as \`1\` instead of \`2\`!
 
-### 10.5 Mutual Exclusion with \`threading.Lock\`
-A \`Lock\` allows only one thread to access a critical section at any given moment:
-\`\`\`python
-import threading
+### 10.7 Synchronization Primitives
+- **\`threading.Lock()\` (Mutual Exclusion / Mutex):** Guarantees only **one** thread enters the protected **critical section** at a time.
+  - Always use **\`with lock:\`**—never bare \`lock.acquire()\` / \`lock.release()\`, which will leave the lock permanently stuck if an exception occurs!
+- **\`threading.RLock()\` (Reentrant Lock):** Tracks ownership and recursion depth so the **same** thread can acquire it multiple times without deadlocking itself (e.g., recursive methods).
+- **\`threading.Event()\`:** Thread-safe boolean flag (\`.set()\`, \`.clear()\`, \`.is_set()\`, \`.wait(timeout)\`) for one-to-many signaling.
+- **\`threading.Condition()\`:** Combines a lock with \`.wait()\` / \`.notify()\` / \`.notify_all()\` for complex state-change coordination.`,
+        codeSnippets: [
+            {
+                language: 'python',
+                title: 'Preventing Race Conditions with threading.Lock',
+                code: `import threading
 
 counter = 0
 lock = threading.Lock()
 
-def safe_worker():
+def increment(n):
     global counter
-    for _ in range(50_000):
-        with lock: # Automatically acquires and releases lock
+    for _ in range(n):
+        with lock:          # Atomic critical section
             counter += 1
-\`\`\``,
-        codeSnippets: [
-            {
-                language: 'python',
-                title: 'Mutex Lock Synchronization Demonstration',
-                code: `import threading\n\nbalance = 1000\naccount_lock = threading.Lock()\n\ndef debit(amount):\n    global balance\n    with account_lock:\n        if balance >= amount:\n            balance -= amount\n            print(f"Debited {amount}. Remaining: {balance}")\n\nt1 = threading.Thread(target=debit, args=(400,))\nt2 = threading.Thread(target=debit, args=(800,))\nt1.start(); t2.start()\nt1.join(); t2.join()`
+
+threads = [threading.Thread(target=increment, args=(50_000,)) for _ in range(4)]
+for t in threads: t.start()
+for t in threads: t.join()
+
+print("Final counter (expected 200000):", counter)`
             }
         ],
         aiSummary: {
-            summary: 'Shared memory access without synchronization causes race conditions. threading.Lock coordinates critical sections safely.',
-            keyConcepts: ['Race Conditions in Shared Memory', 'Non-atomic Bytecode Operations', 'threading.Lock Mutex', 'Context Managed Locks (with lock)'],
-            revisionNotes: 'Always use with lock: instead of lock.acquire() and lock.release() to ensure locks are freed even if exceptions occur.'
+            summary: 'Non-atomic read-modify-write operations on shared data cause race conditions. Protect critical sections with `with lock:` (`threading.Lock` or `RLock`), and coordinate signals with `Event`.',
+            keyConcepts: ['Race Conditions', 'Non-Atomic Operations', 'threading.Lock & with lock:', 'RLock vs Lock', 'threading.Event'],
+            revisionNotes: 'Never call `lock.acquire()` / `lock.release()` manually without `try...finally`—use `with lock:` instead.'
         }
     },
 
     "10-4": {
-        content: `### 10.6 Producer-Consumer Architecture with \`queue.Queue\`
-The standard library \`queue.Queue\` is thread-safe and implements thread coordination, locking, and notification internally:
-\`\`\`python
-import threading
-import queue
-import time
+        content: `### 10.8 Semaphores (\`Semaphore\` & \`BoundedSemaphore\`)
+While a \`Lock\` permits only **1** thread at a time, a **\`threading.Semaphore(n)\`** maintains an internal counter allowing up to **\`n\`** threads concurrently—ideal for rate-limiting external API requests or capping database pool connections.
+- **\`Semaphore(n)\` vs \`BoundedSemaphore(n)\`:** Calling \`.release()\` too many times on a regular \`Semaphore\` silently raises the limit above \`n\`. \`BoundedSemaphore(n)\` raises \`ValueError\` if released past its initial cap, catching synchronization bugs immediately!
 
-task_queue = queue.Queue(maxsize=10)
-
-def producer():
-    for item in range(5):
-        task_queue.put(item) # Blocks if queue is full
-        print(f"Produced task {item}")
-
-def consumer():
-    while True:
-        task = task_queue.get() # Blocks if queue is empty
-        print(f"Consumed task {task}")
-        task_queue.task_done()
+### 10.9 Thread-Safe \`queue.Queue\` & Producer-Consumer Pattern
+Sharing plain Python lists with manual locks is error-prone. The built-in **\`queue\`** module (\`Queue\` FIFO, \`LifoQueue\` LIFO, \`PriorityQueue\`) encapsulates all locking and condition signaling internally:
 \`\`\`
-
-### 10.7 Semaphores for Throttling
-A \`threading.Semaphore(n)\` permits up to \`n\` concurrent threads—ideal for rate-limiting calls against external third-party APIs.`,
+[ Producer Thread(s) ] ──(q.put)──▶ [ Thread-Safe Queue ] ──(q.get)──▶ [ Consumer Thread(s) ]
+\`\`\`
+- **\`q.put(item)\`:** Enqueues \`item\` (blocks automatically if \`maxsize\` is reached—providing built-in backpressure!).
+- **\`q.get()\`:** Dequeues the next item (blocks efficiently without busy-waiting if the queue is empty).
+- **\`q.task_done()\` & \`q.join()\`:** Consumers call \`q.task_done()\` after finishing each item; the main thread calls \`q.join()\` to wait until every enqueued item is processed.
+- **Sentinel Shutdown:** Push \`None\` (one per consumer) to signal consumers to exit their \`while True:\` loop cleanly.`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'Thread-safe Queue Task Pipeline',
-                code: `import queue\nimport threading\n\nq = queue.Queue()\nfor i in ["Job-A", "Job-B", "Job-C"]:\n    q.put(i)\n\ndef worker():\n    while not q.empty():\n        job = q.get()\n        print(f"Processing {job}")\n        q.task_done()\n\nt = threading.Thread(target=worker)\nt.start()\nt.join()\nprint("Queue processing completed.")`
+                title: 'Producer-Consumer Pipeline with queue.Queue',
+                code: `import queue
+import threading
+
+q = queue.Queue(maxsize=5)
+
+def producer():
+    for item in ["job-1", "job-2", "job-3"]:
+        q.put(item)
+        print("Produced:", item)
+    q.put(None)  # Sentinel to stop consumer
+
+def consumer():
+    while True:
+        item = q.get()
+        if item is None:
+            q.task_done()
+            break
+        print("Consumed:", item)
+        q.task_done()
+
+t1 = threading.Thread(target=producer)
+t2 = threading.Thread(target=consumer)
+t1.start(); t2.start()
+t1.join(); t2.join()
+q.join()
+print("All queue tasks completed!")`
             }
         ],
         aiSummary: {
-            summary: 'queue.Queue provides thread-safe producer-consumer pipelines with automatic locking. Semaphores limit concurrent resource usage.',
-            keyConcepts: ['Producer-Consumer Pattern', 'Thread-safe queue.Queue', 'Bounded Buffers (maxsize)', 'threading.Semaphore Rate Limiting'],
-            revisionNotes: 'Use queue.Queue for thread communication instead of manual locks and shared lists to eliminate deadlocks.'
+            summary: '`Semaphore(n)` caps concurrent access to `n` threads, while `queue.Queue` provides thread-safe FIFO communication for Producer-Consumer pipelines without manual locks.',
+            keyConcepts: ['Semaphore & BoundedSemaphore', 'queue.Queue (Thread-Safe)', 'task_done() & join()', 'Producer-Consumer Pattern', 'Sentinel Shutdown'],
+            revisionNotes: 'Prefer `queue.Queue` over sharing a plain `list` with manual locks between producer and consumer threads.'
         }
     },
 
     "10-5": {
-        content: `### 10.8 Deadlocks: Causes and Prevention
-A deadlock happens when two or more threads block forever waiting for locks held by each other (Circular Wait):
-- Thread 1 holds Lock A, requests Lock B.
-- Thread 2 holds Lock B, requests Lock A.
+        content: `### 10.10 Deadlocks: Causes & Prevention
+A **deadlock** freezes threads permanently when two or more threads form a circular wait for locks held by each other:
+\`\`\`
+Thread A holds Lock 1 ──(waits for)──▶ Lock 2 (held by Thread B)
+Thread B holds Lock 2 ──(waits for)──▶ Lock 1 (held by Thread A)
+\`\`\`
+#### Four Classic Prevention Strategies
+1. **Consistent Global Lock Ordering:** Always acquire multiple locks in the exact same deterministic order (e.g., always \`lock1\` before \`lock2\`, or sort locks by \`id(lock)\`).
+2. **Bounded Timeouts:** Use \`if lock.acquire(timeout=1.0):\` and release/back off if the second lock cannot be acquired in time.
+3. **Minimize Lock Scope:** Hold locks only around the tiny memory mutation, never while performing slow network I/O.
+4. **Use Higher-Level Abstractions:** Prefer \`queue.Queue\` or \`ThreadPoolExecutor\` over manual multi-lock choreography.
 
-### Prevention Strategies
-1. **Global Lock Ordering:** Always acquire locks in the exact same sequence across the entire application.
-2. **Lock Timeouts:** Use \`lock.acquire(timeout=5)\` instead of blocking indefinitely.
-3. **Use Queues:** Decouple components with queues rather than shared mutex locks.
-
-### 10.9 Daemon Threads
-Daemon threads run in the background (e.g., metric loggers, garbage monitors) and are **automatically terminated when all non-daemon threads exit**:
-\`\`\`python
-t = threading.Thread(target=background_monitor, daemon=True)
-t.start()
-\`\`\``,
+### 10.11 Daemon Threads & Graceful Shutdown
+- **Non-Daemon Threads (\`daemon=False\`, default):** The Python interpreter **waits** for all non-daemon threads to complete before exiting.
+- **Daemon Threads (\`daemon=True\`):** Background service threads (e.g., metrics heartbeats, cache cleanup) that are **abruptly terminated** as soon as the main thread and all non-daemon threads finish.
+- **Graceful Shutdown Pattern:** Never use \`daemon=True\` for threads writing files or database transactions (they could be killed mid-write!). Instead, pass a \`stop_event = threading.Event()\` so workers finish their current unit of work and exit cleanly when \`stop_event.set()\` is called.`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'Daemon Thread Background Execution',
-                code: `import threading\nimport time\n\ndef telemetry_logger():\n    while True:\n        time.sleep(0.5)\n        print("Telemetry heartbeat...")\n\ndaemon_t = threading.Thread(target=telemetry_logger, daemon=True)\ndaemon_t.start()\n\nprint("Main script finished; daemon thread terminates automatically.")`
+                title: 'Consistent Lock Ordering & Graceful Event Shutdown',
+                code: `import threading
+import time
+
+# 1. Deadlock-free consistent lock ordering
+lock_a = threading.Lock()
+lock_b = threading.Lock()
+
+def transfer(first, second):
+    # Always acquire in consistent order by object id
+    l1, l2 = (first, second) if id(first) < id(second) else (second, first)
+    with l1:
+        with l2:
+            print("Safely acquired both locks without deadlock")
+
+transfer(lock_b, lock_a)
+
+# 2. Graceful daemon worker with stop_event
+stop_event = threading.Event()
+def heartbeat():
+    while not stop_event.is_set():
+        print("Heartbeat...")
+        stop_event.wait(0.1)
+
+bg = threading.Thread(target=heartbeat, daemon=True)
+bg.start()
+time.sleep(0.25)
+stop_event.set()
+bg.join()`
             }
         ],
         aiSummary: {
-            summary: 'Deadlocks happen when threads circular-wait for locks. Daemon threads run background tasks and terminate when main threads exit.',
-            keyConcepts: ['Deadlock Conditions & Circular Wait', 'Lock Acquisition Ordering', 'Lock Timeouts (timeout=5)', 'Daemon Thread Lifecycle'],
-            revisionNotes: 'Daemon threads are abruptly killed when the main thread finishes, without executing finally blocks or flushing file buffers.'
+            summary: 'Deadlocks happen from circular lock waiting—prevent them with consistent lock ordering and timeouts. Daemon threads run in the background and exit when main finishes; use `Event` for graceful shutdown.',
+            keyConcepts: ['Deadlock Anatomy', 'Consistent Lock Ordering', 'acquire(timeout=...)', 'Daemon vs Non-Daemon Threads', 'Graceful Event Shutdown'],
+            revisionNotes: 'Never use `daemon=True` for threads writing files or DB transactions, because they can be killed mid-write on exit.'
         }
     },
 
     // ── MODULE 11: USING DATABASES IN PYTHON ──────────────────────────────────
     "11-1": {
-        content: `### 11.1 Python DB-API 2.0 (PEP 249) Standard
-Python standardizes all database drivers (PostgreSQL, MySQL, SQLite, Oracle) under **PEP 249**. Every compliant driver exposes identical core objects:
-- **Connection Object:** Represents the physical socket connection to the database engine.
-- **Cursor Object:** Executes SQL queries, handles transactions, and iterates through result sets.
+        content: `### 11.1 Relational Databases (RDBMS) vs Flat Files
+CSV and JSON files work well for small configs or exports, but production software requires **Relational Database Management Systems (RDBMS)** for:
+- **ACID Transactions:** Atomicity, Consistency, Isolation, Durability—preventing half-written corrupt records on crashes.
+- **Indexed O(log n) Queries:** B-Tree indexes find 1 user out of 10 million in milliseconds instead of scanning every line.
+- **Concurrent Multi-User Access:** Safe simultaneous reads and writes without file corruption.
+- **Relational Integrity:** **Primary Keys** uniquely identify rows; **Foreign Keys** enforce valid links between tables.
 
-### 11.2 Standard Database Drivers
-- **SQLite:** \`sqlite3\` (Built into Python standard library, zero setup required).
-- **PostgreSQL:** \`psycopg2\` or \`asyncpg\`.
-- **MySQL:** \`mysql-connector-python\` or \`PyMySQL\`.`,
+### 11.2 Python DB-API 2.0 (PEP 249) & Database Drivers
+Python standardizes database drivers under **PEP 249 (DB-API 2.0)** so almost every SQL library shares the same workflow:
+\`connect() ──▶ cursor() ──▶ execute(sql, params) ──▶ fetch*() / commit() ──▶ close()\`
+
+| Database | Python Driver | Parameter Placeholder | Best Use Case |
+| :--- | :--- | :--- | :--- |
+| **SQLite** | \`sqlite3\` (**Built-in!**) | \`?\` (qmark) | Embedded apps, desktop tools, unit tests, prototypes |
+| **PostgreSQL** | \`psycopg\` / \`psycopg2\` | \`%s\` | Production web backends, analytics, JSONB |
+| **MySQL** | \`mysql-connector-python\` | \`%s\` | Web apps, legacy enterprise stacks |
+| **ORM / Toolkit** | \`SQLAlchemy\` | Abstracted | Connection pooling + Pythonic model classes |`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'In-Memory SQLite DB-API Connection',
-                code: `import sqlite3\n\n# Open in-memory test database\nconn = sqlite3.connect(":memory:")\ncursor = conn.cursor()\n\ncursor.execute("SELECT sqlite_version()")\nversion = cursor.fetchone()\nprint("SQLite Version:", version[0])\nconn.close()`
+                title: 'Inspecting Built-in sqlite3 & DB-API 2.0 Metadata',
+                code: `import sqlite3
+
+print("sqlite3 module version:", sqlite3.sqlite_version)
+print("DB-API paramstyle     :", sqlite3.paramstyle)  # 'qmark' (?)`
             }
         ],
         aiSummary: {
-            summary: 'PEP 249 DB-API 2.0 standardizes database client drivers across Python. sqlite3 is built-in; psycopg2 powers PostgreSQL.',
-            keyConcepts: ['PEP 249 Standard', 'Connection & Cursor Roles', 'sqlite3 Built-in Zero-Config', 'Enterprise Drivers (psycopg2, PyMySQL)'],
-            revisionNotes: 'Always close connections using conn.close() or manage them via context managers to prevent socket leaks.'
+            summary: 'Relational databases provide ACID transactions, indexing, and integrity. Python’s PEP 249 DB-API 2.0 standardizes drivers like built-in `sqlite3`, `psycopg`, and `mysql-connector-python`.',
+            keyConcepts: ['RDBMS & ACID', 'Primary & Foreign Keys', 'PEP 249 DB-API 2.0', 'sqlite3 vs PostgreSQL/MySQL'],
+            revisionNotes: 'Note the parameter placeholder difference: SQLite uses `?`, whereas PostgreSQL and MySQL drivers use `%s`.'
         }
     },
 
     "11-2": {
-        content: `### 11.3 Managing Database Connections & Autocommit
-Establishing a database connection involves authentication, TLS handshakes, and resource allocation:
-\`\`\`python
-import sqlite3
+        content: `### 11.3 Database Connections: File vs \`:memory:\`
+\`conn = sqlite3.connect("app.db")\` opens an existing SQLite database file or creates a new one if missing.
+- **In-Memory Mode (\`sqlite3.connect(":memory:")\`):** Creates a blazing-fast, isolated database purely in RAM that vanishes when closed—ideal for automated unit tests!
+- **Timeout Parameter:** Pass \`timeout=10.0\` when multiple threads/processes share a SQLite file to avoid \`OperationalError: database is locked\`.
 
-# Context managed connection automatically handles commit() and rollback()
-with sqlite3.connect("store.db") as conn:
-    cursor = conn.cursor()
-    cursor.execute("CREATE TABLE IF NOT EXISTS inventory (id INT, item TEXT)")
-\`\`\`
-
-### Transactions: Commit & Rollback
-- \`conn.commit()\`: Persists pending uncommitted changes to disk storage.
-- \`conn.rollback()\`: Reverts all uncommitted changes back to the previous snapshot state.`,
+### 11.4 Cursors & ACID Transactions (\`commit\`, \`rollback\`, \`with conn:\`)
+- **\`cursor = conn.cursor()\`:** Executes SQL statements and holds the pointer over query results. (\`conn.execute(...)\` in \`sqlite3\` is a convenient shortcut that creates a temporary cursor.)
+- **Transactions:** Every \`INSERT\`, \`UPDATE\`, or \`DELETE\` starts a transaction. Changes are **not** visible to other connections until **\`conn.commit()\`** succeeds!
+- **\`conn.rollback()\`:** Undoes all uncommitted statements in the current transaction if an error occurs.
+- **\`with conn:\` Context Manager:** Automatically calls \`conn.commit()\` if the block finishes cleanly, or \`conn.rollback()\` if an exception is raised. *(Important: \`with conn:\` manages the **transaction**, NOT closing the connection—always call \`conn.close()\` in a \`finally\` block or \`contextlib.closing(conn)\`!)*`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'Transaction Commit & Rollback Workflow',
-                code: `import sqlite3\n\nconn = sqlite3.connect(":memory:")\ncur = conn.cursor()\ncur.execute("CREATE TABLE accounts (name TEXT, balance INT)")\ncur.execute("INSERT INTO accounts VALUES ('Alice', 1000)")\nconn.commit()\n\n# Transaction rollback simulation\ntry:\n    cur.execute("UPDATE accounts SET balance = balance - 200 WHERE name = 'Alice'")\n    raise RuntimeError("Power failure during transaction!")\n    conn.commit()\nexcept RuntimeError:\n    conn.rollback()\n    print("Transaction rolled back safely.")\n\ncur.execute("SELECT balance FROM accounts WHERE name = 'Alice'")\nprint("Balance retained:", cur.fetchone()[0])`
+                title: 'Connection, Transaction Context Manager & Rollback',
+                code: `import sqlite3
+
+conn = sqlite3.connect(":memory:")
+try:
+    with conn:
+        conn.execute("CREATE TABLE accounts (id INTEGER PRIMARY KEY, bal REAL)")
+        conn.execute("INSERT INTO accounts VALUES (1, 1000.0)")
+    print("Committed successfully!")
+finally:
+    conn.close()`
             }
         ],
         aiSummary: {
-            summary: 'Database transactions are atomic units of work. Call conn.commit() to persist changes or conn.rollback() to abort on failure.',
-            keyConcepts: ['Connection Management', 'ACID Transaction Guarantees', 'conn.commit() vs conn.rollback()', 'Connection Pooling Concepts'],
-            revisionNotes: 'Without conn.commit(), DML changes (INSERT, UPDATE, DELETE) are discarded when the script terminates.'
+            summary: 'Connect with `sqlite3.connect()`, execute SQL via cursors, and manage ACID transactions with `with conn:` (`commit()` on success, `rollback()` on error) before calling `conn.close()`.',
+            keyConcepts: ['File vs :memory: DB', 'Cursor Object', 'commit() & rollback()', 'with conn: Transaction Context'],
+            revisionNotes: '`with conn:` in `sqlite3` handles transaction commit/rollback, NOT closing the connection—always close `conn` when done.'
         }
     },
 
     "11-3": {
-        content: `### 11.4 DDL Operations: Table Schema Creation
-Data Definition Language (DDL) creates and alters relational schema structures:
-\`\`\`python
-import sqlite3
+        content: `### 11.5 DDL Operations: Defining & Evolving Schemas
+**DDL (Data Definition Language)** commands define, alter, or drop database objects (\`CREATE\`, \`ALTER\`, \`DROP\`, \`CREATE INDEX\`).
+- **Idempotent Scripts:** Always write **\`CREATE TABLE IF NOT EXISTS\`** and **\`DROP TABLE IF EXISTS\`** so setup/migration scripts can run repeatedly without crashing.
 
-conn = sqlite3.connect("school.db")
-cursor = conn.cursor()
+### 11.6 SQLite Data Types & Integrity Constraints
+SQLite uses dynamic typing with 5 storage classes, mapped from standard SQL column declarations:
 
-cursor.execute("""
-CREATE TABLE IF NOT EXISTS students (
-    student_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    full_name TEXT NOT NULL,
-    email TEXT UNIQUE NOT NULL,
-    gpa REAL DEFAULT 0.0,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-)
-""")
-conn.commit()
-conn.close()
-\`\`\``,
+| SQLite Storage Class | Python Equivalent | Common Constraints |
+| :--- | :--- | :--- |
+| \`INTEGER\` | \`int\` | \`PRIMARY KEY AUTOINCREMENT\` |
+| \`TEXT\` | \`str\` | \`NOT NULL\`, \`UNIQUE\` |
+| \`REAL\` | \`float\` | \`CHECK (salary > 0)\` |
+| \`BLOB\` | \`bytes\` | \`DEFAULT\` |
+| \`NULL\` | \`None\` | Omitted when \`NOT NULL\` is set |
+
+- **Referential Integrity (\`FOREIGN KEY\`):** \`dept_id INTEGER REFERENCES departments(id) ON DELETE CASCADE\` ensures an employee cannot reference a non-existent department.
+  - **SQLite Gotcha:** Foreign key enforcement is **OFF by default** per connection in SQLite! Run \`conn.execute("PRAGMA foreign_keys = ON;")\` right after connecting.
+- **\`ALTER TABLE\`:** Add columns (\`ALTER TABLE users ADD COLUMN phone TEXT;\`) or rename tables cleanly.`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'DDL Table Schema Creation',
-                code: `import sqlite3\n\nconn = sqlite3.connect(":memory:")\ncur = conn.cursor()\n\ncur.execute("""\nCREATE TABLE products (\n    sku TEXT PRIMARY KEY,\n    title TEXT NOT NULL,\n    price REAL CHECK(price >= 0)\n)\n""")\n\ncur.execute("SELECT name FROM sqlite_master WHERE type='table'")\nprint("Tables created:", [r[0] for r in cur.fetchall()])`
+                title: 'Creating Relational Tables with Constraints & Foreign Keys',
+                code: `import sqlite3
+
+conn = sqlite3.connect(":memory:")
+conn.execute("PRAGMA foreign_keys = ON;")
+
+with conn:
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS departments (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL UNIQUE
+        )
+    """)
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS employees (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            salary REAL CHECK (salary > 0),
+            dept_id INTEGER REFERENCES departments(id)
+        )
+    """)
+
+print("Tables created:", conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall())
+conn.close()`
             }
         ],
         aiSummary: {
-            summary: 'DDL statements (CREATE TABLE, ALTER, DROP) define relational database schemas, column datatypes, primary keys, and constraints.',
-            keyConcepts: ['DDL Schema Definitions', 'PRIMARY KEY & Constraints', 'AUTOINCREMENT Sequences', 'sqlite_master Introspection'],
-            revisionNotes: 'Always include IF NOT EXISTS in CREATE TABLE scripts to make database migration scripts idempotent.'
+            summary: 'DDL statements (`CREATE`, `ALTER`, `DROP`) define table schemas using types (`INTEGER`, `TEXT`, `REAL`, `BLOB`) and constraints (`PRIMARY KEY`, `NOT NULL`, `UNIQUE`, `CHECK`, `FOREIGN KEY`).',
+            keyConcepts: ['DDL (CREATE/ALTER/DROP)', 'IF NOT EXISTS', 'SQLite Types', 'Constraints & Foreign Keys'],
+            revisionNotes: 'In SQLite, foreign key enforcement is off by default per connection—run `PRAGMA foreign_keys = ON;` to enable it.'
         }
     },
 
     "11-4": {
-        content: `### 11.5 DML INSERT & SQL Injection Defense
-**Never format user values into SQL strings via f-strings or string concatenation!** This creates critical **SQL Injection vulnerabilities**. Always use parameterized queries:
+        content: `### 11.7 DML Operations: \`INSERT\`, \`UPDATE\` & \`DELETE\`
+**DML (Data Manipulation Language)** commands modify table rows.
 
+### 11.8 The SQL Injection Vulnerability (CRITICAL!)
+**Never** build SQL queries using f-strings, \`+\`, or \`.format()\`:
 \`\`\`python
-# DANGEROUS VULNERABILITY (SQL Injection):
-# cursor.execute(f"INSERT INTO users VALUES ('{user_input}')")
-
-# SECURE: Parameterized Query
-user_data = ("Asha Sharma", "asha@higenlabs.in", 3.92)
-cursor.execute("""
-    INSERT INTO students (full_name, email, gpa)
-    VALUES (?, ?, ?)
-""", user_data)
-conn.commit()
+# VULNERABLE! If user_input is: "' OR '1'='1", this dumps the entire table!
+cur.execute(f"SELECT * FROM users WHERE name = '{user_input}'")
 \`\`\`
-
-### 11.6 Bulk Inserts with \`executemany()\`
+#### The Defense: Parameterized Queries
+Always pass dynamic values as a tuple/sequence in the **second argument** of \`execute()\`:
 \`\`\`python
-students_batch = [
-    ("Vikram Rao", "vikram@domain.com", 3.85),
-    ("Ananya Sen", "ananya@domain.com", 3.95),
-    ("Rohan Patel", "rohan@domain.com", 3.60)
-]
-cursor.executemany("INSERT INTO students (full_name, email, gpa) VALUES (?, ?, ?)", students_batch)
-conn.commit()
-\`\`\``,
+cur.execute("SELECT * FROM users WHERE name = ?", (user_input,))
+\`\`\`
+The database driver binds parameters at the protocol level, separating SQL code from user data so **SQL injection is impossible**. *(Note the trailing comma in \`(user_input,)\` for a 1-element tuple!)*
+
+### 11.9 Batch Inserts (\`executemany\`), \`lastrowid\`, \`UPDATE\` & \`DELETE\`
+- **\`cur.executemany(sql, rows)\`:** Inserts thousands of rows inside a single transaction—orders of magnitude faster than calling \`execute()\` in a loop!
+- **\`cur.lastrowid\`:** Retrieves the auto-generated \`PRIMARY KEY\` ID of the most recently inserted row.
+- **Safe \`UPDATE\` & \`DELETE\`:** Always include a \`WHERE\` clause! Running \`DELETE FROM users\` without \`WHERE\` wipes every row in the table.`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'Parameterized Queries & executemany Batching',
-                code: `import sqlite3\n\nconn = sqlite3.connect(":memory:")\ncur = conn.cursor()\ncur.execute("CREATE TABLE users (id INT, name TEXT)")\n\n# Secure parameter substitution using ? placeholder\nbatch = [(1, "Alice"), (2, "Bob"), (3, "Charlie")]\ncur.executemany("INSERT INTO users VALUES (?, ?)", batch)\nconn.commit()\n\ncur.execute("SELECT COUNT(*) FROM users")\nprint("Inserted user count:", cur.fetchone()[0])`
+                title: 'Parameterized INSERT, executemany, UPDATE & DELETE',
+                code: `import sqlite3
+
+conn = sqlite3.connect(":memory:")
+with conn:
+    conn.execute("CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, role TEXT)")
+    
+    # Single parameterized insert
+    cur = conn.execute("INSERT INTO users (name, role) VALUES (?, ?)", ("Asha", "admin"))
+    print("Inserted ID:", cur.lastrowid)
+
+    # Batch insert with executemany
+    conn.executemany(
+        "INSERT INTO users (name, role) VALUES (?, ?)",
+        [("Ravi", "viewer"), ("Meera", "editor")]
+    )
+
+    # Parameterized UPDATE & DELETE
+    conn.execute("UPDATE users SET role = ? WHERE name = ?", ("admin", "Meera"))
+    conn.execute("DELETE FROM users WHERE name = ?", ("Ravi",))
+
+print("Remaining:", conn.execute("SELECT * FROM users").fetchall())
+conn.close()`
             }
         ],
         aiSummary: {
-            summary: 'Always use parameterized queries (?, %s) to prevent SQL injection. executemany() batches bulk insertions efficiently.',
-            keyConcepts: ['SQL Injection Vulnerabilities', 'Parameterized Placeholders (?, %s)', 'executemany() Batch Ingestion', 'Atomic Multi-row Commits'],
-            revisionNotes: 'Never construct SQL using f-strings or format(); the database driver must sanitize inputs via query parameters.'
+            summary: 'DML (`INSERT`, `UPDATE`, `DELETE`) modifies rows. Always use parameterized queries (`?` placeholders) to prevent SQL injection, and use `executemany()` for fast batch inserts.',
+            keyConcepts: ['SQL Injection Defense', 'Parameterized Queries (?)', 'executemany() Batching', 'lastrowid', 'UPDATE/DELETE with WHERE'],
+            revisionNotes: 'For a single parameter in SQLite, pass a 1-element tuple with a trailing comma: `(value,)`.'
         }
     },
 
     "11-5": {
-        content: `### 11.7 Querying Data: SELECT and Fetch Methods
-Execute query statements and retrieve matching records:
-- **\`cursor.fetchone()\`:** Returns the next single row tuple, or \`None\` when exhausted.
-- **\`cursor.fetchall()\`:** Returns a list of all remaining result tuples.
-- **\`cursor.fetchmany(size)\`:** Returns a batch of \`size\` rows.
+        content: `### 11.10 Querying Data (\`SELECT\`) & Fetch Strategies
+After executing a \`SELECT\` query, retrieve rows using the right method for your dataset size:
+- **\`cur.fetchone()\`:** Returns the next single row (or **\`None\`** if no rows remain)—ideal for \`WHERE id = ?\` lookups. Always check \`if row:\` before reading columns!
+- **\`cur.fetchmany(size=100)\`:** Returns up to \`size\` rows as a list—ideal for paginated/batched ETL processing.
+- **\`cur.fetchall()\`:** Loads **all** remaining rows into a Python \`list\` in RAM (safe for small results, dangerous for million-row tables).
+- **Direct Cursor Iteration (\`for row in cur:\`):** Streams rows lazily in O(1) memory.
 
-\`\`\`python
-cursor.execute("SELECT student_id, full_name, gpa FROM students WHERE gpa >= ?", (3.8,))
+### 11.11 Dictionary-Like Access with \`sqlite3.Row\`
+By default, SQLite returns rows as plain tuples (\`row[0]\`, \`row[1]\`), which break if column order changes.
+Setting **\`conn.row_factory = sqlite3.Row\`** lets you access columns by **name** (\`row["student"]\`, \`row["marks"]\`) and convert cleanly with \`dict(row)\`!
 
-# Fetching one by one
-while row := cursor.fetchone():
-    print(f"ID: {row[0]}, Name: {row[1]}, GPA: {row[2]}")
-\`\`\`
-
-### 11.8 Dictionary Cursors (\`sqlite3.Row\`)
-Map column names to indices for dictionary-style attribute access:
-\`\`\`python
-conn.row_factory = sqlite3.Row
-cursor = conn.cursor()
-cursor.execute("SELECT * FROM students")
-for row in cursor.fetchall():
-    print(row["full_name"], "->", row["email"])
-\`\`\``,
+### 11.12 Filtering, Sorting, Grouping & Joins
+- **\`WHERE\` + \`ORDER BY col DESC\` + \`LIMIT n\`:** Filter and paginate top results efficiently.
+- **\`GROUP BY\` + Aggregates (\`COUNT\`, \`SUM\`, \`AVG\`, \`MIN\`, \`MAX\`):** Compute summary metrics per category (with \`HAVING\` to filter grouped results).
+- **\`INNER JOIN\` / \`LEFT JOIN\`:** Combine normalized tables cleanly via foreign keys.`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'sqlite3.Row Dictionary Mapping',
-                code: `import sqlite3\n\nconn = sqlite3.connect(":memory:")\nconn.row_factory = sqlite3.Row\ncur = conn.cursor()\n\ncur.execute("CREATE TABLE metrics (name TEXT, value REAL)")\ncur.execute("INSERT INTO metrics VALUES ('cpu_usage', 72.4)")\n\ncur.execute("SELECT * FROM metrics")\nrow = cur.fetchone()\nprint("Access by name:", row["name"], "=>", row["value"])`
+                title: 'SELECT, sqlite3.Row, fetchone & Aggregation',
+                code: `import sqlite3
+
+conn = sqlite3.connect(":memory:")
+conn.row_factory = sqlite3.Row  # Access columns by name!
+
+with conn:
+    conn.execute("CREATE TABLE scores (student TEXT, subject TEXT, marks INT)")
+    conn.executemany("INSERT INTO scores VALUES (?, ?, ?)", [
+        ("Asha", "Math", 95), ("Asha", "CS", 98), ("Ravi", "Math", 82)
+    ])
+
+# fetchone()
+top = conn.execute("SELECT * FROM scores ORDER BY marks DESC LIMIT 1").fetchone()
+print("Top score:", dict(top))
+
+# GROUP BY aggregation
+for row in conn.execute("SELECT student, AVG(marks) AS avg_m FROM scores GROUP BY student"):
+    print(f"{row['student']}: {row['avg_m']:.1f}")
+
+conn.close()`
             }
         ],
         aiSummary: {
-            summary: 'Query records with fetchone(), fetchall(), or fetchmany(). Set conn.row_factory = sqlite3.Row for dictionary-like column access.',
-            keyConcepts: ['cursor.fetchone() vs fetchall()', 'cursor.fetchmany(chunk_size)', 'sqlite3.Row Column Mapping', 'Streaming Large Query Results'],
-            revisionNotes: 'Use fetchmany() or cursor iteration for million-row queries to prevent allocating giant result lists into RAM.'
+            summary: 'Retrieve `SELECT` results via `fetchone()`, `fetchmany()`, `fetchall()`, or cursor iteration. Set `conn.row_factory = sqlite3.Row` for readable column-name access.',
+            keyConcepts: ['fetchone vs fetchmany vs fetchall', 'sqlite3.Row Factory', 'WHERE / ORDER BY / LIMIT', 'GROUP BY Aggregations'],
+            revisionNotes: 'Remember that `fetchone()` returns `None` when no row matches—check `if row:` before indexing.'
         }
     },
 
     "11-6": {
-        content: `### 11.9 DDL vs DML Summary
-| Dimension | DDL (Definition) | DML (Manipulation) |
-| :--- | :--- | :--- |
-| **Commands** | \`CREATE\`, \`ALTER\`, \`DROP\`, \`TRUNCATE\` | \`INSERT\`, \`UPDATE\`, \`DELETE\`, \`SELECT\` |
-| **Target** | Database schema & table structures | Concrete data row values |
-| **Transactions** | Often autocommitted in many DBs | Requires explicit \`conn.commit()\` |
+        content: `### 11.13 Complete SQL Command Categories Summary
+| Category | Full Name | Core Commands | Primary Responsibility |
+| :--- | :--- | :--- | :--- |
+| **DDL** | Data Definition Language | \`CREATE\`, \`ALTER\`, \`DROP\` | Define & modify table schemas/indexes |
+| **DML** | Data Manipulation Language | \`INSERT\`, \`UPDATE\`, \`DELETE\` | Insert, update, and delete row data |
+| **DQL** | Data Query Language | \`SELECT\` | Query, join, and aggregate records |
+| **TCL** | Transaction Control Language | \`COMMIT\`, \`ROLLBACK\` | Guarantee atomic all-or-nothing execution |
 
-### 11.10 Complete End-to-End SQLite Lifecycle
-\`\`\`python
-import sqlite3
-
-def run_database_flow():
-    with sqlite3.connect("app.db") as conn:
-        cur = conn.cursor()
-        # DDL
-        cur.execute("CREATE TABLE IF NOT EXISTS audit (id INT, action TEXT)")
-        # DML Insert
-        cur.execute("INSERT INTO audit VALUES (?, ?)", (1, "LOGIN"))
-        # DML Update
-        cur.execute("UPDATE audit SET action = ? WHERE id = ?", ("LOGOUT", 1))
-        # Query
-        cur.execute("SELECT * FROM audit")
-        print("Audit rows:", cur.fetchall())
-\`\`\``,
+### 11.14 End-to-End \`sqlite3\` Atomic Transaction Practice
+In real-world systems (payments, inventory, bookings), multi-step updates **must** be atomic:
+\`\`\`
+[ Debit Sender ] ──▶ [ Credit Receiver ]
+       │                     │
+       └──(Any Error/CHECK)──┴──▶ ROLLBACK (Zero partial updates!)
+\`\`\`
+Combining database-level \`CHECK (bal >= 0)\` constraints with Python's \`with conn:\` transaction block ensures that if the second step fails, the first step is automatically rolled back—preserving strict data integrity.`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'Full Database Lifecycle: DDL, DML, Query',
-                code: `import sqlite3\n\nwith sqlite3.connect(":memory:") as conn:\n    cur = conn.cursor()\n    cur.execute("CREATE TABLE tasks (id INT, title TEXT, done INT)")\n    cur.execute("INSERT INTO tasks VALUES (1, 'Complete Python Masterclass', 0)")\n    cur.execute("UPDATE tasks SET done = 1 WHERE id = 1")\n    \n    cur.execute("SELECT title, done FROM tasks")\n    print("Task status:", cur.fetchall())`
+                title: 'Atomic Bank Transfer with Rollback Verification',
+                code: `import sqlite3
+
+conn = sqlite3.connect(":memory:")
+with conn:
+    conn.execute("CREATE TABLE wallet (user TEXT PRIMARY KEY, bal REAL CHECK (bal >= 0))")
+    conn.executemany("INSERT INTO wallet VALUES (?, ?)", [("Asha", 500.0), ("Ravi", 200.0)])
+
+def transfer(sender, receiver, amount):
+    try:
+        with conn:
+            conn.execute("UPDATE wallet SET bal = bal - ? WHERE user = ?", (amount, sender))
+            conn.execute("UPDATE wallet SET bal = bal + ? WHERE user = ?", (amount, receiver))
+        print(f"Transferred {amount} from {sender} to {receiver}")
+    except sqlite3.IntegrityError as e:
+        print("Transfer rolled back due to constraint:", e)
+
+transfer("Asha", "Ravi", 150.0)
+transfer("Asha", "Ravi", 9999.0)  # Fails CHECK (bal >= 0) -> rolls back!
+print("Final balances:", conn.execute("SELECT * FROM wallet").fetchall())
+conn.close()`
             }
         ],
         aiSummary: {
-            summary: 'DDL defines database structures while DML modifies records. A complete workflow integrates schema creation, parameterized queries, and commits.',
-            keyConcepts: ['DDL vs DML Distinctions', 'Complete DB Lifecycle', 'Idempotent Schema Migrations', 'Context Managed Auto-cleanup'],
-            revisionNotes: 'Always wrap database scripts in context managers (with sqlite3.connect(...) as conn:) for automatic commits and rollbacks.'
+            summary: 'SQL divides into DDL (schema), DML (data mutation), DQL (queries), and TCL (transactions). Combining `CHECK` constraints with `with conn:` guarantees atomic rollbacks on failure.',
+            keyConcepts: ['DDL vs DML vs DQL vs TCL', 'Atomic Transactions', 'CHECK Constraints & Rollback'],
+            revisionNotes: 'Any unhandled exception inside `with conn:` automatically triggers `conn.rollback()`, preserving database consistency.'
         }
     },
 
     // ── MODULE 12: DATA SCIENCE USING PYTHON ──────────────────────────────────
     "12-1": {
-        content: `### 12.1 Introduction to NumPy
-NumPy (Numerical Python) is the foundational engine of modern Python data science and machine learning. At its core is the **\`ndarray\`** (N-dimensional array):
-- **Contiguous Memory:** Elements stored in continuous memory blocks without Python object pointer overhead.
-- **Homogeneous Datatypes:** All elements share a single datatype (e.g., \`float64\`, \`int32\`).
-- **Vectorized Computation:** Compiled C routines perform fast SIMD operations without Python for-loop delays.
+        content: `### 12.1 Why NumPy Beats Python Lists for Numerical Computing
+A Python \`list\` is an array of pointers to separate heap-allocated \`PyObject\`s—every element carries ~28+ bytes of type/refcount overhead and requires dynamic type checking on every loop iteration.
+**NumPy (\`ndarray\`)** stores **homogeneous** elements (e.g., all \`float64\`) in a **contiguous C-backed memory buffer**:
+- **Memory Efficiency:** Uses 4x–10x less RAM than Python lists.
+- **Vectorized C / SIMD Speed:** Operations like \`arr * 2\` execute in compiled C loops without Python bytecode or GIL overhead—running **10x–100x faster**!
 
-\`\`\`python
-import numpy as np
-
-# Creating 1D and 2D arrays
-arr1d = np.array([1, 2, 3, 4, 5])
-arr2d = np.array([[1, 2, 3], [4, 5, 6]], dtype=np.float32)
-
-print("Shape:", arr2d.shape) # (2, 3)
-print("Data type:", arr2d.dtype)
-\`\`\`
-
-### 12.2 Built-in Array Generators
-- \`np.zeros((3, 3))\`: 3x3 matrix filled with 0.0.
-- \`np.ones((2, 4))\`: 2x4 matrix filled with 1.0.
-- \`np.arange(0, 10, 2)\`: Array with step progression (\`[0, 2, 4, 6, 8]\`).
-- \`np.linspace(0, 1, 5)\`: 5 evenly spaced points between 0 and 1 inclusive.`,
+### 12.2 Creating \`ndarray\`s & Core Attributes
+- **From Python Sequences:** \`np.array([[1, 2, 3], [4, 5, 6]], dtype=np.float64)\`
+- **Factory Functions:** \`np.zeros((2, 3))\`, \`np.ones((3, 3))\`, \`np.full((2, 2), 7)\`, \`np.eye(3)\` (identity matrix).
+- **Numeric Ranges:**
+  - \`np.arange(start, stop, step)\`: Step-based range (like Python \`range\`, supports floats).
+  - \`np.linspace(start, stop, num)\`: Generates \`num\` **evenly spaced** points (inclusive of \`stop\`).
+- **Modern Randomness:** \`rng = np.random.default_rng(seed=42)\` -> \`rng.integers()\`, \`rng.normal()\`, \`rng.random()\`.
+- **Key Attributes:** \`.shape\` (dimensions tuple), \`.ndim\` (number of axes), \`.size\` (total element count), \`.dtype\` (element type like \`int64\`, \`float32\`).`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'NumPy Array Creation & Generators',
-                code: `import numpy as np\n\nvec = np.arange(1, 10)\nmatrix = vec.reshape((3, 3))\nprint("3x3 Matrix:\\n", matrix)\nprint("Itemsize (bytes):", matrix.itemsize)\nprint("Total elements:", matrix.size)`
+                title: 'NumPy Array Creation & Metadata Inspection',
+                code: `import numpy as np
+
+matrix = np.array([[1, 2, 3], [4, 5, 6]], dtype=np.float64)
+print("Matrix:\\n", matrix)
+print("Shape:", matrix.shape, "| ndim:", matrix.ndim, "| size:", matrix.size, "| dtype:", matrix.dtype)
+
+# Factory functions
+print("linspace(0, 1, 5):", np.linspace(0, 1, 5))
+rng = np.random.default_rng(42)
+print("Random ints      :", rng.integers(10, 50, size=4))`
             }
         ],
         aiSummary: {
-            summary: 'NumPy provides fast ndarrays in contiguous memory. Vectorized operations execute in compiled C, outperforming Python lists by 50-100x.',
-            keyConcepts: ['ndarray Architecture', 'Homogeneous Datatypes', 'Vectorization & SIMD', 'np.zeros, np.ones, np.linspace'],
-            revisionNotes: 'Unlike standard Python lists, all elements in a NumPy array must share the exact same datatype.'
+            summary: 'NumPy `ndarray` stores homogeneous data in contiguous C memory for fast vectorized math. Inspect arrays via `.shape`, `.ndim`, `.size`, and `.dtype`.',
+            keyConcepts: ['Contiguous C Memory vs Python List', 'ndarray Creation Functions', 'shape / ndim / size / dtype', 'np.arange vs np.linspace'],
+            revisionNotes: 'Prefer `np.random.default_rng(seed)` over legacy `np.random.seed()` for reproducible modern NumPy randomness.'
         }
     },
 
     "12-2": {
-        content: `### 12.3 NumPy Indexing, Slicing & Strides
-NumPy supports multi-dimensional slicing without copying data (returns a memory view):
-\`\`\`python
-import numpy as np
+        content: `### 12.3 Indexing, Slicing & The View vs Copy Rule
+- **2D Slicing:** \`arr[row_slice, col_slice]\` (e.g., \`arr[:, 1]\` selects all rows of column 1; \`arr[:2, 1:3]\` selects a 2×2 sub-block).
+- **Critical Memory Rule (Views vs Copies):**
+  - **Basic Slicing** returns a **view** (zero-copy pointer into the original buffer). Modifying \`sub[0, 0] = 99\` **mutates the original array**! Call \`arr[:2].copy()\` when you need an isolated copy.
+  - **Boolean Masking (\`arr[arr > 7]\`) & Fancy Indexing (\`arr[[0, 2]]\`)** always return a **new copy**.
 
-grid = np.array([
-    [10, 20, 30],
-    [40, 50, 60],
-    [70, 80, 90]
-])
-
-print(grid[0, 1])     # 20 (row 0, col 1)
-print(grid[:, 1])      # [20, 50, 80] (all rows, col 1)
-print(grid[:2, 1:])    # 2x2 submatrix
-\`\`\`
-
-### 12.4 Vectorized Universal Functions (ufuncs)
-Element-wise arithmetic without writing loops:
-\`\`\`python
-a = np.array([1, 2, 3])
-b = np.array([10, 20, 30])
-
-print(a + b)           # [11, 22, 33]
-print(a * 2)           # [2, 4, 6] (Broadcasting scalar)
-print(np.sqrt(a))      # [1.0, 1.414, 1.732]
-print(grid.T)          # Matrix Transposition
-\`\`\``,
+### 12.4 Reshaping, Transposition, Ufuncs & Broadcasting
+- **\`.reshape(r, c)\`:** Reinterprets the array's shape without copying data (\`-1\` auto-calculates one dimension: \`arr.reshape(3, -1)\`).
+- **\`.T\`:** Transposes axes (swaps rows and columns in 2D).
+- **Universal Functions (Ufuncs):** Element-wise C-speed math (\`arr + 10\`, \`np.sqrt(arr)\`, \`np.exp(arr)\`, \`np.sin(arr)\`).
+- **Broadcasting Rules:** NumPy aligns shapes from **right to left**; dimensions are compatible if they are **equal** or **one of them is 1**—allowing a 1D row vector \`(4,)\` to be added to every row of a \`(3, 4)\` matrix without copying!`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'Vectorized Arithmetic & Matrix Transpose',
-                code: `import numpy as np\n\nm = np.array([[1, 2], [3, 4]])\nprint("Original:\\n", m)\nprint("Transposed (m.T):\\n", m.T)\nprint("Element-wise Squared:\\n", m ** 2)`
+                title: 'Slicing, Boolean Masking, Reshape & Broadcasting',
+                code: `import numpy as np
+
+arr = np.arange(1, 13).reshape(3, 4)
+print("Original (3x4):\\n", arr)
+print("Transposed .T :\\n", arr.T)
+
+# Boolean masking
+print("Elements > 7:", arr[arr > 7])
+
+# Broadcasting: add 1D vector [10, 20, 30, 40] to every row
+bonus = np.array([10, 20, 30, 40])
+print("Broadcasted sum:\\n", arr + bonus)`
             }
         ],
         aiSummary: {
-            summary: 'NumPy slicing returns views rather than copies. Universal functions (ufuncs) perform element-wise vectorized arithmetic.',
-            keyConcepts: ['Multi-dimensional Slicing', 'Array Views vs Copies', 'Broadcasting Rules', 'Universal Functions (ufuncs)'],
-            revisionNotes: 'Modifying an array slice modifies the parent array because slicing returns a view, not an isolated copy.'
+            summary: 'NumPy supports 2D slicing (views), boolean masking, `.reshape()`/`.T`, vectorized ufuncs, and broadcasting across compatible shapes.',
+            keyConcepts: ['2D Slicing & Views vs Copy', 'Boolean Masking', 'reshape(-1) & .T', 'Ufuncs & Vectorization', 'Broadcasting'],
+            revisionNotes: 'Basic slicing returns a **view** (shared memory), whereas boolean masking and fancy indexing return a **copy**.'
         }
     },
 
     "12-3": {
-        content: `### 12.5 Array Aggregations & Axis Operations
-Aggregate functions take an \`axis\` parameter:
-- \`axis=0\`: Aggregate vertically down columns.
-- \`axis=1\`: Aggregate horizontally across rows.
+        content: `### 12.5 Aggregations Along Axes (\`axis=0\` vs \`axis=1\`)
+Understanding \`axis\` is essential for 2D/3D array processing:
+- **\`axis=None\` (default):** Reduces the entire array to a single scalar.
+- **\`axis=0\`:** Collapses the **row** axis (computes vertically down each **column**).
+- **\`axis=1\`:** Collapses the **column** axis (computes horizontally across each **row**).
+- **Core Reductions:** \`sum()\`, \`mean()\`, \`std()\`, \`var()\`, \`min()\`, \`max()\`, \`argmin()\`, \`argmax()\` (indices of min/max).
 
-\`\`\`python
-import numpy as np
-
-scores = np.array([
-    [85, 90, 78],
-    [92, 88, 95]
-])
-
-print("Overall mean:", scores.mean())
-print("Mean per student (row):", scores.mean(axis=1))
-print("Max score per subject (col):", scores.max(axis=0))
-\`\`\`
-
-### 12.6 Binary File I/O with \`np.save\` & \`np.load\`
-Save arrays efficiently to disk in binary \`.npy\` format:
-\`\`\`python
-np.save("model_weights.npy", scores)
-loaded = np.load("model_weights.npy")
-\`\`\``,
+### 12.6 Vectorized Conditionals, Sorting & Array File I/O
+- **\`np.where(condition, x, y)\`:** Vectorized ternary operator—picks from \`x\` where \`condition\` is \`True\`, else \`y\`, with zero Python loops!
+- **Sorting:** \`np.sort(arr)\` returns a sorted copy; \`np.argsort(arr)\` returns the **indices** that would sort the array (great for ranking).
+- **Binary I/O (\`.npy\` / \`.npz\`):** \`np.save("data.npy", arr)\` / \`np.load("data.npy")\` preserves exact \`dtype\` and \`shape\` at maximum speed (\`np.savez\` bundles multiple arrays).
+- **Text/CSV I/O:** \`np.savetxt("out.csv", arr, delimiter=",")\` and \`np.loadtxt("out.csv", delimiter=",")\`.`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'NumPy Aggregations across Axes',
-                code: `import numpy as np\n\ndata = np.array([[10, 20], [30, 40]])\nprint("Sum all:", data.sum())\nprint("Sum axis=0 (columns):", data.sum(axis=0))\nprint("Sum axis=1 (rows):", data.sum(axis=1))\nprint("Standard deviation:", data.std())`
+                title: 'Axis Aggregations, np.where & Binary I/O',
+                code: `import numpy as np
+
+scores = np.array([
+    [80, 90, 85],   # Student 0
+    [60, 70, 65],   # Student 1
+])
+
+print("Subject averages (axis=0):", scores.mean(axis=0))
+print("Student averages (axis=1):", scores.mean(axis=1))
+print("Top subject index/student:", scores.argmax(axis=1))
+
+# Vectorized conditional labeling
+grades = np.where(scores >= 75, "Distinction", "Pass")
+print("Grades:\\n", grades)`
             }
         ],
         aiSummary: {
-            summary: 'Aggregate with .mean(), .sum(), and .std(). axis=0 operates down columns; axis=1 operates across rows. np.save saves in binary .npy format.',
-            keyConcepts: ['Axis Operations (axis=0, axis=1)', 'Statistical Reductions', 'Binary Serialization (.npy)', 'Matrix Reductions'],
-            revisionNotes: 'Remember: axis=0 collapses rows (leaving column metrics); axis=1 collapses columns (leaving row metrics).'
+            summary: 'Use `axis=0` for column-wise and `axis=1` for row-wise aggregations, `np.where()` for vectorized conditionals, and `np.save`/`np.load` (`.npy`) for fast binary array persistence.',
+            keyConcepts: ['axis=0 vs axis=1', 'argmin / argmax', 'np.where() Vectorized If-Else', 'np.save / np.load (.npy)'],
+            revisionNotes: 'Think of `axis=0` as "collapse the row dimension" (leaving one result per column).'
         }
     },
 
     "12-4": {
-        content: `### 12.7 Introduction to Pandas: Series & DataFrames
-Pandas provides high-level data analysis structures built on top of NumPy:
-- **\`Series\`:** 1-dimensional labeled array.
-- **\`DataFrame\`:** 2-dimensional tabular structure with labeled rows (index) and columns.
+        content: `### 12.7 Pandas: \`Series\` & \`DataFrame\`
+Built on top of NumPy, **Pandas** is Python's standard library for labeled, tabular data manipulation:
+- **\`pd.Series\`:** A 1D labeled array pairing a NumPy value array with an explicit **Index** (supporting both positional and label lookup).
+- **\`pd.DataFrame\`:** A 2D heterogeneous table of rows and named columns—each column is a \`pd.Series\` sharing the same row index.
+- **Loading Data:** \`pd.read_csv("data.csv")\`, \`pd.read_json()\`, \`pd.read_excel()\`, or from a Python \`dict\` of lists.
 
-\`\`\`python
-import pandas as pd
-
-# Creating a DataFrame from a dictionary
-data = {
-    "Name": ["Asha", "Vikram", "Ananya"],
-    "Department": ["AI", "Cloud", "Security"],
-    "Salary": [95000, 88000, 105000]
-}
-df = pd.DataFrame(data)
-print(df)
-\`\`\`
-
-### Core Inspection Methods
-- \`df.head(n)\`: Displays the first n rows (default 5).
-- \`df.info()\`: Shows column datatypes, memory usage, and non-null counts.
-- \`df.describe()\`: Statistical summary (mean, std, min, max, quartiles).`,
+### 12.8 First-Pass DataFrame Inspection Checklist
+Whenever you load a new dataset, run these five checks immediately:
+| Method / Attribute | What It Reveals |
+| :--- | :--- |
+| \`df.head(5)\` / \`df.tail(5)\` | First or last \`n\` rows to verify parsing & headers |
+| \`df.shape\` | \`(num_rows, num_columns)\` tuple |
+| \`df.columns\` & \`df.dtypes\` | Column names and inferred data types (\`int64\`, \`float64\`, \`object\`) |
+| \`df.info()\` | Non-null counts (spots missing data!) and RAM footprint |
+| \`df.describe()\` | Count, mean, std, min, 25%/50%/75% quartiles, and max |`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'Pandas DataFrame Creation & Inspection',
-                code: `import pandas as pd\n\nsales = pd.DataFrame({\n    "Product": ["Laptop", "Monitor", "Keyboard"],\n    "Price": [1200, 350, 85],\n    "Units": [15, 40, 120]\n})\n\nsales["Revenue"] = sales["Price"] * sales["Units"]\nprint(sales)\nprint("\\nSummary Statistics:\\n", sales.describe())`
+                title: 'Creating & Inspecting a Pandas DataFrame',
+                code: `import pandas as pd
+
+data = {
+    "name": ["Asha", "Ravi", "Meera", "Kabir"],
+    "dept": ["CS", "IT", "CS", "ECE"],
+    "score": [92, 78, 95, 84]
+}
+df = pd.DataFrame(data)
+print(df)
+print("\\nShape:", df.shape)
+print("\\nSummary Stats:\\n", df.describe())`
             }
         ],
         aiSummary: {
-            summary: 'Pandas provides DataFrames (2D tables) and Series (1D columns). .describe() and .info() inspect schema structure and summary statistics.',
-            keyConcepts: ['Series vs DataFrame', 'Labeled Row & Column Indices', '.info() Schema Inspection', '.describe() Descriptive Stats'],
-            revisionNotes: 'A DataFrame is essentially a collection of Series objects sharing a common row index.'
+            summary: 'Pandas introduces `Series` (1D labeled) and `DataFrame` (2D tabular). Always inspect new datasets with `.head()`, `.info()`, `.describe()`, and `.dtypes`.',
+            keyConcepts: ['pd.Series vs pd.DataFrame', 'pd.read_csv()', '.head() & .info()', '.describe() Statistics'],
+            revisionNotes: 'Each column of a `DataFrame` is a `pd.Series` sharing the same row index.'
         }
     },
 
     "12-5": {
-        content: `### 12.8 Indexing: \`loc\` vs \`iloc\`
-Pandas offers two primary selection accessors:
-- **\`df.loc[]\`:** Label-based selection (by row/column names). End boundary is **inclusive**!
-- **\`df.iloc[]\`:** Integer position-based selection (0 to N-1). End boundary is **exclusive**!
+        content: `### 12.9 Selecting Data: \`.loc\` vs \`.iloc\`
+- **Column Selection:** \`df["score"]\` returns a 1D \`Series\`; \`df[["name", "score"]]\` (double brackets!) returns a 2D \`DataFrame\`.
+- **\`.loc[row_labels, col_labels]\` (Label-Based):** Selects by **index/column names**.
+  - **Crucial Slicing Difference:** \`df.loc["s1":"s3"]\` is **inclusive** of \`"s3"\`!
+- **\`.iloc[row_pos, col_pos]\` (Integer-Position-Based):** Selects by **0-based integer positions**.
+  - **Standard Python Slicing:** \`df.iloc[0:2]\` is **exclusive** of index \`2\` (returns rows \`0\` and \`1\`).
 
-\`\`\`python
-import pandas as pd
-
-df = pd.DataFrame({
-    "Score": [88, 92, 79]
-}, index=["Alice", "Bob", "Charlie"])
-
-# Label based
-print(df.loc["Alice", "Score"])      # 88
-print(df.loc["Alice":"Bob"])         # Inclusive of "Bob"!
-
-# Integer position based
-print(df.iloc[0, 0])                 # 88
-print(df.iloc[0:2])                  # Rows 0 and 1 (exclusive of 2)
-\`\`\`
-
-### 12.9 Boolean Mask Filtering
-\`\`\`python
-high_scorers = df[df["Score"] >= 85]
-print(high_scorers)
-\`\`\``,
+### 12.10 Boolean Filtering & Index Alignment
+- **Multi-Condition Filtering:** Combine conditions with bitwise **\`&\` (AND), \`|\` (OR), \`~\` (NOT)**—and **always wrap each condition in parentheses** \`(...)\` due to operator precedence! *(Using Python's \`and\`/\`or\` raises \`ValueError\`.)*
+- **Setting Values Safely:** Use \`df.loc[mask, "col"] = new_val\` instead of chained indexing \`df[mask]["col"] = ...\` to avoid \`SettingWithCopyWarning\`.
+- **Index Alignment:** Arithmetic between two Series/DataFrames automatically aligns on **index labels**, inserting \`NaN\` where a label exists in only one operand.`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'loc vs iloc & Boolean Filtering',
-                code: `import pandas as pd\n\nemployees = pd.DataFrame({\n    "Name": ["John", "Sara", "Mike", "Emma"],\n    "Dept": ["IT", "HR", "IT", "Finance"],\n    "Salary": [70000, 65000, 85000, 90000]\n})\n\n# Boolean mask filter\nit_staff = employees[employees["Dept"] == "IT"]\nprint("IT Staff:\\n", it_staff)\nprint("\\nTop earner with iloc:\\n", employees.iloc[2])`
+                title: 'loc vs iloc & Multi-Condition Boolean Filtering',
+                code: `import pandas as pd
+
+df = pd.DataFrame({
+    "name": ["Asha", "Ravi", "Meera", "Kabir"],
+    "dept": ["CS", "IT", "CS", "ECE"],
+    "score": [92, 78, 95, 84]
+}, index=["s1", "s2", "s3", "s4"])
+
+print("loc['s1':'s2'] (inclusive):\\n", df.loc["s1":"s2", ["name", "score"]])
+print("iloc[0:2] (exclusive):\\n", df.iloc[0:2, [0, 2]])
+
+# Boolean filter: CS students with score >= 90
+top_cs = df[(df["dept"] == "CS") & (df["score"] >= 90)]
+print("Top CS:\\n", top_cs)`
             }
         ],
         aiSummary: {
-            summary: 'loc uses labels and is boundary-inclusive. iloc uses 0-based integer positions and is boundary-exclusive. Boolean masks filter rows cleanly.',
-            keyConcepts: ['loc Label-based Access (Inclusive)', 'iloc Integer-based Access (Exclusive)', 'Boolean Mask Filtering', 'Column Slicing'],
-            revisionNotes: 'Remember: loc["a":"c"] includes "c", whereas iloc[0:2] only selects indices 0 and 1.'
+            summary: 'Use `.loc` for label-based (inclusive slice) selection and `.iloc` for integer-position (exclusive slice) selection. Combine boolean filters with `&`, `|`, `~` and parentheses.',
+            keyConcepts: ['.loc (Label, Inclusive)', '.iloc (Position, Exclusive)', 'Boolean Filtering (&, |, ~)', 'Index Alignment & NaN'],
+            revisionNotes: 'Using Python `and`/`or` inside Pandas filters raises `ValueError: The truth value of a Series is ambiguous`—always use `&` and `|` with parentheses.'
         }
     },
 
     "12-6": {
-        content: `### 12.10 Aggregation & GroupBy Mechanics
-The **Split-Apply-Combine** pattern groups data by categories and computes summary metrics:
+        content: `### 12.11 Handling Missing Data (\`NaN\` / \`None\`)
+Real-world datasets frequently contain missing entries (\`NaN\`):
+- **Detect:** \`df.isna().sum()\` counts missing values per column; \`df.notna()\` returns a boolean mask of valid entries.
+- **Drop:** \`df.dropna(subset=["score"])\` drops rows missing critical fields without discarding unrelated columns.
+- **Impute (Fill):** \`df["score"].fillna(df["score"].median())\` replaces missing values with mean/median/group averages so sample size is preserved.
 
-\`\`\`python
-import pandas as pd
-
-df = pd.DataFrame({
-    "Dept": ["Engineering", "Sales", "Engineering", "Sales"],
-    "Salary": [120000, 80000, 140000, 95000]
-})
-
-dept_summary = df.groupby("Dept")["Salary"].agg(["mean", "max", "count"])
-print(dept_summary)
-\`\`\`
-
-### 12.11 Handling Missing Data (NaN)
-- \`df.isnull().sum()\`: Count missing values per column.
-- \`df.dropna()\`: Drops rows containing missing values.
-- \`df.fillna(value)\`: Imputes missing values with a designated constant or column mean.`,
+### 12.12 \`groupby()\`, Aggregations & Joining DataFrames
+- **Split-Apply-Combine (\`.groupby()\`):**
+  1. **Split** rows into groups by key (\`df.groupby("dept")\`).
+  2. **Apply** one or more aggregations (\`.agg(["count", "mean", "max"])\` or named aggregations).
+  3. **Combine** results into a summary DataFrame.
+- **Sorting & Frequencies:** \`df.sort_values("score", ascending=False)\` and \`df["dept"].value_counts(normalize=True)\`.
+- **Combining Tables:** \`pd.merge(students, depts, on="dept_id", how="left")\` performs SQL-style joins; \`pd.concat([df1, df2], ignore_index=True)\` stacks rows vertically.`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'Pandas GroupBy & Imputing Missing Values',
-                code: `import pandas as pd\nimport numpy as np\n\ndf = pd.DataFrame({\n    "City": ["Pune", "Mumbai", "Pune", "Mumbai"],\n    "Temp": [28.5, np.nan, 30.2, 32.0]\n})\n\nprint("Missing count:\\n", df.isnull().sum())\n# Impute missing temperature with column mean\ndf["Temp"] = df["Temp"].fillna(df["Temp"].mean())\nprint("\\nCleaned Data:\\n", df)\nprint("\\nAvg Temp by City:\\n", df.groupby("City")["Temp"].mean())`
+                title: 'Missing Data Imputation, groupby().agg() & value_counts()',
+                code: `import pandas as pd
+import numpy as np
+
+df = pd.DataFrame({
+    "dept": ["CS", "IT", "CS", "IT", "CS"],
+    "score": [92.0, np.nan, 95.0, 80.0, 88.0]
+})
+
+# Impute missing score with column mean
+df["score"] = df["score"].fillna(df["score"].mean())
+
+summary = df.groupby("dept")["score"].agg(["count", "mean", "max"])
+print("Department Summary:\\n", summary)
+print("\\nDept counts:\\n", df["dept"].value_counts())`
             }
         ],
         aiSummary: {
-            summary: 'groupby() implements the split-apply-combine paradigm for grouped statistics. Handle missing data via .isnull(), .dropna(), and .fillna().',
-            keyConcepts: ['Split-Apply-Combine Pattern', 'groupby().agg() Method', 'Detecting NaN with .isnull()', 'Imputation with .fillna()'],
-            revisionNotes: 'Never silently drop NaN values without inspecting their distribution; impute with mean/median when appropriate.'
+            summary: 'Handle missing data with `.isna()`, `.dropna()`, and `.fillna()`. Summarize categories using `.groupby().agg()`, `.value_counts()`, `.sort_values()`, and `pd.merge()`.',
+            keyConcepts: ['Missing Data (isna/dropna/fillna)', 'groupby() Split-Apply-Combine', 'value_counts() & sort_values()', 'pd.merge() & pd.concat()'],
+            revisionNotes: 'Prefer `.fillna(median_or_mean)` over `.dropna()` when dropping rows would discard too much valuable data.'
         }
     },
 
     "12-7": {
-        content: `### 12.12 Visual Analytics with Matplotlib
-Matplotlib is the primary 2D plotting library for Python data science:
-\`\`\`python
-import matplotlib.pyplot as plt
+        content: `### 12.13 Matplotlib: The Object-Oriented (OO) Plotting API
+Matplotlib offers two interfaces: the stateful \`plt.plot()\` (quick one-offs) and the **Object-Oriented (OO) API** (\`fig, ax = plt.subplots()\`). Always prefer the **OO API**—it gives explicit control over multi-panel dashboards and avoids global state bugs:
+- **\`Figure\` (\`fig\`):** The outer canvas/container holding one or more plots.
+- **\`Axes\` (\`ax\`):** An individual coordinate system with x/y axes, ticks, title, legend, and plotted data.
 
-x = [1, 2, 3, 4, 5]
-y = [10, 25, 45, 60, 95]
+### 12.14 Core Chart Types & Publication-Ready Styling
+| Chart | Method | Best For |
+| :--- | :--- | :--- |
+| **Line Plot** | \`ax.plot(x, y, marker="o")\` | Time series & continuous trends |
+| **Bar Chart** | \`ax.bar(cats, vals)\` / \`ax.barh()\` | Comparing discrete categories |
+| **Scatter Plot** | \`ax.scatter(x, y, alpha=0.7)\` | Relationships & correlation between 2 variables |
+| **Histogram** | \`ax.hist(data, bins=15)\` | Frequency distribution of a single numeric variable |
 
-plt.figure(figsize=(8, 4))
-plt.plot(x, y, color="#2563eb", marker="o", linestyle="--", label="Growth")
-plt.title("System Performance Velocity")
-plt.xlabel("Sprint Cycle")
-plt.ylabel("Velocity Points")
-plt.grid(True, linestyle=":", alpha=0.6)
-plt.legend()
-plt.tight_layout()
-plt.show()
-\`\`\`
-
-### Common Plot Types
-- **Line Plot (\`plt.plot\`):** Trends over continuous intervals.
-- **Bar Chart (\`plt.bar\`):** Category-wise comparison.
-- **Histogram (\`plt.hist\`):** Distribution and frequency analysis.
-- **Scatter Plot (\`plt.scatter\`):** Correlation between two continuous variables.`,
+- **Essential Polish:** Set \`ax.set_title()\`, \`ax.set_xlabel()\`, \`ax.set_ylabel()\`, \`ax.legend()\`, \`ax.grid(True, alpha=0.3)\`, call \`fig.tight_layout()\` to prevent overlapping labels, and export cleanly with \`fig.savefig("report.png", dpi=150, bbox_inches="tight")\`.`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'Matplotlib Line & Bar Plot Architecture',
-                code: `import matplotlib.pyplot as plt\n\nmonths = ["Jan", "Feb", "Mar", "Apr"]\nrevenue = [12000, 15500, 18200, 22000]\n\nfig, ax = plt.subplots(figsize=(6, 3))\nax.bar(months, revenue, color="#3b82f6")\nax.set_title("Q1 Revenue Trend")\nax.set_ylabel("USD (\$)")\nplt.tight_layout()\nprint("Matplotlib figure configured successfully.")`
+                title: 'Matplotlib OO API: Subplots, Bar & Line Chart',
+                code: `import matplotlib
+matplotlib.use("Agg")  # Headless-safe backend
+import matplotlib.pyplot as plt
+
+months = ["Jan", "Feb", "Mar", "Apr"]
+sales  = [120, 150, 140, 190]
+
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9, 3.5))
+
+ax1.plot(months, sales, marker="o", color="#2563eb", label="Revenue")
+ax1.set_title("Monthly Trend")
+ax1.set_ylabel("Revenue ($k)")
+ax1.grid(True, alpha=0.3)
+ax1.legend()
+
+ax2.bar(months, sales, color="#10b981")
+ax2.set_title("Monthly Comparison")
+
+fig.tight_layout()
+print("Matplotlib figure built with", len(fig.axes), "axes!")`
             }
         ],
         aiSummary: {
-            summary: 'Matplotlib renders 2D visual charts (line, bar, scatter, histogram). Use plt.subplots() for clean object-oriented figure and axis control.',
-            keyConcepts: ['Figure and Axes Objects', 'Line, Bar, Scatter Plots', 'Labels, Titles & Legends', 'plt.tight_layout() Spacing'],
-            revisionNotes: 'Always prefer the object-oriented API (fig, ax = plt.subplots()) over stateful pyplot commands for reproducible visuals.'
+            summary: 'Use Matplotlib’s OO API (`fig, ax = plt.subplots()`) to build line, bar, scatter, and histogram charts with clear titles, axis labels, legends, and `savefig()` export.',
+            keyConcepts: ['Figure vs Axes OO API', 'plot / bar / scatter / hist', 'Subplots Layout', 'savefig() & tight_layout()'],
+            revisionNotes: 'Using `fig, ax = plt.subplots()` avoids global state bugs when generating multiple charts.'
         }
     },
 
     "12-8": {
-        content: `### 12.13 Mini-Project: Student Results Analysis Pipeline
-A complete end-to-end data science pipeline integrating NumPy vectorization, Pandas grouping, and analytical evaluation:
+        content: `### 12.15 Capstone Mini-Project: Student Results Analysis Pipeline
+This capstone combines **NumPy**, **Pandas**, and **Matplotlib** into a realistic, reproducible data-analysis workflow:
 
-\`\`\`python
-import pandas as pd
-import numpy as np
+\`\`\`
+[ Raw Scores ] ──▶ [ Clean & Impute (Pandas) ] ──▶ [ Vectorized Grades (NumPy) ] ──▶ [ Groupby & Chart (Matplotlib) ]
+\`\`\`
 
-# 1. Dataset Ingestion
-records = {
-    "StudentID": [101, 102, 103, 104, 105, 106],
-    "Subject": ["Python", "Python", "Data", "Data", "Python", "Data"],
-    "Score": [88, 94, 76, 85, 91, 62],
-    "Attendance": [95, 98, 80, 88, 92, 70]
-}
-df = pd.DataFrame(records)
-
-# 2. Vectorized Feature Engineering
-# Pass if Score >= 75 and Attendance >= 75
-df["Passed"] = (df["Score"] >= 75) & (df["Attendance"] >= 75)
-
-# 3. Grouped Analytics
-summary = df.groupby("Subject").agg(
-    Avg_Score=("Score", "mean"),
-    Pass_Rate=("Passed", "mean")
-)
-print("Pipeline Analytics Output:\\n", summary)
-\`\`\``,
+#### Pipeline Stages
+1. **Ingest & Audit:** Build/load the tabular student dataset and inspect for missing exam scores (\`NaN\`).
+2. **Clean & Impute:** Fill missing marks with the subject median (\`.fillna(median)\`) so outliers don't skew the imputation.
+3. **Feature Engineering:** Compute row-wise averages (\`.mean(axis=1)\`) and assign vectorized distinction/pass labels using \`np.where()\`.
+4. **Department Analytics:** Aggregate count, mean, and max per department using \`.groupby("dept")["avg"].agg(...)\` and rank students with \`.sort_values()\`.
+5. **Visual Reporting:** Render a clean department-comparison bar chart via Matplotlib's OO API (\`fig, ax = plt.subplots()\`).`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'End-to-End Data Science Pipeline Project',
-                code: `import pandas as pd\nimport numpy as np\n\ndf = pd.DataFrame({\n    "Candidate": ["Asha", "Vikram", "Rohan", "Ananya"],\n    "Quiz": [85, 92, 78, 95],\n    "Project": [90, 88, 84, 98]\n})\n\n# Vectorized grading\ndf["FinalScore"] = 0.4 * df["Quiz"] + 0.6 * df["Project"]\ndf["Grade"] = np.where(df["FinalScore"] >= 90, "A", "B")\nprint(df.sort_values(by="FinalScore", ascending=False))`
+                title: 'Complete End-to-End Student Results Pipeline',
+                code: `import numpy as np
+import pandas as pd
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+# 1. Create dataset with a missing score
+df = pd.DataFrame({
+    "student": ["Asha", "Ravi", "Meera", "Kabir", "Neha", "Arjun"],
+    "dept":    ["CS", "IT", "CS", "ECE", "IT", "ECE"],
+    "math":    [92, 74, 96, 65, np.nan, 88],
+    "python":  [95, 81, 98, 70, 86, 84]
+})
+
+# 2. Clean & engineer features
+df["math"] = df["math"].fillna(df["math"].median())
+df["avg"]  = df[["math", "python"]].mean(axis=1)
+df["status"] = np.where(df["avg"] >= 75, "Distinction", "Pass")
+
+print("=== Cleaned Student Results ===")
+print(df.sort_values("avg", ascending=False).to_string(index=False))
+
+# 3. Department summary
+dept_stats = df.groupby("dept")["avg"].agg(["count", "mean", "max"])
+print("\\n=== Department Analytics ===")
+print(dept_stats)
+
+# 4. Build summary visualization
+fig, ax = plt.subplots(figsize=(6, 3.5))
+dept_stats["mean"].plot(kind="bar", ax=ax, color="#3b82f6", rot=0)
+ax.set_title("Average Score by Department")
+ax.set_ylabel("Average Marks")
+ax.grid(axis="y", alpha=0.3)
+fig.tight_layout()
+print("\\nCapstone chart rendered successfully!")`
             }
         ],
         aiSummary: {
-            summary: 'Integrated data science project demonstrating dataset construction, vectorized metrics, categorization with np.where, and grouped aggregation.',
-            keyConcepts: ['End-to-End Data Pipeline', 'Vectorized Metric Engineering', 'np.where() Conditional Flagging', 'Multi-column Grouped Analysis'],
-            revisionNotes: 'Combine Pandas for tabular restructuring with NumPy vectorization for high-performance production data analytics.'
+            summary: 'The capstone integrates NumPy vectorized labeling, Pandas cleaning/feature engineering/groupby analytics, and Matplotlib visualization into a complete end-to-end data science workflow.',
+            keyConcepts: ['Data Cleaning & Imputation', 'Feature Engineering', 'Groupby Aggregation', 'End-to-End Visualization Pipeline'],
+            revisionNotes: 'Always inspect and clean missing values before computing averages or plotting distributions.'
         }
     }
 };

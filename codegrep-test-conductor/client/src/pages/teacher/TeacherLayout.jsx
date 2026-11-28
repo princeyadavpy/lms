@@ -199,8 +199,8 @@ const TeacherLayout = () => {
             )}
 
             {/* ── Main Content ────────────────────────────────────────── */}
-            <main className="flex-1 flex flex-col min-w-0 overflow-hidden relative z-10">
-                <header className="flex justify-between items-center gap-3 px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4 shrink-0"
+            <main className="flex-1 flex flex-col min-w-0 overflow-x-clip relative z-10">
+                <header className="sticky top-0 z-20 flex justify-between items-center gap-3 px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4 shrink-0"
                     style={{ background: 'rgba(10,14,26,0.8)', backdropFilter: 'blur(12px)', borderBottom: '1px solid var(--border)' }}>
                     <div className="flex items-center gap-3 min-w-0">
                         <button

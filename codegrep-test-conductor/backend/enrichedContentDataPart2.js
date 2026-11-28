@@ -1,579 +1,747 @@
 /**
- * Enriched Content Data Part 2
- * Covers Modules 4 through 8:
- * - Module 4: Dictionaries and Sets
- * - Module 5: Input and Output in Python
- * - Module 6: Functions, Modules and Packages
- * - Module 7: Object-Oriented Python
- * - Module 8: Exceptions
+ * Enriched Content Data Part 2 (Modules 4–8)
+ * Covers:
+ * - Module 4: Dictionaries and Sets (4-1 to 4-4)
+ * - Module 5: Input and Output in Python (5-1 to 5-4)
+ * - Module 6: Functions, Modules and Packages (6-1 to 6-5)
+ * - Module 7: Object-Oriented Python (7-1 to 7-6)
+ * - Module 8: Exceptions (8-1 to 8-4)
  */
 
 module.exports = {
     // ── MODULE 4: DICTIONARIES AND SETS ───────────────────────────────────────
     "4-1": {
         content: `### 4.1 Python Dictionaries: Hash Map Architecture
-A \`dict\` stores key-value pairs backed by a high-performance hash table with O(1) average time complexity for lookups, insertions, and deletions:
-\`\`\`python
-student = {
-    "id": 101,
-    "name": "Asha Sharma",
-    "gpa": 3.9,
-    "enrolled": True
-}
+A **dictionary (\`dict\`)** is an unordered-by-key, **insertion-ordered** collection of \`key: value\` pairs backed by a compact **open-addressing hash table**.
 \`\`\`
-
-### Key Constraints: Hashability
-Dictionary keys **must be immutable and hashable** (strings, integers, floats, tuples). Lists and dicts cannot be keys:
-\`\`\`python
-valid = {(1, 2): "Coordinate Point"}   # Valid (Tuple is hashable)
-# invalid = {[1, 2]: "Point"}          # TypeError: unhashable type: 'list'
+Key ("name") ──▶ hash("name") ──▶ Slot Index ──▶ Value ("Asha Sharma")
 \`\`\`
+Because Python computes a hash index directly from the key instead of scanning elements one by one:
+- **Lookup (\`d[k]\`), Insertion (\`d[k] = v\`), Deletion (\`del d[k]\`), and Membership (\`k in d\`):** All run in **O(1) average time complexity**, whether the dict holds 10 items or 10 million!
+- **Insertion Order Preserved (Python 3.7+):** Iterating over a \`dict\` always yields keys in the exact order they were first inserted. Updating an existing key's value preserves its original position.
 
-### 4.2 Safe Access with \`.get()\` and Defaults
-Accessing a missing key with bracket notation (\`student["age"]\`) raises a \`KeyError\`. Use \`.get()\` for graceful fallbacks:
-\`\`\`python
-age = student.get("age", 18)  # Returns 18 instead of crashing
-print("Student Age:", age)
-\`\`\``,
+### 4.2 Key Constraints: Hashability & Uniqueness
+- **Unique Keys:** A dictionary cannot have duplicate keys. Assigning \`d["a"] = 1\` followed by \`d["a"] = 2\` overwrites \`1\` with \`2\`.
+- **Hashability Requirement:** Every key **must be immutable and hashable** (implementing \`__hash__()\` and \`__eq__()\`):
+  - **Valid keys:** \`str\`, \`int\`, \`float\`, \`bool\`, \`None\`, \`frozenset\`, and \`tuple\` (only if all elements inside the tuple are also hashable!).
+  - **Invalid keys:** \`list\`, \`dict\`, \`set\`, or a \`tuple\` containing a \`list\` \`([1, 2], 3)\` -> raises \`TypeError: unhashable type\`.
+- **Values** have zero restrictions: any Python object (lists, nested dicts, functions, class instances) can be stored as a value.
+
+### 4.3 Creating, Accessing, Updating & Deleting Safely
+- **Creation:** Literal syntax \`{"id": 101}\`, constructor \`dict(id=101, name="Asha")\`, or \`dict.fromkeys(["a", "b"], 0)\`.
+- **Bracket Access (\`d["age"]\`) vs \`.get()\`:** Bracket access raises \`KeyError\` if the key is missing. \`d.get("age", default=None)\` returns \`default\` cleanly without crashing.
+- **Membership (\`key in d\`):** Always checks **keys**, never values. To check values, use \`val in d.values()\` (O(n)).
+- **Deleting Keys:**
+  - \`del d[key]\`: Removes the entry; raises \`KeyError\` if missing.
+  - \`d.pop(key, default)\`: Removes the entry and **returns its value** (if \`default\` is omitted and \`key\` is missing, raises \`KeyError\`).`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'Dictionary Manipulation & Safe Retrieval',
-                code: `user = {"username": "coder99", "role": "admin"}\nuser["last_login"] = "2026-11-19"\n\nprint("Email:", user.get("email", "not_provided@domain.com"))\nprint("Keys:", list(user.keys()))\nprint("Values:", list(user.values()))`
+                title: 'Dictionary Creation, Safe Lookup & Mutation',
+                code: `student = {
+    "id": 101,
+    "name": "Asha Sharma",
+    "gpa": 3.9,
+    "skills": ["Python", "SQL"]
+}
+
+# Safe access vs bracket access
+print("Name:", student["name"])
+print("Age :", student.get("age", "Not Provided"))
+
+# Insert, update, and pop
+student["grad_year"] = 2026
+student["gpa"] = 3.95
+removed_gpa = student.pop("gpa")
+print("Popped GPA:", removed_gpa, "| Keys:", list(student.keys()))
+
+# Tuple as composite hashable key
+grid = {(0, 0): "Origin", (1, 2): "Treasure"}
+print("Grid (1,2):", grid.get((1, 2)))`
             }
         ],
         aiSummary: {
-            summary: 'Dictionaries are hash tables mapping hashable keys to values in O(1) time. Use .get() to prevent KeyError crashes on missing keys.',
-            keyConcepts: ['Hash Table O(1) Performance', 'Key Hashability Requirement', 'Safe Lookup with .get()', 'KeyError Mitigation'],
-            revisionNotes: 'Only immutable types (str, int, float, tuple) can serve as dictionary keys; lists and sets cannot.'
+            summary: 'Dictionaries are insertion-ordered hash maps offering O(1) average lookup. Keys must be hashable (immutable), and `.get()` / `.pop(k, default)` prevent `KeyError` crashes.',
+            keyConcepts: ['Hash Table O(1) Lookup', 'Insertion Order (3.7+)', 'Hashable Keys Requirement', 'Safe Access (.get)', 'del vs .pop()'],
+            revisionNotes: 'Lists and dicts cannot be dictionary keys because they are mutable and unhashable. Use tuples instead for composite keys.'
         }
     },
 
     "4-2": {
-        content: `### 4.3 Essential Dictionary Methods
-- \`.keys()\`, \`.values()\`, \`.items()\`: Return dynamic dictionary view objects.
-- \`.update(other_dict)\`: Merges another dictionary or key-value iterable.
-- \`.pop(key, default)\`: Removes key and returns its value.
-- \`| \` Operator (Python 3.9+): Clean dictionary union syntax (\`dict1 | dict2\`).
+        content: `### 4.4 Dynamic View Objects: \`.keys()\`, \`.values()\`, \`.items()\`
+Calling \`.keys()\`, \`.values()\`, or \`.items()\` does **not** allocate a new list in memory—it returns a **dynamic view object** linked directly to the dictionary.
+- **Live Updates:** If you add or remove a key in \`d\`, any existing \`view = d.keys()\` reflects the change immediately!
+- **Set-Like Keys View:** \`d1.keys() & d2.keys()\` finds common keys between two dictionaries in O(min(n, m)) time without converting to \`set\` first.
 
-\`\`\`python
-defaults = {"theme": "dark", "fontSize": 14, "autoSave": True}
-user_prefs = {"fontSize": 16, "wordWrap": True}
+### 4.5 Essential Dictionary Methods & Merging
+| Method / Syntax | Behavior | Return Value |
+| :--- | :--- | :--- |
+| \`d.update(other)\` | Inserts/overwrites key-value pairs from \`other\` | \`None\` (mutates in place) |
+| \`d.setdefault(k, default)\` | Returns \`d[k]\` if present; else sets \`d[k] = default\` and returns it | Existing or new value |
+| \`d.popitem()\` | Removes and returns the **last** inserted \`(key, value)\` pair (LIFO) | \`(key, value)\` tuple |
+| \`d.copy()\` | Creates a **shallow** copy of the dictionary | New \`dict\` |
+| \`merged = d1 \\| d2\` | Creates a **new** merged dictionary (Python 3.9+; \`d2\` wins on conflicts) | New \`dict\` |
+| \`d1 \\|= d2\` | Updates \`d1\` in place with \`d2\` (Python 3.9+) | Mutates \`d1\` |
 
-merged = defaults | user_prefs
-print(merged)
-\`\`\`
-
-### 4.4 Dictionary Comprehensions
-\`\`\`python
-names = ["Alice", "Bob", "Charlie"]
-name_lengths = {name: len(name) for name in names if len(name) > 3}
-print(name_lengths)  # {'Alice': 5, 'Charlie': 7}
-
-# Swapping keys and values
-lookup = {v: k for k, v in name_lengths.items()}
-\`\`\``,
+### 4.6 Dictionary Comprehensions, Nested Dicts & \`collections\`
+- **Dict Comprehension:** \`{k: v for k, v in iterable if cond}\` builds or transforms dictionaries concisely (e.g., inverting \`{v: k for k, v in d.items()}\`).
+- **Nested Dictionaries:** Ideal for JSON-like hierarchical records (\`users["u1"]["profile"]["email"]\`); chain \`.get("profile", {}).get("email")\` for safe deep access.
+- **\`collections.defaultdict\`:** \`defaultdict(list)\` automatically creates an empty list on first access of a missing key—eliminating boilerplate \`if k not in d:\` checks.
+- **\`collections.Counter\`:** Specialized dict subclass for frequency counting (\`Counter(words).most_common(3)\`).`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'Dictionary Comprehension & Python 3.9 Union (|)',
-                code: `base_config = {"env": "prod", "retries": 3}\noverrides = {"retries": 5, "debug": False}\n\nconfig = base_config | overrides\nprint("Active Config:", config)\n\nsquares = {n: n ** 2 for n in range(1, 6)}\nprint("Squares Dict:", squares)`
+                title: 'Dict Views, Merging (|) & Comprehensions',
+                code: `defaults = {"theme": "light", "timeout": 30}
+user_cfg = {"theme": "dark", "retries": 3}
+
+# Python 3.9+ union merge
+config = defaults | user_cfg
+print("Merged config:", config)
+
+# Iterating with .items()
+for k, v in config.items():
+    print(f"  {k} -> {v}")
+
+# Dict comprehension: invert or filter
+scores = {"Asha": 92, "Ravi": 58, "Meera": 85}
+passed = {name: s for name, s in scores.items() if s >= 70}
+print("Passed:", passed)`
+            },
+            {
+                language: 'python',
+                title: 'Grouping with setdefault() & Counter',
+                code: `from collections import Counter
+
+words = ["apple", "banana", "apple", "cherry", "banana", "apple"]
+counts = Counter(words)
+print("Frequency:", counts.most_common(2))
+
+# Grouping by first letter using setdefault
+groups = {}
+for w in words:
+    groups.setdefault(w[0], []).append(w)
+print("Grouped:", groups)`
             }
         ],
         aiSummary: {
-            summary: 'Dictionaries support view objects (.items()), union operations (| in 3.9+), and declarative dictionary comprehensions.',
-            keyConcepts: ['.items() View Traversal', 'Dict Union Operator (|)', 'Dictionary Comprehension', '.pop() and .update()'],
-            revisionNotes: 'dict.items() provides dynamic key-value tuples without creating redundant list copies in memory.'
+            summary: '`.keys()`, `.values()`, and `.items()` return live views. Use `|` for merging (3.9+), `.setdefault()` or `defaultdict` for grouping, and dict comprehensions for concise transformations.',
+            keyConcepts: ['Dynamic View Objects', 'setdefault() & popitem()', 'Merge Operator (|)', 'Dictionary Comprehensions', 'Counter & defaultdict'],
+            revisionNotes: 'Prefer `for k, v in d.items():` over looking up `d[k]` inside a `for k in d:` loop.'
         }
     },
 
     "4-3": {
-        content: `### 4.5 Sets: Unordered Unique Collections
-A \`set\` is an unordered, mutable collection of unique, hashable elements:
-\`\`\`python
-tags = {"python", "ai", "backend", "python"}
-print(tags)  # Duplicate 'python' is eliminated automatically!
-\`\`\`
+        content: `### 4.7 Sets in Python: Unique Hash Collections
+A **\`set\`** is an **unordered, mutable collection of unique, hashable elements**. Internally, a \`set\` uses a hash table with keys only (no values), giving it two superpowers:
+1. **Automatic Uniqueness:** Duplicate elements are silently ignored upon insertion.
+2. **O(1) Average Membership Testing (\`x in my_set\`):** Checking if an item exists in a 1-million-element \`set\` takes a single hash lookup (~constant time), whereas \`x in my_list\` scans linearly in O(n) time!
 
-### Instant Deduplication
-\`\`\`python
-raw_ids = [101, 102, 101, 105, 102, 107]
-unique_ids = list(set(raw_ids))
-print("Unique IDs:", unique_ids)
-\`\`\`
+> **Critical Empty-Set Trap:** Writing \`empty = {}\` creates an empty **dictionary** (\`dict\`), **NOT** an empty set! Always call \`empty = set()\` to create an empty set.
 
-### 4.6 Core Set Mutators
-- \`.add(elem)\`: Inserts an element (O(1)).
-- \`.remove(elem)\`: Removes element; raises \`KeyError\` if absent.
-- \`.discard(elem)\`: Removes element safely without raising an error if absent.`,
+### 4.8 Core Set Operations & Methods
+Because sets are unordered, they do **not** support indexing (\`s[0]\`) or slicing (\`s[1:3]\`). Every element added to a set must be **hashable** (so lists and dicts cannot be placed inside a set).
+
+| Operation | Behavior | Missing Element Behavior |
+| :--- | :--- | :--- |
+| \`s.add(x)\` | Adds a single hashable element \`x\` | N/A (no-op if already present) |
+| \`s.update(iterable)\` | Adds all elements from one or more iterables | N/A |
+| \`s.remove(x)\` | Removes \`x\` from the set | Raises **\`KeyError\`**! |
+| \`s.discard(x)\` | Safely removes \`x\` from the set | **Does nothing** (no error) |
+| \`s.pop()\` | Removes and returns an arbitrary element | Raises \`KeyError\` if empty |
+| \`s.clear()\` | Empties all elements from \`s\` in place | N/A |
+
+### 4.9 Practical Use Cases: Deduplication & Fast Lookups
+- **Fast Deduplication:** \`unique = set(items)\` strips duplicates in O(n) time.
+- **Order-Preserving Deduplication:** Because \`set\` does not preserve order, use \`list(dict.fromkeys(items))\` when original order matters.`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'Set Deduplication & Safe Discard',
-                code: `skills = {"Python", "SQL", "Docker"}\nskills.add("Kubernetes")\nskills.discard("Java") # Safe: does not crash if missing\n\nprint("Skills count:", len(skills))\nprint("Contains SQL?", "SQL" in skills)`
+                title: 'Set Creation, Empty Set Trap & remove vs discard',
+                code: `# Empty set vs empty dict trap
+empty_dict = {}
+empty_set  = set()
+print(type(empty_dict), type(empty_set))
+
+tags = {"python", "backend", "python", "api"}
+print("Unique tags:", tags)
+
+tags.add("sql")
+tags.discard("nonexistent")   # Safe: no error
+tags.remove("api")            # Raises KeyError if missing
+print("After updates:", tags)
+
+# Order-preserving deduplication
+raw = [3, 1, 2, 3, 2, 4]
+print("Order preserved:", list(dict.fromkeys(raw)))`
             }
         ],
         aiSummary: {
-            summary: 'Sets enforce element uniqueness and provide O(1) membership testing using hashing. discard() removes items without throwing errors.',
-            keyConcepts: ['Automatic Deduplication', 'O(1) Membership Testing', '.discard() vs .remove()', 'Unordered Hashing'],
-            revisionNotes: 'To create an empty set, use set(), because {} creates an empty dictionary.'
+            summary: 'Sets store unique hashable elements with O(1) membership checks. Use `set()` (not `{}`) for an empty set, and prefer `.discard()` over `.remove()` when an item might be absent.',
+            keyConcepts: ['O(1) Membership Testing', 'Empty Set Trap ({} vs set())', 'add() & update()', 'remove() vs discard()', 'Deduplication'],
+            revisionNotes: 'Sets are unordered and do not support indexing (`s[0]` raises `TypeError`).'
         }
     },
 
     "4-4": {
-        content: `### 4.7 Mathematical Set Operations
-Python sets support direct mathematical set theory operations:
+        content: `### 4.10 Mathematical Set Theory Operations
+Python sets model mathematical sets directly. Every operation has both a **symbolic operator** (requires both operands to be sets) and a **named method** (accepts *any* iterable such as a list or tuple):
 
-| Operation | Method | Operator | Meaning |
+| Operation | Operator | Method | Meaning |
 | :--- | :--- | :--- | :--- |
-| **Union** | \`a.union(b)\` | \`a \| b\` | Elements in either \`a\` or \`b\` |
-| **Intersection** | \`a.intersection(b)\` | \`a & b\` | Elements in both \`a\` and \`b\` |
-| **Difference** | \`a.difference(b)\` | \`a - b\` | Elements in \`a\` but not in \`b\` |
-| **Symmetric Diff** | \`a.symmetric_difference(b)\` | \`a ^ b\` | Elements in either, but not both |
+| **Union** | \`A \\| B\` | \`A.union(B)\` | All elements in \`A\`, \`B\`, or both |
+| **Intersection** | \`A & B\` | \`A.intersection(B)\` | Only elements present in **both** \`A\` and \`B\` |
+| **Difference** | \`A - B\` | \`A.difference(B)\` | Elements in \`A\` that are **not** in \`B\` (order matters!) |
+| **Symmetric Difference** | \`A ^ B\` | \`A.symmetric_difference(B)\` | Elements in \`A\` or \`B\`, but **not** both |
 
-\`\`\`python
-devs_frontend = {"HTML", "CSS", "JS", "TypeScript"}
-devs_backend = {"Python", "SQL", "Docker", "TypeScript"}
+- **In-Place Variants:** \`A |= B\` (\`update\`), \`A &= B\` (\`intersection_update\`), \`A -= B\` (\`difference_update\`), \`A ^= B\` (\`symmetric_difference_update\`) mutate \`A\` directly without allocating a new set.
 
-both = devs_frontend & devs_backend  # {'TypeScript'}
-all_skills = devs_frontend | devs_backend
-only_frontend = devs_frontend - devs_backend
-\`\`\`
+### 4.11 Set Comparisons & Relationships
+- \`A.issubset(B)\` (or \`A <= B\`): \`True\` if every element of \`A\` is in \`B\` (\`A < B\` tests *proper* subset).
+- \`A.issuperset(B)\` (or \`A >= B\`): \`True\` if \`A\` contains every element of \`B\`.
+- \`A.isdisjoint(B)\`: \`True\` if \`A\` and \`B\` have **zero** elements in common (faster than \`len(A & B) == 0\` because it short-circuits on the first match).
 
-### 4.8 The \`frozenset\` Immutable Set
-A \`frozenset\` is an immutable set. Because it is immutable, it is hashable and can be used as a dictionary key:
-\`\`\`python
-frozen = frozenset([1, 2, 3])
-# frozen.add(4) -> AttributeError
-mapping = {frozen: "Allowed Group"}
-\`\`\``,
+### 4.12 \`frozenset\`: Immutable & Hashable Sets
+Because a regular \`set\` is mutable, it is **unhashable**—you cannot put a \`set\` inside another \`set\` or use it as a \`dict\` key.
+- **\`frozenset(iterable)\`** creates an **immutable, hashable** set!
+- Ideal for unordered composite dictionary keys (e.g., representing an undirected graph edge \`frozenset({u, v})\` or a permission bundle) and constant lookup tables.`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'Mathematical Set Theory & frozenset',
-                code: `team_a = {"Python", "Git", "Linux"}\nteam_b = {"Linux", "AWS", "Terraform"}\n\nprint("Shared skills (&):", team_a & team_b)\nprint("All skills (|):", team_a | team_b)\nprint("Unique to Team A (-):", team_a - team_b)\n\n# frozenset\nkey = frozenset(["read", "write"])\nperms = {key: "Admin Access"}\nprint(perms)`
+                title: 'Set Algebra & frozenset as Dictionary Key',
+                code: `dev_a = {"Python", "SQL", "Docker"}
+dev_b = {"Python", "React", "AWS"}
+
+print("Union (All)       :", dev_a | dev_b)
+print("Intersection (Both):", dev_a & dev_b)
+print("Only A (Diff)     :", dev_a - dev_b)
+print("Exclusive (Sym)   :", dev_a ^ dev_b)
+print("Disjoint?         :", dev_a.isdisjoint({"Rust", "Go"}))
+
+# frozenset as immutable dict key
+permissions = {
+    frozenset({"read", "write"}): "Editor",
+    frozenset({"read"}): "Viewer"
+}
+print("Role:", permissions[frozenset({"write", "read"})])`
             }
         ],
         aiSummary: {
-            summary: 'Sets support union (|), intersection (&), difference (-), and symmetric difference (^). frozenset provides an immutable, hashable variant.',
-            keyConcepts: ['Set Theory Operators (&, |, -, ^)', 'frozenset Immutability', 'Hashable Set Keys', 'Disjoint & Subset Methods'],
-            revisionNotes: 'frozenset is the only set type that can be used as a dictionary key or placed inside another set.'
+            summary: 'Sets support union (`|`), intersection (`&`), difference (`-`), and symmetric difference (`^`), plus subset/disjoint checks. `frozenset` is an immutable, hashable set usable as a dict key.',
+            keyConcepts: ['Union (|)', 'Intersection (&)', 'Difference (-) & Sym Diff (^)', 'Subset/Superset/Disjoint', 'frozenset'],
+            revisionNotes: 'Set operators (`|`, `&`, `-`, `^`) require two sets, whereas methods (`.union(list)`) accept any iterable.'
         }
     },
 
     // ── MODULE 5: INPUT AND OUTPUT IN PYTHON ──────────────────────────────────
     "5-1": {
-        content: `### 5.1 File Handling Architecture
-Python interacts with the host filesystem via the built-in \`open(filepath, mode)\` function.
-Modes: \`'r'\` (read default), \`'w'\` (write/truncate), \`'a'\` (append), \`'x'\` (exclusive creation), \`'b'\` (binary), \`'+'\` (read/write).
+        content: `### 5.1 Opening Files & Context Managers (\`with\`)
+Python's built-in \`open(file, mode='r', encoding='utf-8')\` returns a file stream object.
+- **Always Specify \`encoding='utf-8'\`:** Windows defaults to legacy encodings (like \`cp1252\`), whereas Linux/macOS default to \`utf-8\`. Passing \`encoding='utf-8'\` explicitly prevents \`UnicodeDecodeError\` across machines.
 
-### 5.2 Context Managers: The \`with\` Statement
-Always open files using the \`with\` statement. It ensures that the file descriptor is **automatically closed**, even if exceptions are thrown:
-\`\`\`python
-with open("data.txt", "r", encoding="utf-8") as f:
-    content = f.read()  # Entire file into memory
-\`\`\`
+#### Why \`with open(...) as f:\` is Mandatory
+Manual \`f = open(...); f.close()\` leaks OS file descriptors if an exception occurs before \`close()\`. The **\`with\` context manager** uses the \`__enter__\` / \`__exit__\` protocol to guarantee deterministic cleanup—Python automatically flushes and closes the file even if an exception or \`return\` happens inside the block.
 
-### 5.3 Memory-Efficient Line-by-Line Streaming
-Avoid reading giant multi-gigabyte files into RAM with \`.read()\`. Stream line-by-line:
-\`\`\`python
-with open("large_log.txt", "r", encoding="utf-8") as f:
-    for line in f:  # Lazy generator iteration: O(1) RAM!
-        if "ERROR" in line:
-            print("Alert:", line.strip())
-\`\`\``,
+### 5.2 Complete File Modes Reference
+| Mode | Meaning | File Missing? | Existing Content? |
+| :--- | :--- | :--- | :--- |
+| \`'r'\` | Read text (default) | Raises \`FileNotFoundError\` | Preserved (read-only) |
+| \`'w'\` | Write text | Creates new file | **Truncates to 0 bytes!** |
+| \`'a'\` | Append text | Creates new file | Preserved (writes at end) |
+| \`'x'\` | Exclusive create | Creates new file | Raises \`FileExistsError\` |
+| \`'r+'\` | Read & write | Raises \`FileNotFoundError\` | Preserved (cursor at 0) |
+| \`'w+'\` | Write & read | Creates new file | **Truncates to 0 bytes!** |
+
+### 5.3 Reading Strategies & Memory Efficiency
+- **\`f.read(size=-1)\`:** Reads the entire file (or \`size\` characters) into a single string. Dangerous for multi-GB logs!
+- **\`f.readline()\`:** Reads one line at a time (retaining the trailing \`\\n\`; returns \`""\` at EOF).
+- **\`f.readlines()\`:** Loads **every** line into a \`list[str]\` in RAM.
+- **\`for line in f:\` (Best Practice):** The file object is a lazy iterator—streams line by line in O(1) memory!
+- **Modern \`pathlib.Path\`:** \`Path("notes.txt").read_text(encoding="utf-8")\` and \`Path("dir") / "file.txt"\` replace clunky \`os.path.join\` calls with clean cross-platform objects.`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'Context Manager File Reading & In-Memory Sim',
-                code: `import io\n\n# Simulating file reading using io.StringIO\nvirtual_file = io.StringIO("Line 1: System Boot\\nLine 2: Server Listening\\nLine 3: OK\\n")\n\nfor line_no, line in enumerate(virtual_file, start=1):\n    print(f"[{line_no}] {line.strip()}")`
+                title: 'Context Manager Reading & pathlib.Path',
+                code: `from pathlib import Path
+
+sample = Path("demo_read.txt")
+sample.write_text("Line 1: Python I/O\\nLine 2: Context Managers\\n", encoding="utf-8")
+
+# Memory-efficient line-by-line streaming
+with open(sample, mode="r", encoding="utf-8") as f:
+    for line_no, line in enumerate(f, start=1):
+        print(f"{line_no}: {line.strip()}")
+
+sample.unlink()  # Clean up demo file`
             }
         ],
         aiSummary: {
-            summary: 'File I/O uses open(). Context managers (with open()) guarantee deterministic resource cleanup. Iterating lines lazily conserves RAM.',
-            keyConcepts: ['open() Modes (r, w, a, b)', 'Context Manager (with open())', 'Lazy Line Iteration', 'Encoding Discipline (utf-8)'],
-            revisionNotes: 'Always specify encoding="utf-8" explicitly to prevent platform-dependent encoding bugs between Windows and Linux.'
+            summary: 'Always open files with `with open(..., encoding="utf-8") as f:` to guarantee automatic closing. Stream large files line-by-line using `for line in f:` instead of `.read()`.',
+            keyConcepts: ['with Context Manager', 'File Modes (r, w, a, x)', 'UTF-8 Encoding', 'Streaming Line-by-Line', 'pathlib.Path'],
+            revisionNotes: 'Never use `mode="w"` on a file you want to keep—it immediately truncates existing contents to zero bytes!'
         }
     },
 
     "5-2": {
-        content: `### 5.4 Writing and Appending Files
-- \`mode='w'\`: Overwrites or creates the file from scratch (truncating existing content).
-- \`mode='a'\`: Preserves existing content and appends new data to the end.
+        content: `### 5.4 Writing & Appending Text Files
+Choosing the right write mode prevents accidental data loss:
+- **\`'w'\` (Overwrite):** Creates the file if missing, or **immediately truncates (wipes) all existing bytes** to zero the moment \`open()\` runs.
+- **\`'a'\` (Append):** Creates the file if missing, or positions the write cursor at the **end of the file**—ideal for audit logs and event streams.
+- **\`'x'\` (Exclusive Create):** Creates a brand-new file and raises \`FileExistsError\` if it already exists—preventing accidental overwrites.
 
-\`\`\`python
-records = ["Report Header", "Transaction: #4912", "Status: Settled"]
+### 5.5 \`write()\`, \`writelines()\` & \`print(..., file=f)\`
+- **\`f.write(s)\`:** Writes a single string and returns the integer count of characters written. Unlike \`print()\`, it does **not** append \`\\n\` automatically!
+- **\`f.writelines(iterable)\`:** Writes each string in an iterable sequentially—you must include \`\\n\` at the end of each line yourself.
+- **\`print("entry", file=f)\`:** Conveniently formats multiple values with \`sep\` and automatically appends \`\\n\`.
 
-with open("transactions.log", "w", encoding="utf-8") as f:
-    for line in records:
-        f.write(line + "\\n")
-\`\`\`
-
-### 5.5 Atomic Writes & Buffer Flushing
-Python buffers file writes in RAM for I/O efficiency:
-- \`f.flush()\`: Forces buffered writes down to the operating system immediately.
-- \`os.fsync(f.fileno())\`: Forces the OS disk controller to commit physical writes.`,
+### 5.6 Buffering, \`.flush()\`, \`.tell()\` & \`.seek()\`
+For performance, Python and the OS buffer file writes in RAM rather than hitting disk on every \`write()\`:
+- **\`f.flush()\`:** Forces buffered data out to the OS immediately (useful in long-running log writers). Exiting a \`with\` block flushes and closes automatically.
+- **\`f.tell()\`:** Returns the current byte/character offset of the file cursor.
+- **\`f.seek(offset, whence=0)\`:** Moves the cursor (\`f.seek(0)\` rewinds to the beginning in \`'r+'\` or \`'w+'\` mode).`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'Buffered Writing with io.StringIO',
-                code: `import io\n\nbuffer = io.StringIO()\nbuffer.write("User: Alice\\n")\nbuffer.write("Action: Checkout\\n")\nbuffer.seek(0) # Rewind to start\n\nprint("Written Content:")\nprint(buffer.read())`
+                title: 'Writing, Appending & Seeking in Files',
+                code: `filename = "app_log.txt"
+
+# 1. Write initial lines ('w')
+with open(filename, "w", encoding="utf-8") as f:
+    f.write("SESSION START\\n")
+    f.writelines(["INFO: Connected\\n", "INFO: Ready\\n"])
+
+# 2. Append a new entry ('a')
+with open(filename, "a", encoding="utf-8") as f:
+    print("WARN: High memory usage", file=f)
+
+# 3. Read back and check cursor position
+with open(filename, "r", encoding="utf-8") as f:
+    print("Cursor start:", f.tell())
+    print(f.read())
+    print("Cursor end  :", f.tell())
+
+import os; os.remove(filename)`
             }
         ],
         aiSummary: {
-            summary: 'Write files with mode "w" (overwrite) or "a" (append). Python buffers disk writes for performance, flushed on close or flush().',
-            keyConcepts: ['Write vs Append Modes', 'Newline Formatting (\\n)', 'Buffer Flushing (.flush())', 'Atomic File Operations'],
-            revisionNotes: 'Using mode="w" destroys all prior file contents instantly without confirmation. Use mode="a" for logs.'
+            summary: "Use `'w'` to overwrite, `'a'` to append, and `'x'` for safe creation. `write()` and `writelines()` do not append `\\n` automatically; `.tell()` and `.seek()` inspect and move the file cursor.",
+            keyConcepts: ['w vs a vs x Modes', 'write() vs writelines()', 'print(..., file=f)', 'Buffering & flush()', 'tell() & seek()'],
+            revisionNotes: 'Remember to include `\\n` in strings passed to `.write()` and `.writelines()`, or use `print(..., file=f)`.'
         }
     },
 
     "5-3": {
-        content: `### 5.6 Structured Data: JSON Processing
-The standard library \`json\` module converts between Python structures and JSON text:
-- \`json.dumps(obj)\`: Serializes Python object into a JSON string.
-- \`json.loads(str)\`: Deserializes JSON string into a Python object.
-- \`json.dump(obj, file)\`: Writes serialized JSON directly into a file.
-- \`json.load(file)\`: Reads and deserializes JSON directly from a file.
+        content: `### 5.7 Working with CSV Files (\`csv\` Module)
+Comma-Separated Values (CSV) is the universal tabular exchange format. **Never** parse CSV lines with \`line.split(",")\`—fields containing commas (like \`"Sharma, Asha"\`), embedded quotes, or newlines will corrupt your columns!
+- **\`csv.reader\` / \`csv.writer\`:** Reads/writes each row as a plain \`list[str]\` (you must cast numeric strings like \`int(row[1])\` yourself).
+- **\`csv.DictReader\` / \`csv.DictWriter\` (Preferred):** Maps each row to a \`dict\` keyed by header column names (\`row["score"]\`), making code resilient to column reordering.
+- **The Windows \`newline=""\` Rule:** Always pass \`newline=""\` to \`open()\` when using \`csv.writer\` / \`DictWriter\`, otherwise Python's universal newline translation writes **blank empty rows** between every record on Windows!
 
-\`\`\`python
-import json
+### 5.8 Working with JSON (\`json\` Module)
+JSON (JavaScript Object Notation) is the standard lightweight format for REST APIs, NoSQL payloads, and config files:
+- **String Functions (\`s\` = string):** \`json.dumps(obj, indent=2, sort_keys=False)\` serializes to a JSON \`str\`; \`json.loads(s)\` parses a JSON \`str\` back to Python objects.
+- **File Functions:** \`json.dump(obj, file_obj, indent=2)\` and \`json.load(file_obj)\` read/write directly to open file streams.
 
-payload = {
-    "server": "us-east-1",
-    "ports": [80, 443],
-    "ssl": True
-}
-
-json_str = json.dumps(payload, indent=2)
-print(json_str)
-
-parsed = json.loads(json_str)
-print("SSL Enabled?", parsed["ssl"])
-\`\`\`
-
-### 5.7 Tabular Data with \`csv\`
-\`\`\`python
-import csv
-
-data = [["ID", "Name", "Score"], [1, "Asha", 95], [2, "Vikram", 88]]
-with open("students.csv", "w", newline="", encoding="utf-8") as f:
-    writer = csv.writer(f)
-    writer.writerows(data)
-\`\`\``,
+| Python Type | JSON Equivalent | Notes |
+| :--- | :--- | :--- |
+| \`dict\` | \`object\` (\`{...}\`) | Keys must be strings in JSON (int keys become str!) |
+| \`list\`, \`tuple\` | \`array\` (\`[...]\`) | Tuples serialize to arrays and load back as \`list\` |
+| \`str\` | \`string\` | Double-quoted in JSON |
+| \`int\`, \`float\` | \`number\` | \`NaN\`/\`Infinity\` are non-standard |
+| \`True\`, \`False\` | \`true\`, \`false\` | Lowercase in JSON |
+| \`None\` | \`null\` | |`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'JSON Serialization & Deserialization',
-                code: `import json\n\nuser_data = {\n    "name": "Alex",\n    "roles": ["developer", "reviewer"],\n    "active": True\n}\n\nencoded = json.dumps(user_data, indent=4)\nprint("JSON String:\\n", encoded)\n\ndecoded = json.loads(encoded)\nprint("Extracted roles:", decoded["roles"])`
+                title: 'CSV DictWriter / DictReader & JSON Serialization',
+                code: `import csv
+import json
+import io
+
+# 1. CSV in memory using DictWriter & DictReader
+buf = io.StringIO()
+writer = csv.DictWriter(buf, fieldnames=["name", "score"])
+writer.writeheader()
+writer.writerow({"name": "Asha, K.", "score": 95})
+writer.writerow({"name": "Ravi", "score": 88})
+
+buf.seek(0)
+for row in csv.DictReader(buf):
+    print("CSV Row:", row)
+
+# 2. JSON dumps / loads
+payload = {"course": "Python", "modules": 12, "active": True, "notes": None}
+json_str = json.dumps(payload, indent=2)
+print("JSON:\\n" + json_str)
+parsed = json.loads(json_str)
+print("Parsed course:", parsed["course"])`
             }
         ],
         aiSummary: {
-            summary: 'The json module handles serialization (dumps/dump) and deserialization (loads/load). The csv module provides robust tabular row parsing.',
-            keyConcepts: ['json.dumps vs json.dump', 'json.loads vs json.load', 'csv.reader & csv.writer', 'newline="" parameter in CSV'],
-            revisionNotes: 'When opening files for csv.writer on Windows, always pass newline="" to avoid duplicate blank lines.'
+            summary: 'Use the `csv` module (`DictReader`/`DictWriter` with `newline=""`) for tabular files and the `json` module (`dump`/`load`, `dumps`/`loads`) for structured API/config data.',
+            keyConcepts: ['csv.DictReader & DictWriter', 'newline="" on Windows', 'json.dumps() vs json.dump()', 'json.loads() vs json.load()', 'Python-JSON Type Mapping'],
+            revisionNotes: 'The `s` in `dumps`/`loads` stands for **string**; without `s` (`dump`/`load`), they operate directly on file objects.'
         }
     },
 
     "5-4": {
-        content: `### 5.8 Binary Data & The \`pickle\` Module
-Binary mode (\`'rb'\`, \`'wb'\`) reads and writes raw byte sequences rather than decoded characters:
-\`\`\`python
-with open("image.png", "rb") as f:
-    header = f.read(8) # Read first 8 magic bytes
-\`\`\`
+        content: `### 5.9 Binary Files (\`'rb'\` & \`'wb'\`)
+Images, PDFs, audio, and compiled executables contain raw bytes, not UTF-8 text. Opening them in text mode causes \`UnicodeDecodeError\` or corrupts line endings.
+- Open binary files with \`'rb'\` (read binary) or \`'wb'\` (write binary)—never pass \`encoding=\` in binary mode.
+- **\`bytes\` vs \`bytearray\`:** Binary reads return immutable \`bytes\` (\`b"\\x89PNG"\`); \`bytearray\` provides a mutable byte buffer when you need in-place byte edits.
+- **Chunked Streaming:** Copy large binary files in fixed chunks (e.g., \`64 KB = 65536\` bytes) inside a \`while chunk := src.read(65536):\` loop so RAM usage stays constant.
 
-### Object Serialization with \`pickle\`
-\`pickle\` serializes arbitrary Python objects (including custom class instances) into a binary bytecode stream:
-\`\`\`python
-import pickle
+### 5.10 Object Serialization with \`pickle\`
+The \`pickle\` module serializes almost any Python object graph (custom class instances, \`set\`, \`tuple\`, \`datetime\`) into a binary byte stream using \`pickle.dump(obj, f)\` / \`pickle.load(f)\` (or \`dumps\` / \`loads\` for \`bytes\`).
 
-data = {"weights": [0.24, 0.88, 0.12], "model": "LinearRegressor"}
+#### \`pickle\` vs \`json\` & Critical Security Warning
+| Feature | \`json\` | \`pickle\` |
+| :--- | :--- | :--- |
+| **Format** | Human-readable UTF-8 text | Python-specific binary protocol |
+| **Cross-Language** | Universal (JS, Go, Java, Python) | Python-only (versions may differ) |
+| **Supported Types** | Basic primitives, lists, dicts | Almost any Python object & custom class |
+| **Security** | Safe to parse untrusted input | **DANGEROUS on untrusted data!** |
 
-# Serialize to bytes
-serialized = pickle.dumps(data)
-
-# Deserialize from bytes
-restored = pickle.loads(serialized)
-print("Restored model:", restored["model"])
-\`\`\`
-
-> **Security Warning:** **Never unpickle data from untrusted or unauthenticated sources.** Malicious pickle payloads can execute arbitrary operating system shell commands during deserialization!`,
+> **Security Warning:** **Never** call \`pickle.load()\` or \`pickle.loads()\` on data received from untrusted users, cookies, or public networks! A crafted pickle payload can execute **arbitrary OS commands** (\`os.system\`) during deserialization. Use \`json\` for external/API data.`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'Pickle Binary Serialization Demonstration',
-                code: `import pickle\n\ncomplex_state = {"timestamp": 1700000000, "coords": (12.97, 77.59)}\nbyte_stream = pickle.dumps(complex_state)\n\nprint("Serialized byte count:", len(byte_stream))\nprint("First 16 bytes:", byte_stream[:16])\n\nrecovered = pickle.loads(byte_stream)\nprint("Recovered State:", recovered)`
+                title: 'Binary Bytes & Pickle In-Memory Serialization',
+                code: `import pickle
+
+# Binary bytes literal
+header = b"PYDATA\\x01\\x00"
+print("Bytes length:", len(header), "| First byte:", header[0])
+
+# Pickling complex Python types (tuples, sets) that JSON cannot represent directly
+session_state = {
+    "user": "Asha",
+    "roles": {"admin", "instructor"},
+    "coords": (12.97, 77.59)
+}
+
+raw_bytes = pickle.dumps(session_state)
+restored  = pickle.loads(raw_bytes)
+print("Restored:", restored)
+print("Roles type:", type(restored["roles"]))`
             }
         ],
         aiSummary: {
-            summary: 'Binary file modes operate on bytes. pickle provides native Python object serialization, but carries remote code execution security risks.',
-            keyConcepts: ['Binary Mode (rb, wb)', 'pickle.dumps() & pickle.loads()', 'Custom Object Serialization', 'Pickle Insecurity & Exploits'],
-            revisionNotes: 'Never unpickle untrusted user inputs from web requests; use JSON or Protocol Buffers for secure external APIs.'
+            summary: "Binary files use `'rb'`/`'wb'` modes with `bytes` objects. `pickle` serializes Python-specific object graphs to binary, while `json` is safer and cross-language.",
+            keyConcepts: ['Binary Modes (rb/wb)', 'bytes & bytearray', 'Chunked Binary Copying', 'pickle.dump/load', 'Pickle Security Warning'],
+            revisionNotes: 'Never unpickle untrusted data; use JSON for APIs and external storage.'
         }
     },
 
     // ── MODULE 6: FUNCTIONS, MODULES AND PACKAGES ─────────────────────────────
     "6-1": {
-        content: `### 6.1 Function Definition & Call Semantics
-Functions encapsulate reusable logic blocks. Defined with the \`def\` keyword:
+        content: `### 6.1 Built-in Functions vs User-Defined Functions
+Functions are reusable, named blocks of code that follow the **DRY (Don't Repeat Yourself)** principle, break complex programs into testable units, and isolate local state. Python ships with ~70 built-in functions (\`len\`, \`sum\`, \`min\`, \`max\`, \`sorted\`, \`any\`, \`all\`, \`enumerate\`, \`zip\`) available without any \`import\`.
+
+### 6.2 Anatomy of a Function (\`def\`, Parameters, \`return\`, Type Hints)
 \`\`\`python
-def calculate_bmi(weight_kg: float, height_m: float) -> float:
-    """Calculate Body Mass Index rounded to 2 decimal places."""
-    return round(weight_kg / (height_m ** 2), 2)
-
-result = calculate_bmi(70, 1.75)
-print("BMI:", result)
+def calculate_discount(price: float, rate: float = 0.1) -> float:
+    """Return final price after applying a percentage discount."""
+    return round(price * (1 - rate), 2)
 \`\`\`
-
-### 6.2 Default Parameter Values
-Parameters with defaults must follow positional parameters without defaults:
-\`\`\`python
-def send_email(recipient, subject="No Subject", priority=1):
-    print(f"Sending to {recipient}: [{subject}] (Priority {priority})")
-
-send_email("dev@higenlabs.in")
-send_email("ceo@higenlabs.in", "Q4 Growth", priority=5)
-\`\`\`
-
-> **Critical Trap:** Never use mutable default arguments (like \`def add_item(item, list=[])\`). Default arguments are evaluated **once at function definition time**, causing the list to persist and mutate across all subsequent invocations!`,
+- **Parameters vs Arguments:** *Parameters* are the variable names listed in the \`def\` signature (\`price\`, \`rate\`); *arguments* are the actual values passed at the call site (\`calculate_discount(100, 0.2)\`).
+- **\`return\` Behavior:**
+  - Exits the function immediately and hands a value back to the caller.
+  - Omitting \`return\` (or using bare \`return\`) implicitly returns **\`None\`**.
+  - **Multiple Return Values:** \`return low, high, avg\` packs the values into a \`tuple\`, which callers can unpack cleanly: \`lo, hi, mean = analyze(data)\`.
+- **First-Class Citizens:** In Python, functions are objects! You can assign a function to a variable, store it in a \`dict\` dispatch table, or pass it as an argument to another function.
+- **Type Hints (PEP 484):** Annotations (\`: float\`, \`-> float\`) document expected types for IDEs and static analyzers (\`mypy\`, \`pyright\`) without enforcing runtime overhead.`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'Functions & The Mutable Default Argument Trap',
-                code: `# Safe default pattern using None\ndef append_safe(item, container=None):\n    if container is None:\n        container = []\n    container.append(item)\n    return container\n\nprint("Call 1:", append_safe("A"))\nprint("Call 2:", append_safe("B"))  # Clean and isolated!`
+                title: 'Function Definition, Type Hints & Multiple Returns',
+                code: `def analyze_scores(scores: list[int]) -> tuple[int, int, float]:
+    """Return (min_score, max_score, average) for a non-empty list."""
+    low = min(scores)
+    high = max(scores)
+    avg = sum(scores) / len(scores)
+    return low, high, avg
+
+lo, hi, mean = analyze_scores([78, 92, 85, 90])
+print(f"Min: {lo}, Max: {hi}, Avg: {mean:.2f}")`
             }
         ],
         aiSummary: {
-            summary: 'Functions encapsulate logic with def and return. Never use mutable defaults (list=[]); use None as sentinel default instead.',
-            keyConcepts: ['def & return Syntax', 'Type Annotations (PEP 484)', 'Positional vs Keyword Arguments', 'Mutable Default Argument Trap'],
-            revisionNotes: 'Always use None as default for mutable containers, initializing them inside the function body.'
+            summary: 'Functions defined with `def` encapsulate reusable logic, accept parameters, document behavior via docstrings, and return values (defaulting to `None`). Type hints improve clarity.',
+            keyConcepts: ['def Syntax', 'Parameters vs Arguments', 'Implicit None Return', 'Tuple Unpacking Returns', 'PEP 484 Type Hints'],
+            revisionNotes: 'A function without a `return` statement always returns `None`.'
         }
     },
 
     "6-2": {
-        content: `### 6.3 Variadic Arguments: \`*args\` and \`**kwargs\`
-- **\`*args\`:** Packs variable positional arguments into a **tuple**.
-- **\`**kwargs\`:** Packs variable keyword arguments into a **dictionary**.
+        content: `### 6.3 Argument Passing Modes in Python
+1. **Positional Arguments:** Matched strictly by order (\`power(2, 3)\`).
+2. **Keyword Arguments:** Matched by parameter name (\`power(exp=3, base=2)\`), eliminating ambiguity for boolean flags and multi-parameter calls.
+3. **Default Parameter Values:** \`def connect(host, port=5432):\` — parameters with defaults **must** appear after all required positional parameters.
 
+### 6.4 The Mutable Default Argument Trap (Critical!)
+In Python, default parameter expressions are evaluated **once when \`def\` executes**—not each time the function is called!
+- **The Bug:** \`def add_tag(tag, tags=[]):\` creates **one** shared list object reused across *every* call that omits \`tags\`!
+- **The Fix:** Always use \`None\` as the sentinel default and allocate a fresh container inside the function body:
 \`\`\`python
-def log_event(event_type, *args, **kwargs):
-    print(f"Event: {event_type}")
-    print(f"Positional details ({len(args)}):", args)
-    print(f"Keyword metadata ({len(kwargs)}):", kwargs)
-
-log_event("USER_SIGNUP", "192.168.1.1", "Chrome", user_id=4201, plan="PRO")
+def add_tag(tag, tags=None):
+    if tags is None:
+        tags = []
+    tags.append(tag)
+    return tags
 \`\`\`
 
-### 6.4 Keyword-Only and Positional-Only Parameters
-- **\`/\` (Positional-only):** Arguments preceding \`/\` cannot be passed by keyword.
-- **\`*\` (Keyword-only):** Arguments succeeding \`*\` must be passed by keyword.
-
-\`\`\`python
-def connect(host, port, /, *, timeout=30, retry=True):
-    print(f"Connecting to {host}:{port} (timeout={timeout})")
-
-connect("localhost", 5432, timeout=60) # Valid
-# connect(host="localhost", port=5432)  # TypeError: positional-only argument
-\`\`\``,
+### 6.5 Variadic Arguments (\`*args\`, \`**kwargs\`) & Special Markers
+- **\`*args\`:** Collects any extra **positional** arguments into a \`tuple\`.
+- **\`**kwargs\`:** Collects any extra **keyword** arguments into a \`dict\`.
+- **Positional-Only (\`/\`) & Keyword-Only (\`*\`):**
+  \`def api(id, /, mode, *, strict=True):\` — \`id\` *must* be positional; \`strict\` *must* be passed by keyword.
+- **Strict Parameter Order:** \`(pos_only, /, standard, *args, kw_only, **kwargs)\`.
+- **Call-Site Unpacking:** \`fn(*my_list, **my_dict)\` unpacks sequences and dicts into arguments.`,
         codeSnippets: [
             {
                 language: 'python',
-                title: '*args and **kwargs Packing & Unpacking',
-                code: `def build_query(table, *columns, **filters):\n    cols_str = ", ".join(columns) if columns else "*"\n    where_clauses = [f"{k} = '{v}'" for k, v in filters.items()]\n    where_str = " WHERE " + " AND ".join(where_clauses) if where_clauses else ""\n    return f"SELECT {cols_str} FROM {table}{where_str}"\n\nprint(build_query("users", "id", "email", status="active", role="admin"))`
+                title: 'Mutable Default Fix, *args & **kwargs',
+                code: `# Safe default pattern
+def append_log(entry, history=None):
+    if history is None:
+        history = []
+    history.append(entry)
+    return history
+
+print(append_log("start"))  # ['start']
+print(append_log("next"))   # ['next'] (fresh list!)
+
+# *args and **kwargs forwarding
+def build_profile(username, *roles, **meta):
+    return {"user": username, "roles": roles, "meta": meta}
+
+print(build_profile("asha", "admin", "dev", team="core", active=True))`
             }
         ],
         aiSummary: {
-            summary: '*args captures variadic positional arguments into a tuple. **kwargs captures keyword arguments into a dictionary.',
-            keyConcepts: ['*args Tuple Packing', '**kwargs Dict Packing', 'Positional-only Marker (/)', 'Keyword-only Marker (*)'],
-            revisionNotes: 'Parameter ordering rule: standard positional -> positional-only (/) -> *args -> keyword-only (*) -> **kwargs.'
+            summary: 'Python supports positional, keyword, default, `*args` (tuple), and `**kwargs` (dict) arguments. Never use mutable objects like `[]` or `{}` as default parameter values—use `None` instead.',
+            keyConcepts: ['Positional vs Keyword Args', 'Mutable Default Argument Trap', '*args Tuple Packing', '**kwargs Dict Packing', 'Parameter Ordering'],
+            revisionNotes: 'Default values are created once when `def` executes. Always write `def f(items=None): items = [] if items is None else items`.'
         }
     },
 
     "6-3": {
-        content: `### 6.5 Variable Scopes & The LEGB Rule
-When Python looks up a variable identifier, it searches through scopes in strict sequence:
-1. **L (Local):** Defined inside the current function.
-2. **E (Enclosing):** Defined in outer enclosing parent functions (closures).
-3. **G (Global):** Defined at module top-level (\`__main__\`).
-4. **B (Built-in):** Built-in namespace (\`len\`, \`range\`, \`print\`, \`Exception\`).
-
-\`\`\`python
-x = "GLOBAL"
-
-def outer():
-    x = "ENCLOSING"
-    def inner():
-        x = "LOCAL"
-        print("Inner x:", x) # Resolves to "LOCAL"
-    inner()
-    print("Outer x:", x)     # Resolves to "ENCLOSING"
-
-outer()
+        content: `### 6.6 Variable Scope & The LEGB Lookup Rule
+Whenever Python reads a variable name, it searches four nested scopes in strict order and stops at the first match:
 \`\`\`
+L (Local) ──▶ E (Enclosing) ──▶ G (Global / Module) ──▶ B (Built-in) ──▶ NameError
+\`\`\`
+1. **Local (L):** Names assigned inside the current \`def\` or \`lambda\`.
+2. **Enclosing (E):** Names in any outer function surrounding a nested inner function.
+3. **Global (G):** Module-level names defined at the top level of the \`.py\` file.
+4. **Built-in (B):** Python's preloaded \`builtins\` module (\`len\`, \`print\`, \`int\`, \`Exception\`).
 
-### 6.6 The \`global\` and \`nonlocal\` Keywords
-- **\`global x\`:** Binds assignments inside a function to the module-level variable.
-- **\`nonlocal x\`:** Binds assignments to the nearest enclosing parent function's variable.
+#### \`global\`, \`nonlocal\` & Shadowing Built-ins
+- **UnboundLocalError Trap:** Assigning \`x = x + 1\` inside a function makes Python treat \`x\` as *local* for the entire function body—raising \`UnboundLocalError\` if \`x\` wasn't initialized locally!
+- **\`global x\`** rebinds a module-level variable; **\`nonlocal x\`** rebinds an enclosing function's variable. Prefer returning new values over mutating \`global\` state.
+- **Never Shadow Built-ins:** Naming a variable \`list\`, \`str\`, \`id\`, or \`sum\` hides the built-in function in that scope!
 
-### 6.7 Anonymous Lambda Functions
-\`lambda arguments: expression\` creates small inline throwaway functions:
-\`\`\`python
-square = lambda x: x ** 2
-pairs = [(1, "one"), (3, "three"), (2, "two")]
-pairs.sort(key=lambda item: item[1]) # Sort by name alphabetically
-\`\`\``,
+### 6.7 \`lambda\` Functions & Functional Helpers
+A **\`lambda\`** creates an anonymous, single-expression function: \`lambda args: expression\`.
+- Cannot contain statements (\`return\`, \`if:\` blocks, loops, assignments) — only a single expression (including ternaries).
+- **Best Use:** Short inline \`key=\` callbacks in \`sorted(items, key=lambda x: x[1])\`, \`min()\`, \`max()\`, \`map()\`, \`filter()\`, and \`functools.reduce()\`. (For list transformations, prefer comprehensions over \`map\`/\`filter\` for readability.)`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'nonlocal Closures & Lambda Functions',
-                code: `def make_counter(start=0):\n    count = start\n    def counter():\n        nonlocal count\n        count += 1\n        return count\n    return counter\n\nc = make_counter(10)\nprint("Tick:", c())\nprint("Tick:", c())\n\n# Lambda sorting\nstudents = [("Asha", 92), ("Rohan", 78), ("Vikram", 85)]\nstudents.sort(key=lambda s: s[1], reverse=True)\nprint("Ranked:", students)`
+                title: 'LEGB Scope, nonlocal & lambda with sorted/map/filter',
+                code: `x = "global_x"
+
+def outer():
+    x = "enclosing_x"
+    def inner():
+        nonlocal x
+        x = "modified_enclosing"
+    inner()
+    print("Inside outer:", x)
+
+outer()
+print("Module global:", x)
+
+# lambda with sorted, map, filter
+students = [("Asha", 92), ("Ravi", 78), ("Meera", 95)]
+by_score = sorted(students, key=lambda s: s[1], reverse=True)
+print("Ranked:", by_score)
+
+evens_squared = list(map(lambda n: n ** 2, filter(lambda n: n % 2 == 0, range(1, 7))))
+print("Evens squared:", evens_squared)`
             }
         ],
         aiSummary: {
-            summary: 'Variable lookup follows LEGB (Local, Enclosing, Global, Built-in). nonlocal mutates closure scope; lambdas define short inline expressions.',
-            keyConcepts: ['LEGB Resolution Order', 'global Keyword', 'nonlocal Closure Mutation', 'lambda Anonymous Functions'],
-            revisionNotes: 'Lambdas are limited to a single expression and cannot contain return, pass, or multiple statements.'
+            summary: 'Python resolves names via Local -> Enclosing -> Global -> Built-in (LEGB). `lambda` creates concise single-expression anonymous functions commonly used as `key=` callbacks.',
+            keyConcepts: ['LEGB Resolution Rule', 'global vs nonlocal', 'Shadowing Built-ins Warning', 'lambda Functions', 'sorted(key=...), map, filter'],
+            revisionNotes: 'Never name variables `list`, `str`, `sum`, or `id`—that shadows Built-in scope!'
         }
     },
 
     "6-4": {
-        content: `### 6.8 Function Decorators
-A decorator is a higher-order function that takes a function as input, extends its behavior, and returns an enhanced wrapper function without mutating original code:
+        content: `### 6.8 Recursion & Memoization (\`@functools.lru_cache\`)
+A **recursive function** solves a problem by breaking it into smaller instances of itself:
+1. **Base Case:** The stopping condition that returns directly without recursing.
+2. **Recursive Step:** Calls itself with strictly smaller/simpler input moving toward the base case.
+- **Call Stack Limit:** Every call pushes a stack frame. Python caps recursion depth at ~1,000 frames (\`sys.getrecursionlimit()\`) to prevent crashing the C stack, raising \`RecursionError\` if exceeded.
+- **Memoization:** Naive recursive \`fib(n)\` recomputes subproblems exponentially in O(2ⁿ) time! Adding **\`@functools.lru_cache(maxsize=None)\`** (or \`@functools.cache\` in Python 3.9+) caches previous return values in a hash map, dropping time complexity to **O(n)**!
 
-\`\`\`python
-import time
+### 6.9 Closures
+A **closure** occurs when a nested function captures and remembers variables from its enclosing function's scope **even after the outer function has returned**. Closures power factory functions and decorators.
 
-def timing_decorator(func):
-    def wrapper(*args, **kwargs):
-        start = time.time()
-        result = func(*args, **kwargs)
-        elapsed = time.time() - start
-        print(f"[{func.__name__}] executed in {elapsed:.4f}s")
-        return result
-    return wrapper
-
-@timing_decorator
-def intensive_calculation():
-    return sum(i ** 2 for i in range(100_000))
-
-intensive_calculation()
-\`\`\`
-
-### 6.9 Preserving Metadata with \`functools.wraps\`
-Always decorate the wrapper with \`@functools.wraps(func)\` to preserve original \`__name__\` and \`__doc__\` docstrings!
-
-### 6.10 Recursion & Base Conditions
-\`\`\`python
-def factorial(n):
-    if n <= 1:  # Base condition
-        return 1
-    return n * factorial(n - 1)
-\`\`\``,
+### 6.10 Decorators (\`@decorator\`)
+A **decorator** is a callable that takes a function, wraps it in an inner \`wrapper(*args, **kwargs)\` function to add cross-cutting behavior (timing, logging, caching, auth checks), and returns the wrapper.
+- \`@timer\` above \`def work():\` is syntactic sugar for \`work = timer(work)\`.
+- **Always Use \`@functools.wraps(func)\`:** Copies \`__name__\`, \`__doc__\`, and type metadata from \`func\` onto \`wrapper\` so debugging and \`help()\` still work properly!`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'Decorator with functools.wraps',
-                code: `import functools\n\ndef logger(func):\n    @functools.wraps(func)\n    def wrapper(*args, **kwargs):\n        print(f"[LOG] Calling {func.__name__} with args={args}")\n        return func(*args, **kwargs)\n    return wrapper\n\n@logger\ndef multiply(a, b):\n    """Multiplies two numbers."""\n    return a * b\n\nprint("Result:", multiply(6, 7))\nprint("Docstring preserved:", multiply.__doc__)`
+                title: 'Memoized Recursion, Closure & Custom Decorator',
+                code: `import functools
+import time
+
+# 1. Memoized recursion
+@functools.lru_cache(maxsize=None)
+def fib(n):
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+print("fib(35):", fib(35))
+
+# 2. Custom timing decorator with @wraps
+def timer(func):
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        start = time.perf_counter()
+        result = func(*args, **kwargs)
+        elapsed = (time.perf_counter() - start) * 1000
+        print(f"[{func.__name__}] took {elapsed:.3f} ms")
+        return result
+    return wrapper
+
+@timer
+def compute_sum(n):
+    return sum(range(n))
+
+print("Sum:", compute_sum(100_000))`
             }
         ],
         aiSummary: {
-            summary: 'Decorators wrap functions to dynamically inject logging, caching, or auth. functools.wraps preserves function docstrings and names.',
-            keyConcepts: ['Higher-Order Functions', '@decorator Syntax Sugar', 'functools.wraps Utility', 'Recursion & Base Cases'],
-            revisionNotes: 'Always include @functools.wraps(func) inside custom decorators to prevent function introspection tools from breaking.'
+            summary: 'Recursion solves problems via base and recursive cases (optimize with `@lru_cache`). Closures retain enclosing state, and decorators (`@`) wrap functions cleanly using `@functools.wraps`.',
+            keyConcepts: ['Base Case & RecursionError', '@functools.lru_cache', 'Closures', 'Decorators (@)', '@functools.wraps'],
+            revisionNotes: 'Always forward `(*args, **kwargs)` and apply `@functools.wraps(func)` inside decorator wrappers.'
         }
     },
 
     "6-5": {
-        content: `### 6.11 Python Modules & Imports
-Any \`.py\` file is a module. Import mechanisms:
-\`\`\`python
-import math               # Access via math.sqrt
-from math import pi, sqrt # Direct namespace import
-import numpy as np        # Module alias
-\`\`\`
+        content: `### 6.11 Modules & The \`if __name__ == "__main__":\` Guard
+Any \`.py\` file is a **module**. Organizing code into modules keeps large projects maintainable.
+- **Import Forms:** \`import math\`, \`import numpy as np\`, \`from pathlib import Path\`. *(Avoid \`from mod import *\`—it pollutes your namespace and hides where names came from!)*
+- **\`if __name__ == "__main__":\`:**
+  - When you run \`python utils.py\` directly, Python sets \`__name__ = "__main__"\`.
+  - When another file runs \`import utils\`, Python sets \`__name__ = "utils"\`.
+  - Putting your script's entrypoint inside \`if __name__ == "__main__":\` ensures demo/test code runs **only** when executed directly, never on import!
+- **Module Search Path (\`sys.path\`):** Python searches: (1) script's directory -> (2) \`PYTHONPATH\` -> (3) standard library -> (4) \`site-packages\`. *(Never name your own file \`random.py\` or \`json.py\`, or it will shadow the standard library!)*
 
-### 6.12 The \`if __name__ == '__main__':\` Guard
-When a Python file executes directly from the CLI, its internal \`__name__\` is set to \`"__main__"\`. When imported as a module by another file, \`__name__\` is set to the module's filename:
-\`\`\`python
-def compute():
-    return 42
-
-if __name__ == "__main__":
-    # Only executes when run directly via python file.py
-    print("Standalone test run:", compute())
-\`\`\`
-
-### 6.13 Packages & \`__init__.py\`
-A directory containing an \`__init__.py\` file is treated by Python as an importable **package**.`,
+### 6.12 Packages & \`pip\` Dependency Management
+A **package** is a directory containing Python modules and an \`__init__.py\` file (which initializes the package and defines its public exports).
+- **Relative vs Absolute Imports:** Inside a package, prefer explicit absolute imports (\`from mypkg.db import connect\`) or clean package-relative imports (\`from .db import connect\`).
+- **\`pip\` & \`venv\`:**
+  1. Create an isolated \`venv\` so project dependencies never clash globally.
+  2. Install packages: \`pip install requests pandas\`.
+  3. Lock dependencies for teammates/CI: \`pip freeze > requirements.txt\` and \`pip install -r requirements.txt\`.`,
         codeSnippets: [
             {
                 language: 'python',
-                title: '__name__ Execution Guard Demo',
-                code: `def service_health():\n    return {"status": "healthy", "uptime_hours": 128}\n\nif __name__ == "__main__":\n    print("Direct invocation detected.")\n    print(service_health())\nelse:\n    print("Module imported by an external script.")`
+                title: 'Inspecting __name__, sys.path & Import Patterns',
+                code: `import sys
+from math import sqrt as square_root
+
+print("Current __name__:", __name__)
+print("sqrt(81):", square_root(81))
+print("Module search paths (first 3):", sys.path[:3])
+
+def main():
+    print("Running as standalone script!")
+
+if __name__ == "__main__":
+    main()`
             }
         ],
         aiSummary: {
-            summary: 'Python modules are .py files. if __name__ == "__main__" protects executable scripts from unintended execution when imported.',
-            keyConcepts: ['Module Imports & Aliases', '__name__ == "__main__" Guard', 'Package Structure & __init__.py', 'pip Package Management'],
-            revisionNotes: 'Always wrap script execution logic inside if __name__ == "__main__": to keep modules reusable and testable.'
+            summary: 'Modules are `.py` files and packages are directories with `__init__.py`. Guard entrypoints with `if __name__ == "__main__":`, and manage third-party packages with `venv`, `pip`, and `requirements.txt`.',
+            keyConcepts: ['import vs from import', '__name__ == "__main__"', 'sys.path Resolution', 'Packages & __init__.py', 'pip & requirements.txt'],
+            revisionNotes: 'Never name your own script `random.py` or `math.py`—it will shadow the standard library module!'
         }
     },
 
     // ── MODULE 7: OBJECT-ORIENTED PYTHON ──────────────────────────────────────
     "7-1": {
-        content: `### 7.1 Object-Oriented Paradigm Foundations
-OOP models real-world business entities as **classes** (blueprints) and **objects** (concrete instances):
-- **Encapsulation:** Grouping state (attributes) and behavior (methods) together.
-- **Abstraction:** Hiding internal implementation complexity.
-- **Inheritance:** Deriving specialized classes from base classes.
-- **Polymorphism:** Uniform interfaces across differing concrete types.
+        content: `### 7.1 Procedural vs Object-Oriented Programming (OOP)
+Procedural programming organizes code into functions operating on separate data structures. **Object-Oriented Programming (OOP)** models real-world entities by bundling **state (attributes)** and **behavior (methods)** together into **objects** created from **classes** (blueprints).
+\`\`\`
+Class (Blueprint: BankAccount) ──▶ Instantiation ──▶ Object 1 (acc1: bal=500)
+                                                 ──▶ Object 2 (acc2: bal=1200)
+\`\`\`
 
-\`\`\`python
-class BankAccount:
-    def __init__(self, account_holder, initial_balance=0.0):
-        self.holder = account_holder
-        self.balance = initial_balance
+### 7.2 The Four Pillars of OOP
+1. **Encapsulation:** Grouping data and the methods that operate on it inside a single class, protecting internal invariants from arbitrary external mutation.
+2. **Abstraction:** Exposing a simple, clean public interface (e.g., \`car.drive()\`) while hiding complex internal mechanics.
+3. **Inheritance:** Allowing a specialized child class to reuse, extend, or customize attributes and methods of a parent class.
+4. **Polymorphism:** Enabling different classes to implement the same method name (\`.area()\`, \`.draw()\`) so callers can treat them uniformly.
 
-    def deposit(self, amount):
-        if amount > 0:
-            self.balance += amount
-            return self.balance
-        raise ValueError("Deposit must be positive")
-\`\`\``,
+### 7.3 Defining Classes & Runtime Introspection
+- By PEP 8 convention, class names use \`PascalCase\` (\`class UserProfile:\`).
+- Everything in Python is an object—even \`int\`, \`str\`, and functions!
+- **Introspection Tools:** \`isinstance(obj, Class)\` (checks type safely across inheritance), \`issubclass(Sub, Base)\`, \`dir(obj)\` (lists all attributes/methods), and \`obj.__dict__\` (displays the instance's attribute dictionary).`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'Class Blueprint & Object Instantiation',
-                code: `class Server:\n    def __init__(self, hostname, ip_address):\n        self.hostname = hostname\n        self.ip_address = ip_address\n        self.is_running = False\n\n    def start(self):\n        self.is_running = True\n        print(f"[{self.hostname}] Server online at {self.ip_address}")\n\ns1 = Server("api-prod-01", "10.0.1.15")\ns1.start()`
+                title: 'First Class, Object Instantiation & Introspection',
+                code: `class Laptop:
+    pass
+
+work_laptop = Laptop()
+work_laptop.brand = "ThinkPad"
+work_laptop.ram_gb = 16
+
+print("Is Laptop?", isinstance(work_laptop, Laptop))
+print("Instance __dict__:", work_laptop.__dict__)`
             }
         ],
         aiSummary: {
-            summary: 'OOP organizes programs into classes and objects. Encapsulation binds attributes and methods within cohesive state machines.',
-            keyConcepts: ['Class Blueprint vs Instance', 'Encapsulation & State', 'Methods and Attributes', 'Instantiation Syntax'],
-            revisionNotes: 'Classes are blueprints; creating an instance allocates a dedicated __dict__ for that object in memory.'
+            summary: 'OOP organizes software around classes (blueprints) and objects (instances) built on four pillars: Encapsulation, Abstraction, Inheritance, and Polymorphism.',
+            keyConcepts: ['Class vs Object', '4 Pillars of OOP', 'PascalCase Naming', 'isinstance() & __dict__'],
+            revisionNotes: 'In Python, everything—even `int`, `str`, and functions—is an object!'
         }
     },
 
     "7-2": {
-        content: `### 7.2 The Role of \`self\`
-In Python, \`self\` explicitly passes the reference of the current object instance into instance methods:
-\`\`\`python
-class Car:
-    def drive(self):
-        print(f"Driving car at address {hex(id(self))}")
+        content: `### 7.4 Understanding \`self\` & Constructors (\`__new__\` vs \`__init__\`)
+- **\`self\`:** The conventional name for the **first parameter** of every instance method. When you call \`book.summary()\`, Python automatically translates it to \`Book.summary(book)\`, passing the instance as \`self\`.
+- **\`__init__(self, ...)\`:** The **initializer** called immediately after a new instance is created to populate its initial attributes. (Technically, \`__new__(cls)\` allocates the empty object and \`__init__(self)\` initializes it; \`__init__\` must never return a non-\`None\` value.)
 
-c = Car()
-c.drive()  # Translated internally to: Car.drive(c)
-\`\`\`
+### 7.5 String Representation: \`__str__\` vs \`__repr__\`
+| Method | Triggered By | Target Audience | Fallback Behavior |
+| :--- | :--- | :--- | :--- |
+| **\`__str__(self)\`** | \`print(obj)\`, \`str(obj)\`, \`f"{obj}"\` | End users (readable display) | Falls back to \`__repr__\` if omitted |
+| **\`__repr__(self)\`** | \`repr(obj)\`, REPL, lists \`[obj]\` | Developers (debugging) | Falls back to \`<Class at 0x...>\` |
 
-### 7.3 Dunder (Magic) Methods
-- **\`__init__(self, ...)\`:** Constructor initializer called upon instance creation.
-- **\`__str__(self)\`:** User-friendly informal string representation for \`print()\`.
-- **\`__repr__(self)\`:** Developer-friendly unambiguous string representation for debugging.
-- **\`__len__(self)\`:** Enables \`len(obj)\` on custom objects.
+> **Best Practice:** Always implement \`__repr__\` (ideally returning valid Python syntax like \`Book(title='...', pages=100)\`). If you only implement one, implement \`__repr__\`!
 
-\`\`\`python
-class Book:
+### 7.6 Essential Dunder (Magic) Methods
+Double-underscore ("dunder") methods integrate your custom classes seamlessly with Python's built-in syntax:
+- \`__len__(self)\` -> \`len(obj)\`
+- \`__eq__(self, other)\` -> \`obj1 == obj2\` (check \`isinstance(other, MyClass)\` first!)
+- \`__lt__(self, other)\` -> \`obj1 < obj2\` (enables \`sorted()\`)
+- \`__add__(self, other)\` -> \`obj1 + obj2\``,
+        codeSnippets: [
+            {
+                language: 'python',
+                title: '__init__, __str__, __repr__ & __eq__',
+                code: `class Book:
     def __init__(self, title, pages):
         self.title = title
         self.pages = pages
@@ -581,334 +749,387 @@ class Book:
     def __str__(self):
         return f"'{self.title}' ({self.pages} pages)"
 
-    def __len__(self):
-        return self.pages
-\`\`\``,
-        codeSnippets: [
-            {
-                language: 'python',
-                title: '__str__, __repr__ and __len__ Dunder Methods',
-                code: `class Point:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\n    def __repr__(self):\n        return f"Point({self.x}, {self.y})"\n\n    def __str__(self):\n        return f"({self.x}, {self.y})"\n\np = Point(3, 4)\nprint("str output:", str(p))\nprint("repr output:", repr(p))`
+    def __repr__(self):
+        return f"Book(title={self.title!r}, pages={self.pages})"
+
+    def __eq__(self, other):
+        return isinstance(other, Book) and self.title == other.title
+
+b1 = Book("Fluent Python", 1012)
+b2 = Book("Fluent Python", 1012)
+print("str :", str(b1))
+print("repr:", repr(b1))
+print("Equal?", b1 == b2)`
             }
         ],
         aiSummary: {
-            summary: 'self refers to the current instance. Dunder methods like __init__, __str__, and __repr__ hook into core Python operations.',
-            keyConcepts: ['Explicit self Parameter', '__init__ Constructor', '__str__ vs __repr__', 'Operator Overloading Dunders'],
-            revisionNotes: '__str__ is for end-user output via print(), while __repr__ should return unambiguous code for developers.'
+            summary: '`self` refers to the instance, `__init__` initializes attributes, `__str__` formats for end users, `__repr__` formats for developers, and dunder methods enable operator/built-in support.',
+            keyConcepts: ['self Reference', '__init__ Initializer', '__str__ vs __repr__', 'Dunder Methods (__eq__, __len__)'],
+            revisionNotes: 'Always implement `__repr__` on custom classes—it makes debugging lists of objects vastly easier.'
         }
     },
 
     "7-3": {
-        content: `### 7.4 Instance Variables vs Class Variables
-- **Instance Variables:** Bound to \`self\`. Unique to each individual object.
-- **Class Variables:** Defined inside the class body outside any method. Shared by **all** instances of that class.
+        content: `### 7.7 Instance Variables vs Class Variables
+- **Instance Variables (\`self.name\`):** Defined inside \`__init__\` (or methods) on \`self\`. Stored per-object in \`self.__dict__\`—every instance gets its own independent copy.
+- **Class Variables:** Defined directly inside the \`class\` body outside any method. Stored once on \`Class.__dict__\` and **shared across all instances** (ideal for constants, defaults, or instance counters).
 
-\`\`\`python
-class Employee:
-    # Class variable: shared across all instances
-    company_name = "HiGen Labs"
-    total_employees = 0
+### 7.8 Attribute Lookup Order & Two Classic Traps
+When Python evaluates \`obj.attr\`, it searches namespaces in strict order:
+\`obj.__dict__ (Instance) ──▶ Class.__dict__ (Class) ──▶ Parent.__dict__ (Bases) ──▶ AttributeError\`
 
-    def __init__(self, name):
-        self.name = name  # Instance variable
-        Employee.total_employees += 1
+1. **Shadowing Trap:** Writing \`obj.count += 1\` when \`count\` is a class variable reads \`Class.count\`, adds 1, and writes a **new instance variable** \`obj.count\`, leaving \`Class.count\` unchanged! Always mutate class variables via \`ClassName.count += 1\`.
+2. **Mutable Class Attribute Trap:** Never define \`items = []\` as a class attribute expecting each object to have its own list—all instances will share and mutate the exact same list! Always initialize mutable attributes inside \`__init__\`.
 
-e1 = Employee("Asha")
-e2 = Employee("Vikram")
-print("Total:", Employee.total_employees)  # 2
-\`\`\`
-
-> **Trap:** Mutating a class variable via \`self.company_name = "New"\` shadows the class variable by creating an instance variable on that specific object! Always modify class variables via the class name: \`Employee.company_name = "New"\`.`,
+### 7.9 Managed Attributes with \`@property\`
+Instead of Java-style \`get_salary()\` / \`set_salary()\` methods, Python uses **\`@property\`**:
+- Start with a plain public attribute (\`self.salary\`).
+- Later, if you need validation or computed values, convert it to a \`@property\` getter and \`@salary.setter\` without breaking any caller's \`emp.salary\` syntax!`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'Class Variables vs Instance Variables',
-                code: `class Counter:\n    shared_count = 0\n\n    def __init__(self, label):\n        self.label = label\n        Counter.shared_count += 1\n\na = Counter("Alpha")\nb = Counter("Beta")\nprint(f"Alpha label: {a.label}")\nprint(f"Total instances created: {Counter.shared_count}")`
+                title: 'Class vs Instance Attributes & @property Validation',
+                code: `class Employee:
+    company = "HiGen Labs"   # Class variable (shared)
+    headcount = 0
+
+    def __init__(self, name, salary):
+        self.name = name     # Instance variable
+        self.salary = salary # Calls @salary.setter
+        Employee.headcount += 1
+
+    @property
+    def salary(self):
+        return self._salary
+
+    @salary.setter
+    def salary(self, value):
+        if value < 0:
+            raise ValueError("Salary cannot be negative")
+        self._salary = value
+
+e1 = Employee("Asha", 90000)
+e2 = Employee("Ravi", 85000)
+print(e1.company, "| Headcount:", Employee.headcount)
+print("Asha salary:", e1.salary)`
             }
         ],
         aiSummary: {
-            summary: 'Instance variables are unique per object; class variables are shared across all instances. Modify class variables through the Class identifier.',
-            keyConcepts: ['Instance State (self.var)', 'Class State (Class.var)', 'Namespace Shadowing Trap', 'Instance Counter Pattern'],
-            revisionNotes: 'Always modify class variables directly via ClassName.var to avoid creating accidental instance attribute shadows.'
+            summary: 'Instance variables live per-object in `self.__dict__`, while class variables are shared on the class. Use `@property` for validated getters/setters without breaking dot-access syntax.',
+            keyConcepts: ['Instance vs Class Variables', 'Attribute Lookup Order', 'Mutable Class Attribute Trap', '@property Getter/Setter'],
+            revisionNotes: 'Modify class counters via `ClassName.count += 1`, never `self.count += 1` (which shadows it on the instance).'
         }
     },
 
     "7-4": {
-        content: `### 7.5 Types of Methods in Python
-1. **Instance Method:** Receives \`self\`. Reads/mutates instance and class state.
-2. **Class Method (\`@classmethod\`):** Receives \`cls\`. Operates on class state; great for alternative factory constructors.
-3. **Static Method (\`@staticmethod\`):** Receives no automatic instance or class reference. Pure utility function scoped under the class namespace.
+        content: `### 7.10 Three Types of Methods in Python
+| Method Type | Decorator | First Parameter | Bound To | Primary Use Case |
+| :--- | :--- | :--- | :--- | :--- |
+| **Instance Method** | *(none)* | \`self\` | Specific object instance | Reading/mutating instance state |
+| **Class Method** | \`@classmethod\` | \`cls\` | The class itself | **Alternative factory constructors** (e.g., \`from_json\`, \`from_string\`) & class state |
+| **Static Method** | \`@staticmethod\` | *(none)* | Neither (plain function in class namespace) | Pure utility/validation helpers logically grouped with the class |
 
-\`\`\`python
-class Date:
-    def __init__(self, year, month, day):
-        self.year, self.month, self.day = year, month, day
+> **Why \`cls\` in \`@classmethod\` Matters:** Using \`cls(...)\` instead of hardcoding \`ClassName(...)\` ensures subclasses inherit the factory method and return instances of the *subclass*, not the parent!
 
-    @classmethod
-    def from_string(cls, date_str): # Factory constructor
-        y, m, d = map(int, date_str.split("-"))
-        return cls(y, m, d)
-
-    @staticmethod
-    def is_valid_year(year):
-        return 1900 <= year <= 2100
-
-d = Date.from_string("2026-11-19")
-print("Year:", d.year)
-\`\`\`
-
-### 7.6 Access Control Conventions
-- **Public:** \`self.name\`
-- **Protected:** \`self._internal\` (Convention: internal use only)
-- **Private:** \`self.__secret\` (Name-mangled to \`_ClassName__secret\`)`,
+### 7.11 Access Control & Name Mangling
+Python embraces *"We're all consenting adults here"*—there are no compiler-enforced \`private\`/\`protected\` keywords, only clear naming conventions:
+- **Public (\`balance\`):** Part of the official public API; safe to access anywhere.
+- **Protected (\`_role\`):** Single leading underscore signals *"internal implementation detail—do not depend on this externally"* (also skipped by \`from mod import *\`).
+- **Private (\`__pin\`):** Double leading underscore (with at most one trailing underscore) triggers **name mangling**: Python automatically rewrites \`self.__pin\` to \`self._ClassName__pin\` to prevent accidental attribute collisions in subclasses.`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'Classmethod Factory & Static Utility Method',
-                code: `class User:\n    def __init__(self, email, role):\n        self.email = email\n        self.role = role\n\n    @classmethod\n    def create_admin(cls, email):\n        return cls(email, role="ADMIN")\n\n    @staticmethod\n    def validate_email(email):\n        return "@" in email and "." in email\n\nadmin = User.create_admin("dev@higenlabs.in")\nprint(f"Admin: {admin.email}, Role: {admin.role}")\nprint("Valid email?", User.validate_email(admin.email))`
+                title: 'Instance, @classmethod Factory, @staticmethod & Name Mangling',
+                code: `class User:
+    def __init__(self, name, pin):
+        self.name = name          # Public
+        self._role = "member"     # Protected convention
+        self.__pin = pin          # Name-mangled -> _User__pin
+
+    @classmethod
+    def from_string(cls, raw):
+        name, pin = raw.split(":")
+        return cls(name, int(pin))
+
+    @staticmethod
+    def is_valid_pin(pin):
+        return 1000 <= pin <= 9999
+
+u = User.from_string("Asha:4321")
+print("User:", u.name, "| Valid PIN?", User.is_valid_pin(4321))
+print("Mangled key in __dict__:", u.__dict__)`
             }
         ],
         aiSummary: {
-            summary: 'Instance methods take self, @classmethod takes cls (for factory constructors), and @staticmethod functions as a scoped utility.',
-            keyConcepts: ['Instance Method (self)', '@classmethod & cls Parameter', '@staticmethod Utilities', 'Name Mangling (__private)'],
-            revisionNotes: '@classmethod is the idiomatic way to provide alternative constructors (e.g., from_json, from_dict).'
+            summary: 'Use instance methods for object state, `@classmethod` (`cls`) for alternative constructors, and `@staticmethod` for utilities. `_attr` marks internal members and `__attr` applies name mangling.',
+            keyConcepts: ['Instance vs @classmethod vs @staticmethod', 'Factory Constructors', 'Public / _Protected / __Private', 'Name Mangling'],
+            revisionNotes: 'Name mangling (`__x` -> `_Class__x`) is for avoiding subclass name collisions, not cryptographic security.'
         }
     },
 
     "7-5": {
-        content: `### 7.7 Class Inheritance & \`super()\`
-Inheritance permits derived child classes to inherit attributes and methods from base parent classes:
+        content: `### 7.12 Inheritance, Method Overriding & \`super()\`
+**Inheritance** allows a child class (subclass) to reuse and extend a parent class (superclass): \`class Dog(Animal):\`.
+- **Method Overriding:** Redefining an inherited method in the child class to specialize behavior.
+- **\`super()\`:** Delegates to the next class in the **Method Resolution Order (MRO)**—e.g., \`super().__init__(name)\` runs parent initialization cleanly without hardcoding the parent's name!
 
-\`\`\`python
-class Vehicle:
-    def __init__(self, brand, model):
-        self.brand = brand
-        self.model = model
+### 7.13 Inheritance Hierarchies & C3 MRO
+Python supports single, multilevel (\`A -> B -> C\`), hierarchical, and **multiple inheritance** (\`class D(B, C):\`).
+- In diamond hierarchies (\`D\` inherits from \`B\` and \`C\`, both inheriting from \`A\`), Python computes a deterministic **MRO** using **C3 Linearization**—ensuring each ancestor is visited only once in left-to-right, depth-first-preserving order. Inspect it anytime with \`D.mro()\` or \`D.__mro__\`.
 
-    def start(self):
-        return f"{self.brand} {self.model} engine running."
-
-class ElectricCar(Vehicle):
-    def __init__(self, brand, model, battery_kwh):
-        super().__init__(brand, model) # Delegates to Vehicle constructor
-        self.battery_kwh = battery_kwh
-
-    def start(self): # Method Overriding (Polymorphism)
-        return f"{self.brand} {self.model} powered silently via {self.battery_kwh}kWh battery."
-
-ev = ElectricCar("Tesla", "Model 3", 75)
-print(ev.start())
-\`\`\`
-
-### 7.8 Method Resolution Order (MRO)
-In multiple inheritance, Python resolves attribute lookups using the **C3 Linearization Algorithm**:
-\`\`\`python
-print(ElectricCar.__mro__)
-\`\`\``,
+### 7.14 Polymorphism & Duck Typing
+*"If it walks like a duck and quacks like a duck, it's a duck."*
+In Python, polymorphism does **not** strictly require a shared base class—any object implementing the expected methods (e.g., \`.read()\` on a file, \`io.StringIO\`, or network socket) works seamlessly!`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'Inheritance, super() & Polymorphism',
-                code: `class Animal:\n    def speak(self):\n        return "Generic sound"\n\nclass Dog(Animal):\n    def speak(self):\n        return "Woof!"\n\nclass Cat(Animal):\n    def speak(self):\n        return "Meow!"\n\nanimals = [Dog(), Cat(), Dog()]\nfor a in animals:\n    print(a.speak()) # Polymorphic dispatch`
+                title: 'Inheritance, super(), MRO & Duck Typing',
+                code: `class Shape:
+    def area(self):
+        return 0
+
+class Rectangle(Shape):
+    def __init__(self, w, h):
+        self.w = w
+        self.h = h
+    def area(self):
+        return self.w * self.h
+
+class Circle(Shape):
+    def __init__(self, r):
+        self.r = r
+    def area(self):
+        return 3.14159 * self.r ** 2
+
+# Polymorphism: uniform call regardless of concrete class
+shapes = [Rectangle(4, 5), Circle(3)]
+for s in shapes:
+    print(f"{type(s).__name__} area: {s.area():.2f}")
+
+# MRO inspection
+class A: pass
+class B(A): pass
+class C(A): pass
+class D(B, C): pass
+print("D MRO:", [cls.__name__ for cls in D.mro()])`
             }
         ],
         aiSummary: {
-            summary: 'Inheritance enables reuse and extension. super() calls parent methods, and polymorphism allows uniform interfaces across child types.',
-            keyConcepts: ['Parent & Child Inheritance', 'super() Initialization', 'Method Overriding', 'Method Resolution Order (MRO)'],
-            revisionNotes: 'Inspect any class MRO using ClassName.__mro__ or ClassName.mro() to debug multiple inheritance resolution order.'
+            summary: 'Inheritance promotes code reuse via `super()` and method overriding. Python resolves multiple inheritance via C3 Linearization (`Class.mro()`) and achieves polymorphism through duck typing.',
+            keyConcepts: ['Inheritance & Method Overriding', 'super() Cooperative Calls', 'Multiple Inheritance & MRO', 'Polymorphism & Duck Typing'],
+            revisionNotes: 'Always use `super().__init__()` instead of `Parent.__init__(self)` so cooperative multiple inheritance works properly.'
         }
     },
 
     "7-6": {
-        content: `### 7.9 Abstract Base Classes (ABCs)
-The standard library \`abc\` module enforces interface contracts. A class inheriting from \`ABC\` with \`@abstractmethod\` cannot be instantiated until all abstract methods are implemented:
+        content: `### 7.15 Abstract Base Classes (\`abc\` Module)
+When designing extensible frameworks or plugin architectures (e.g., payment gateways, storage backends), you want to guarantee every subclass implements specific methods.
+- Inherit from **\`abc.ABC\`** and decorate required methods with **\`@abstractmethod\`**.
+- **Instantiation Guard:** Attempting to instantiate an abstract class directly—or a subclass that forgot to implement *any* inherited \`@abstractmethod\`—immediately raises a **\`TypeError\`** at instantiation time!
+- Abstract classes **can** include concrete shared methods (like \`receipt()\`) and even default implementations inside an \`@abstractmethod\` that subclasses can call via \`super()\`.
 
-\`\`\`python
-from abc import ABC, abstractmethod
-
-class PaymentGateway(ABC):
-    @abstractmethod
-    def process_payment(self, amount: float) -> bool:
-        """Process transaction with external provider."""
-        pass
-
-class StripeGateway(PaymentGateway):
-    def process_payment(self, amount: float) -> bool:
-        print(f"Charged \${amount:.2f} via Stripe API.")
-        return True
-
-# p = PaymentGateway() # TypeError: Can't instantiate abstract class
-gateway = StripeGateway()
-gateway.process_payment(99.50)
-\`\`\``,
+### 7.16 \`ABC\` (Nominal) vs \`typing.Protocol\` (Structural)
+| Approach | Mechanism | Best For |
+| :--- | :--- | :--- |
+| **\`abc.ABC\`** | Explicit inheritance (\`class Stripe(PaymentGateway):\`) | Runtime enforcement + shared base logic |
+| **\`typing.Protocol\` (3.8+)** | Static duck typing (no inheritance needed!) | Decoupled type-checked interfaces (\`mypy\`) |`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'Abstract Base Classes with abc.ABC',
-                code: `from abc import ABC, abstractmethod\n\nclass StorageDriver(ABC):\n    @abstractmethod\n    def save(self, data):\n        pass\n\nclass LocalDriver(StorageDriver):\n    def save(self, data):\n        return f"Saved to disk: {data}"\n\ndriver = LocalDriver()\nprint(driver.save("report.pdf"))`
+                title: 'Enforcing Contracts with abc.ABC & @abstractmethod',
+                code: `from abc import ABC, abstractmethod
+
+class PaymentProcessor(ABC):
+    @abstractmethod
+    def pay(self, amount: float) -> str:
+        pass
+
+    def receipt(self, amount: float):
+        print(f"Receipt generated for \${amount:.2f}")
+
+class StripeProcessor(PaymentProcessor):
+    def pay(self, amount: float) -> str:
+        return f"Paid \${amount:.2f} via Stripe"
+
+proc = StripeProcessor()
+print(proc.pay(49.99))
+proc.receipt(49.99)
+
+# PaymentProcessor() -> TypeError: Can't instantiate abstract class`
             }
         ],
         aiSummary: {
-            summary: 'Abstract Base Classes (abc.ABC) define interface contracts. Classes with @abstractmethod cannot be instantiated without implementations.',
-            keyConcepts: ['abc.ABC Base Class', '@abstractmethod Decorator', 'Interface Contract Enforcement', 'Strict Architecture Blueprints'],
-            revisionNotes: 'Any subclass that forgets to implement an @abstractmethod will fail immediately at instantiation time.'
+            summary: 'Use `abc.ABC` and `@abstractmethod` to define interfaces that cannot be instantiated directly and force subclasses to implement required methods.',
+            keyConcepts: ['abc.ABC', '@abstractmethod', 'Instantiation TypeError Guard', 'Nominal vs Protocol Subtyping'],
+            revisionNotes: 'An ABC with zero `@abstractmethod`s CAN still be instantiated; at least one `@abstractmethod` is required to make it abstract.'
         }
     },
 
     // ── MODULE 8: EXCEPTIONS ──────────────────────────────────────────────────
     "8-1": {
-        content: `### 8.1 Errors vs Exceptions
-- **Syntax Errors:** Parsing mistakes detected before code execution (e.g., missing colons, invalid indentation).
-- **Exceptions:** Runtime anomalies encountered during execution (e.g., \`ZeroDivisionError\`, \`FileNotFoundError\`, \`KeyError\`).
+        content: `### 8.1 Error Classification in Python
+Every bug or failure falls into one of three categories:
+1. **Syntax Errors (\`SyntaxError\`, \`IndentationError\`, \`TabError\`):** Caught by Python's parser **before** a single line of code executes. Cannot be caught with \`try/except\` inside the same file.
+2. **Runtime Exceptions:** Occur dynamically during execution when a valid statement hits an impossible condition (missing file, division by zero, invalid type, network timeout).
+3. **Logical Errors:** The program runs cleanly without raising exceptions, but computes the wrong output due to flawed logic (caught by unit tests & \`assert\`).
 
-\`\`\`python
-# Handled gracefully via exceptions
-try:
-    result = 10 / 0
-except ZeroDivisionError as err:
-    print("Caught runtime anomaly:", err)
+### 8.2 The Python Exception Inheritance Hierarchy
+All exceptions inherit from \`BaseException\`:
 \`\`\`
-
-### 8.2 The Exception Hierarchy
-All built-in exceptions derive from \`BaseException\`. User code should inherit from \`Exception\`:
-\`\`\`text
 BaseException
- ├── SystemExit
- ├── KeyboardInterrupt
- └── Exception
-      ├── ArithmeticError (ZeroDivisionError, OverflowError)
-      ├── LookupError (IndexError, KeyError)
-      └── ValueError, TypeError
-\`\`\``,
+ ├── SystemExit, KeyboardInterrupt, GeneratorExit   (DO NOT catch blindly!)
+ └── Exception                                      (Catch from here down)
+      ├── ArithmeticError  ──▶ ZeroDivisionError, OverflowError
+      ├── LookupError      ──▶ IndexError, KeyError
+      ├── OSError          ──▶ FileNotFoundError, PermissionError, TimeoutError
+      └── ValueError, TypeError, AttributeError, ImportError, RuntimeError
+\`\`\`
+> **Golden Rule:** Never write a bare \`except:\` or \`except BaseException:\`! Doing so intercepts \`KeyboardInterrupt\` (preventing \`Ctrl+C\` from stopping your script) and \`SystemExit\`. Always catch specific subclasses or at most \`except Exception as e:\`.`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'Basic Exception Interception',
-                code: `try:\n    value = int("not_a_number")\nexcept ValueError as e:\n    print(f"Conversion failed safely: {e}")\nprint("Program execution continues uninterrupted.")`
+                title: 'Inspecting Exception Hierarchy & Safe Catching',
+                code: `print("FileNotFoundError MRO:", [c.__name__ for c in FileNotFoundError.mro()])
+
+def safe_divide(a, b):
+    try:
+        return a / b
+    except ZeroDivisionError as e:
+        print("Cannot divide by zero:", e)
+        return None
+
+print("Result:", safe_divide(10, 0))`
             }
         ],
         aiSummary: {
-            summary: 'Exceptions are runtime errors. Catching exceptions prevents crashes and allows graceful error recovery and logging.',
-            keyConcepts: ['Syntax Errors vs Runtime Exceptions', 'Exception Base Hierarchy', 'try-except Mechanics', 'Safe Program Recovery'],
-            revisionNotes: 'Catch Exception, never bare except: or BaseException, as that intercepts KeyboardInterrupt (Ctrl+C).'
+            summary: 'Python distinguishes parse-time SyntaxErrors from runtime Exceptions. Catch specific subclasses of `Exception` rather than bare `except:` so system signals like Ctrl+C still work.',
+            keyConcepts: ['Syntax vs Runtime vs Logical Errors', 'BaseException vs Exception', 'Why Bare except: is Dangerous'],
+            revisionNotes: 'A bare `except:` catches `KeyboardInterrupt` and `SystemExit`—always use `except SpecificError:` or `except Exception:`.'
         }
     },
 
     "8-2": {
-        content: `### 8.3 The Complete try-except-else-finally Block
-Python provides a four-part exception orchestration construct:
-
-\`\`\`python
-file = None
-try:
-    file = open("config.json", "r")
-    data = file.read()
-except FileNotFoundError:
-    print("Configuration file missing. Applying defaults.")
-    data = "{}"
-else:
-    # Runs ONLY if NO exceptions occurred in try
-    print("File loaded successfully without errors.")
-finally:
-    # Runs ALWAYS (whether an exception occurred or not)
-    if file:
-        file.close()
-    print("Cleanup cycle complete.")
+        content: `### 8.3 Full Control Flow: \`try / except / else / finally\`
+Python's exception block supports four clauses that give you surgical control over normal vs error paths:
 \`\`\`
-
-### Catching Multiple Exception Types
-\`\`\`python
-try:
-    val = int(data[index])
-except (IndexError, TypeError) as err:
-    print("Index or Type issue:", err)
-except ValueError:
-    print("Value parsing failure")
-\`\`\``,
+[ try block ] ──(Exception raised)──▶ [ matching except block ] ──▶ [ finally ]
+      │
+      └──(No exception)──▶ [ else block ] ────────────────────────▶ [ finally ]
+\`\`\`
+- **\`try:\`** Keep this block as small as possible—wrap **only** the specific line(s) expected to fail so you don't accidentally mask unrelated bugs.
+- **\`except (Err1, Err2) as e:\`** Handles one or more specific exception classes. **Order matters:** always list **more specific** subclasses (e.g., \`FileNotFoundError\`) *before* broader parent classes (e.g., \`OSError\`).
+- **\`else:\`** Executes **only if \`try\` completed with zero exceptions**. Putting post-success logic in \`else:\` keeps it from being caught by the \`except\` block above!
+- **\`finally:\`** **Always** executes—whether an exception occurred, was caught, was uncaught, or even if a \`return\` statement ran inside \`try\`/\`except\`! Ideal for closing sockets, releasing locks, or cleaning up temp files (though \`with\` context managers are even cleaner).`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'try-except-else-finally Full Flow',
-                code: `def divide_safely(a, b):\n    try:\n        res = a / b\n    except ZeroDivisionError:\n        print("Error: Denominator cannot be zero.")\n        return None\n    else:\n        print("Division succeeded!")\n        return res\n    finally:\n        print("[Log] Execution completed.")\n\nprint("Result 10/2:", divide_safely(10, 2))\nprint("Result 10/0:", divide_safely(10, 0))`
+                title: 'Complete try / except / else / finally Lifecycle',
+                code: `def parse_positive_int(raw):
+    try:
+        num = int(raw)
+        if num <= 0:
+            raise ValueError("Must be positive")
+    except (ValueError, TypeError) as err:
+        print(f"Validation failed for {raw!r}: {err}")
+        return None
+    else:
+        print(f"Successfully parsed: {num}")
+        return num
+    finally:
+        print("Cleanup/audit step always runs.")
+
+parse_positive_int("42")
+print("---")
+parse_positive_int("abc")`
             }
         ],
         aiSummary: {
-            summary: 'try runs code, except handles errors, else executes only on success, and finally executes unconditionally for guaranteed cleanup.',
-            keyConcepts: ['try-except-else-finally Pattern', 'Guaranteed finally Execution', 'else Clean Success Branch', 'Multi-exception Tuple Catching'],
-            revisionNotes: 'Code in the finally block will execute even if the try or except blocks contain return statements.'
+            summary: '`try` isolates risky code, `except` handles specific failures, `else` runs only when no exception occurred, and `finally` always executes for cleanup.',
+            keyConcepts: ['try / except / else / finally', 'Catching Multiple Exceptions', 'Specific-Before-General Ordering', 'Guaranteed Cleanup in finally'],
+            revisionNotes: 'Put code that should only run on success in `else:` rather than inside `try:` so you do not mask unexpected exceptions.'
         }
     },
 
     "8-3": {
-        content: `### 8.4 Common Built-in Exceptions
-| Exception | Trigger Condition |
-| :--- | :--- |
-| **\`ValueError\`** | Right datatype, but inappropriate value (\`int("abc")\`) |
-| **\`TypeError\`** | Incompatible datatype for operation (\`"str" + 5\`) |
-| **\`KeyError\`** | Dictionary key not found in mapping |
-| **\`IndexError\`** | Sequence index out of bounds |
-| **\`AttributeError\`** | Reference to non-existent object attribute |
-| **\`FileNotFoundError\`**| Attempting to read a non-existent file path |
+        content: `### 8.4 Essential Built-in Exceptions Reference
+Understanding Python's standard exceptions helps you diagnose tracebacks instantly and choose the right exception when raising errors in your own APIs:
 
-\`\`\`python
-data = {"user": "Alice"}
-try:
-    print(data["age"])
-except KeyError as e:
-    print(f"Missing required key: {e}")
-\`\`\``,
+| Exception | Meaning & Root Cause | Common Trigger Examples |
+| :--- | :--- | :--- |
+| **\`ValueError\`** | Right data type, **invalid value** | \`int("abc")\`, \`math.sqrt(-1)\`, \`a, b = [1]\` |
+| **\`TypeError\`** | **Wrong data type** for operation | \`"5" + 3\`, \`len(42)\`, calling a non-callable |
+| **\`KeyError\`** | Missing key in a \`dict\` or \`set.remove()\` | \`{"a": 1}["b"]\` |
+| **\`IndexError\`** | Sequence index out of bounds | \`[10, 20][5]\` |
+| **\`AttributeError\`** | Accessing a non-existent attribute/method | \`(42).append(1)\`, \`None.strip()\` |
+| **\`FileNotFoundError\`** | File or directory path does not exist | \`open("missing.txt")\` |
+| **\`ZeroDivisionError\`** | Division or modulo by zero | \`10 / 0\`, \`10 % 0\`, \`10 // 0\` |
+| **\`ModuleNotFoundError\`** | Package/module cannot be found on \`sys.path\` | \`import nonexistent_pkg\` |
+| **\`NameError\`** | Variable/function name not defined in LEGB | Typo in variable name |
+
+> **Reading Tracebacks:** Always read Python tracebacks from the **bottom up**—the very last line gives the exception class and message, and the line above it shows the exact failing source line.`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'Catching Specific Standard Exceptions',
-                code: `items = [10, 20, 30]\ntry:\n    print(items[10])\nexcept IndexError as err:\n    print(f"Handled IndexError: {err}")\n\ntry:\n    "text".non_existent_method()\nexcept AttributeError as err:\n    print(f"Handled AttributeError: {err}")`
+                title: 'Triggering & Handling Standard Built-in Exceptions',
+                code: `cases = [
+    lambda: int("not_a_number"),
+    lambda: "age: " + 25,
+    lambda: {"x": 1}["y"],
+    lambda: [1, 2][10],
+]
+
+for fn in cases:
+    try:
+        fn()
+    except (ValueError, TypeError, KeyError, IndexError) as e:
+        print(f"{type(e).__name__}: {e}")`
             }
         ],
         aiSummary: {
-            summary: 'Python provides specialized exceptions (ValueError, TypeError, KeyError, IndexError). Catching specific exceptions prevents masking unrelated bugs.',
-            keyConcepts: ['Specific vs Generic Exceptions', 'KeyError vs IndexError', 'ValueError vs TypeError', 'Defensive Exception Mapping'],
-            revisionNotes: 'Always catch specific exceptions (e.g. KeyError) rather than a generic Exception to avoid hiding unexpected bugs.'
+            summary: 'Standard exceptions communicate exact failure causes: `ValueError` (bad value), `TypeError` (wrong type), `KeyError`/`IndexError` (lookup failures), `AttributeError`, and `FileNotFoundError`.',
+            keyConcepts: ['ValueError vs TypeError', 'KeyError vs IndexError', 'AttributeError', 'FileNotFoundError', 'ModuleNotFoundError'],
+            revisionNotes: 'When validating function arguments, raise `TypeError` for wrong types and `ValueError` for invalid values of the right type.'
         }
     },
 
     "8-4": {
-        content: `### 8.5 Raising Exceptions with \`raise\`
-Manually signal error conditions using \`raise\`:
-\`\`\`python
-def withdraw(balance, amount):
-    if amount <= 0:
-        raise ValueError("Withdrawal amount must be greater than zero")
-    if amount > balance:
-        raise RuntimeError("Insufficient funds available")
-    return balance - amount
-\`\`\`
+        content: `### 8.5 Raising, Re-Raising & Chaining Exceptions
+- **Explicit \`raise\`:** Fail fast when preconditions are violated: \`raise ValueError("Age must be >= 0")\`.
+- **Bare \`raise\` (Re-Raising):** Inside an \`except\` block, log the error and execute \`raise\` with no arguments to re-throw the exact same exception **without losing the original stack trace**.
+- **Exception Chaining (\`raise DomainError(...) from err\`):** Translates a low-level error (e.g., \`KeyError\` or \`sqlite3.OperationalError\`) into a clean domain-level exception while preserving the root cause in \`__cause__\`!
 
-### 8.6 Custom User-Defined Exceptions
-Derive from the built-in \`Exception\` class to create domain-specific application exceptions:
-\`\`\`python
-class InsufficientFundsError(Exception):
-    def __init__(self, balance, requested):
-        super().__init__(f"Attempted to withdraw \${requested}, but only \${balance} is available.")
-        self.balance = balance
-        self.requested = requested
-
-try:
-    raise InsufficientFundsError(100, 250)
-except InsufficientFundsError as err:
-    print("Application Business Error:", err)
-\`\`\``,
+### 8.6 User-Defined Custom Exceptions
+Create domain-specific exceptions so callers can catch your library's errors cleanly without catching unrelated \`ValueError\`s:
+1. Always inherit from **\`Exception\`** (or a specific built-in like \`ValueError\`), never \`BaseException\`.
+2. Define a base exception for your package (e.g., \`class AppError(Exception):\`) and inherit specific errors from it (\`class InsufficientFundsError(AppError):\`).
+3. Attach structured metadata attributes (like \`self.balance\`, \`self.error_code\`) in \`__init__\` and call \`super().__init__(message)\`.`,
         codeSnippets: [
             {
                 language: 'python',
-                title: 'Custom Application Exception Architecture',
-                code: `class ValidationError(Exception):\n    pass\n\ndef register_user(username, age):\n    if len(username) < 3:\n        raise ValidationError("Username must be at least 3 characters")\n    if age < 18:\n        raise ValidationError("User must be 18 or older")\n    return f"User '{username}' registered successfully."\n\ntry:\n    register_user("al", 22)\nexcept ValidationError as e:\n    print("Validation Error:", e)`
+                title: 'Custom Exception Class & Exception Chaining',
+                code: `class InsufficientFundsError(Exception):
+    def __init__(self, balance, amount):
+        self.balance = balance
+        self.amount = amount
+        super().__init__(f"Requested {amount}, but balance is only {balance}")
+
+def withdraw(balance, amount):
+    if amount <= 0:
+        raise ValueError("Withdrawal amount must be positive")
+    if amount > balance:
+        raise InsufficientFundsError(balance, amount)
+    return balance - amount
+
+try:
+    withdraw(500, 750)
+except InsufficientFundsError as err:
+    print("Bank Error:", err, "| Shortfall:", err.amount - err.balance)`
             }
         ],
         aiSummary: {
-            summary: 'The raise keyword triggers exceptions. Custom exceptions inherit from Exception, allowing clean domain-specific error handling.',
-            keyConcepts: ['raise Keyword', 'Custom Exception Subclassing', 'Domain-specific Error Handling', 'Exception Re-raising'],
-            revisionNotes: 'Custom exceptions should always inherit from Exception, not BaseException, so standard catch-all handlers continue working.'
+            summary: 'Use `raise` to enforce preconditions, bare `raise` to re-throw with original traceback, `raise ... from e` for chaining, and custom `Exception` subclasses for domain-specific errors.',
+            keyConcepts: ['raise Statement', 'Re-raising Preserves Traceback', 'Exception Chaining (from e)', 'Custom Exception Subclasses'],
+            revisionNotes: 'Custom exceptions should always inherit from `Exception` (or a specific subclass like `ValueError`), never `BaseException`.'
         }
     }
 };
-

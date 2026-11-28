@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import InteractiveEditorWithArrow, { getStepTransitionInfo } from '../python/InteractiveEditorWithArrow';
-import CppExecutionInspector from './CppExecutionInspector';
-import CppStackFootprint from './CppStackFootprint';
+import CppTopicInteractiveLab from './CppTopicInteractiveLab';
 import {
     Play,
     RotateCcw,
@@ -110,17 +109,47 @@ int main() {
             { lineNum: 18, action: 'destruct', detail: 'Block closes -> Destructors run', explanation: 'Destruction runs in exact REVERSE order: Derived destructor first, then Base destructor.', vars: { state: 'destroyed' }, output: ['1. Base Constructor', '2. Derived Constructor', '3. Derived Destructor', '4. Base Destructor'] },
             { lineNum: 19, action: 'return', detail: 'return 0', explanation: 'Clean exit.', vars: {}, output: ['1. Base Constructor', '2. Derived Constructor', '3. Derived Destructor', '4. Base Destructor', '[Process completed with code 0]'] }
         ]
+    },
+    {
+        topicId: 4,
+        matchPattern: /virtual functions/i,
+        label: '9.4 Virtual Functions & VTable',
+        code: `#include <iostream>
+
+class Animal {
+public:
+    virtual void speak() const { std::cout << "Animal sound" << std::endl; }
+    virtual ~Animal() = default;
+};
+
+class Dog : public Animal {
+public:
+    void speak() const override { std::cout << "Woof! Woof!" << std::endl; }
+};
+
+int main() {
+    Animal* ptr = new Dog();
+    ptr->speak(); // Dynamic dispatch via __vptr -> Dog VTable!
+    delete ptr;   // Virtual destructor runs ~Dog() then ~Animal()
+    return 0;
+}`,
+        steps: [
+            { lineNum: 15, action: 'alloc', detail: 'Animal* ptr = new Dog()', explanation: 'Allocates Dog on heap with hidden __vptr pointing to Dog VTable.', vars: { ptr: '0x10a20', '__vptr': '&Dog::vtable' }, output: [] },
+            { lineNum: 16, action: 'dispatch', detail: 'ptr->speak() via VTable', explanation: 'Follows ptr->__vptr -> VTable[0] -> invokes Dog::speak() at runtime!', vars: { invoked: 'Dog::speak()' }, output: ['Woof! Woof!'] },
+            { lineNum: 17, action: 'free', detail: 'delete ptr (virtual ~Animal)', explanation: 'Virtual destructor runs ~Dog() before ~Animal(), preventing leaks.', vars: { ptr: 'freed' }, output: ['Woof! Woof!'] },
+            { lineNum: 18, action: 'return', detail: 'return 0', explanation: 'Done.', vars: {}, output: ['Woof! Woof!', '[Process completed with code 0]'] }
+        ]
     }
 ];
 
 export default function CppInheritanceVisualizer({ activeLesson, lessonOrder, lessonTitle }) {
     const getInitialPreset = () => {
-        if (lessonOrder && lessonOrder >= 1 && lessonOrder <= TOPIC_PRESETS.length) {
-            return TOPIC_PRESETS[lessonOrder - 1];
-        }
         if (lessonTitle) {
             const found = TOPIC_PRESETS.find(p => p.matchPattern.test(lessonTitle));
             if (found) return found;
+        }
+        if (lessonOrder && lessonOrder >= 1 && lessonOrder <= TOPIC_PRESETS.length) {
+            return TOPIC_PRESETS[lessonOrder - 1];
         }
         return TOPIC_PRESETS[1]; // Default to Diamond Problem
     };
@@ -197,22 +226,6 @@ export default function CppInheritanceVisualizer({ activeLesson, lessonOrder, le
                         &bull; {selectedExample.label}
                     </span>
                 </div>
-
-                <div className="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200/80">
-                    {TOPIC_PRESETS.map(ex => (
-                        <button
-                            key={ex.topicId}
-                            onClick={() => handleSelectExample(ex)}
-                            className={`px-2.5 py-1 rounded text-xs font-semibold transition-all cursor-pointer ${
-                                selectedExample.topicId === ex.topicId
-                                    ? 'bg-blue-600 text-white shadow-xs'
-                                    : 'text-slate-600 hover:text-slate-900 hover:bg-white'
-                            }`}
-                        >
-                            {ex.label.split(' ')[0]}
-                        </button>
-                    ))}
-                </div>
             </div>
 
             {/* Split Screen Workspace */}
@@ -257,7 +270,15 @@ export default function CppInheritanceVisualizer({ activeLesson, lessonOrder, le
                         stepCounterText={`Step ${stepIdx + 1} / ${simulationSteps.length}`}
                         badgeText="C++ Engine"
                         fileName="main.cpp"
+                        maxCodeHeight="260px"
+                        hideOutputConsole
                     />
+                </div>
+
+                {/* Right Column: Live Execution & Diamond Problem (6 Cols) */}
+                <div className="lg:col-span-6 space-y-4">
+                    {/* Live Execution & State Mutation (Right-Top Aligned with Code) */}
+<CppTopicInteractiveLab moduleNum={7} topicId={selectedExample.topicId} topicLabel={selectedExample.label} currentStep={currentStep} stepIdx={stepIdx} totalSteps={simulationSteps.length} />
 
                     {/* Terminal Output */}
                     <div className="bg-[#0f172a] rounded-xl border border-slate-800 p-3 font-mono text-xs shadow-inner">
@@ -278,17 +299,6 @@ export default function CppInheritanceVisualizer({ activeLesson, lessonOrder, le
                             )}
                         </div>
                     </div>
-                </div>
-
-                {/* Right Column: Live Execution & Diamond Problem (6 Cols) */}
-                <div className="lg:col-span-6 space-y-4">
-                    {/* Live Execution & State Mutation (Right-Top Aligned with Code) */}
-                    <CppExecutionInspector
-                        currentStep={currentStep}
-                        stepIdx={stepIdx}
-                        totalSteps={simulationSteps.length}
-                        topicLabel={selectedExample.label}
-                    />
 
                     {/* Visual Hierarchy Diagram */}
                     <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
@@ -341,13 +351,6 @@ export default function CppInheritanceVisualizer({ activeLesson, lessonOrder, le
                     </div>
                 </div>
             </div>
-
-            {/* Memory Address & Token Architecture • Stack Footprint */}
-            <CppStackFootprint
-                vars={currentStep.vars}
-                currentStep={currentStep}
-                topicLabel={selectedExample.label}
-            />
         </div>
     );
 }

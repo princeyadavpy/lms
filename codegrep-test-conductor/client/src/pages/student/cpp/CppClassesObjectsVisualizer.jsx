@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import InteractiveEditorWithArrow, { getStepTransitionInfo } from '../python/InteractiveEditorWithArrow';
-import CppExecutionInspector from './CppExecutionInspector';
-import CppStackFootprint from './CppStackFootprint';
+import CppTopicInteractiveLab from './CppTopicInteractiveLab';
 import {
     Play,
     RotateCcw,
@@ -127,8 +126,126 @@ int main() {
     },
     {
         topicId: 4,
+        matchPattern: /static class members/i,
+        label: '6.4 Static Class Members',
+        code: `#include <iostream>
+
+class Player {
+public:
+    static int count; // Single shared copy in Static/BSS segment
+    Player()  { count++; }
+    ~Player() { count--; }
+    static int getCount() { return count; }
+};
+int Player::count = 0;
+
+int main() {
+    Player p1, p2;
+    std::cout << "Active players: " << Player::getCount() << std::endl;
+    return 0;
+}`,
+        steps: [
+            { lineNum: 13, action: 'instantiate', detail: 'Player p1, p2 created', explanation: 'Both instances share Player::count, incrementing it from 0 -> 1 -> 2.', vars: { 'Player::count': '2' }, output: [] },
+            { lineNum: 14, action: 'print', detail: 'Player::getCount()', explanation: 'Static method called via Class::method() with no this pointer.', vars: { 'Player::count': '2' }, output: ['Active players: 2'] },
+            { lineNum: 15, action: 'return', detail: 'return 0', explanation: 'Destructors decrement count back to 0.', vars: { 'Player::count': '0' }, output: ['Active players: 2', '[Process completed with code 0]'] }
+        ]
+    },
+    {
+        topicId: 5,
+        matchPattern: /friend functions/i,
+        label: '6.5 Friend Functions & Classes',
+        code: `#include <iostream>
+
+class Vault {
+private:
+    double reserve = 5000.0;
+    friend void audit(const Vault& v); // Controlled VIP pass
+};
+
+void audit(const Vault& v) {
+    std::cout << "Audited Reserve: $" << v.reserve << std::endl;
+}
+
+int main() {
+    Vault v;
+    audit(v); // Called as non-member (no this pointer)
+    return 0;
+}`,
+        steps: [
+            { lineNum: 14, action: 'instantiate', detail: 'Vault v created', explanation: 'v.reserve (5000.0) is private and hidden from main().', vars: { 'v.reserve': '5000.0 (private)' }, output: [] },
+            { lineNum: 15, action: 'call', detail: 'audit(v) friend call', explanation: 'Friend function bypasses private lock via explicit class permission.', vars: { 'v.reserve': '5000.0' }, output: ['Audited Reserve: $5000'] },
+            { lineNum: 16, action: 'return', detail: 'return 0', explanation: 'Done.', vars: {}, output: ['Audited Reserve: $5000', '[Process completed with code 0]'] }
+        ]
+    },
+    {
+        topicId: 6,
+        matchPattern: /managing console i\/o/i,
+        label: '6.6 Managing Console I/O',
+        code: `#include <iostream>
+
+int main() {
+    std::cout << "[STDOUT] Normal buffered output\\n";
+    std::clog << "[STDLOG] Buffered diagnostic log\\n";
+    std::cerr << "[STDERR] Immediate unbuffered error!\\n";
+    return 0;
+}`,
+        steps: [
+            { lineNum: 4, action: 'cout', detail: 'std::cout (FD 1, Buffered)', explanation: 'Queues normal output into stdout buffer.', vars: { fd1: 'buffered' }, output: ['[STDOUT] Normal buffered output'] },
+            { lineNum: 5, action: 'clog', detail: 'std::clog (FD 2, Buffered)', explanation: 'Logs diagnostics efficiently in batches.', vars: { fd2_log: 'buffered' }, output: ['[STDOUT] Normal buffered output', '[STDLOG] Buffered diagnostic log'] },
+            { lineNum: 6, action: 'cerr', detail: 'std::cerr (FD 2, Unbuffered)', explanation: 'Flushes immediately to terminal even if stdout is redirected!', vars: { fd2_err: 'unbuffered!' }, output: ['[STDOUT] Normal buffered output', '[STDLOG] Buffered diagnostic log', '[STDERR] Immediate unbuffered error!', '[Process completed with code 0]'] }
+        ]
+    },
+    {
+        topicId: 7,
+        matchPattern: /stream classes/i,
+        label: "6.7 'C++' Stream Classes",
+        code: `#include <iostream>
+#include <sstream>
+
+void logTo(std::ostream& out, const std::string& msg) {
+    out << "[LOG] " << msg << "\\n";
+}
+
+int main() {
+    logTo(std::cout, "Console stream");
+    std::ostringstream oss;
+    logTo(oss, "In-memory stream");
+    std::cout << oss.str();
+    return 0;
+}`,
+        steps: [
+            { lineNum: 9, action: 'call', detail: 'logTo(std::cout, ...)', explanation: 'std::cout is an std::ostream; prints directly to console.', vars: { out: 'std::cout' }, output: ['[LOG] Console stream'] },
+            { lineNum: 11, action: 'call', detail: 'logTo(oss, ...)', explanation: 'std::ostringstream inherits from std::ostream — same function works!', vars: { oss: '"[LOG] In-memory stream\\n"' }, output: ['[LOG] Console stream'] },
+            { lineNum: 12, action: 'print', detail: 'Print oss.str()', explanation: 'Outputs captured memory string.', vars: {}, output: ['[LOG] Console stream', '[LOG] In-memory stream', '[Process completed with code 0]'] }
+        ]
+    },
+    {
+        topicId: 8,
+        matchPattern: /formatted and unformatted/i,
+        label: '6.8 Formatted & Unformatted Console I/O',
+        code: `#include <iostream>
+#include <sstream>
+#include <string>
+
+int main() {
+    std::istringstream in("21\\nAarav Sharma\\n");
+    int age; std::string name;
+    in >> age;     // Leaves '\\n' in buffer!
+    in.ignore();   // Clears leftover '\\n'
+    std::getline(in, name);
+    std::cout << "Age: " << age << " | Name: " << name << "\\n";
+    return 0;
+}`,
+        steps: [
+            { lineNum: 8, action: 'extract', detail: 'in >> age reads 21', explanation: 'Formatted >> stops at \\n and leaves \\n trapped in the buffer.', vars: { age: '21', buffer: '"\\nAarav Sharma\\n"' }, output: [] },
+            { lineNum: 9, action: 'ignore', detail: 'in.ignore() discards \\n', explanation: 'Clears the leftover newline so getline() will not read an empty string!', vars: { age: '21', buffer: '"Aarav Sharma\\n"' }, output: [] },
+            { lineNum: 10, action: 'getline', detail: 'std::getline(in, name)', explanation: 'Unformatted getline reads full string including spaces.', vars: { age: '21', name: '"Aarav Sharma"' }, output: ['Age: 21 | Name: Aarav Sharma', '[Process completed with code 0]'] }
+        ]
+    },
+    {
+        topicId: 9,
         matchPattern: /manipulators/i,
-        label: '3.7 Stream Manipulators (<iomanip>)',
+        label: '6.9 Usage of Manipulators (<iomanip>)',
         code: `#include <iostream>
 #include <iomanip>
 
@@ -234,22 +351,6 @@ export default function CppClassesObjectsVisualizer({ activeLesson, lessonOrder,
                         &bull; {selectedExample.label}
                     </span>
                 </div>
-
-                <div className="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200/80">
-                    {TOPIC_PRESETS.map(ex => (
-                        <button
-                            key={ex.topicId}
-                            onClick={() => handleSelectExample(ex)}
-                            className={`px-2.5 py-1 rounded text-xs font-semibold transition-all cursor-pointer ${
-                                selectedExample.topicId === ex.topicId
-                                    ? 'bg-blue-600 text-white shadow-xs'
-                                    : 'text-slate-600 hover:text-slate-900 hover:bg-white'
-                            }`}
-                        >
-                            {ex.label.split(' ')[0]}
-                        </button>
-                    ))}
-                </div>
             </div>
 
             {/* Split Screen Workspace */}
@@ -294,7 +395,15 @@ export default function CppClassesObjectsVisualizer({ activeLesson, lessonOrder,
                         stepCounterText={`Step ${stepIdx + 1} / ${simulationSteps.length}`}
                         badgeText="C++ Engine"
                         fileName="main.cpp"
+                        maxCodeHeight="260px"
+                        hideOutputConsole
                     />
+                </div>
+
+                {/* Right Column: Live Execution & Object Layout (6 Cols) */}
+                <div className="lg:col-span-6 space-y-4">
+                    {/* Live Execution & State Mutation (Right-Top Aligned with Code) */}
+<CppTopicInteractiveLab moduleNum={3} topicId={selectedExample.topicId} topicLabel={selectedExample.label} currentStep={currentStep} stepIdx={stepIdx} totalSteps={simulationSteps.length} />
 
                     {/* Terminal Output */}
                     <div className="bg-[#0f172a] rounded-xl border border-slate-800 p-3 font-mono text-xs shadow-inner">
@@ -315,17 +424,6 @@ export default function CppClassesObjectsVisualizer({ activeLesson, lessonOrder,
                             )}
                         </div>
                     </div>
-                </div>
-
-                {/* Right Column: Live Execution & Object Layout (6 Cols) */}
-                <div className="lg:col-span-6 space-y-4">
-                    {/* Live Execution & State Mutation (Right-Top Aligned with Code) */}
-                    <CppExecutionInspector
-                        currentStep={currentStep}
-                        stepIdx={stepIdx}
-                        totalSteps={simulationSteps.length}
-                        topicLabel={selectedExample.label}
-                    />
 
                     {/* Visual Class & Object Memory Structure */}
                     <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
@@ -376,13 +474,6 @@ export default function CppClassesObjectsVisualizer({ activeLesson, lessonOrder,
                     </div>
                 </div>
             </div>
-
-            {/* Memory Address & Token Architecture • Stack Footprint */}
-            <CppStackFootprint
-                vars={currentStep.vars}
-                currentStep={currentStep}
-                topicLabel={selectedExample.label}
-            />
         </div>
     );
 }

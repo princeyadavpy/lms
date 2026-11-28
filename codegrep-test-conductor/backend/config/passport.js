@@ -31,9 +31,9 @@ module.exports = (passport) => {
                         await user.save();
                         return done(null, user);
                     }
-                    const email = profile.emails?.[0]?.value;
+                    const email = profile.emails?.[0]?.value?.trim().toLowerCase();
                     if (email) {
-                        user = await User.findOne({ email });
+                        user = await User.findByEmail(email);
                         if (user) {
                             user.googleId = profile.id;
                             user.avatar = profile.photos?.[0]?.value || null;

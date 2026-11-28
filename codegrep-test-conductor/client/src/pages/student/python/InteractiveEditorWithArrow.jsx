@@ -67,7 +67,9 @@ export default function InteractiveEditorWithArrow({
     terminalLines = [],
     badgeText = 'Python Engine',
     fileName = 'main.py',
-    accentColor = '#3b82f6'
+    accentColor = '#3b82f6',
+    maxCodeHeight = null,
+    hideOutputConsole = false
 }) {
     // Local editable code state to guarantee real-time editing never crashes even if setCode wasn't passed
     const [editableCode, setEditableCode] = useState(code || '');
@@ -80,6 +82,21 @@ export default function InteractiveEditorWithArrow({
     useEffect(() => {
         setEditableCode(code || '');
     }, [code]);
+
+    // Auto-scroll active line into view when code block is vertically scrollable
+    useEffect(() => {
+        if (!maxCodeHeight || !currentLineNum || !scrollContainerRef.current) return;
+        const container = scrollContainerRef.current;
+        const lineTop = 14 + (currentLineNum - 1) * 27.52;
+        const viewTop = container.scrollTop;
+        const viewBottom = viewTop + container.clientHeight;
+        if (lineTop < viewTop + 20 || lineTop > viewBottom - 44) {
+            container.scrollTo({
+                top: Math.max(0, lineTop - container.clientHeight / 2 + 14),
+                behavior: 'smooth'
+            });
+        }
+    }, [currentLineNum, maxCodeHeight]);
 
     // Compute lines based on the current live editable code
     const activeCode = editableCode || code || '';
@@ -416,12 +433,13 @@ export default function InteractiveEditorWithArrow({
                     </div>
                 )}
 
-                {/* Editor Body – fully visible code with clean natural height without multiple scrollbar traps */}
+                {/* Editor Body – scrollable when maxCodeHeight is set, otherwise natural height */}
                 <div
                     ref={scrollContainerRef}
-                    className="flex relative overflow-x-auto overflow-y-hidden [scrollbar-width:thin] [scrollbar-color:#334155_transparent] [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:bg-slate-700/60 [&::-webkit-scrollbar-thumb]:rounded-full"
+                    className={`flex relative overflow-x-auto ${maxCodeHeight ? 'overflow-y-auto' : 'overflow-y-hidden'} [scrollbar-width:thin] [scrollbar-color:#334155_transparent] [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-slate-700/60 [&::-webkit-scrollbar-thumb]:rounded-full`}
                     style={{
-                        minHeight: '220px'
+                        minHeight: '200px',
+                        ...(maxCodeHeight ? { maxHeight: maxCodeHeight } : {})
                     }}
                 >
                     {/* Line Numbers Column */}
@@ -570,26 +588,28 @@ export default function InteractiveEditorWithArrow({
             </div>
 
             {/* Output Console (stdout) with live dynamic updated values */}
-            <div className="bg-[#121620] rounded-2xl border border-slate-800/90 shadow-sm overflow-hidden flex flex-col">
-                <div className="px-4 py-2.5 bg-[#0d121c] border-b border-slate-800/80 flex items-center justify-between text-xs font-mono text-slate-400">
-                    <div className="flex items-center gap-1.5">
-                        <Terminal className="w-3.5 h-3.5 text-slate-400" />
-                        <span>Output Console</span>
+            {!hideOutputConsole && (
+                <div className="bg-[#121620] rounded-2xl border border-slate-800/90 shadow-sm overflow-hidden flex flex-col">
+                    <div className="px-4 py-2.5 bg-[#0d121c] border-b border-slate-800/80 flex items-center justify-between text-xs font-mono text-slate-400">
+                        <div className="flex items-center gap-1.5">
+                            <Terminal className="w-3.5 h-3.5 text-slate-400" />
+                            <span>Output Console</span>
+                        </div>
+                        <span className="text-[10px] text-slate-500 font-mono">stdout</span>
                     </div>
-                    <span className="text-[10px] text-slate-500 font-mono">stdout</span>
+                    <div className="p-3.5 font-mono text-xs min-h-[70px] text-slate-300 space-y-0.5">
+                        {dynamicTerminalLines.length > 0 ? (
+                            dynamicTerminalLines.map((line, idx) => (
+                                <div key={idx} className="text-emerald-400 leading-relaxed whitespace-pre-line">
+                                    &gt; {line}
+                                </div>
+                            ))
+                        ) : (
+                            <span className="text-slate-500 italic">Program stdout will appear here...</span>
+                        )}
+                    </div>
                 </div>
-                <div className="p-3.5 font-mono text-xs min-h-[70px] text-slate-300 space-y-0.5">
-                    {dynamicTerminalLines.length > 0 ? (
-                        dynamicTerminalLines.map((line, idx) => (
-                            <div key={idx} className="text-emerald-400 leading-relaxed whitespace-pre-line">
-                                &gt; {line}
-                            </div>
-                        ))
-                    ) : (
-                        <span className="text-slate-500 italic">Program stdout will appear here...</span>
-                    )}
-                </div>
-            </div>
+            )}
         </div>
     );
 }

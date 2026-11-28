@@ -1,0 +1,119 @@
+/* ============================================================
+   HiGen Labs — Clean Minimal LMS Design Tokens (MasterStudy Style)
+   ============================================================ */
+
+:root {
+  --brand-navy: #273044;
+  --brand-blue: #195EC8;
+  --brand-blue-hover: #144EA6;
+  --brand-sky: #385BCE;
+  --brand-mint: #17D292;
+  --brand-orange: #F97316;
+
+  --page-bg: #F5F7FA;
+  --surface: #FFFFFF;
+  --border: #E5E7EB;
+
+  --text-primary: #273044;
+  --text-body: #4B5563;
+  --text-secondary: #64748B;
+
+  --font-heading: 'Montserrat', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-primary: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-code: 'JetBrains Mono', monospace;
+
+  --radius-card: 12px;
+  --radius-button: 8px;
+
+  --content-max-width: 1350px;
+}
+
+/* ── WCAG 2.2 AA Accessibility: Keyboard Focus & Reduced Motion ── */
+*:focus-visible {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── Global LMS Heading & Body Typography ─────────────────────── */
+.lms-section h1,
+.lms-section h2,
+.lms-section h3,
+.lms-section h4 {
+  font-family: var(--font-heading);
+  color: var(--brand-navy);
+  letter-spacing: -0.02em;
+}
+
+/* ── LMS Typography Scale (Lesson Content) ─────────────────────── */
+.lesson-markdown-body {
+  font-family: var(--font-primary);
+  color: var(--text-body);
+  font-size: 17px;
+  line-height: 1.75;
+  overflow-wrap: break-word;
+}
+
+@media (min-width: 768px) {
+  .lesson-markdown-body {
+    font-size: 17.5px;
+  }
+}
+
+.lesson-markdown-body h1,
+.lesson-markdown-body h2,
+.lesson-markdown-body h3,
+.lesson-markdown-body h4 {
+  color: var(--brand-navy);
+  font-family: var(--font-heading);
+  line-height: 1.3;
+}
+
+.lesson-markdown-body h1 {
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.lesson-markdown-body h2 {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.lesson-markdown-body h3 {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.lesson-markdown-body p {
+  font-size: inherit;
+  line-height: 1.75;
+  color: var(--text-body);
+}
+
+/* ── Code Blocks inside Lesson Content ─────────────────────────── */
+.lesson-code-block {
+  background: #0F172A;
+  color: #E2E8F0;
+  font-family: var(--font-code);
+  border-radius: var(--radius-card);
+}
+
+.lesson-code-line {
+  font-family: var(--font-code);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+@media (min-width: 768px) {
+  .lesson-code-line {
+    font-size: 15px;
+  }
+}

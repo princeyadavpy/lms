@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import InteractiveEditorWithArrow, { getStepTransitionInfo } from '../python/InteractiveEditorWithArrow';
-import CppExecutionInspector from './CppExecutionInspector';
-import CppStackFootprint from './CppStackFootprint';
+import CppTopicInteractiveLab from './CppTopicInteractiveLab';
 import {
     Play,
     RotateCcw,
@@ -213,6 +212,33 @@ int main() {
             { lineNum: 14, action: 'print', detail: 'Print namespace variable', explanation: 'MyNamespace::appVersion resolved.', vars: { outer: '100' }, output: ['Inside block: inner = 200, outer = 100', 'Namespace var: 3'] },
             { lineNum: 16, action: 'return', detail: 'return 0', explanation: 'Main finishes.', vars: {}, output: ['Inside block: inner = 200, outer = 100', 'Namespace var: 3', 'Outer var: 100', '[Process completed with code 0]'] }
         ]
+    },
+    {
+        topicId: 8,
+        matchPattern: /structures|unions|enumerations/i,
+        label: '2.8 Structures, Unions & Enumerations',
+        code: `#include <iostream>
+
+struct Point { int x, y; };
+union Data { int i; float f; }; // Shares same memory!
+enum class Role { Student, Teacher, Admin };
+
+int main() {
+    Point p{10, 20};
+    Data d; d.i = 42;
+    Role r = Role::Admin;
+
+    std::cout << "Point: (" << p.x << ", " << p.y << ")" << std::endl;
+    std::cout << "Union int: " << d.i << " | Role==Admin? " << (r == Role::Admin) << std::endl;
+    return 0;
+}`,
+        steps: [
+            { lineNum: 8, action: 'alloc', detail: 'Point p{10, 20}', explanation: 'struct allocates separate memory for x (4B) and y (4B) -> 8 bytes total.', vars: { 'p.x': '10', 'p.y': '20' }, output: [] },
+            { lineNum: 9, action: 'alloc', detail: 'union Data d; d.i = 42', explanation: 'union shares 4 bytes between i and f (only one active at a time).', vars: { 'd.i': '42' }, output: [] },
+            { lineNum: 10, action: 'assign', detail: 'enum class Role r = Role::Admin', explanation: 'Scoped enum class prevents name collisions and implicit int conversion.', vars: { r: 'Role::Admin' }, output: [] },
+            { lineNum: 12, action: 'print', detail: 'Print Point (10, 20)', explanation: 'Outputs struct fields.', vars: { 'p.x': '10', 'p.y': '20' }, output: ['Point: (10, 20)'] },
+            { lineNum: 13, action: 'print', detail: 'Print union & enum class', explanation: 'Outputs Union int: 42 | Role==Admin? 1.', vars: {}, output: ['Point: (10, 20)', 'Union int: 42 | Role==Admin? 1', '[Process completed with code 0]'] }
+        ]
     }
 ];
 
@@ -300,22 +326,6 @@ export default function CppTokensVisualizer({ activeLesson, lessonOrder, lessonT
                         &bull; {selectedExample.label}
                     </span>
                 </div>
-
-                <div className="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200/80">
-                    {TOPIC_PRESETS.map(ex => (
-                        <button
-                            key={ex.topicId}
-                            onClick={() => handleSelectExample(ex)}
-                            className={`px-2.5 py-1 rounded text-xs font-semibold transition-all cursor-pointer ${
-                                selectedExample.topicId === ex.topicId
-                                    ? 'bg-blue-600 text-white shadow-xs'
-                                    : 'text-slate-600 hover:text-slate-900 hover:bg-white'
-                            }`}
-                        >
-                            {ex.label.split(' ')[0]}
-                        </button>
-                    ))}
-                </div>
             </div>
 
             {/* Split Screen Workspace */}
@@ -360,7 +370,15 @@ export default function CppTokensVisualizer({ activeLesson, lessonOrder, lessonT
                         stepCounterText={`Step ${stepIdx + 1} / ${simulationSteps.length}`}
                         badgeText="C++ Engine"
                         fileName="main.cpp"
+                        maxCodeHeight="260px"
+                        hideOutputConsole
                     />
+                </div>
+
+                {/* Right Column: Live Execution & Interactive Topic Visualizer (6 Cols) */}
+                <div className="lg:col-span-6 space-y-4">
+                    {/* Live Execution & State Mutation (Right-Top Aligned with Code) */}
+                    <CppTopicInteractiveLab moduleNum={2} topicId={selectedExample.topicId} topicLabel={selectedExample.label} currentStep={currentStep} stepIdx={stepIdx} totalSteps={simulationSteps.length} />
 
                     {/* Terminal Output */}
                     <div className="bg-[#0f172a] rounded-xl border border-slate-800 p-3 font-mono text-xs shadow-inner">
@@ -381,17 +399,6 @@ export default function CppTokensVisualizer({ activeLesson, lessonOrder, lessonT
                             )}
                         </div>
                     </div>
-                </div>
-
-                {/* Right Column: Live Execution & Interactive Topic Visualizer (6 Cols) */}
-                <div className="lg:col-span-6 space-y-4">
-                    {/* Live Execution & State Mutation (Right-Top Aligned with Code) */}
-                    <CppExecutionInspector
-                        currentStep={currentStep}
-                        stepIdx={stepIdx}
-                        totalSteps={simulationSteps.length}
-                        topicLabel={selectedExample.label}
-                    />
 
                     {/* Topic-Specific Visual Architecture */}
                     <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
@@ -488,13 +495,6 @@ export default function CppTokensVisualizer({ activeLesson, lessonOrder, lessonT
                     </div>
                 </div>
             </div>
-
-            {/* Memory Address & Token Architecture • Stack Footprint */}
-            <CppStackFootprint
-                vars={currentStep.vars}
-                currentStep={currentStep}
-                topicLabel={selectedExample.label}
-            />
         </div>
     );
 }

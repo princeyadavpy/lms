@@ -349,23 +349,6 @@ export default function CArraysStringsVisualizer({ activeLesson, lessonOrder, le
                         &bull; {selectedPreset.label}
                     </span>
                 </div>
-
-                {/* Compact Topic Pills */}
-                <div className="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200/80">
-                    {TOPIC_PRESETS.map(preset => (
-                        <button
-                            key={preset.topicId}
-                            onClick={() => handleSelectPreset(preset)}
-                            className={`px-2.5 py-1 rounded text-xs font-semibold transition-all cursor-pointer ${
-                                selectedPreset.topicId === preset.topicId
-                                    ? 'bg-blue-600 text-white shadow-xs'
-                                    : 'text-slate-600 hover:text-slate-900 hover:bg-white'
-                            }`}
-                        >
-                            {preset.label.split(' ')[0]}
-                        </button>
-                    ))}
-                </div>
             </div>
 
             {/* Main Side-by-Side Split Workspace */}

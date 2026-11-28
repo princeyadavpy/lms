@@ -237,7 +237,7 @@ exports.bulkEnrollStudents = async (req, res) => {
             try {
                 if (!s.name || !s.email) continue;
                 const emailClean = s.email.toLowerCase().trim();
-                let user = await User.findOne({ email: emailClean });
+                let user = await User.findByEmail(emailClean);
 
                 if (!user) {
                     const defaultPwd = s.password || `HiGen@${Math.random().toString(36).slice(-6)}`;

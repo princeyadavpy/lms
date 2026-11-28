@@ -171,8 +171,8 @@ const CoursesPortal = () => {
                             onClick={() => setCat(c)}
                             className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide shrink-0 transition-all cursor-pointer border ${
                                 active
-                                    ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
-                                    : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900 hover:bg-slate-50'
+                                    ? 'bg-[#195EC8] text-white border-[#195EC8] shadow-xs'
+                                    : 'bg-white text-[#4B5563] border-slate-200 hover:border-[#195EC8]/40 hover:text-[#195EC8] hover:bg-blue-50/40'
                             }`}
                         >
                             {Icon && <Icon size={12} className={active ? 'text-white' : 'text-slate-400'} />}

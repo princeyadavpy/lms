@@ -27,13 +27,18 @@ const sendTokenResponse = (user, statusCode, res) => {
 exports.register = async (req, res) => {
     try {
         const { name, email, password, role } = req.body;
+        const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
 
-        const existingUser = await User.findOne({ email });
+        if (!name || !normalizedEmail || !password) {
+            return res.status(400).json({ success: false, msg: 'Please provide name, email, and password' });
+        }
+
+        const existingUser = await User.findByEmail(normalizedEmail);
         if (existingUser) {
             return res.status(400).json({ success: false, msg: 'User already exists' });
         }
 
-        const user = await User.create({ name, email, password, role: role || 'Student' });
+        const user = await User.create({ name, email: normalizedEmail, password, role: role || 'Student' });
         sendTokenResponse(user, 201, res);
     } catch (err) {
         res.status(500).json({ success: false, msg: err.message });
@@ -43,12 +48,13 @@ exports.register = async (req, res) => {
 exports.login = async (req, res) => {
     try {
         const { email, password } = req.body;
+        const normalizedEmail = typeof email === 'string' ? email.trim() : '';
 
-        if (!email || !password) {
+        if (!normalizedEmail || !password) {
             return res.status(400).json({ success: false, msg: 'Please provide email and password' });
         }
 
-        const user = await User.findOne({ email });
+        const user = await User.findByEmail(normalizedEmail);
         if (!user) {
             return res.status(401).json({ success: false, msg: 'Invalid credentials' });
         }

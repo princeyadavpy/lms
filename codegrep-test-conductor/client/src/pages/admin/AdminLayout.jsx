@@ -230,8 +230,8 @@ const AdminLayout = () => {
             )}
 
             {/* ── Main Content Area ───────────────────────────────────── */}
-            <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
-                <header className="h-16 px-4 sm:px-6 lg:px-8 bg-white/90 backdrop-blur-md border-b border-slate-200 flex items-center justify-between gap-3 shrink-0 sticky top-0 z-10">
+            <main className="flex-1 flex flex-col min-w-0 overflow-x-clip">
+                <header className="h-16 px-4 sm:px-6 lg:px-8 bg-white/90 backdrop-blur-md border-b border-slate-200 flex items-center justify-between gap-3 shrink-0 sticky top-0 z-20">
                     <div className="flex items-center gap-3 min-w-0">
                         <button
                             type="button"

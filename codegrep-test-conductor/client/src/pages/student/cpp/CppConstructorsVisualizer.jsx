@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import InteractiveEditorWithArrow, { getStepTransitionInfo } from '../python/InteractiveEditorWithArrow';
-import CppExecutionInspector from './CppExecutionInspector';
-import CppStackFootprint from './CppStackFootprint';
+import CppTopicInteractiveLab from './CppTopicInteractiveLab';
 import {
     Play,
     RotateCcw,
@@ -228,22 +227,6 @@ export default function CppConstructorsVisualizer({ activeLesson, lessonOrder, l
                         &bull; {selectedExample.label}
                     </span>
                 </div>
-
-                <div className="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200/80">
-                    {TOPIC_PRESETS.map(ex => (
-                        <button
-                            key={ex.topicId}
-                            onClick={() => handleSelectExample(ex)}
-                            className={`px-2.5 py-1 rounded text-xs font-semibold transition-all cursor-pointer ${
-                                selectedExample.topicId === ex.topicId
-                                    ? 'bg-blue-600 text-white shadow-xs'
-                                    : 'text-slate-600 hover:text-slate-900 hover:bg-white'
-                            }`}
-                        >
-                            {ex.label.split(' ')[0]}
-                        </button>
-                    ))}
-                </div>
             </div>
 
             {/* Split Screen Workspace */}
@@ -288,7 +271,15 @@ export default function CppConstructorsVisualizer({ activeLesson, lessonOrder, l
                         stepCounterText={`Step ${stepIdx + 1} / ${simulationSteps.length}`}
                         badgeText="C++ Engine"
                         fileName="main.cpp"
+                        maxCodeHeight="260px"
+                        hideOutputConsole
                     />
+                </div>
+
+                {/* Right Column: Live Execution & Object Lifecycle (6 Cols) */}
+                <div className="lg:col-span-6 space-y-4">
+                    {/* Live Execution & State Mutation (Right-Top Aligned with Code) */}
+<CppTopicInteractiveLab moduleNum={5} topicId={selectedExample.topicId} topicLabel={selectedExample.label} currentStep={currentStep} stepIdx={stepIdx} totalSteps={simulationSteps.length} />
 
                     {/* Terminal Output */}
                     <div className="bg-[#0f172a] rounded-xl border border-slate-800 p-3 font-mono text-xs shadow-inner">
@@ -309,17 +300,6 @@ export default function CppConstructorsVisualizer({ activeLesson, lessonOrder, l
                             )}
                         </div>
                     </div>
-                </div>
-
-                {/* Right Column: Live Execution & Object Lifecycle (6 Cols) */}
-                <div className="lg:col-span-6 space-y-4">
-                    {/* Live Execution & State Mutation (Right-Top Aligned with Code) */}
-                    <CppExecutionInspector
-                        currentStep={currentStep}
-                        stepIdx={stepIdx}
-                        totalSteps={simulationSteps.length}
-                        topicLabel={selectedExample.label}
-                    />
 
                     {/* Visual Lifecycle Timeline */}
                     <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
@@ -360,13 +340,6 @@ export default function CppConstructorsVisualizer({ activeLesson, lessonOrder, l
                     </div>
                 </div>
             </div>
-
-            {/* Memory Address & Token Architecture • Stack Footprint */}
-            <CppStackFootprint
-                vars={currentStep.vars}
-                currentStep={currentStep}
-                topicLabel={selectedExample.label}
-            />
         </div>
     );
 }

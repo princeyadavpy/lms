@@ -18,7 +18,7 @@ const Login = () => {
         setError('');
         setLoading(true);
         try {
-            const res = await login(email, password);
+            const res = await login(email.trim(), password);
             if (res.user.role === 'Admin') navigate('/admin');
             else if (res.user.role === 'Teacher') navigate('/teacher');
             else navigate('/student');

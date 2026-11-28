@@ -4,6 +4,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
 import { AuthContext } from '../../contexts/AuthContext';
 import CodeEditor from '../../components/CodeEditor';
+import LiveCodeDemo from '../../components/LiveCodeDemo';
 import companyLogo from '../../assets/company-logo.png';
 import DecisionVisualizer from './python/DecisionVisualizer';
 import WhileLoopVisualizer from './python/WhileLoopVisualizer';
@@ -70,6 +71,7 @@ import CFileHandlingVisualizer from './c/CFileHandlingVisualizer';
 import CDynamicMemoryVisualizer from './c/CDynamicMemoryVisualizer';
 import CStoragePreprocessorVisualizer from './c/CStoragePreprocessorVisualizer';
 import CppIntroOOPVisualizer from './cpp/CppIntroOOPVisualizer';
+import CppControlBasicsVisualizer from './cpp/CppControlBasicsVisualizer';
 import CppTokensVisualizer from './cpp/CppTokensVisualizer';
 import CppClassesObjectsVisualizer from './cpp/CppClassesObjectsVisualizer';
 import CppFunctionsVisualizer from './cpp/CppFunctionsVisualizer';
@@ -78,6 +80,8 @@ import CppOperatorOverloadingVisualizer from './cpp/CppOperatorOverloadingVisual
 import CppInheritanceVisualizer from './cpp/CppInheritanceVisualizer';
 import CppFileHandlingVisualizer from './cpp/CppFileHandlingVisualizer';
 import CppExceptionHandlingVisualizer from './cpp/CppExceptionHandlingVisualizer';
+import CppArraysPointersVisualizer from './cpp/CppArraysPointersVisualizer';
+import CppTemplatesSTLVisualizer from './cpp/CppTemplatesSTLVisualizer';
 import CompanyQuestionsTab from './CompanyQuestionsTab';
 import { getQuestionsForCourseAndModule } from '../../data/interviewQuestions';
 import {
@@ -91,6 +95,7 @@ import {
     JavaEnterpriseVisualizer
 } from './courseWise/CourseWiseVisualizer';
 import { getCourseWiseDefaultCurriculum } from './courseWise/courseWiseDefaults';
+import { getCppEnrichmentForLesson } from './courseWise/cppEnrichedData';
 import {
     ChevronLeft,
     ChevronRight,
@@ -223,7 +228,7 @@ const renderMarkdownContent = (raw) => {
         const codePlaceholders = [];
         t = t.replace(/`([^`]+)`/g, (_, code) => {
             const idx = codePlaceholders.length;
-            codePlaceholders.push(`<code class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 font-mono text-[11px] border border-blue-200/70 font-semibold">${code}</code>`);
+            codePlaceholders.push(`<code class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 font-mono text-[11px] border border-blue-200/70 font-semibold">${escapeHtml(code)}</code>`);
             return `@@CODE_${idx}@@`;
         });
         // Display/Inline math ($...$ or $$...$$)
@@ -283,9 +288,9 @@ const renderMarkdownContent = (raw) => {
             const tokenizedHtml = tokenizePythonLine(line);
 
             return `
-                <div class="flex items-start font-mono text-xs leading-[1.7rem] hover:bg-slate-800/40 px-3">
-                    <span class="w-8 shrink-0 text-right select-none text-slate-600 pr-3 font-mono text-[11px]">${lineNum}</span>
-                    <span class="text-slate-200 flex-1 whitespace-pre">${tokenizedHtml || '&nbsp;'}</span>
+                <div class="lesson-code-line flex items-start hover:bg-slate-800/50 px-3">
+                    <span class="w-8 shrink-0 text-right select-none text-slate-500 pr-3 font-mono text-[11px]">${lineNum}</span>
+                    <span class="text-[#E2E8F0] flex-1 whitespace-pre">${tokenizedHtml || '&nbsp;'}</span>
                 </div>
             `;
         }).join('');
@@ -311,12 +316,56 @@ const renderMarkdownContent = (raw) => {
             if (i < lines.length) i++; // consume closing ```
 
             const rawCode = codeLines.join('\n');
+            const lowerLang = lang.toLowerCase();
+            const hasBoxChars = /[┌┐└┘├┤┬┴┼─│▼▲◄►]/.test(rawCode);
+            const isOutputBlock = ['text', 'plaintext', 'output', 'console'].includes(lowerLang) && !hasBoxChars;
+            const isDiagramBlock =
+                ['diagram', 'flow', 'flowchart', 'ascii'].includes(lowerLang) ||
+                hasBoxChars;
+
+            if (isOutputBlock) {
+                result.push(`
+                    <div class="my-4 rounded-xl border border-slate-200 bg-slate-50/70 shadow-2xs overflow-hidden select-text">
+                        <div class="px-4 py-2 bg-slate-100/90 border-b border-slate-200 flex items-center justify-between">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+                                Expected Output
+                            </span>
+                            <span class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Console</span>
+                        </div>
+                        <div class="p-3.5 sm:p-4 overflow-x-auto bg-white">
+                            <pre class="font-mono text-xs sm:text-[13px] leading-relaxed text-slate-800 whitespace-pre m-0">${escapeHtml(rawCode)}</pre>
+                        </div>
+                    </div>
+                `);
+                continue;
+            }
+
+            if (isDiagramBlock) {
+                result.push(`
+                    <div class="my-5 rounded-xl border border-slate-200 bg-gradient-to-br from-slate-50 via-white to-blue-50/40 shadow-2xs overflow-hidden select-text">
+                        <div class="px-4 py-2 bg-slate-100/80 border-b border-slate-200 flex items-center justify-between">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-blue-700 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-blue-600 inline-block"></span>
+                                Visual Flow &amp; Concept Diagram
+                            </span>
+                            <span class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Diagram</span>
+                        </div>
+                        <div class="p-4 sm:p-5 overflow-x-auto bg-white/80">
+                            <pre class="font-mono text-xs sm:text-[13px] leading-relaxed text-slate-800 whitespace-pre m-0">${escapeHtml(rawCode)}</pre>
+                        </div>
+                    </div>
+                `);
+                continue;
+            }
+
             const highlightedHtml = highlightCodeSyntax(rawCode);
+            const encodedCode = encodeURIComponent(rawCode);
 
             result.push(`
-                <div class="my-5 rounded-xl overflow-hidden border border-slate-800 bg-[#0b101b] shadow-sm select-text">
+                <div class="lesson-code-block my-5 overflow-hidden border border-slate-800 bg-[#0F172A] text-[#E2E8F0] shadow-sm select-text">
                     <!-- IDE Window Header -->
-                    <div class="px-4 py-2.5 bg-[#080d16] border-b border-slate-800/90 flex items-center justify-between text-xs font-mono">
+                    <div class="px-4 py-2.5 bg-[#0B1222] border-b border-slate-800/90 flex items-center justify-between text-xs font-mono">
                         <div class="flex items-center gap-2">
                             <!-- macOS Window Dots -->
                             <div class="flex items-center gap-1.5 mr-2">
@@ -324,11 +373,15 @@ const renderMarkdownContent = (raw) => {
                                 <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80 inline-block"></span>
                                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80 inline-block"></span>
                             </div>
-                            <span class="text-slate-400 font-medium text-[11px]">main.py</span>
+                            <span class="text-[10px] uppercase font-bold text-[#0EA5E9] bg-sky-500/10 px-2 py-0.5 rounded border border-sky-500/20 font-mono tracking-wider">${escapeHtml(lang)}</span>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <span class="text-[10px] uppercase font-bold text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20 font-mono tracking-wider">${escapeHtml(lang)}</span>
-                        </div>
+                        <button
+                            type="button"
+                            data-copy-code="${encodedCode}"
+                            onclick="(function(btn){var code=decodeURIComponent(btn.getAttribute('data-copy-code')||'');if(navigator.clipboard){navigator.clipboard.writeText(code);}var orig=btn.innerText;btn.innerText='Copied';btn.style.color='#34d399';setTimeout(function(){btn.innerText=orig;btn.style.color='';},1500);})(this)"
+                            class="px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700 border border-slate-700 transition-colors cursor-pointer"
+                            aria-label="Copy code"
+                        >Copy</button>
                     </div>
                     <!-- Code Body with Gutter -->
                     <div class="py-3 overflow-x-auto select-text">
@@ -384,7 +437,53 @@ const renderMarkdownContent = (raw) => {
             continue;
         }
 
+        // 3b. Horizontal Rule (---)
+        if (trimmed === '---' || trimmed === '***') {
+            result.push('<hr class="my-6 border-t border-slate-200/80" />');
+            i++;
+            continue;
+        }
+
+        // 3c. Standalone Markdown Image (![alt](src))
+        const imgMatch = trimmed.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+        if (imgMatch) {
+            const altText = imgMatch[1] || 'Diagram';
+            const rawSrc = imgMatch[2].trim();
+            const base = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
+            const resolvedSrc = rawSrc.startsWith('/images/') ? `${base}${rawSrc}` : rawSrc;
+            result.push(`
+                <div class="my-5 flex flex-col items-center justify-center">
+                    <img
+                        src="${escapeHtml(resolvedSrc)}"
+                        alt="${escapeHtml(altText)}"
+                        data-lesson-image="true"
+                        title="Click to view full size"
+                        loading="eager"
+                        decoding="sync"
+                        class="w-full max-w-3xl max-h-[480px] sm:max-h-[540px] h-auto object-contain rounded-xl border border-slate-200 shadow-2xs cursor-zoom-in hover:shadow-md transition-shadow"
+                        onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';"
+                    />
+                    <div style="display:none" class="w-full max-w-2xl py-6 px-4 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 flex-col items-center justify-center text-center gap-1">
+                        <span class="text-xs font-bold text-slate-700">${escapeHtml(altText)}</span>
+                        <span class="text-[11px] text-slate-500">Image slot: <code class="px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-700 font-mono">${escapeHtml(rawSrc)}</code></span>
+                    </div>
+                </div>
+            `);
+            i++;
+            continue;
+        }
+
         // 4. Headings
+        if (trimmed.startsWith('###### ')) {
+            result.push(`<h6 class="text-xs sm:text-sm font-bold text-slate-800 mt-3 mb-1 tracking-tight">${formatInline(trimmed.slice(7))}</h6>`);
+            i++;
+            continue;
+        }
+        if (trimmed.startsWith('##### ')) {
+            result.push(`<h5 class="text-xs sm:text-sm font-bold text-slate-800 mt-3.5 mb-1.5 tracking-tight">${formatInline(trimmed.slice(6))}</h5>`);
+            i++;
+            continue;
+        }
         if (trimmed.startsWith('### ')) {
             result.push(`<h3 class="text-base sm:text-lg font-bold text-slate-900 mt-6 mb-2 tracking-tight">${formatInline(trimmed.slice(4))}</h3>`);
             i++;
@@ -578,6 +677,16 @@ const CourseLearningView = () => {
     const mainScrollRef = useRef(null);
     const triggeredLessons = useRef(new Set());
     const [completionToast, setCompletionToast] = useState(null);
+    const [focusedImage, setFocusedImage] = useState(null);
+
+    useEffect(() => {
+        if (!focusedImage) return;
+        const onKeyDown = (e) => {
+            if (e.key === 'Escape') setFocusedImage(null);
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [focusedImage]);
 
     const handleOpenSidebar = () => {
         if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
@@ -743,16 +852,19 @@ const CourseLearningView = () => {
                 return 'c-tokens';
             }
             if (isCppCourse) {
-                // Modules 1 to 9 dedicated C++ visualizers
+                const mTitle = (currentModule?.title || '').toLowerCase();
+                if (mTitle.includes('token') || mTitle.includes('data type') || mTitle.includes('variable')) return 'cpp-tokens';
+                if (mTitle.includes('control flow') || mTitle.includes('loop') || mTitle.includes('pattern')) return 'cpp-control-basics';
+                if (mTitle.includes('array') || mTitle.includes('pointer')) return 'cpp-arrays-pointers';
+                if (mTitle.includes('stl') || mTitle.includes('template')) return 'cpp-templates-stl';
+                if (mTitle.includes('function') || mTitle.includes('recursion')) return 'cpp-functions';
+                if (mTitle.includes('class') && mTitle.includes('object')) return 'cpp-classes-objects';
+                if (mTitle.includes('constructor') || mTitle.includes('destructor')) return 'cpp-constructors';
+                if (mTitle.includes('operator')) return 'cpp-operator-overload';
+                if (mTitle.includes('inheritance')) return 'cpp-inheritance';
+                if (mTitle.includes('file')) return 'cpp-files';
+                if (mTitle.includes('exception')) return 'cpp-exceptions';
                 if (isModule1) return 'cpp-intro-oop';
-                if (isModule2) return 'cpp-tokens';
-                if (isModule3) return 'cpp-classes-objects';
-                if (isModule4) return 'cpp-functions';
-                if (isModule5) return 'cpp-constructors';
-                if (isModule6) return 'cpp-operator-overload';
-                if (isModule7) return 'cpp-inheritance';
-                if (isModule8) return 'cpp-files';
-                if (isModule9) return 'cpp-exceptions';
                 return 'cpp-intro-oop';
             }
             if (isJavaCourse) return 'course-java';
@@ -1262,9 +1374,26 @@ const CourseLearningView = () => {
 
             const res = await api.get(`/courses/${courseId}/modules/${modId}/lessons/${lesId}`);
             if (res.data.success) {
-                setActiveLesson(res.data.data);
-                if (res.data.data.lesson?.codeSnippets?.[0]?.code) {
-                    setPlaygroundCode(res.data.data.lesson.codeSnippets[0].code);
+                const payload = res.data.data;
+                const matchedMod = curr?.modules?.find(m => m._id.toString() === modId?.toString());
+                const currCode = (curr?.code || '').toUpperCase();
+                const currTitle = (curr?.title || '').toLowerCase();
+                const currCat = (curr?.category || '').toUpperCase();
+                const isCppCurr = isCppCourse || currCat === 'C++' || currCode.includes('CPP') || currTitle.includes('c++');
+                if (isCppCurr && payload?.lesson) {
+                    const enrichment = getCppEnrichmentForLesson(matchedMod, payload.lesson);
+                    if (enrichment) {
+                        payload.lesson = {
+                            ...payload.lesson,
+                            content: enrichment.content || payload.lesson.content,
+                            codeSnippets: enrichment.codeSnippets?.length ? enrichment.codeSnippets : payload.lesson.codeSnippets,
+                            aiSummary: enrichment.aiSummary || payload.lesson.aiSummary
+                        };
+                    }
+                }
+                setActiveLesson(payload);
+                if (payload.lesson?.codeSnippets?.[0]?.code) {
+                    setPlaygroundCode(payload.lesson.codeSnippets[0].code);
                 }
             }
         } catch (err) {
@@ -1496,113 +1625,7 @@ const CourseLearningView = () => {
     };
 
     return (
-        <div className="flex flex-col flex-1 w-full min-h-[calc(100vh-64px)] overflow-hidden font-sans" style={{ background: '#f6f8fa', color: '#0f172a' }}>
-
-            {/* ── Sub-bar: Breadcrumbs & Navigation ── */}
-            <div className="flex items-center justify-between px-4 sm:px-6 py-2.5 border-b bg-white border-slate-200/80 shadow-2xs">
-                <div className="flex items-center gap-2 sm:gap-3 text-xs min-w-0">
-                    {/* Hover & Click Sidebar Trigger Pill (Disabled during active exam) */}
-                    {examStage !== 'in_progress' ? (
-                        <>
-                            <button
-                                type="button"
-                                onClick={() => setSidebarOpen(prev => !prev)}
-                                onMouseEnter={handleOpenSidebar}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 hover:text-slate-900 transition-all cursor-pointer border border-slate-200/90 shadow-2xs shrink-0"
-                                title="Curriculum Syllabus (Hover or click to toggle)"
-                            >
-                                <Menu className="w-3.5 h-3.5 text-slate-600" />
-                                <span>Modules</span>
-                            </button>
-                            <span className="text-slate-300">|</span>
-                            <Link
-                                to="/student/courses"
-                                className="font-bold flex items-center gap-1 transition-colors no-underline text-slate-800 hover:text-black shrink-0"
-                            >
-                                &lt; Courses
-                            </Link>
-                        </>
-                    ) : (
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold shrink-0 shadow-2xs">
-                            <Shield className="w-3.5 h-3.5 text-blue-400" />
-                            <span>Proctored Exam</span>
-                        </div>
-                    )}
-
-                    <span className="text-slate-300 hidden sm:inline">|</span>
-                    <div className="hidden sm:flex items-center gap-2 text-slate-500 font-medium text-[11px] truncate">
-                        <span className="text-slate-400">Home</span>
-                        <span className="text-slate-300">/</span>
-                        <span className="truncate max-w-[140px] text-slate-500 font-medium">{curriculum?.title}</span>
-                        <span className="text-slate-300">/</span>
-                        {activeTab === 'quiz' ? (
-                            <>
-                                <span className="text-slate-600 font-semibold truncate max-w-[180px]">
-                                    {activeModule?.title || 'Module'}
-                                </span>
-                                <span className="text-slate-300">/</span>
-                                <span className="text-blue-600 font-bold truncate max-w-[220px]">
-                                    {activeModule?.quiz?.title || 'Knowledge Examination'}
-                                </span>
-                            </>
-                        ) : activeTab === 'assessment' ? (
-                            <>
-                                <span className="text-slate-600 font-semibold truncate max-w-[180px]">
-                                    {activeModule?.title || 'Module'}
-                                </span>
-                                <span className="text-slate-300">/</span>
-                                <span className="text-indigo-600 font-bold truncate max-w-[220px]">
-                                    {lessonData?.assessment?.title || 'Practical Assessment'}
-                                </span>
-                            </>
-                        ) : activeTab === 'certificate' ? (
-                            <span className="text-emerald-700 font-bold truncate max-w-[260px]">
-                                Course Certificate
-                            </span>
-                        ) : (
-                            <span className="text-slate-900 font-bold truncate max-w-[260px]">
-                                {cleanLessonTitle(lessonData?.title) || 'Lesson Overview'}
-                            </span>
-                        )}
-                    </div>
-                </div>
-
-                <div className="flex items-center gap-3 shrink-0">
-                    {activeTab === 'quiz' ? (
-                        examStage === 'in_progress' ? (
-                            <button
-                                type="button"
-                                onClick={() => setShowSubmitConfirmModal(true)}
-                                className="text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 flex items-center gap-1.5 transition-all px-3.5 py-1.5 rounded-xl shadow-xs cursor-pointer"
-                            >
-                                <CheckCircle2 className="w-3.5 h-3.5" />
-                                <span>Finish Exam</span>
-                            </button>
-                        ) : (
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setActiveTab('content');
-                                    setExamStage('briefing');
-                                }}
-                                className="text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/90 flex items-center gap-1.5 transition-all px-3.5 py-1.5 rounded-xl shadow-2xs cursor-pointer"
-                            >
-                                <span>← Back to Lessons</span>
-                            </button>
-                        )
-                    ) : (
-                        activeLesson?.nextLesson && (
-                            <button
-                                onClick={() => loadLesson(activeLesson.nextLesson.moduleId, activeLesson.nextLesson.lessonId)}
-                                className="text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 flex items-center gap-1.5 transition-all px-3.5 py-1.5 rounded-xl shadow-xs cursor-pointer"
-                            >
-                                <span>Next Topic</span>
-                                <span className="text-slate-300 font-bold">&gt;</span>
-                            </button>
-                        )
-                    )}
-                </div>
-            </div>
+        <div className="flex flex-col flex-1 w-full min-h-[calc(100vh-64px)] overflow-hidden font-sans" style={{ background: 'var(--page-bg, #F5F7FA)', color: 'var(--text-primary, #273044)' }}>
 
             {/* ── Main Layout: Full Width Space for Learning & Visualizers ─────────────── */}
             <div className="flex-1 flex flex-col overflow-hidden relative">
@@ -1632,22 +1655,22 @@ const CourseLearningView = () => {
                 <aside
                     onMouseEnter={handleOpenSidebar}
                     onMouseLeave={handleCloseSidebar}
-                    className={`fixed top-16 left-0 bottom-0 z-50 w-84 sm:w-92 max-w-[90vw] bg-white border-r border-slate-200 shadow-2xl flex flex-col transition-transform duration-300 ease-in-out ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+                    className={`fixed top-16 left-0 bottom-0 z-50 w-84 sm:w-92 max-w-[90vw] bg-white border-r border-[#E5E7EB] shadow-xl flex flex-col transition-transform duration-300 ease-in-out ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'
                         }`}
                 >
                     {/* Header info */}
-                    <div className="p-4 border-b border-slate-100 bg-slate-50/80">
+                    <div className="p-4 border-b border-[#E5E7EB] bg-[#F5F7FA]">
                         <div className="flex items-start justify-between gap-2 mb-1.5">
-                            <h2 className="text-sm font-black text-slate-900 leading-snug line-clamp-1">{curriculum?.title}</h2>
+                            <h2 className="font-heading text-sm font-bold text-[#273044] leading-snug line-clamp-1">{curriculum?.title}</h2>
                             <div className="flex items-center gap-1 shrink-0">
                                 <button
                                     type="button"
                                     onClick={() => setSidebarPinned(p => !p)}
-                                    className={`p-1.5 rounded-lg transition-colors cursor-pointer ${sidebarPinned ? 'bg-blue-100 text-blue-700' : 'text-slate-400 hover:text-slate-600 hover:bg-slate-100'
+                                    className={`p-1.5 rounded-[8px] transition-colors cursor-pointer ${sidebarPinned ? 'bg-[#195EC8]/10 text-[#195EC8]' : 'text-[#64748B] hover:text-[#273044] hover:bg-white'
                                         }`}
                                     title={sidebarPinned ? 'Unpin sidebar (auto-hides on mouse leave)' : 'Pin sidebar open'}
                                 >
-                                    <Pin className={`w-3.5 h-3.5 ${sidebarPinned ? 'rotate-45 text-blue-700' : ''}`} />
+                                    <Pin className={`w-3.5 h-3.5 ${sidebarPinned ? 'rotate-45 text-[#195EC8]' : ''}`} />
                                 </button>
                                 <button
                                     type="button"
@@ -1655,31 +1678,31 @@ const CourseLearningView = () => {
                                         setSidebarPinned(false);
                                         setSidebarOpen(false);
                                     }}
-                                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
+                                    className="p-1.5 rounded-[8px] text-[#64748B] hover:text-[#273044] hover:bg-white cursor-pointer"
                                     title="Close sidebar"
                                 >
                                     <X className="w-4 h-4" />
                                 </button>
                             </div>
                         </div>
-                        <div className="flex items-center justify-between text-[11px] mt-2 font-medium text-slate-500">
-                            <span>Progress: <strong>{curriculum?.overallPercentage || 0}%</strong></span>
+                        <div className="flex items-center justify-between text-[11px] mt-2 font-medium text-[#64748B]">
+                            <span>Progress: <strong className="text-[#273044]">{curriculum?.overallPercentage || 0}%</strong></span>
                             <span>{curriculum?.modules?.length || 0} Modules</span>
                         </div>
-                        <div className="h-1.5 rounded-full overflow-hidden mt-2 bg-slate-200">
+                        <div className="h-1.5 rounded-full overflow-hidden mt-2 bg-[#E5E7EB]">
                             <div
-                                className="h-full rounded-full transition-all duration-300 bg-blue-600"
+                                className="h-full rounded-full transition-all duration-300 bg-[#195EC8]"
                                 style={{ width: `${curriculum?.overallPercentage || 0}%` }}
                             />
                         </div>
 
                         {/* Expand / Collapse All Toggle */}
-                        <div className="flex items-center justify-between text-[11px] pt-3 mt-1 border-t border-slate-200/60 text-slate-500 font-medium">
-                            <span className="uppercase tracking-wider font-bold text-[10px] text-slate-400">Curriculum Syllabus</span>
+                        <div className="flex items-center justify-between text-[11px] pt-3 mt-2 border-t border-[#E5E7EB] text-[#64748B] font-medium">
+                            <span className="uppercase tracking-wider font-bold text-[10px] text-[#64748B]">Curriculum Syllabus</span>
                             <button
                                 type="button"
                                 onClick={toggleAllModules}
-                                className="text-blue-600 hover:text-blue-700 font-bold text-[11px] cursor-pointer hover:underline"
+                                className="text-[#195EC8] hover:text-[#144EA6] font-semibold text-[11px] cursor-pointer hover:underline"
                             >
                                 {expandedModuleIds.size === (curriculum?.modules?.length || 0) ? 'Collapse All' : 'Expand All'}
                             </button>
@@ -1687,7 +1710,7 @@ const CourseLearningView = () => {
                     </div>
 
                     {/* Expandable Module Accordion Tree */}
-                    <div className="flex-1 overflow-y-auto p-3 space-y-2.5">
+                    <div className="flex-1 overflow-y-auto p-3 space-y-2">
                         {(curriculum?.modules || []).map((mod, modIdx) => {
                             const isExpanded = expandedModuleIds.has(mod._id.toString());
                             const isActiveMod = activeModule?._id?.toString() === mod._id.toString();
@@ -1697,19 +1720,19 @@ const CourseLearningView = () => {
                             return (
                                 <div
                                     key={mod._id}
-                                    className={`rounded-2xl border transition-all ${isActiveMod
-                                            ? 'bg-blue-50/20 border-blue-200/90 shadow-xs'
-                                            : 'bg-white border-slate-200/80 hover:border-slate-300'
+                                    className={`rounded-[12px] border transition-all ${isActiveMod
+                                            ? 'bg-[#195EC8]/[0.03] border-[#195EC8]/30'
+                                            : 'bg-white border-[#E5E7EB] hover:border-[#CBD5E1]'
                                         }`}
                                 >
                                     {/* Clickable Module Dropdown Header */}
                                     <button
                                         type="button"
                                         onClick={() => toggleModuleExpand(mod._id)}
-                                        className="w-full flex items-center justify-between p-3 text-left transition-colors rounded-2xl cursor-pointer hover:bg-slate-50/80"
+                                        className="w-full flex items-center justify-between p-3 text-left transition-colors rounded-[12px] cursor-pointer hover:bg-[#F5F7FA]/70"
                                     >
                                         <div className="flex items-start gap-2.5 min-w-0 pr-2">
-                                            <span className={`p-0.5 rounded-md transition-transform shrink-0 mt-0.5 ${isExpanded ? 'text-blue-600' : 'text-slate-400'}`}>
+                                            <span className={`p-0.5 rounded-md transition-transform shrink-0 mt-0.5 ${isExpanded ? 'text-[#195EC8]' : 'text-[#64748B]'}`}>
                                                 {isExpanded ? (
                                                     <ChevronDown className="w-4 h-4" />
                                                 ) : (
@@ -1718,7 +1741,7 @@ const CourseLearningView = () => {
                                             </span>
                                             <div className="min-w-0">
                                                 <div className="flex items-center gap-1.5 mb-0.5">
-                                                    <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">
+                                                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
                                                         Module {moduleNum}
                                                     </span>
                                                     {mod.isCompleted ? (
@@ -1726,16 +1749,16 @@ const CourseLearningView = () => {
                                                             Done
                                                         </span>
                                                     ) : mod.isLocked ? (
-                                                        <span className="text-[9px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.2 rounded">
+                                                        <span className="text-[9px] font-bold text-[#64748B] bg-[#F5F7FA] px-1.5 py-0.2 rounded">
                                                             Locked
                                                         </span>
                                                     ) : (
-                                                        <span className="text-[9px] font-bold text-blue-700 bg-blue-50 px-1.5 py-0.2 rounded">
+                                                        <span className="text-[9px] font-bold text-[#195EC8] bg-[#195EC8]/10 px-1.5 py-0.2 rounded">
                                                             {mod.progressPercent || 0}%
                                                         </span>
                                                     )}
                                                 </div>
-                                                <h3 className="text-xs font-bold text-slate-900 leading-snug line-clamp-2">
+                                                <h3 className="font-heading text-xs font-bold text-[#273044] leading-snug line-clamp-2">
                                                     {cleanTitle}
                                                 </h3>
                                             </div>
@@ -1743,11 +1766,11 @@ const CourseLearningView = () => {
 
                                         <div className="shrink-0 flex items-center pl-1">
                                             {mod.isCompleted ? (
-                                                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                                                <CheckCircle2 className="w-4 h-4 text-[#17D292]" />
                                             ) : mod.isLocked ? (
-                                                <Lock className="w-3.5 h-3.5 text-slate-400" />
+                                                <Lock className="w-3.5 h-3.5 text-[#64748B]" />
                                             ) : (
-                                                <span className="text-[10px] font-medium text-slate-400">
+                                                <span className="text-[10px] font-medium text-[#64748B]">
                                                     {mod.lessons?.length || 0} topics
                                                 </span>
                                             )}
@@ -1757,7 +1780,7 @@ const CourseLearningView = () => {
                                     {/* Sub-topics list (collapsible) */}
                                     {isExpanded && (
                                         <div className="px-3 pb-3 pt-0">
-                                            <div className="border-l-2 border-slate-200 pl-2.5 ml-2.5 space-y-1">
+                                            <div className="border-l-2 border-[#E5E7EB] pl-2.5 ml-2.5 space-y-1">
                                                 {(mod.lessons || []).map((les, lIdx) => {
                                                     const isSelected = lessonData?._id?.toString() === les._id?.toString();
                                                     return (
@@ -1769,13 +1792,13 @@ const CourseLearningView = () => {
                                                                 loadLesson(mod._id, les._id);
                                                                 if (!sidebarPinned) setSidebarOpen(false);
                                                             }}
-                                                            className={`w-full flex items-center justify-between text-left px-2.5 py-2 rounded-xl text-xs transition-all cursor-pointer ${isSelected
-                                                                    ? 'bg-slate-900 text-white font-bold shadow-xs'
-                                                                    : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100 font-medium'
+                                                            className={`w-full flex items-center justify-between text-left px-2.5 py-2 rounded-[8px] text-xs transition-all cursor-pointer ${isSelected
+                                                                    ? 'bg-[#195EC8] text-white font-semibold shadow-xs'
+                                                                    : 'text-[#4B5563] hover:text-[#273044] hover:bg-[#F5F7FA] font-medium'
                                                                 }`}
                                                         >
                                                             <div className="flex items-center gap-2 min-w-0 pr-2">
-                                                                <span className={`text-[10px] font-mono shrink-0 ${isSelected ? 'text-blue-200' : 'text-slate-400'}`}>
+                                                                <span className={`text-[10px] font-mono shrink-0 ${isSelected ? 'text-white/80' : 'text-[#64748B]'}`}>
                                                                     {(les.orderIndex || (lIdx + 1))}.
                                                                 </span>
                                                                 <span className="truncate leading-tight">{cleanLessonTitle(les.title)}</span>
@@ -1783,9 +1806,9 @@ const CourseLearningView = () => {
 
                                                             <div className="shrink-0">
                                                                 {les.isCompleted ? (
-                                                                    <CheckCircle2 className={`w-3.5 h-3.5 ${isSelected ? 'text-white' : 'text-emerald-500'}`} />
+                                                                    <CheckCircle2 className={`w-3.5 h-3.5 ${isSelected ? 'text-white' : 'text-[#17D292]'}`} />
                                                                 ) : (
-                                                                    <div className={`w-3 h-3 rounded-full border-2 ${isSelected ? 'border-white' : 'border-slate-300'}`} />
+                                                                    <div className={`w-3 h-3 rounded-full border-2 ${isSelected ? 'border-white/80' : 'border-[#CBD5E1]'}`} />
                                                                 )}
                                                             </div>
                                                         </button>
@@ -1941,201 +1964,192 @@ const CourseLearningView = () => {
                 <main
                     ref={mainScrollRef}
                     onScroll={handleScroll}
-                    className="flex-1 min-w-0 w-full flex flex-col overflow-y-auto max-h-[calc(100vh-112px)] p-4 sm:p-6 lg:p-8"
-                    style={{ background: '#f6f8fa' }}
+                    className="flex-1 min-w-0 w-full flex flex-col overflow-y-auto max-h-[calc(100vh-64px)] px-4 sm:px-6 lg:px-8 pb-6 pt-0"
+                    style={{ background: 'var(--page-bg, #F5F7FA)' }}
                 >
 
                     {/* Content Locked Notification if applicable */}
                     {lockedNotice ? (
-                        <div className="p-8 rounded-2xl bg-amber-50 border border-amber-200 text-center max-w-xl mx-auto my-12 space-y-4 shadow-xs">
-                            <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto">
+                        <div className="p-8 rounded-[12px] bg-amber-50 border border-amber-200 text-center max-w-xl mx-auto my-12 space-y-4 shadow-xs">
+                            <div className="w-12 h-12 rounded-[12px] bg-amber-100 text-amber-700 flex items-center justify-center mx-auto">
                                 <Lock className="w-6 h-6" />
                             </div>
-                            <h3 className="text-lg font-bold text-slate-900">Sequential Content Locked</h3>
-                            <p className="text-sm text-slate-600 leading-relaxed font-medium">{lockedNotice}</p>
-                            <p className="text-xs text-slate-500">
+                            <h3 className="font-heading text-lg font-bold text-[#273044]">Sequential Content Locked</h3>
+                            <p className="text-sm text-[#4B5563] leading-relaxed font-medium">{lockedNotice}</p>
+                            <p className="text-xs text-[#64748B]">
                                 HiGen Labs enforces sequential module progression. Complete preceding lessons and achieve the minimum quiz passing score to unlock this module.
                             </p>
                         </div>
                     ) : contentLoading ? (
                         <div className="flex flex-col h-64 items-center justify-center space-y-3">
-                            <div className="w-8 h-8 rounded-full border-2 border-slate-200 border-t-slate-800 animate-spin" />
-                            <p className="text-xs text-slate-400 font-mono">Loading lesson...</p>
+                            <div className="w-8 h-8 rounded-full border-2 border-[#E5E7EB] border-t-[#195EC8] animate-spin" />
+                            <p className="text-xs text-[#64748B] font-mono">Loading lesson...</p>
                         </div>
                     ) : (
-                        <div className="w-full max-w-[1700px] mx-auto space-y-5">
+                        <div className="w-full max-w-[1350px] mx-auto space-y-4">
 
-                            {/* ── Modern Lesson Header (Hidden during quiz, assessment, and certificate mode) ── */}
-                            {activeTab !== 'quiz' && activeTab !== 'assessment' && activeTab !== 'certificate' && (
-                                <div className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03)] space-y-3">
-                                    <div className="flex flex-wrap items-center justify-between gap-3">
-                                        {/* Module & Topic Context Eyebrow */}
-                                        <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-                                            <span className="ref-label">
-                                                {courseDomainName} • MODULE {activeModule?.orderIndex || 1} • TOPIC {currentLessonDoc?.orderIndex || 1}
-                                            </span>
-                                            {hasVisualizer && (
-                                                <>
-                                                    <span className="text-slate-300">•</span>
-                                                    <span className="ref-badge-green">
-                                                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                                                        Interactive Visualizer
-                                                    </span>
-                                                </>
-                                            )}
-                                        </div>
+                            {/* ── Lesson Header (Scrolls away when reading; connected seamlessly to the Sticky Tab Bar below) ── */}
+                            {examStage !== 'in_progress' && activeTab !== 'certificate' && (() => {
+                                const mods = curriculum?.modules || [];
+                                const flatLessons = [];
+                                for (const m of mods) {
+                                    for (const l of (m.lessons || [])) {
+                                        flatLessons.push({ moduleId: m._id, lessonId: l._id });
+                                    }
+                                }
+                                const curIdx = flatLessons.findIndex(item => item.lessonId?.toString() === lessonData?._id?.toString());
+                                const prevLessonTarget = curIdx > 0 ? flatLessons[curIdx - 1] : null;
 
-                                        {/* Audio Narration Toggle & Soft Volume Control */}
-                                        <div className="flex items-center gap-2">
-                                            <button
-                                                onClick={toggleSpeech}
-                                                className="ref-pill-btn"
-                                                title={isSpeaking ? 'Stop reading aloud' : 'Read lesson aloud'}
-                                            >
-                                                {isSpeaking ? (
-                                                    <>
-                                                        <VolumeX className="w-3.5 h-3.5 text-rose-600 animate-pulse" />
-                                                        <span className="font-bold text-rose-700">Stop Listening</span>
-                                                    </>
-                                                ) : (
-                                                    <>
-                                                        <Volume2 className="w-3.5 h-3.5 text-slate-500" />
-                                                        <span>Listen Aloud</span>
-                                                    </>
+                                return (
+                                    <div className="mt-3 !mb-0 bg-white rounded-t-[12px] border border-b-0 border-[#E5E7EB] shadow-[0_2px_8px_rgba(39,48,68,0.03)] overflow-hidden">
+                                        {/* Subtle Brand Accent Strip */}
+                                        <div className="h-[3px] w-full bg-gradient-to-r from-[#195EC8] via-[#385BCE] to-[#17D292]" />
+
+                                        {/* Compact Lesson Header Row with Modules Menu Button + Prev/Next Topic */}
+                                        <div className="px-4 sm:px-5 py-2.5 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
+                                            <div className="flex items-center gap-3 min-w-0">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setSidebarOpen(prev => !prev)}
+                                                    onMouseEnter={handleOpenSidebar}
+                                                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-[8px] text-xs font-semibold text-[#273044] bg-[#F8FAFC] hover:bg-[#195EC8]/[0.08] hover:text-[#195EC8] hover:border-[#195EC8]/40 transition-all cursor-pointer border border-[#E5E7EB] shrink-0"
+                                                    title="Curriculum Syllabus (Hover or click to toggle)"
+                                                >
+                                                    <Menu className="w-4 h-4 text-[#195EC8]" />
+                                                    <span className="hidden sm:inline">Modules</span>
+                                                </button>
+
+                                                <div className="min-w-0 space-y-0.5">
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#195EC8]/[0.08] text-[#195EC8] text-[10px] font-bold uppercase tracking-wider">
+                                                            {courseDomainName} • Module {activeModule?.orderIndex || 1} • Topic {currentLessonDoc?.orderIndex || 1}
+                                                        </span>
+                                                        {hasVisualizer && activeTab !== 'quiz' && activeTab !== 'assessment' && (
+                                                            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[10px] font-semibold">
+                                                                <span className="w-1.5 h-1.5 rounded-full bg-[#17D292] animate-pulse" />
+                                                                Interactive
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                    <h1 className="font-heading text-lg sm:text-[21px] font-bold tracking-tight text-[#273044] leading-snug truncate">
+                                                        {cleanLessonTitle(lessonData?.title) || 'Lesson Overview'}
+                                                    </h1>
+                                                </div>
+                                            </div>
+
+                                            <div className="flex items-center gap-2 shrink-0 self-start md:self-center">
+                                                {prevLessonTarget && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => loadLesson(prevLessonTarget.moduleId, prevLessonTarget.lessonId)}
+                                                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-[8px] text-xs font-semibold text-[#273044] hover:text-[#195EC8] bg-[#F8FAFC] hover:bg-white border border-[#E5E7EB] hover:border-[#195EC8]/40 transition-all cursor-pointer"
+                                                    >
+                                                        <ChevronLeft className="w-3.5 h-3.5" />
+                                                        <span>Prev Topic</span>
+                                                    </button>
                                                 )}
-                                            </button>
-
-                                            {/* Soft Volume Controller (Decreased gentle volume) */}
-                                            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-slate-200 bg-white text-[11px] text-slate-500 shadow-2xs">
-                                                <span className="text-[10px] uppercase font-bold text-slate-400">Vol:</span>
-                                                <input
-                                                    type="range"
-                                                    min="0.1"
-                                                    max="1.0"
-                                                    step="0.05"
-                                                    value={speechVolume}
-                                                    onChange={(e) => {
-                                                        const newVol = parseFloat(e.target.value);
-                                                        setSpeechVolume(newVol);
-                                                        if (window.speechSynthesis && isSpeaking) {
-                                                            window.speechSynthesis.cancel();
-                                                            setIsSpeaking(false);
-                                                        }
-                                                    }}
-                                                    className="w-14 h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-slate-800"
-                                                    title={`Volume: ${Math.round(speechVolume * 100)}%`}
-                                                />
-                                                <span className="font-mono text-[10px] font-bold text-slate-700 min-w-[24px]">
-                                                    {Math.round(speechVolume * 100)}%
-                                                </span>
+                                                {activeLesson?.nextLesson && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => loadLesson(activeLesson.nextLesson.moduleId, activeLesson.nextLesson.lessonId)}
+                                                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[8px] text-xs font-semibold text-white bg-[#195EC8] hover:bg-[#144EA6] transition-all shadow-xs cursor-pointer"
+                                                    >
+                                                        <span>Next Topic</span>
+                                                        <ChevronRight className="w-3.5 h-3.5 text-white/90" />
+                                                    </button>
+                                                )}
                                             </div>
                                         </div>
                                     </div>
+                                );
+                            })()}
 
-                                    {/* Primary Heading */}
-                                    <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 font-sans">
-                                        {cleanLessonTitle(lessonData?.title) || 'Lesson Overview'}
-                                    </h1>
-                                </div>
-                            )}
-
-                            {/* ── Modern Tab Navigation Bar (Hidden during active examination or certificate view) ── */}
+                            {/* ── Sticky Learning Tab Strip (Remains pinned at top when lesson header scrolls away) ── */}
                             {examStage !== 'in_progress' && activeTab !== 'certificate' && (
-                                <div className="bg-white rounded-2xl border border-slate-200/80 p-1.5 shadow-[0_1px_3px_rgba(0,0,0,0.03)] overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-                                    <nav className="flex items-center gap-1.5 min-w-max" aria-label="Lesson Tabs">
-                                        {[
-                                            { id: 'content', label: 'Lesson Content', icon: BookOpen },
-                                            ...(hasVisualizer ? [{ id: 'visualizer', label: 'Interactive Visualizer', icon: PlayCircle, badge: 'Live' }] : []),
-                                            { id: 'summarize', label: 'Summary & Notes', icon: Sparkles },
-                                            { id: 'quiz', label: 'Knowledge Quiz', icon: HelpCircle },
-                                            { id: 'assessment', label: 'Interview Questions', icon: Briefcase },
-                                            { id: 'code', label: 'Code Playground', icon: Code2 },
-                                        ].map((tab) => {
-                                            const isCurrent = activeTab === tab.id;
-                                            const TabIcon = tab.icon;
-                                            return (
-                                                <button
-                                                    key={tab.id}
-                                                    onClick={() => setActiveTab(tab.id)}
-                                                    className={`group relative inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
-                                                        isCurrent
-                                                            ? 'bg-slate-900 text-white shadow-xs font-bold'
-                                                            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                                                    }`}
-                                                >
-                                                    <TabIcon className={`w-3.5 h-3.5 transition-colors ${isCurrent ? 'text-white' : 'text-slate-400 group-hover:text-slate-600'
-                                                        }`} />
-                                                    <span>{tab.label}</span>
-                                                    {tab.badge && (
-                                                        <span className={`text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.2 rounded-full ${isCurrent
-                                                                ? 'bg-slate-800 text-white'
-                                                                : 'bg-emerald-50 text-emerald-700 border border-emerald-200/60'
-                                                            }`}>
-                                                            {tab.badge}
-                                                        </span>
-                                                    )}
-                                                </button>
-                                            );
-                                        })}
-                                    </nav>
+                                <div className="!mt-0 sticky top-0 z-30 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 pt-0 pb-2 bg-[#F5F7FA]">
+                                    <div className="px-3 sm:px-5 bg-[#F8FAFC] rounded-b-[12px] border border-[#E5E7EB] shadow-[0_2px_10px_rgba(39,48,68,0.05)] overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+                                        <nav className="flex items-center gap-1 min-w-max" aria-label="Lesson Tabs">
+                                            {[
+                                                { id: 'content', label: 'Lesson Content', icon: BookOpen },
+                                                ...(hasVisualizer ? [{ id: 'visualizer', label: 'Interactive Visualizer', icon: PlayCircle, badge: 'Live' }] : []),
+                                                { id: 'quiz', label: 'Knowledge Quiz', icon: HelpCircle },
+                                                { id: 'assessment', label: 'Interview Questions', icon: Briefcase },
+                                                { id: 'code', label: 'Code Playground', icon: Code2 },
+                                            ].map((tab) => {
+                                                const isCurrent = activeTab === tab.id;
+                                                const TabIcon = tab.icon;
+                                                return (
+                                                    <button
+                                                        key={tab.id}
+                                                        onClick={() => setActiveTab(tab.id)}
+                                                        className={`group relative inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-[13px] font-semibold border-b-2 transition-all cursor-pointer ${
+                                                            isCurrent
+                                                                ? 'bg-white text-[#195EC8] border-[#195EC8]'
+                                                                : 'bg-transparent text-[#64748B] border-transparent hover:text-[#273044] hover:bg-white/70'
+                                                        }`}
+                                                    >
+                                                        <TabIcon className={`w-3.5 h-3.5 transition-colors ${isCurrent ? 'text-[#195EC8]' : 'text-[#64748B] group-hover:text-[#273044]'}`} />
+                                                        <span>{tab.label}</span>
+                                                        {tab.badge && (
+                                                            <span className={`text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.2 rounded-full ${isCurrent
+                                                                    ? 'bg-[#195EC8]/10 text-[#195EC8]'
+                                                                    : 'bg-emerald-50 text-emerald-700 border border-emerald-200/70'
+                                                                }`}>
+                                                                {tab.badge}
+                                                            </span>
+                                                        )}
+                                                    </button>
+                                                );
+                                            })}
+                                        </nav>
+                                    </div>
                                 </div>
                             )}
 
                             {/* ── TAB 1: Content ─────── */}
                             {activeTab === 'content' && (
-                                <div className="space-y-6 text-sm text-slate-700 leading-relaxed animate-fadeInUp">
+                                <div className="space-y-6 text-sm text-[#4B5563] leading-relaxed animate-fadeInUp">
 
                                     {/* Introduction & Prose wrapped in pure white card */}
-                                    <div className="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-[0_1px_3px_rgba(0,0,0,0.03),0_6px_16px_rgba(0,0,0,0.02)] lesson-markdown-body max-w-none space-y-4">
+                                    <div
+                                        className="bg-white rounded-[12px] border border-[#E5E7EB] p-6 sm:p-8 shadow-[0_2px_8px_rgba(39,48,68,0.04)] lesson-markdown-body max-w-none space-y-4"
+                                        onClick={(e) => {
+                                            const img = e.target.closest('img[data-lesson-image="true"]');
+                                            if (img) {
+                                                setFocusedImage({ src: img.getAttribute('src'), alt: img.getAttribute('alt') || 'Diagram' });
+                                            }
+                                        }}
+                                    >
                                         <div dangerouslySetInnerHTML={{
-                                            __html: renderMarkdownContent(lessonData?.content)
+                                            __html: renderMarkdownContent(
+                                                isCppCourse && activeModule?.orderIndex >= 3 && lessonData?.content
+                                                    ? lessonData.content.replace(
+                                                        /^(\s*#{1,4}\s+)\d+\.(\d+\b)/gm,
+                                                        (_, hashes, topicNum) => `${hashes}${activeModule.orderIndex}.${topicNum}`
+                                                    )
+                                                    : lessonData?.content
+                                            )
                                         }} />
                                     </div>
 
-                                    {/* Dynamic Core Concepts & Quick Reference for this Topic */}
-                                    {lessonData?.aiSummary?.keyConcepts?.length > 0 && (
-                                        <div className="my-6 p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
-                                            <div className="flex items-center gap-2 text-xs font-bold text-slate-800 uppercase tracking-wider">
-                                                <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-                                                <span>Core Concepts & Quick Reference</span>
-                                            </div>
-                                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                                                {lessonData.aiSummary.keyConcepts.map((concept, idx) => (
-                                                    <div key={idx} className="p-3 rounded-lg bg-white border border-slate-200/70 shadow-2xs space-y-1">
-                                                        <span className="text-[10px] font-bold text-blue-600 uppercase tracking-wider">Concept {idx + 1}</span>
-                                                        <p className="text-xs text-slate-800 font-semibold leading-snug">{concept}</p>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        </div>
-                                    )}
-
                                     {/* Code Snippets */}
                                     {lessonData?.codeSnippets?.length > 0 && (
-                                        <div className="space-y-3 pt-2">
-                                            <h3 className="text-base font-bold text-slate-900">Live Code Demonstration</h3>
+                                        <div className="space-y-4 pt-2">
+                                            <h3 className="font-heading text-base font-bold text-[#273044]">Live Code Demonstration</h3>
                                             {lessonData.codeSnippets.map((cs, idx) => (
-                                                <div key={idx} className="rounded-2xl overflow-hidden border border-slate-800 bg-[#0f172a] shadow-md">
-                                                    <div className="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
-                                                        <span className="text-xs font-bold text-blue-400">{cs.title || 'Example'}</span>
-                                                        <span className="text-[10px] uppercase font-bold text-slate-400 bg-slate-800 px-2 py-0.5 rounded">{cs.language}</span>
-                                                    </div>
-                                                    <pre className="p-4 text-xs font-mono text-emerald-400 overflow-x-auto">
-                                                        <code>{cs.code}</code>
-                                                    </pre>
-                                                </div>
+                                                <LiveCodeDemo key={idx} snippet={cs} />
                                             ))}
                                         </div>
                                     )}
 
                                     {/* Mark Lesson Complete & Continue Button */}
-                                    <div className="pt-8 border-t border-slate-200 flex items-center justify-between">
-                                        <span className="text-xs text-slate-500 font-medium">
+                                    <div className="pt-6 border-t border-[#E5E7EB] flex items-center justify-between gap-4">
+                                        <span className="text-xs text-[#64748B] font-medium">
                                             Finished reading this lesson?
                                         </span>
                                         <button
                                             onClick={handleMarkComplete}
-                                            className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 transition-all shadow-sm cursor-pointer"
+                                            className="flex items-center gap-2 px-5 py-2.5 rounded-[8px] text-xs font-semibold text-white bg-[#195EC8] hover:bg-[#144EA6] transition-all shadow-xs cursor-pointer"
                                         >
                                             <Check className="w-4 h-4" />
                                             <span>Mark as Completed & Continue</span>
@@ -2229,8 +2243,9 @@ const CourseLearningView = () => {
                                         {visualizerType === 'c-dynamic-memory' && <CDynamicMemoryVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
                                         {visualizerType === 'c-storage-preprocessor' && <CStoragePreprocessorVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
 
-                                        {/* Dedicated C++ Visualizers (Modules 1 - 9) */}
+                                        {/* Dedicated C++ Visualizers (Modules 1 - 10) */}
                                         {visualizerType === 'cpp-intro-oop' && <CppIntroOOPVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-control-basics' && <CppControlBasicsVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
                                         {visualizerType === 'cpp-tokens' && <CppTokensVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
                                         {visualizerType === 'cpp-classes-objects' && <CppClassesObjectsVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
                                         {visualizerType === 'cpp-functions' && <CppFunctionsVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
@@ -2239,65 +2254,14 @@ const CourseLearningView = () => {
                                         {visualizerType === 'cpp-inheritance' && <CppInheritanceVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
                                         {visualizerType === 'cpp-files' && <CppFileHandlingVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
                                         {visualizerType === 'cpp-exceptions' && <CppExceptionHandlingVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-arrays-pointers' && <CppArraysPointersVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-templates-stl' && <CppTemplatesSTLVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
 
                                         {visualizerType === 'course-c' && <CSystemsVisualizer />}
                                         {visualizerType === 'course-cpp' && <ModernCppVisualizer />}
                                         {visualizerType === 'course-java' && <JavaEnterpriseVisualizer />}
                                     </div>
                                 </VisualizerErrorBoundary>
-                            )}
-
-                            {/* ── TAB 2: Summarize & More (AI Summarize & Visual Concepts) ─────── */}
-                            {activeTab === 'summarize' && (
-                                <div className="space-y-6 animate-fadeInUp">
-                                    <div className="p-5 rounded-2xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 shadow-xs">
-                                        <div className="flex items-center gap-2 text-blue-700 font-bold text-sm mb-2">
-                                            <Sparkles className="w-4 h-4" />
-                                            <span>AI-Generated Lesson Summary</span>
-                                        </div>
-                                        <p className="text-sm text-slate-700 leading-relaxed font-medium">
-                                            {lessonData?.aiSummary?.summary || `${cleanLessonTitle(lessonData?.title)} covers fundamental patterns, syntactical rules, and idiomatic practices in Python.`}
-                                        </p>
-                                    </div>
-
-                                    {/* Key Concepts */}
-                                    <div className="space-y-3">
-                                        <h3 className="text-sm font-black uppercase tracking-wider text-slate-900">Key Takeaways</h3>
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                            {(lessonData?.aiSummary?.keyConcepts || [
-                                                'Sequential execution of logic statements with predictable scoping',
-                                                'Dynamic typing and automatic memory reclamation via reference counts',
-                                                'Standard library modules follow the "Batteries Included" philosophy',
-                                                'PEP 8 formatting rules ensure clean, idiomatic codebases'
-                                            ]).map((concept, idx) => (
-                                                <div key={idx} className="p-3.5 rounded-xl bg-white border border-slate-200 shadow-xs flex items-start gap-3">
-                                                    <span className="w-5 h-5 rounded-full bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
-                                                        {idx + 1}
-                                                    </span>
-                                                    <p className="text-xs text-slate-700 leading-relaxed font-medium">{concept}</p>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-
-                                    {/* Dynamic Visual Diagram Box for Active Topic */}
-                                    <div className="p-5 rounded-2xl bg-[#0f172a] border border-slate-800 shadow-md space-y-3">
-                                        <h3 className="text-sm font-bold text-slate-100 flex items-center gap-2">
-                                            <span>Visual Conceptual Flow</span>
-                                        </h3>
-                                        <div className="p-4 rounded-xl bg-slate-950 font-mono text-xs text-sky-300 border border-slate-800 overflow-x-auto whitespace-pre leading-relaxed">
-                                            {getTopicDiagram(lessonData, activeModule)}
-                                        </div>
-                                    </div>
-
-                                    {/* Revision Notes */}
-                                    {lessonData?.aiSummary?.revisionNotes && (
-                                        <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 shadow-xs">
-                                            <h4 className="text-xs font-bold uppercase tracking-wider text-amber-800 mb-1">Quick Revision Note</h4>
-                                            <p className="text-xs text-slate-700 leading-relaxed font-medium">{lessonData.aiSummary.revisionNotes}</p>
-                                        </div>
-                                    )}
-                                </div>
                             )}
 
                             {/* ── TAB 3: Proctored Examination / Module Quiz ────────────────────── */}
@@ -2312,37 +2276,37 @@ const CourseLearningView = () => {
                                 if (!isCompleted) {
                                     return (
                                         <div className="space-y-6 animate-fadeInUp">
-                                            <div className="bg-white border border-slate-200 rounded-2xl p-8 shadow-xs text-center max-w-2xl mx-auto space-y-6">
-                                                <div className="w-16 h-16 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center mx-auto text-amber-600">
+                                            <div className="bg-white border border-[#E5E7EB] rounded-[12px] p-8 shadow-[0_2px_8px_rgba(39,48,68,0.04)] text-center max-w-2xl mx-auto space-y-6">
+                                                <div className="w-16 h-16 rounded-[12px] bg-amber-50 border border-amber-200 flex items-center justify-center mx-auto text-amber-600">
                                                     <ShieldAlert className="w-8 h-8" />
                                                 </div>
                                                 <div>
-                                                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold uppercase tracking-wider mb-2">
+                                                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F5F7FA] text-[#64748B] text-xs font-bold uppercase tracking-wider mb-2 border border-[#E5E7EB]">
                                                         <Lock className="w-3.5 h-3.5" /> Examination Locked
                                                     </div>
-                                                    <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                                                    <h2 className="font-heading text-xl sm:text-2xl font-bold text-[#273044] tracking-tight">
                                                         Complete All Module Topics to Unlock Exam
                                                     </h2>
-                                                    <p className="text-xs sm:text-sm text-slate-600 mt-2 max-w-lg mx-auto leading-relaxed">
+                                                    <p className="text-xs sm:text-sm text-[#4B5563] mt-2 max-w-lg mx-auto leading-relaxed">
                                                         Academic regulations require students to complete and understand every lesson in <strong>{activeModule?.title}</strong> before taking the timed, proctored knowledge examination.
                                                     </p>
                                                 </div>
 
                                                 {/* Progress Breakdown */}
-                                                <div className="bg-slate-50 rounded-xl p-4 border border-slate-200/80 text-left space-y-2">
-                                                    <div className="flex items-center justify-between text-xs font-bold text-slate-700">
+                                                <div className="bg-[#F5F7FA] rounded-[10px] p-4 border border-[#E5E7EB] text-left space-y-2">
+                                                    <div className="flex items-center justify-between text-xs font-bold text-[#273044]">
                                                         <span>Module Completion Progress</span>
-                                                        <span className="font-mono text-blue-600">{activeModStatus.completedCount} of {activeModStatus.totalCount} completed ({activeModStatus.percent}%)</span>
+                                                        <span className="font-mono text-[#195EC8]">{activeModStatus.completedCount} of {activeModStatus.totalCount} completed ({activeModStatus.percent}%)</span>
                                                     </div>
-                                                    <div className="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+                                                    <div className="w-full bg-[#E5E7EB] h-2 rounded-full overflow-hidden">
                                                         <div
-                                                            className="bg-blue-600 h-full rounded-full transition-all duration-500"
+                                                            className="bg-[#195EC8] h-full rounded-full transition-all duration-500"
                                                             style={{ width: `${activeModStatus.percent}%` }}
                                                         />
                                                     </div>
                                                     {activeModStatus.nextLesson && (
-                                                        <p className="text-[11px] text-slate-500 pt-1">
-                                                            Next required topic: <span className="font-semibold text-slate-800">{cleanLessonTitle(activeModStatus.nextLesson.title)}</span>
+                                                        <p className="text-[11px] text-[#64748B] pt-1">
+                                                            Next required topic: <span className="font-semibold text-[#273044]">{cleanLessonTitle(activeModStatus.nextLesson.title)}</span>
                                                         </p>
                                                     )}
                                                 </div>
@@ -2356,7 +2320,7 @@ const CourseLearningView = () => {
                                                                 setActiveTab('content');
                                                             }
                                                         }}
-                                                        className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs transition-all cursor-pointer"
+                                                        className="inline-flex items-center gap-2 px-6 py-3 rounded-[8px] bg-[#195EC8] hover:bg-[#144EA6] text-white font-semibold text-xs shadow-xs transition-all cursor-pointer"
                                                     >
                                                         <span>Continue Learning Next Topic</span>
                                                         <ArrowRight className="w-4 h-4" />
@@ -2514,16 +2478,16 @@ const CourseLearningView = () => {
                                     return (
                                         <div className="space-y-6 animate-fadeInUp max-w-3xl mx-auto">
                                             {/* Hero Header */}
-                                            <div className="bg-slate-900 text-white rounded-2xl p-6 sm:p-8 shadow-lg border border-slate-800 space-y-4">
+                                            <div className="bg-[#273044] text-white rounded-[12px] p-6 sm:p-8 shadow-md border border-[#273044] space-y-4">
                                                 <div className="flex flex-wrap items-center gap-2">
-                                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-500/30 text-blue-400 text-xs font-bold uppercase tracking-wider">
+                                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#195EC8]/25 border border-[#60A5FA]/30 text-[#93C5FD] text-xs font-bold uppercase tracking-wider">
                                                         <Award className="w-3.5 h-3.5" /> Module Knowledge Quiz
                                                     </span>
-                                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 text-xs font-bold uppercase tracking-wider">
+                                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#17D292]/20 border border-[#17D292]/30 text-[#6EE7B7] text-xs font-bold uppercase tracking-wider">
                                                         <RotateCcw className="w-3.5 h-3.5" /> Unlimited Attempts
                                                     </span>
                                                 </div>
-                                                <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
+                                                <h2 className="font-heading text-xl sm:text-2xl font-bold tracking-tight text-white">
                                                     {activeModule?.quiz?.title || `${activeModule.title} Knowledge Quiz`}
                                                 </h2>
                                                 <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl">
@@ -2532,60 +2496,60 @@ const CourseLearningView = () => {
 
                                                 {/* KPI Badges */}
                                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-                                                    <div className="bg-slate-800/80 p-3 rounded-xl border border-slate-700/80">
-                                                        <span className="text-[10px] text-slate-400 font-bold uppercase block">Time Limit</span>
-                                                        <span className="text-base font-black text-white flex items-center gap-1.5 mt-0.5">
-                                                            <Clock className="w-4 h-4 text-blue-400" /> {timeLimit} Mins
+                                                    <div className="bg-white/[0.07] p-3 rounded-[10px] border border-white/10">
+                                                        <span className="text-[10px] text-slate-300 font-bold uppercase block">Time Limit</span>
+                                                        <span className="text-base font-bold text-white flex items-center gap-1.5 mt-0.5">
+                                                            <Clock className="w-4 h-4 text-[#60A5FA]" /> {timeLimit} Mins
                                                         </span>
                                                     </div>
-                                                    <div className="bg-slate-800/80 p-3 rounded-xl border border-slate-700/80">
-                                                        <span className="text-[10px] text-slate-400 font-bold uppercase block">Passing Score</span>
-                                                        <span className="text-base font-black text-emerald-400 flex items-center gap-1.5 mt-0.5">
-                                                            <Award className="w-4 h-4 text-emerald-400" /> {passingScore}%
+                                                    <div className="bg-white/[0.07] p-3 rounded-[10px] border border-white/10">
+                                                        <span className="text-[10px] text-slate-300 font-bold uppercase block">Passing Score</span>
+                                                        <span className="text-base font-bold text-[#6EE7B7] flex items-center gap-1.5 mt-0.5">
+                                                            <Award className="w-4 h-4 text-[#17D292]" /> {passingScore}%
                                                         </span>
                                                     </div>
-                                                    <div className="bg-slate-800/80 p-3 rounded-xl border border-slate-700/80">
-                                                        <span className="text-[10px] text-slate-400 font-bold uppercase block">Questions</span>
-                                                        <span className="text-base font-black text-white flex items-center gap-1.5 mt-0.5">
-                                                            <BookOpen className="w-4 h-4 text-blue-400" /> {totalQuestions} MCQs
+                                                    <div className="bg-white/[0.07] p-3 rounded-[10px] border border-white/10">
+                                                        <span className="text-[10px] text-slate-300 font-bold uppercase block">Questions</span>
+                                                        <span className="text-base font-bold text-white flex items-center gap-1.5 mt-0.5">
+                                                            <BookOpen className="w-4 h-4 text-[#60A5FA]" /> {totalQuestions} MCQs
                                                         </span>
                                                     </div>
-                                                    <div className="bg-slate-800/80 p-3 rounded-xl border border-slate-700/80">
-                                                        <span className="text-[10px] text-slate-400 font-bold uppercase block">Attempts Allowed</span>
-                                                        <span className="text-base font-black text-emerald-400 flex items-center gap-1.5 mt-0.5">
-                                                            <RotateCcw className="w-4 h-4 text-emerald-400" /> Unlimited
+                                                    <div className="bg-white/[0.07] p-3 rounded-[10px] border border-white/10">
+                                                        <span className="text-[10px] text-slate-300 font-bold uppercase block">Attempts Allowed</span>
+                                                        <span className="text-base font-bold text-[#6EE7B7] flex items-center gap-1.5 mt-0.5">
+                                                            <RotateCcw className="w-4 h-4 text-[#17D292]" /> Unlimited
                                                         </span>
                                                     </div>
                                                 </div>
                                             </div>
 
                                             {/* Quiz Instructions & Flexibility Notice */}
-                                            <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs space-y-4">
-                                                <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                                                    <Sparkles className="w-4 h-4 text-blue-600" /> Quiz Flexibility & Guidelines
+                                            <div className="bg-white rounded-[12px] p-6 border border-[#E5E7EB] shadow-[0_2px_8px_rgba(39,48,68,0.04)] space-y-4">
+                                                <h3 className="font-heading text-sm font-bold text-[#273044] uppercase tracking-wider flex items-center gap-2">
+                                                    <Sparkles className="w-4 h-4 text-[#195EC8]" /> Quiz Flexibility & Guidelines
                                                 </h3>
 
-                                                <div className="space-y-3 text-xs text-slate-600">
-                                                    <div className="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                                <div className="space-y-3 text-xs text-[#4B5563]">
+                                                    <div className="flex items-start gap-3 p-3 rounded-[10px] bg-[#F5F7FA] border border-[#E5E7EB]">
                                                         <span className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center shrink-0 text-xs">1</span>
                                                         <div>
-                                                            <strong className="text-slate-800 block">Unlimited Practice Attempts:</strong>
+                                                            <strong className="text-[#273044] block">Unlimited Practice Attempts:</strong>
                                                             You can take this quiz as many times as you like to practice and achieve full mastery.
                                                         </div>
                                                     </div>
 
-                                                    <div className="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
-                                                        <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center shrink-0 text-xs">2</span>
+                                                    <div className="flex items-start gap-3 p-3 rounded-[10px] bg-[#F5F7FA] border border-[#E5E7EB]">
+                                                        <span className="w-6 h-6 rounded-full bg-[#195EC8]/10 text-[#195EC8] font-bold flex items-center justify-center shrink-0 text-xs">2</span>
                                                         <div>
-                                                            <strong className="text-slate-800 block">Exit Anytime to Review Lessons:</strong>
+                                                            <strong className="text-[#273044] block">Exit Anytime to Review Lessons:</strong>
                                                             You have full flexibility to exit the quiz at any time using the "Exit Quiz" button to revisit lesson notes.
                                                         </div>
                                                     </div>
 
-                                                    <div className="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                                    <div className="flex items-start gap-3 p-3 rounded-[10px] bg-[#F5F7FA] border border-[#E5E7EB]">
                                                         <span className="w-6 h-6 rounded-full bg-purple-100 text-purple-700 font-bold flex items-center justify-center shrink-0 text-xs">3</span>
                                                         <div>
-                                                            <strong className="text-slate-800 block">Comprehensive Solutions & Review:</strong>
+                                                            <strong className="text-[#273044] block">Comprehensive Solutions & Review:</strong>
                                                             After submitting your answers, you can review detailed step-by-step explanations for each question.
                                                         </div>
                                                     </div>
@@ -2595,14 +2559,14 @@ const CourseLearningView = () => {
                                                     <button
                                                         type="button"
                                                         onClick={() => setActiveTab('content')}
-                                                        className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 transition-all cursor-pointer"
+                                                        className="px-4 py-2.5 rounded-[8px] text-xs font-semibold text-[#4B5563] hover:text-[#273044] bg-[#F5F7FA] hover:bg-[#E5E7EB] transition-all cursor-pointer"
                                                     >
                                                         ← Back to Lessons
                                                     </button>
                                                     <button
                                                         type="button"
                                                         onClick={handleStartExam}
-                                                        className="px-8 py-3 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 transition-all flex items-center justify-center gap-2 shadow-xs cursor-pointer"
+                                                        className="px-7 py-2.5 rounded-[8px] text-xs font-semibold text-white bg-[#195EC8] hover:bg-[#144EA6] transition-all flex items-center justify-center gap-2 shadow-xs cursor-pointer"
                                                     >
                                                         <Play className="w-4 h-4 fill-white" />
                                                         <span>Start Module Quiz</span>
@@ -2620,31 +2584,31 @@ const CourseLearningView = () => {
                                 const isCurrentMarked = Boolean(markedForReview[currentQIndex]);
 
                                 return (
-                                    <div className="fixed inset-0 z-[100] bg-[#f8fafc] flex flex-col overflow-hidden select-none font-sans" style={{ color: '#0f172a' }}>
+                                    <div className="fixed inset-0 z-[100] bg-[#F5F7FA] flex flex-col overflow-hidden select-none font-sans" style={{ color: '#273044' }}>
                                         {/* Dedicated Quiz Header with Exit Button & Clean Layout */}
-                                        <header className="h-16 px-4 sm:px-6 flex justify-between items-center z-10 shrink-0 bg-white border-b border-slate-200 shadow-2xs">
+                                        <header className="h-16 px-4 sm:px-6 flex justify-between items-center z-10 shrink-0 bg-white border-b border-[#E5E7EB] shadow-[0_1px_2px_rgba(39,48,68,0.03)]">
                                             <div className="flex items-center gap-3 min-w-0">
                                                 {/* Exit Quiz Button */}
                                                 <button
                                                     type="button"
                                                     onClick={() => setShowExitConfirmModal(true)}
-                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 transition-all cursor-pointer border border-slate-200 shrink-0"
+                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-xs font-semibold text-[#4B5563] hover:text-[#273044] bg-[#F5F7FA] hover:bg-[#E5E7EB] transition-all cursor-pointer border border-[#E5E7EB] shrink-0"
                                                     title="Exit quiz and return to lessons"
                                                 >
                                                     <ChevronLeft className="w-4 h-4" />
                                                     <span>Exit Quiz</span>
                                                 </button>
 
-                                                <span className="text-slate-300">|</span>
+                                                <span className="text-[#E5E7EB]">|</span>
 
-                                                <div className="w-8 h-8 rounded-xl flex items-center justify-center p-1 bg-slate-50 border border-slate-200 shrink-0">
+                                                <div className="w-8 h-8 rounded-[8px] flex items-center justify-center p-1 bg-[#F5F7FA] border border-[#E5E7EB] shrink-0">
                                                     <img src={companyLogo} alt="HiGen Labs" className="w-full h-full object-contain" />
                                                 </div>
                                                 <div className="min-w-0">
-                                                    <h1 className="text-sm font-extrabold text-slate-900 leading-tight truncate">
+                                                    <h1 className="font-heading text-sm font-bold text-[#273044] leading-tight truncate">
                                                         {activeModule?.quiz?.title || 'Knowledge Quiz'}
                                                     </h1>
-                                                    <span className="text-[11px] font-semibold text-blue-600 truncate block">
+                                                    <span className="text-[11px] font-semibold text-[#195EC8] truncate block">
                                                         {curriculum?.title} • {activeModule?.title}
                                                     </span>
                                                 </div>
@@ -2977,15 +2941,15 @@ const CourseLearningView = () => {
                             {/* ── TAB 5: Code Ideas / Labs (Monaco Live Editor & Runner) ──────── */}
                             {activeTab === 'code' && (
                                 <div className="space-y-4 animate-fadeInUp">
-                                    <div className="flex items-center justify-between">
+                                    <div className="flex items-center justify-between bg-white rounded-[12px] border border-[#E5E7EB] px-4 py-3 shadow-[0_2px_8px_rgba(39,48,68,0.04)]">
                                         <div className="flex items-center gap-2">
-                                            <Terminal className="w-4 h-4 text-blue-600" />
-                                            <span className="text-xs font-bold text-slate-900 uppercase tracking-wider">Interactive Playground</span>
+                                            <Terminal className="w-4 h-4 text-[#195EC8]" />
+                                            <span className="font-heading text-xs font-bold text-[#273044] uppercase tracking-wider">Interactive Playground</span>
                                         </div>
                                         <button
                                             onClick={handleRunPlaygroundCode}
                                             disabled={executingCode}
-                                            className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-all shadow-xs cursor-pointer"
+                                            className="flex items-center gap-1.5 px-4 py-2 rounded-[8px] text-xs font-semibold text-white bg-[#195EC8] hover:bg-[#144EA6] transition-all shadow-xs cursor-pointer"
                                         >
                                             <Play className="w-3.5 h-3.5 fill-current" />
                                             <span>{executingCode ? 'Running...' : 'Run Code'}</span>
@@ -2993,7 +2957,7 @@ const CourseLearningView = () => {
                                     </div>
 
                                     {/* Monaco Editor Container */}
-                                    <div className="h-96 rounded-2xl overflow-hidden border border-slate-300 shadow-sm">
+                                    <div className="h-96 rounded-[12px] overflow-hidden border border-[#E5E7EB] shadow-[0_2px_8px_rgba(39,48,68,0.04)]">
                                         <CodeEditor
                                             code={playgroundCode}
                                             setCode={setPlaygroundCode}
@@ -3003,7 +2967,7 @@ const CourseLearningView = () => {
                                     </div>
 
                                     {/* Console Output */}
-                                    <div className="p-4 rounded-2xl bg-[#0f172a] border border-slate-800 space-y-2 shadow-inner">
+                                    <div className="p-4 rounded-[12px] bg-[#0F172A] border border-slate-800 space-y-2 shadow-inner">
                                         <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Execution Output ({courseDomainName})</span>
                                         <pre className="font-mono text-xs text-emerald-400 whitespace-pre-wrap min-h-[40px]">
                                             {codeOutput || `Click "Run Code" to compile and execute against the ${courseDomainName} execution engine.`}
@@ -3170,13 +3134,45 @@ const CourseLearningView = () => {
 
             {/* ── Real-time Topic Completion Toast ────────────────────── */}
             {completionToast && (
-                <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-2xl bg-slate-900 text-white shadow-2xl border border-slate-700 animate-fadeIn">
-                    <div className="w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center shrink-0">
+                <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-[12px] bg-[#273044] text-white shadow-xl border border-white/10 animate-fadeIn">
+                    <div className="w-7 h-7 rounded-full bg-[#17D292]/20 text-[#17D292] border border-[#17D292]/30 flex items-center justify-center shrink-0">
                         <CheckCircle2 className="w-4 h-4" />
                     </div>
                     <div className="text-xs">
                         <p className="font-bold text-white leading-tight">Topic Completed</p>
                         <p className="text-[11px] text-slate-300 mt-0.5 max-w-[240px] truncate">{completionToast.title}</p>
+                    </div>
+                </div>
+            )}
+            {/* ── Focused Image Lightbox ──────────────────────────────── */}
+            {focusedImage && (
+                <div
+                    className="fixed inset-0 z-[100] bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-4 sm:p-8 animate-fadeIn"
+                    onClick={() => setFocusedImage(null)}
+                >
+                    <div
+                        className="relative max-w-6xl w-full max-h-[92vh] flex flex-col items-center justify-center"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <button
+                            type="button"
+                            onClick={() => setFocusedImage(null)}
+                            className="absolute -top-3 -right-2 sm:top-2 sm:right-2 z-10 px-3 py-1.5 rounded-full bg-white text-slate-800 hover:bg-slate-100 text-xs font-bold shadow-lg border border-slate-200 cursor-pointer"
+                            aria-label="Close image preview"
+                        >
+                            Close ✕
+                        </button>
+                        <img
+                            src={focusedImage.src}
+                            alt={focusedImage.alt}
+                            decoding="sync"
+                            className="max-w-[92vw] max-h-[88vh] w-auto h-auto object-contain rounded-xl bg-white shadow-2xl border border-slate-200"
+                        />
+                        {focusedImage.alt && (
+                            <p className="mt-3 text-xs sm:text-sm font-medium text-white/90 text-center">
+                                {focusedImage.alt}
+                            </p>
+                        )}
                     </div>
                 </div>
             )}

@@ -20,7 +20,7 @@ const Register = () => {
         if (form.password.length < 6) return setError('Password must be at least 6 characters.');
         setLoading(true);
         try {
-            await register(form.name, form.email, form.password);
+            await register(form.name.trim(), form.email.trim(), form.password);
             navigate('/student');
         } catch (err) {
             setError(err.response?.data?.msg || 'Registration failed. Please try again.');

@@ -1,6 +1,6 @@
 // Course-Wise default curricula with complete module and topic breakdowns
 import { cEnrichedData } from './cEnrichedData';
-import { cppEnrichedData } from './cppEnrichedData';
+import { cppEnrichedData, getCppEnrichmentForLesson } from './cppEnrichedData';
 import { dsaEnrichedData } from './dsaEnrichedData';
 
 export const getCourseWiseDefaultCurriculum = (courseId = '', code = '', title = '', category = '') => {
@@ -41,131 +41,190 @@ export const getCourseWiseDefaultCurriculum = (courseId = '', code = '', title =
                 {
                     _id: 'cpp-mod-1',
                     orderIndex: 1,
-                    title: 'Module 01: Introduction to Object Oriented Programming',
+                    enrichIdx: 1,
+                    title: "Module 01: Introduction to 'C++' & OOP Fundamentals",
                     isLocked: false,
                     isCompleted: false,
                     progressPercent: 0,
                     lessons: [
-                        { _id: 'cpp-l1-1', orderIndex: 1, title: '12.1 Concept of OOP', isCompleted: false, content: '### Concept of Object-Oriented Programming\n\nParadigm organizing software design around data, or objects, rather than functions and logic.' },
-                        { _id: 'cpp-l1-2', orderIndex: 2, title: '12.2 Features of OOP', isCompleted: false, content: '### Four Pillars of OOP\n\n1. **Encapsulation**: Bundling data with functions operating on that data.\n2. **Abstraction**: Hiding internal implementation details.\n3. **Inheritance**: Deriving new classes from existing parent classes.\n4. **Polymorphism**: Performing single actions in different ways.' },
-                        { _id: 'cpp-l1-3', orderIndex: 3, title: "12.3 Introduction of 'C++'", isCompleted: false, content: "### Introduction to C++\n\nDesigned by Bjarne Stroustrup in 1979 as an extension of C with classes, strong type checking, and zero-overhead abstractions." },
-                        { _id: 'cpp-l1-4', orderIndex: 4, title: "12.4 Structure of 'C++' Program", isCompleted: false, content: "### C++ Program Structure\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << \"Welcome to Modern C++!\" << endl;\n    return 0;\n}\n```" },
-                        { _id: 'cpp-l1-5', orderIndex: 5, title: "12.5 Executing and Debugging a 'C++' Program", isCompleted: false, content: '### Compiling and Debugging C++\n\n`g++ -std=c++20 -Wall -g main.cpp -o app`\nDebugging runtime exceptions, core dumps, and memory leaks with Valgrind.' }
+                        { _id: 'cpp-l1-3', orderIndex: 1, title: "1.1 Introduction of 'C++'", isCompleted: false, content: '' },
+                        { _id: 'cpp-l1-4', orderIndex: 2, title: "1.2 Structure of 'C++' Program", isCompleted: false, content: '' },
+                        { _id: 'cpp-l1-5', orderIndex: 3, title: "1.3 Executing and Debugging a 'C++' Program", isCompleted: false, content: '' },
+                        { _id: 'cpp-l1-1', orderIndex: 4, title: '1.4 Concept of OOP', isCompleted: false, content: '' },
+                        { _id: 'cpp-l1-2', orderIndex: 5, title: '1.5 Features of OOP', isCompleted: false, content: '' }
                     ]
                 },
                 {
                     _id: 'cpp-mod-2',
                     orderIndex: 2,
-                    title: "Module 02: 'C++' Tokens and Type Casting",
+                    enrichIdx: 2,
+                    title: "Module 02: 'C++' Tokens, Variables, Data Types & Operators",
                     isLocked: false,
                     isCompleted: false,
                     progressPercent: 0,
                     lessons: [
-                        { _id: 'cpp-l2-1', orderIndex: 1, title: '13.1 Keywords and Identifiers', isCompleted: false, content: '### C++ Keywords & Identifiers\n\nKeywords including `class`, `public`, `private`, `protected`, `template`, `virtual`, `constexpr`.' },
-                        { _id: 'cpp-l2-2', orderIndex: 2, title: '13.2 Operators', isCompleted: false, content: '### C++ Operators\n\nScope resolution `::`, Stream insertion `<<`, Stream extraction `>>`, `new`, and `delete`.' },
-                        { _id: 'cpp-l2-3', orderIndex: 3, title: '13.3 Constants', isCompleted: false, content: '### Constants & constexpr\n\n`const` variables and `constexpr` compile-time evaluated constants.' },
-                        { _id: 'cpp-l2-4', orderIndex: 4, title: '13.4 Variables', isCompleted: false, content: '### Variables in C++\n\nReference variables (`int& ref = x;`) and auto type deduction (`auto y = 10;`).' },
-                        { _id: 'cpp-l2-5', orderIndex: 5, title: '13.5 Data Types', isCompleted: false, content: '### Data Types\n\nPrimitive types, user-defined classes, `bool`, and `wchar_t`.' },
-                        { _id: 'cpp-l2-6', orderIndex: 6, title: '13.6 Precedence of Operators', isCompleted: false, content: '### Operator Precedence\n\nEvaluation precedence hierarchy in C++.' },
-                        { _id: 'cpp-l2-7', orderIndex: 7, title: '13.7 Scope and Lifetime of Variables', isCompleted: false, content: '### Scope Resolution & Namespaces\n\nNamespaces (`namespace HiGen { ... }`) preventing symbol collisions.' }
+                        { _id: 'cpp-l2-1', orderIndex: 1, title: '2.1 Keywords and Identifiers', isCompleted: false, content: '' },
+                        { _id: 'cpp-l2-4', orderIndex: 2, title: '2.2 Variables', isCompleted: false, content: '' },
+                        { _id: 'cpp-l2-5', orderIndex: 3, title: '2.3 Data Types', isCompleted: false, content: '' },
+                        { _id: 'cpp-l2-3', orderIndex: 4, title: '2.4 Constants', isCompleted: false, content: '' },
+                        { _id: 'cpp-l2-2', orderIndex: 5, title: '2.5 Operators', isCompleted: false, content: '' },
+                        { _id: 'cpp-l2-6', orderIndex: 6, title: '2.6 Precedence of Operators', isCompleted: false, content: '' },
+                        { _id: 'cpp-l2-7', orderIndex: 7, title: '2.7 Scope and Lifetime of Variables', isCompleted: false, content: '' },
+                        { _id: 'cpp-l2-8', orderIndex: 8, title: '2.8 Structures, Unions & Enumerations', isCompleted: false, content: '' }
                     ]
                 },
                 {
-                    _id: 'cpp-mod-3',
+                    _id: 'cpp-mod-2-basics',
                     orderIndex: 3,
-                    title: 'Module 03: Classes & Objects',
+                    enrichIdx: 20,
+                    title: 'Module 03: Control Flow, Loops & Pattern Programming',
                     isLocked: false,
                     isCompleted: false,
                     progressPercent: 0,
                     lessons: [
-                        { _id: 'cpp-l3-1', orderIndex: 1, title: '14.1 Classes & Object Specifier', isCompleted: false, content: '### Class Declaration & Access Specifiers\n\n`public`, `private`, `protected` visibility specifiers.' },
-                        { _id: 'cpp-l3-2', orderIndex: 2, title: '14.2 Defining Data Members and Member Functions', isCompleted: false, content: '### Member Functions\n\nInline definitions vs outside definition using scope resolution `Class::func()`.' },
-                        { _id: 'cpp-l3-3', orderIndex: 3, title: '14.3 Array of Objects', isCompleted: false, content: '### Array of Objects\n\n`Account bank[50];` instantiation and iteration.' },
-                        { _id: 'cpp-l3-4', orderIndex: 4, title: '14.4 Managing Console I/O', isCompleted: false, content: '### Console Stream I/O\n\n`cin`, `cout`, `cerr`, `clog`.' },
-                        { _id: 'cpp-l3-5', orderIndex: 5, title: "14.5 'C++' Stream Classes", isCompleted: false, content: '### I/O Stream Hierarchy\n\n`ios`, `istream`, `ostream`, `iostream`, `streambuf`.' },
-                        { _id: 'cpp-l3-6', orderIndex: 6, title: '14.6 Formatted and Unformatted Console I/O', isCompleted: false, content: '### Formatted vs Unformatted I/O\n\n`get()`, `put()`, `getline()`, `write()`.' },
-                        { _id: 'cpp-l3-7', orderIndex: 7, title: '14.7 Usage of Manipulators', isCompleted: false, content: '### I/O Manipulators\n\n`<iomanip>`: `setw()`, `setprecision()`, `setfill()`, `fixed`.' }
+                        { _id: 'cpp-l2b-1', orderIndex: 1, title: '3.1 Conditional Statements (if, else if, else & switch)', isCompleted: false, content: '' },
+                        { _id: 'cpp-l2b-2', orderIndex: 2, title: '3.2 for Loop (Iteration, break & continue)', isCompleted: false, content: '' },
+                        { _id: 'cpp-l2b-2b', orderIndex: 3, title: '3.3 while & do-while Loops', isCompleted: false, content: '' },
+                        { _id: 'cpp-l2b-3', orderIndex: 4, title: '3.4 Increment & Decrement Operators (++x, x++, --x, x--)', isCompleted: false, content: '' },
+                        { _id: 'cpp-l2b-4', orderIndex: 5, title: '3.5 C++ Basics: Input/Output (cin/cout), Type Casting & Ternary Operator', isCompleted: false, content: '' },
+                        { _id: 'cpp-l2b-5', orderIndex: 6, title: '3.6 Pattern Programming & Mathematical Loops', isCompleted: false, content: '' }
+                    ]
+                },
+                {
+                    _id: 'cpp-mod-11',
+                    orderIndex: 4,
+                    enrichIdx: 11,
+                    title: "Module 04: Arrays, Strings & Pointers in 'C++'",
+                    isLocked: false,
+                    isCompleted: false,
+                    progressPercent: 0,
+                    lessons: [
+                        { _id: 'cpp-l11-1', orderIndex: 1, title: "4.1 Arrays in 'C++' (1D, 2D Matrices & std::array)", isCompleted: false, content: '' },
+                        { _id: 'cpp-l11-2', orderIndex: 2, title: "4.2 Strings in 'C++' (C-Style vs std::string)", isCompleted: false, content: '' },
+                        { _id: 'cpp-l11-3', orderIndex: 3, title: '4.3 Pointers & Pointer Arithmetic', isCompleted: false, content: '' },
+                        { _id: 'cpp-l11-4', orderIndex: 4, title: '4.4 Modern C++ Smart Pointers', isCompleted: false, content: '' }
                     ]
                 },
                 {
                     _id: 'cpp-mod-4',
-                    orderIndex: 4,
-                    title: "Module 04: Function in 'C++'",
+                    orderIndex: 5,
+                    enrichIdx: 4,
+                    title: "Module 05: Functions, Overloading, Recursion & Lambdas",
                     isLocked: false,
                     isCompleted: false,
                     progressPercent: 0,
                     lessons: [
-                        { _id: 'cpp-l4-1', orderIndex: 1, title: '15.1 Call by Reference, Return by Reference', isCompleted: false, content: '### C++ Reference Semantics\n\nPassing arguments and returning values by alias reference without copying.' },
-                        { _id: 'cpp-l4-2', orderIndex: 2, title: '15.2 Function Overloading and Default Arguments', isCompleted: false, content: '### Function Overloading\n\nDefining multiple functions with identical names distinguished by parameter signatures.' },
-                        { _id: 'cpp-l4-3', orderIndex: 3, title: '15.3 Inline Function', isCompleted: false, content: '### Inline Functions\n\n`inline` keyword advising the compiler to substitute function body directly at call site to eliminate call overhead.' },
-                        { _id: 'cpp-l4-4', orderIndex: 4, title: '15.4 Static Class Members', isCompleted: false, content: '### Static Variables and Functions\n\nClass-level members shared across all object instances: `static int counter;`.' },
-                        { _id: 'cpp-l4-5', orderIndex: 5, title: '15.5 Friend Functions', isCompleted: false, content: '### Friend Functions and Classes\n\n`friend` keyword granting non-member functions access to private class members.' },
-                        { _id: 'cpp-l4-6', orderIndex: 6, title: '15.6 Virtual Functions', isCompleted: false, content: '### Virtual Functions & Dynamic Binding\n\nEnabling runtime polymorphism via vtables and vpointers.' }
+                        { _id: 'cpp-l4-1', orderIndex: 1, title: '5.1 Call by Reference, Return by Reference', isCompleted: false, content: '' },
+                        { _id: 'cpp-l4-2', orderIndex: 2, title: '5.2 Function Overloading and Default Arguments', isCompleted: false, content: '' },
+                        { _id: 'cpp-l4-3', orderIndex: 3, title: '5.3 Inline Function', isCompleted: false, content: '' },
+                        { _id: 'cpp-l4-7', orderIndex: 4, title: '5.4 Recursion & Lambda Expressions', isCompleted: false, content: '' }
+                    ]
+                },
+                {
+                    _id: 'cpp-mod-3',
+                    orderIndex: 6,
+                    enrichIdx: 3,
+                    title: 'Module 06: Classes, Objects & Console Stream I/O',
+                    isLocked: false,
+                    isCompleted: false,
+                    progressPercent: 0,
+                    lessons: [
+                        { _id: 'cpp-l3-1', orderIndex: 1, title: '6.1 Classes & Object Specifier', isCompleted: false, content: '' },
+                        { _id: 'cpp-l3-2', orderIndex: 2, title: '6.2 Defining Data Members and Member Functions', isCompleted: false, content: '' },
+                        { _id: 'cpp-l3-3', orderIndex: 3, title: '6.3 Array of Objects', isCompleted: false, content: '' },
+                        { _id: 'cpp-l4-4', orderIndex: 4, title: '6.4 Static Class Members', isCompleted: false, content: '' },
+                        { _id: 'cpp-l4-5', orderIndex: 5, title: '6.5 Friend Functions', isCompleted: false, content: '' },
+                        { _id: 'cpp-l3-4', orderIndex: 6, title: '6.6 Managing Console I/O', isCompleted: false, content: '' },
+                        { _id: 'cpp-l3-5', orderIndex: 7, title: "6.7 'C++' Stream Classes", isCompleted: false, content: '' },
+                        { _id: 'cpp-l3-6', orderIndex: 8, title: '6.8 Formatted and Unformatted Console I/O', isCompleted: false, content: '' },
+                        { _id: 'cpp-l3-7', orderIndex: 9, title: '6.9 Usage of Manipulators', isCompleted: false, content: '' }
                     ]
                 },
                 {
                     _id: 'cpp-mod-5',
-                    orderIndex: 5,
-                    title: 'Module 05: Constructors and Destructor',
+                    orderIndex: 7,
+                    enrichIdx: 5,
+                    title: 'Module 07: Constructors, Destructors & Dynamic Memory (RAII)',
                     isLocked: false,
                     isCompleted: false,
                     progressPercent: 0,
                     lessons: [
-                        { _id: 'cpp-l5-1', orderIndex: 1, title: '16.1 Concept of Constructor', isCompleted: false, content: '### Constructors\n\nSpecial member functions called automatically upon object instantiation to initialize state.' },
-                        { _id: 'cpp-l5-2', orderIndex: 2, title: '16.2 Types of Constructors', isCompleted: false, content: '### Constructor Variations\n\n- Default Constructor\n- Parameterized Constructor\n- Copy Constructor\n- Move Constructor (C++11)' },
-                        { _id: 'cpp-l5-3', orderIndex: 3, title: '16.3 Memory Allocation (new and delete)', isCompleted: false, content: '### Dynamic Memory in C++\n\nType-safe allocation: `int* ptr = new int(10);` and `delete ptr;`.' },
-                        { _id: 'cpp-l5-4', orderIndex: 4, title: '16.4 Usage of Destructor', isCompleted: false, content: '### Destructors (~Class)\n\nInvoked automatically when objects exit scope to release resources (RAII).' }
+                        { _id: 'cpp-l5-1', orderIndex: 1, title: '7.1 Concept of Constructor', isCompleted: false, content: '' },
+                        { _id: 'cpp-l5-2', orderIndex: 2, title: '7.2 Types of Constructors', isCompleted: false, content: '' },
+                        { _id: 'cpp-l5-3', orderIndex: 3, title: '7.3 Memory Allocation (new and delete)', isCompleted: false, content: '' },
+                        { _id: 'cpp-l5-4', orderIndex: 4, title: '7.4 Usage of Destructor', isCompleted: false, content: '' }
                     ]
                 },
                 {
                     _id: 'cpp-mod-6',
-                    orderIndex: 6,
-                    title: 'Module 06: Operator Overloading',
+                    orderIndex: 8,
+                    enrichIdx: 6,
+                    title: 'Module 08: Operator Overloading',
                     isLocked: false,
                     isCompleted: false,
                     progressPercent: 0,
                     lessons: [
-                        { _id: 'cpp-l6-1', orderIndex: 1, title: '17.1 Overloading Unary and Binary Operators', isCompleted: false, content: '### Operator Overloading\n\nCustomizing operators (`+`, `-`, `*`, `==`, `[]`) for user-defined types: `Complex operator+(const Complex& other);`.' },
-                        { _id: 'cpp-l6-2', orderIndex: 2, title: '17.2 Overloading using Friend Function', isCompleted: false, content: '### Stream Overloading via Friend Functions\n\nOverloading `<<` and `>>` operators for direct object stream printing.' }
+                        { _id: 'cpp-l6-1', orderIndex: 1, title: '8.1 Overloading Unary and Binary Operators', isCompleted: false, content: '' },
+                        { _id: 'cpp-l6-2', orderIndex: 2, title: '8.2 Overloading using Friend Function', isCompleted: false, content: '' }
                     ]
                 },
                 {
                     _id: 'cpp-mod-7',
-                    orderIndex: 7,
-                    title: 'Module 07: Inheritance',
+                    orderIndex: 9,
+                    enrichIdx: 7,
+                    title: 'Module 09: Inheritance & Runtime Polymorphism',
                     isLocked: false,
                     isCompleted: false,
                     progressPercent: 0,
                     lessons: [
-                        { _id: 'cpp-l7-1', orderIndex: 1, title: '18.1 Types of Inheritance', isCompleted: false, content: '### Inheritance Forms\n\nSingle, Multiple, Multilevel, Hierarchical, and Hybrid inheritance.' },
-                        { _id: 'cpp-l7-2', orderIndex: 2, title: '18.2 Virtual Base Classes and Abstract Base Classes', isCompleted: false, content: '### Virtual Base Classes & Diamond Problem\n\nPreventing duplicate base class copies in hybrid inheritance; Pure virtual functions (`virtual void func() = 0;`) creating Abstract Classes.' },
-                        { _id: 'cpp-l7-3', orderIndex: 3, title: '18.3 Constructor and Destructor in Derived Class', isCompleted: false, content: '### Constructor/Destructor Calling Order\n\nBase constructors execute first; Destructors execute in reverse derived-to-base order.' }
+                        { _id: 'cpp-l7-1', orderIndex: 1, title: '9.1 Types of Inheritance', isCompleted: false, content: '' },
+                        { _id: 'cpp-l7-2', orderIndex: 2, title: '9.2 Virtual Base Classes and Abstract Base Classes', isCompleted: false, content: '' },
+                        { _id: 'cpp-l7-3', orderIndex: 3, title: '9.3 Constructor and Destructor in Derived Class', isCompleted: false, content: '' },
+                        { _id: 'cpp-l4-6', orderIndex: 4, title: '9.4 Virtual Functions', isCompleted: false, content: '' }
                     ]
                 },
                 {
                     _id: 'cpp-mod-8',
-                    orderIndex: 8,
-                    title: 'Module 08: Working with Files',
+                    orderIndex: 10,
+                    enrichIdx: 8,
+                    title: 'Module 10: Working with Files & Streams',
                     isLocked: false,
                     isCompleted: false,
                     progressPercent: 0,
                     lessons: [
-                        { _id: 'cpp-l8-1', orderIndex: 1, title: '19.1 File Operations', isCompleted: false, content: '### File Stream Classes\n\n`<fstream>`: `ifstream` (read), `ofstream` (write), `fstream` (read/write).' },
-                        { _id: 'cpp-l8-2', orderIndex: 2, title: '19.2 File Pointer and Their Manipulation', isCompleted: false, content: '### Get & Put Pointers\n\n`seekg()`, `seekp()`, `tellg()`, `tellp()` for byte-level positioning.' },
-                        { _id: 'cpp-l8-3', orderIndex: 3, title: '19.3 File Updation with Random Access', isCompleted: false, content: '### Binary File Records\n\n`read((char*)&obj, sizeof(obj))` and `write()` for fast binary disk serialization.' }
+                        { _id: 'cpp-l8-1', orderIndex: 1, title: '10.1 File Operations', isCompleted: false, content: '' },
+                        { _id: 'cpp-l8-2', orderIndex: 2, title: '10.2 File Pointer and Their Manipulation', isCompleted: false, content: '' },
+                        { _id: 'cpp-l8-3', orderIndex: 3, title: '10.3 File Updation with Random Access', isCompleted: false, content: '' }
                     ]
                 },
                 {
                     _id: 'cpp-mod-9',
-                    orderIndex: 9,
-                    title: 'Module 09: Exception Handling',
+                    orderIndex: 11,
+                    enrichIdx: 9,
+                    title: 'Module 11: Exception Handling',
                     isLocked: false,
                     isCompleted: false,
                     progressPercent: 0,
                     lessons: [
-                        { _id: 'cpp-l9-1', orderIndex: 1, title: '20.1 Various Exception Handling Classes', isCompleted: false, content: '### `<stdexcept>` Hierarchy\n\n`std::exception`, `std::runtime_error`, `std::logic_error`, `std::out_of_range`.' },
-                        { _id: 'cpp-l9-2', orderIndex: 2, title: '20.2 Implementing Try and Catch Block', isCompleted: false, content: '### `try...catch` Blocks\n\nGuarding dangerous code sections and intercepting thrown exception objects.' },
-                        { _id: 'cpp-l9-3', orderIndex: 3, title: '20.3 Use of Throw Keyword', isCompleted: false, content: '### The `throw` Keyword\n\nRaising explicit exceptions: `throw std::runtime_error("Invalid value");`.' }
+                        { _id: 'cpp-l9-1', orderIndex: 1, title: '11.1 Various Exception Handling Classes', isCompleted: false, content: '' },
+                        { _id: 'cpp-l9-2', orderIndex: 2, title: '11.2 Implementing Try and Catch Block', isCompleted: false, content: '' },
+                        { _id: 'cpp-l9-3', orderIndex: 3, title: '11.3 Use of Throw Keyword', isCompleted: false, content: '' }
+                    ]
+                },
+                {
+                    _id: 'cpp-mod-12',
+                    orderIndex: 12,
+                    enrichIdx: 12,
+                    title: 'Module 12: Templates & Standard Template Library (STL)',
+                    isLocked: false,
+                    isCompleted: false,
+                    progressPercent: 0,
+                    lessons: [
+                        { _id: 'cpp-l12-1', orderIndex: 1, title: '12.1 Templates & Generic Programming', isCompleted: false, content: '' },
+                        { _id: 'cpp-l12-2', orderIndex: 2, title: '12.2 STL Sequence Containers (vector, deque, list)', isCompleted: false, content: '' },
+                        { _id: 'cpp-l12-3', orderIndex: 3, title: '12.3 STL Associative, Hash & Adapter Containers', isCompleted: false, content: '' },
+                        { _id: 'cpp-l12-4', orderIndex: 4, title: '12.4 STL Iterators & Algorithms', isCompleted: false, content: '' },
+                        { _id: 'cpp-l12-5', orderIndex: 5, title: '12.5 Modern C++17 / C++20 Features', isCompleted: false, content: '' }
                     ]
                 }
             ]
@@ -174,8 +233,7 @@ export const getCourseWiseDefaultCurriculum = (courseId = '', code = '', title =
         cppCurriculum.modules = cppCurriculum.modules.map(mod => ({
             ...mod,
             lessons: (mod.lessons || []).map(les => {
-                const key = `${mod.orderIndex}-${les.orderIndex}`;
-                const enrichment = cppEnrichedData[key];
+                const enrichment = getCppEnrichmentForLesson(mod, les) || cppEnrichedData[`${mod.enrichIdx || mod.orderIndex}-${les.orderIndex}`];
                 return {
                     ...les,
                     content: enrichment?.content || les.content,
