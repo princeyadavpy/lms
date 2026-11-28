@@ -3290,3 +3290,27 @@ void rabin_karp_search(const char *text, const char *pat) {
         }
     }
 };
+
+export function getDsaEnrichmentForLesson(mod, les) {
+    if (!les) return null;
+    const modIdx = mod?.enrichIdx || mod?.orderIndex;
+    const lesIdx = les?.orderIndex;
+    if (modIdx && lesIdx) {
+        const key = `${modIdx}-${lesIdx}`;
+        if (dsaEnrichedData[key]) return dsaEnrichedData[key];
+    }
+    const numMatch = (les.title || '').match(/^\s*(\d+)\.(\d+)\b/);
+    if (numMatch) {
+        const key = `${numMatch[1]}-${numMatch[2]}`;
+        if (dsaEnrichedData[key]) return dsaEnrichedData[key];
+    }
+    const normalizedTitle = (les.title || '').trim().toLowerCase();
+    if (normalizedTitle) {
+        for (const entry of Object.values(dsaEnrichedData)) {
+            if ((entry?.title || '').trim().toLowerCase() === normalizedTitle) {
+                return entry;
+            }
+        }
+    }
+    return null;
+}

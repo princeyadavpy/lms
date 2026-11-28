@@ -2,6 +2,7 @@
 import { cEnrichedData } from './cEnrichedData';
 import { cppEnrichedData, getCppEnrichmentForLesson } from './cppEnrichedData';
 import { dsaEnrichedData } from './dsaEnrichedData';
+import { getPythonDefaultCurriculum } from './pythonCurriculum';
 
 export const getCourseWiseDefaultCurriculum = (courseId = '', code = '', title = '', category = '') => {
     const raw = `${courseId || ''} ${code || ''} ${title || ''} ${category || ''}`.toLowerCase();
@@ -26,6 +27,19 @@ export const getCourseWiseDefaultCurriculum = (courseId = '', code = '', title =
         (category || '').trim().toUpperCase() === 'C' ||
         (code || '').trim().toUpperCase().startsWith('C-')
     );
+
+    const isPython = !isCpp && !isC && (
+        raw.includes('shu-py-101') ||
+        raw.includes('py-101') ||
+        raw.includes('python') ||
+        (category || '').trim().toUpperCase() === 'PYTHON' ||
+        (code || '').trim().toUpperCase().startsWith('PY-') ||
+        (code || '').trim().toUpperCase().includes('SHU-PY')
+    );
+
+    if (isPython) {
+        return getPythonDefaultCurriculum();
+    }
 
     // =========================================================================
     // 1. PROGRAMMING IN 'C++' (Chapters 12 to 20)

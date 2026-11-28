@@ -1156,3 +1156,19 @@ export const cEnrichedData = {
     }
   }
 };
+
+export function getCEnrichmentForLesson(mod, les) {
+  if (!les) return null;
+  const modIdx = mod?.enrichIdx || mod?.orderIndex;
+  const lesIdx = les?.orderIndex;
+  if (modIdx && lesIdx) {
+    const key = `${modIdx}-${lesIdx}`;
+    if (cEnrichedData[key]) return cEnrichedData[key];
+  }
+  const numMatch = (les.title || '').match(/^\s*(\d+)\.(\d+)\b/);
+  if (numMatch) {
+    const key = `${numMatch[1]}-${numMatch[2]}`;
+    if (cEnrichedData[key]) return cEnrichedData[key];
+  }
+  return null;
+}

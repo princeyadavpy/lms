@@ -96,6 +96,9 @@ import {
 } from './courseWise/CourseWiseVisualizer';
 import { getCourseWiseDefaultCurriculum } from './courseWise/courseWiseDefaults';
 import { getCppEnrichmentForLesson } from './courseWise/cppEnrichedData';
+import { getPythonEnrichmentForLesson } from './courseWise/pythonEnrichedData';
+import { getCEnrichmentForLesson } from './courseWise/cEnrichedData';
+import { getDsaEnrichmentForLesson } from './courseWise/dsaEnrichedData';
 import {
     ChevronLeft,
     ChevronRight,
@@ -1336,11 +1339,39 @@ const CourseLearningView = () => {
     // Load specific lesson content with sequential lock verification
     const loadLesson = async (modId, lesId, curriculumOverride = null) => {
         const curr = curriculumOverride || curriculum;
+
+        const applyFrontendEnrichment = (matchedMod, lessonObj) => {
+            if (!lessonObj) return lessonObj;
+            const currCode = (curr?.code || '').toUpperCase();
+            const currTitle = (curr?.title || '').toLowerCase();
+            const currCat = (curr?.category || '').toUpperCase();
+
+            const isCppCurr = isCppCourse || currCat === 'C++' || currCode.includes('CPP') || currTitle.includes('c++');
+            const isCCurr = !isCppCurr && (isCCourse || currCat === 'C' || (currCode.startsWith('C-') && !currCode.startsWith('CPP-')) || currTitle.includes("programming in 'c'") || currTitle.includes('programming in c') || currTitle.includes('c systems'));
+            const isPythonCurr = isPythonCourse || currCat === 'PYTHON' || currCode.includes('PY') || currTitle.includes('python');
+            const isDsaCurr = isDsaCourse || currCat === 'DSA' || currCode.includes('DSA') || currTitle.includes('data structure') || currTitle.includes('algorithm');
+
+            let enrichment = null;
+            if (isCppCurr) enrichment = getCppEnrichmentForLesson(matchedMod, lessonObj);
+            else if (isPythonCurr) enrichment = getPythonEnrichmentForLesson(matchedMod, lessonObj);
+            else if (isCCurr) enrichment = getCEnrichmentForLesson(matchedMod, lessonObj);
+            else if (isDsaCurr) enrichment = getDsaEnrichmentForLesson(matchedMod, lessonObj);
+
+            if (!enrichment) return lessonObj;
+            return {
+                ...lessonObj,
+                content: enrichment.content || lessonObj.content,
+                codeSnippets: enrichment.codeSnippets?.length ? enrichment.codeSnippets : lessonObj.codeSnippets,
+                aiSummary: enrichment.aiSummary || lessonObj.aiSummary
+            };
+        };
+
         const resolveLocalLesson = () => {
             if (!curr?.modules) return false;
             const matchedMod = curr.modules.find(m => m._id.toString() === modId.toString());
-            const matchedLes = matchedMod?.lessons?.find(l => l._id.toString() === lesId.toString());
-            if (!matchedLes) return false;
+            const rawMatchedLes = matchedMod?.lessons?.find(l => l._id.toString() === lesId.toString());
+            if (!rawMatchedLes) return false;
+            const matchedLes = applyFrontendEnrichment(matchedMod, rawMatchedLes);
             const nextLesIdx = (matchedMod.lessons || []).findIndex(l => l._id.toString() === lesId.toString()) + 1;
             const nextLes = matchedMod.lessons?.[nextLesIdx];
             setActiveModule(matchedMod);
@@ -1376,20 +1407,8 @@ const CourseLearningView = () => {
             if (res.data.success) {
                 const payload = res.data.data;
                 const matchedMod = curr?.modules?.find(m => m._id.toString() === modId?.toString());
-                const currCode = (curr?.code || '').toUpperCase();
-                const currTitle = (curr?.title || '').toLowerCase();
-                const currCat = (curr?.category || '').toUpperCase();
-                const isCppCurr = isCppCourse || currCat === 'C++' || currCode.includes('CPP') || currTitle.includes('c++');
-                if (isCppCurr && payload?.lesson) {
-                    const enrichment = getCppEnrichmentForLesson(matchedMod, payload.lesson);
-                    if (enrichment) {
-                        payload.lesson = {
-                            ...payload.lesson,
-                            content: enrichment.content || payload.lesson.content,
-                            codeSnippets: enrichment.codeSnippets?.length ? enrichment.codeSnippets : payload.lesson.codeSnippets,
-                            aiSummary: enrichment.aiSummary || payload.lesson.aiSummary
-                        };
-                    }
+                if (payload?.lesson) {
+                    payload.lesson = applyFrontendEnrichment(matchedMod, payload.lesson);
                 }
                 setActiveLesson(payload);
                 if (payload.lesson?.codeSnippets?.[0]?.code) {
