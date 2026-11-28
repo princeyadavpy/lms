@@ -78,13 +78,14 @@ Choosing the wrong matching function is one of the most frequent sources of subt
 All three functions return a \`Match\` object (truthy) or \`None\` (falsy). **Always** guard with \`if m:\` before calling \`.group()\` to avoid \`AttributeError: 'NoneType' object has no attribute 'group'\`.
 - **\`m.group(0)\` / \`m.group()\`:** The entire matched substring.
 - **\`m.group(1)\`, \`m.group(2)\`, ...:** Individual parenthesized \`(...)\` capture groups, numbered left-to-right by opening parenthesis.
-- **\`m.groups()\`:** Tuple of all captured subgroups.
-- **\`m.start()\`, \`m.end()\`, \`m.span()\`:** Start index, exclusive end index, and \`(start, end)\` tuple.
+- **\`m.groups()\`:** Tuple of all captured subgroups (empty tuple \`()\` if no groups).
+- **\`m.start()\`, \`m.end()\`, \`m.span()\`:** Start index, exclusive end index, and \`(start, end)\` slice tuple.
 
-### 9.6 Named Capturing Groups (\`(?P<name>...)\`)
-Instead of fragile numeric indices like \`m.group(3)\` that break when you add a group, name your groups:
-- Syntax: \`(?P<year>\\d{4})-(?P<month>\\d{2})\`
-- Access via \`m.group("year")\` or extract all named groups as a dictionary with \`m.groupdict()\`.`,
+### 9.6 Named Capturing Groups (\`(?P<name>...)\`) & Backreferences
+Instead of fragile numeric indices like \`m.group(3)\` that break when you add an earlier group, name your groups:
+- **Syntax:** \`(?P<year>\\d{4})-(?P<month>\\d{2})-(?P<day>\\d{2})\`
+- **Access:** \`m.group("year")\` or extract all named groups as a dictionary via \`m.groupdict()\`.
+- **Backreferences:** Match a repeated word or matching quote using \`\\1\` (numbered) or \`(?P=name)\` (named), e.g., \`r"\\b(\\w+)\\s+\\1\\b"\` detects duplicate words like \`"the the"\`!`,
         codeSnippets: [
             {
                 language: 'python',
@@ -112,23 +113,27 @@ if m:
 
     "9-3": {
         content: `### 9.7 Extracting All Matches: \`re.findall()\` vs \`re.finditer()\`
-When you need *every* occurrence of a pattern in a document rather than just the first:
-- **\`re.findall(pat, s)\`:** Scans the whole string and returns a \`list\` of all non-overlapping matches.
-  - **Capturing-Group Caveat:**
-    - *No groups:* Returns \`list[str]\` of full matches.
-    - *1 group \`(...)\`:* Returns \`list[str]\` of **only** that group's text!
-    - *2+ groups:* Returns \`list[tuple[str, ...]]\` of group tuples.
-    - *(Use non-capturing \`(?:...)\` if you only need grouping for \`|\` without altering \`findall\` output!)*
-- **\`re.finditer(pat, s)\`:** Returns a **lazy iterator** yielding full \`Match\` objects one at a time.
-  - Uses O(1) memory on multi-megabyte log files.
-  - Preserves \`.start()\`, \`.end()\`, \`.span()\`, and named groups (\`.group("name")\`) for every match!
+When you need *every* non-overlapping occurrence of a pattern in a document rather than just the first:
+
+| Feature | \`re.findall(pat, s)\` | \`re.finditer(pat, s)\` |
+| :--- | :--- | :--- |
+| **Return Type** | Eager \`list\` | Lazy **iterator** of \`Match\` objects |
+| **Memory Usage** | O(matches) in RAM | **O(1)** streaming (ideal for huge logs) |
+| **Position Info** | Lost (strings/tuples only) | Full \`.span()\`, \`.start()\`, \`.end()\` |
+| **Group Behavior** | Changes return shape! | Always full \`Match\` object |
+
+#### The \`re.findall()\` Capturing-Group Caveat
+- **0 groups:** Returns \`list[str]\` of full matches.
+- **1 group \`(...)\`:** Returns \`list[str]\` of **only** that group's captured text (drops surrounding match!).
+- **2+ groups:** Returns \`list[tuple[str, ...]]\` of group tuples.
+- *Fix:* Use non-capturing \`(?:...)\` whenever you only need grouping for \`|\` or quantifiers without changing \`findall()\` output!
 
 ### 9.8 Text Replacement & Splitting: \`re.sub()\`, \`re.subn()\` & \`re.split()\`
 - **\`re.sub(pat, repl, s, count=0)\`:** Replaces all (or up to \`count\`) matches of \`pat\` in \`s\`:
-  - **String Replacement:** Supports group backreferences like \`r"\\2-\\1"\` or \`r"\\g<name>"\` to reorder matched tokens.
-  - **Callable Replacement:** Pass a function \`repl(match) -> str\` when the replacement must be computed dynamically (e.g., applying a discount, redacting passwords, or formatting dates).
-- **\`re.subn(pat, repl, s)\`:** Identical to \`re.sub()\`, but returns a tuple \`(new_string, num_replacements)\`.
-- **\`re.split(pat, s, maxsplit=0)\`:** Splits \`s\` wherever \`pat\` matches—far more flexible than \`str.split()\` when delimiters vary (e.g., \`r"[,;\\s]+"\`).`,
+  - **Template String:** Supports group backreferences like \`r"\\2-\\1"\` or \`r"\\g<name>"\` to reorder matched tokens (e.g., converting \`MM/DD/YYYY\` to \`YYYY-MM-DD\`).
+  - **Callable Replacement:** Pass a function \`repl(match) -> str\` when the replacement must be computed dynamically (e.g., applying a 10% discount, masking credit card digits, or uppercasing acronyms).
+- **\`re.subn(pat, repl, s)\`:** Identical to \`re.sub()\`, but returns \`(new_string, num_replacements)\` so you know how many edits occurred.
+- **\`re.split(pat, s, maxsplit=0)\`:** Splits \`s\` wherever \`pat\` matches—far more flexible than \`str.split()\` when delimiters vary (e.g., \`r"[,;\\s]+"\`). *(Note: if \`pat\` contains a capturing group \`(...)\`, the delimiters themselves are kept in the result list!)*`,
         codeSnippets: [
             {
                 language: 'python',
@@ -163,25 +168,28 @@ print("Tokens:", tokens)`
 
     "9-4": {
         content: `### 9.9 Greedy vs Lazy (Non-Greedy) Quantifiers
-By default, all regex quantifiers (\`*\`, \`+\`, \`?\`, \`{m,n}\`) are **greedy**—the engine tries to match the **longest** possible substring before backtracking.
-- Appending \`?\` (\`.*?\`, \`.+?\`, \`??\`, \`{m,n}?\`) makes a quantifier **lazy (non-greedy)**, stopping at the **shortest** valid match!
-- **Example on \`"<b>hi</b> <b>bye</b>"\`:**
-  - Greedy \`r"<b>.*</b>"\` matches the **entire** string \`"<b>hi</b> <b>bye</b>"\`!
-  - Lazy \`r"<b>.*?</b>"\` matches \`"<b>hi</b>"\` and \`"<b>bye</b>"\` separately.
+![Regular Expressions: Greedy vs Lazy Matching](/images/python/mod9-regex-greedy-lazy.jpg)
+
+By default, all regex quantifiers (\`*\`, \`+\`, \`?\`, \`{m,n}\`) are **greedy**—the engine consumes as many characters as possible, then backtracks only if needed to satisfy the rest of the pattern.
+- Appending \`?\` (\`.*?\`, \`.+?\`, \`??\`, \`{m,n}?\`) makes a quantifier **lazy (non-greedy)**, matching the **shortest** possible substring first!
+- **Classic HTML/Quote Example on \`"<b>hi</b> <b>bye</b>"\`:**
+  - **Greedy** \`r"<b>.*</b>"\` matches from the first \`<b>\` all the way to the *last* \`</b>\`: \`["<b>hi</b> <b>bye</b>"]\`.
+  - **Lazy** \`r"<b>.*?</b>"\` stops at each closing tag: \`["<b>hi</b>", "<b>bye</b>"]\`.
 
 ### 9.10 Non-Capturing Groups & Zero-Width Lookarounds
 - **Non-Capturing Group \`(?:...)\`:** Groups sub-patterns for \`|\` or quantifiers without creating a numbered capture group (keeps \`findall()\` and \`groups()\` clean).
-- **Lookarounds (Zero-Width Assertions):** Assert what precedes or follows the current position **without consuming characters**!
+- **Lookarounds (Zero-Width Assertions):** Assert what precedes or follows the current cursor position **without consuming characters** in the match!
 
-| Syntax | Name | Meaning |
-| :--- | :--- | :--- |
-| \`(?=pat)\` | Positive Lookahead | Must be **followed** by \`pat\` |
-| \`(?!pat)\` | Negative Lookahead | Must **not** be followed by \`pat\` |
-| \`(?<=pat)\` | Positive Lookbehind | Must be **preceded** by \`pat\` (fixed-width in \`re\`) |
-| \`(?<!pat)\` | Negative Lookbehind | Must **not** be preceded by \`pat\` |
+| Syntax | Name | Meaning | Example |
+| :--- | :--- | :--- | :--- |
+| \`(?=pat)\` | Positive Lookahead | Must be **followed** by \`pat\` | \`r"\\w+(?=\\.py)"\` matches \`"app"\` in \`"app.py"\` |
+| \`(?!pat)\` | Negative Lookahead | Must **not** be followed by \`pat\` | \`r"\\d+(?!%)"\` skips percentages |
+| \`(?<=pat)\` | Positive Lookbehind | Must be **preceded** by \`pat\` (fixed-width) | \`r"(?<=\\$)\\d+"\` extracts \`"120"\` from \`"$120"\` |
+| \`(?<!pat)\` | Negative Lookbehind | Must **not** be preceded by \`pat\` | \`r"(?<!-)\\b\\d+\\b"\` skips negative numbers |
 
-### 9.11 Practical Validation Patterns
-Combine \`re.fullmatch()\` with lookaheads for multi-rule validation (such as strong passwords requiring at least one uppercase letter, one digit, and minimum length) and clean extraction of emails, URLs, or currency values.`,
+### 9.11 Practical Validation Patterns & ReDoS Awareness
+- Combine \`re.fullmatch()\` with lookaheads for multi-rule validation (e.g., strong passwords: \`r"^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d).{8,}$"\`).
+- **Performance Warning (Catastrophic Backtracking / ReDoS):** Avoid nested quantifiers like \`r"(a+)+$"\` on untrusted user input—non-matching strings can cause exponential backtracking and freeze your server!`,
         codeSnippets: [
             {
                 language: 'python',
@@ -213,10 +221,11 @@ for pw in ["weak", "StrongPass1", "NoDigitsHere"]:
     "10-1": {
         content: `### 10.1 Processes vs Threads: Memory & Scheduling
 Modern operating systems execute programs using **processes** and **threads**:
+
 | Dimension | Process | Thread |
 | :--- | :--- | :--- |
 | **Memory Space** | Isolated virtual address space | **Shared** heap & globals inside one process |
-| **Creation & Context Switch** | Heavyweight (OS \`fork\`/\`spawn\`) | Lightweight (shares process page tables) |
+| **Creation & Context Switch** | Heavyweight (OS \`fork\` / \`spawn\`) | Lightweight (shares process page tables) |
 | **Communication** | IPC (pipes, sockets, \`multiprocessing.Queue\`) | Direct shared objects (requires \`Lock\` / \`Queue\`) |
 | **Fault Isolation** | One crash does not kill sibling processes | Unhandled C-level crash terminates entire process |
 
@@ -226,14 +235,17 @@ In standard **CPython**, every Python object maintains a **reference count** for
 Thread 1 ──▶ [ Acquires GIL ] ──▶ Runs Python Bytecode ──▶ [ Releases GIL on I/O or 5ms ]
 Thread 2 ─────────────────────────(waits for GIL)─────────▶ [ Acquires GIL ] ──▶ Runs
 \`\`\`
-- **Only one thread executes Python bytecode at a time** per process!
 
-### 10.3 Choosing the Right Concurrency Model
+![Python GIL: Multithreading vs Multiprocessing](/images/python/mod10-gil-threading.jpg)
+
+- **Only one thread executes Python bytecode at a time** per process—even on a 16-core CPU!
+
+### 10.3 Choosing the Right Concurrency Model in Python
 | Workload Type | Bottleneck | Recommended Tool | Why? |
 | :--- | :--- | :--- | :--- |
-| **I/O-Bound** (APIs, DBs, files, \`sleep\`) | Waiting on network/disk | **\`threading\`** or **\`asyncio\`** | Threads **release the GIL** while waiting on OS I/O! |
-| **CPU-Bound** (math, video, ML) | CPU clock cycles | **\`multiprocessing\`** | Spawns separate processes, each with its **own GIL** |
-| **Vectorized Math** | Array loops | **NumPy / C-Extensions** | C extensions release the GIL during native computation |`,
+| **I/O-Bound** (HTTP APIs, DBs, files, \`sleep\`) | Waiting on network/disk | **\`threading\`** or **\`asyncio\`** | Threads **release the GIL** while waiting on OS I/O! |
+| **CPU-Bound** (math, image/video, parsing) | CPU clock cycles | **\`multiprocessing\`** | Spawns separate OS processes, each with its **own GIL** |
+| **Vectorized Math** | Large array loops | **NumPy / C-Extensions** | C extensions release the GIL during native computation |`,
         codeSnippets: [
             {
                 language: 'python',
@@ -260,18 +272,18 @@ print(f"5 I/O tasks concurrently: {time.perf_counter() - start:.2f}s (vs 1.00s s
 
     "10-2": {
         content: `### 10.4 Creating & Managing Threads (\`threading.Thread\`)
-Python's \`threading\` module wraps OS native threads:
+Python's \`threading\` module wraps OS native threads cleanly:
 1. **Instantiate:** \`t = threading.Thread(target=fn, args=(arg1,), kwargs={"k": v})\`.
-   - **Common Pitfall:** Pass \`target=fn\` (the function object), **not** \`target=fn()\` (which would call \`fn\` synchronously on the main thread!).
+   - **Common Pitfall:** Pass \`target=fn\` (the function object), **not** \`target=fn()\` (which invokes \`fn\` synchronously on the main thread before \`Thread\` is even created!).
    - **Single-Arg Tuple Trap:** Always write \`args=(x,)\` with a trailing comma—\`args=(x)\` unpacks \`x\` if \`x\` is a string or list!
-2. **Start:** Call \`t.start()\` to allocate and launch the new OS thread. *(Calling \`t.run()\` directly executes on the current thread without concurrency!)*
+2. **Start:** Call \`t.start()\` to allocate and launch the new OS thread. *(Calling \`t.run()\` directly executes on the current thread with zero concurrency!)*
 3. **Wait (\`t.join(timeout=None)\`):** Blocks the calling thread until \`t\` finishes, ensuring results are ready before proceeding.
 4. **Subclassing \`Thread\`:** Override \`__init__\` (calling \`super().__init__()\`) and \`run(self)\` when encapsulating stateful worker objects.
 
 ### 10.5 Modern Thread Pools: \`concurrent.futures.ThreadPoolExecutor\`
-Spawning 1,000 raw \`Thread\` objects wastes OS memory and causes thrashing. In production, use \`ThreadPoolExecutor\` inside a \`with\` block:
+Spawning 1,000 raw \`Thread\` objects wastes OS memory and causes context-switch thrashing. In production, use \`ThreadPoolExecutor\` inside a \`with\` context manager:
 - **\`pool.map(fn, items)\`:** Applies \`fn\` concurrently and yields results in the **original input order**.
-- **\`pool.submit(fn, arg)\`:** Returns a \`Future\` object immediately. Use \`concurrent.futures.as_completed(futures)\` to process each result as soon as it finishes, and \`fut.result()\` to retrieve the return value (or re-raise any exception thrown inside the worker).`,
+- **\`pool.submit(fn, arg)\`:** Returns a \`Future\` object immediately. Use \`concurrent.futures.as_completed(futures)\` to process each result as soon as it finishes, and \`fut.result()\` to retrieve the return value (or automatically re-raise any exception thrown inside the worker!).`,
         codeSnippets: [
             {
                 language: 'python',
@@ -308,11 +320,12 @@ Thread 2: ───────▶ LOAD counter (0) ──▶ ADD 1 (1) ──�
 Despite two increments, \`counter\` ends up as \`1\` instead of \`2\`!
 
 ### 10.7 Synchronization Primitives
-- **\`threading.Lock()\` (Mutual Exclusion / Mutex):** Guarantees only **one** thread enters the protected **critical section** at a time.
-  - Always use **\`with lock:\`**—never bare \`lock.acquire()\` / \`lock.release()\`, which will leave the lock permanently stuck if an exception occurs!
-- **\`threading.RLock()\` (Reentrant Lock):** Tracks ownership and recursion depth so the **same** thread can acquire it multiple times without deadlocking itself (e.g., recursive methods).
-- **\`threading.Event()\`:** Thread-safe boolean flag (\`.set()\`, \`.clear()\`, \`.is_set()\`, \`.wait(timeout)\`) for one-to-many signaling.
-- **\`threading.Condition()\`:** Combines a lock with \`.wait()\` / \`.notify()\` / \`.notify_all()\` for complex state-change coordination.`,
+| Primitive | Purpose | Key Best Practice |
+| :--- | :--- | :--- |
+| **\`threading.Lock()\`** | Mutual exclusion (only **1** thread in critical section) | Always use \`with lock:\`, never bare \`acquire()\`/\`release()\` |
+| **\`threading.RLock()\`** | Reentrant lock (same thread can acquire multiple times) | Ideal for recursive or nested locked methods |
+| **\`threading.Event()\`** | Thread-safe boolean flag (\`.set()\`, \`.clear()\`, \`.wait()\`) | Cleanest way to signal shutdown or readiness |
+| **\`threading.Condition()\`** | Lock + \`.wait()\` / \`.notify()\` / \`.notify_all()\` | Used when threads must wait on a specific state predicate |`,
         codeSnippets: [
             {
                 language: 'python',
@@ -352,8 +365,8 @@ Sharing plain Python lists with manual locks is error-prone. The built-in **\`qu
 \`\`\`
 [ Producer Thread(s) ] ──(q.put)──▶ [ Thread-Safe Queue ] ──(q.get)──▶ [ Consumer Thread(s) ]
 \`\`\`
-- **\`q.put(item)\`:** Enqueues \`item\` (blocks automatically if \`maxsize\` is reached—providing built-in backpressure!).
-- **\`q.get()\`:** Dequeues the next item (blocks efficiently without busy-waiting if the queue is empty).
+- **\`q.put(item, timeout=None)\`:** Enqueues \`item\` (blocks automatically if \`maxsize\` is reached—providing built-in backpressure!).
+- **\`q.get(timeout=None)\`:** Dequeues the next item (blocks efficiently without busy-waiting if the queue is empty).
 - **\`q.task_done()\` & \`q.join()\`:** Consumers call \`q.task_done()\` after finishing each item; the main thread calls \`q.join()\` to wait until every enqueued item is processed.
 - **Sentinel Shutdown:** Push \`None\` (one per consumer) to signal consumers to exit their \`while True:\` loop cleanly.`,
         codeSnippets: [

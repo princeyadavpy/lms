@@ -12,28 +12,33 @@ module.exports = {
     // ── MODULE 4: DICTIONARIES AND SETS ───────────────────────────────────────
     "4-1": {
         content: `### 4.1 Python Dictionaries: Hash Map Architecture
-A **dictionary (\`dict\`)** is an unordered-by-key, **insertion-ordered** collection of \`key: value\` pairs backed by a compact **open-addressing hash table**.
+![How Python Dictionaries Work Under the Hood](/images/python/mod4-dict-hashtable.jpg)
+
+A **dictionary (\`dict\`)** is a mutable, **insertion-ordered** mapping of \`key: value\` pairs backed by a compact **open-addressing hash table**. Instead of scanning elements linearly like a list, Python hashes each key directly to a memory slot:
 \`\`\`
 Key ("name") ──▶ hash("name") ──▶ Slot Index ──▶ Value ("Asha Sharma")
 \`\`\`
-Because Python computes a hash index directly from the key instead of scanning elements one by one:
-- **Lookup (\`d[k]\`), Insertion (\`d[k] = v\`), Deletion (\`del d[k]\`), and Membership (\`k in d\`):** All run in **O(1) average time complexity**, whether the dict holds 10 items or 10 million!
-- **Insertion Order Preserved (Python 3.7+):** Iterating over a \`dict\` always yields keys in the exact order they were first inserted. Updating an existing key's value preserves its original position.
+- **O(1) Average Complexity:** Lookups (\`d[k]\`), insertions (\`d[k] = v\`), deletions (\`del d[k]\`), and membership checks (\`k in d\`) all run in **constant O(1) average time**, whether the dict has 10 entries or 10 million!
+- **Insertion Order Preserved (Python 3.7+):** Iterating over a \`dict\` always yields keys in the exact order they were first inserted. Updating an existing key's value keeps its original position.
 
 ### 4.2 Key Constraints: Hashability & Uniqueness
-- **Unique Keys:** A dictionary cannot have duplicate keys. Assigning \`d["a"] = 1\` followed by \`d["a"] = 2\` overwrites \`1\` with \`2\`.
+- **Unique Keys:** Duplicate keys are not allowed. Assigning \`d["a"] = 1\` then \`d["a"] = 2\` overwrites \`1\` with \`2\`.
 - **Hashability Requirement:** Every key **must be immutable and hashable** (implementing \`__hash__()\` and \`__eq__()\`):
-  - **Valid keys:** \`str\`, \`int\`, \`float\`, \`bool\`, \`None\`, \`frozenset\`, and \`tuple\` (only if all elements inside the tuple are also hashable!).
-  - **Invalid keys:** \`list\`, \`dict\`, \`set\`, or a \`tuple\` containing a \`list\` \`([1, 2], 3)\` -> raises \`TypeError: unhashable type\`.
+  - **Valid keys:** \`str\`, \`int\`, \`float\`, \`bool\`, \`None\`, \`frozenset\`, and \`tuple\` (only if all items inside the tuple are also hashable!).
+  - **Invalid keys:** \`list\`, \`dict\`, \`set\`, or a \`tuple\` containing a \`list\` like \`([1, 2], 3)\` -> raises \`TypeError: unhashable type\`.
 - **Values** have zero restrictions: any Python object (lists, nested dicts, functions, class instances) can be stored as a value.
+- **Numeric Key Equality Trap:** Because \`1 == 1.0 == True\` and they share the same hash, \`{1: "a", True: "b"}\` has only **one** key (\`1\`) with value \`"b"\`!
 
 ### 4.3 Creating, Accessing, Updating & Deleting Safely
-- **Creation:** Literal syntax \`{"id": 101}\`, constructor \`dict(id=101, name="Asha")\`, or \`dict.fromkeys(["a", "b"], 0)\`.
-- **Bracket Access (\`d["age"]\`) vs \`.get()\`:** Bracket access raises \`KeyError\` if the key is missing. \`d.get("age", default=None)\` returns \`default\` cleanly without crashing.
-- **Membership (\`key in d\`):** Always checks **keys**, never values. To check values, use \`val in d.values()\` (O(n)).
-- **Deleting Keys:**
-  - \`del d[key]\`: Removes the entry; raises \`KeyError\` if missing.
-  - \`d.pop(key, default)\`: Removes the entry and **returns its value** (if \`default\` is omitted and \`key\` is missing, raises \`KeyError\`).`,
+| Operation | Syntax | Missing Key Behavior | Return Value |
+| :--- | :--- | :--- | :--- |
+| **Direct Read** | \`d[key]\` | Raises **\`KeyError\`** | Value |
+| **Safe Read** | \`d.get(key, default=None)\` | Returns \`default\` cleanly | Value or \`default\` |
+| **Membership** | \`key in d\` | Returns \`False\` (checks **keys**, not values) | \`bool\` |
+| **Delete** | \`del d[key]\` | Raises **\`KeyError\`** | N/A |
+| **Pop** | \`d.pop(key, default)\` | Returns \`default\` (or \`KeyError\` if omitted) | Removed value |
+
+- **Creation Patterns:** Literal \`{"id": 101}\`, keyword constructor \`dict(id=101, name="Asha")\`, from pairs \`dict([("a", 1), ("b", 2)])\`, or \`dict.fromkeys(["x", "y"], 0)\` *(careful: never pass a mutable list as the default value to \`fromkeys\`, as all keys will share that same list!)*.`,
         codeSnippets: [
             {
                 language: 'python',
@@ -69,9 +74,10 @@ print("Grid (1,2):", grid.get((1, 2)))`
 
     "4-2": {
         content: `### 4.4 Dynamic View Objects: \`.keys()\`, \`.values()\`, \`.items()\`
-Calling \`.keys()\`, \`.values()\`, or \`.items()\` does **not** allocate a new list in memory—it returns a **dynamic view object** linked directly to the dictionary.
-- **Live Updates:** If you add or remove a key in \`d\`, any existing \`view = d.keys()\` reflects the change immediately!
-- **Set-Like Keys View:** \`d1.keys() & d2.keys()\` finds common keys between two dictionaries in O(min(n, m)) time without converting to \`set\` first.
+Calling \`.keys()\`, \`.values()\`, or \`.items()\` does **not** allocate a new list in memory—it returns a **dynamic view object** linked directly to the underlying dictionary:
+- **Live Updates:** If you insert or delete a key in \`d\`, any existing \`view = d.keys()\` reflects the change immediately!
+- **Iteration Safety Trap:** You **cannot** add or delete keys from a dictionary while iterating over its view (\`for k in d:\`)—doing so raises \`RuntimeError: dictionary changed size during iteration\`. Iterate over \`list(d.keys())\` if you need to mutate \`d\` during the loop.
+- **Set-Like Operations on Views:** \`d1.keys() & d2.keys()\` finds common keys and \`d1.keys() - d2.keys()\` finds missing keys in O(min(n, m)) time!
 
 ### 4.5 Essential Dictionary Methods & Merging
 | Method / Syntax | Behavior | Return Value |
@@ -79,15 +85,15 @@ Calling \`.keys()\`, \`.values()\`, or \`.items()\` does **not** allocate a new 
 | \`d.update(other)\` | Inserts/overwrites key-value pairs from \`other\` | \`None\` (mutates in place) |
 | \`d.setdefault(k, default)\` | Returns \`d[k]\` if present; else sets \`d[k] = default\` and returns it | Existing or new value |
 | \`d.popitem()\` | Removes and returns the **last** inserted \`(key, value)\` pair (LIFO) | \`(key, value)\` tuple |
-| \`d.copy()\` | Creates a **shallow** copy of the dictionary | New \`dict\` |
+| \`d.copy()\` | Creates a **shallow** copy (use \`copy.deepcopy()\` for nested dicts!) | New \`dict\` |
 | \`merged = d1 \\| d2\` | Creates a **new** merged dictionary (Python 3.9+; \`d2\` wins on conflicts) | New \`dict\` |
 | \`d1 \\|= d2\` | Updates \`d1\` in place with \`d2\` (Python 3.9+) | Mutates \`d1\` |
 
-### 4.6 Dictionary Comprehensions, Nested Dicts & \`collections\`
-- **Dict Comprehension:** \`{k: v for k, v in iterable if cond}\` builds or transforms dictionaries concisely (e.g., inverting \`{v: k for k, v in d.items()}\`).
-- **Nested Dictionaries:** Ideal for JSON-like hierarchical records (\`users["u1"]["profile"]["email"]\`); chain \`.get("profile", {}).get("email")\` for safe deep access.
-- **\`collections.defaultdict\`:** \`defaultdict(list)\` automatically creates an empty list on first access of a missing key—eliminating boilerplate \`if k not in d:\` checks.
-- **\`collections.Counter\`:** Specialized dict subclass for frequency counting (\`Counter(words).most_common(3)\`).`,
+### 4.6 Dictionary Comprehensions, Nested Dicts & \`collections\` Helpers
+- **Dict Comprehension:** \`{k: v for k, v in iterable if cond}\` builds or transforms dictionaries concisely (e.g., inverting \`{v: k for k, v in d.items()}\` or filtering high scores).
+- **Nested Dictionaries:** Ideal for JSON-like hierarchical records (\`users["u1"]["profile"]["email"]\`); chain \`.get("profile", {}).get("email")\` for safe deep access without \`KeyError\`.
+- **\`collections.defaultdict(factory)\`:** Automatically initializes missing keys on first access (e.g., \`defaultdict(list)\` for grouping or \`defaultdict(int)\` for counting)—cleaner than \`setdefault()\` in tight loops.
+- **\`collections.Counter\`:** Specialized dict subclass for frequency counting (\`Counter(words).most_common(3)\`), supporting \`+\` and \`-\` arithmetic between counters!`,
         codeSnippets: [
             {
                 language: 'python',
@@ -133,27 +139,28 @@ print("Grouped:", groups)`
 
     "4-3": {
         content: `### 4.7 Sets in Python: Unique Hash Collections
-A **\`set\`** is an **unordered, mutable collection of unique, hashable elements**. Internally, a \`set\` uses a hash table with keys only (no values), giving it two superpowers:
-1. **Automatic Uniqueness:** Duplicate elements are silently ignored upon insertion.
-2. **O(1) Average Membership Testing (\`x in my_set\`):** Checking if an item exists in a 1-million-element \`set\` takes a single hash lookup (~constant time), whereas \`x in my_list\` scans linearly in O(n) time!
+A **\`set\`** is an **unordered, mutable collection of unique, hashable elements**. Internally, a \`set\` is backed by a hash table storing keys only (no values), giving it two major advantages over lists:
+1. **Automatic Deduplication:** Adding an element that already exists is a no-op.
+2. **O(1) Average Membership Testing (\`x in my_set\`):** Checking whether an item exists in a 1-million-element \`set\` requires a single hash lookup (~constant time), whereas \`x in my_list\` performs an O(n) linear scan!
 
 > **Critical Empty-Set Trap:** Writing \`empty = {}\` creates an empty **dictionary** (\`dict\`), **NOT** an empty set! Always call \`empty = set()\` to create an empty set.
 
-### 4.8 Core Set Operations & Methods
-Because sets are unordered, they do **not** support indexing (\`s[0]\`) or slicing (\`s[1:3]\`). Every element added to a set must be **hashable** (so lists and dicts cannot be placed inside a set).
+### 4.8 Core Set Operations & Constraints
+Because sets are unordered, they do **not** support indexing (\`s[0]\`), slicing (\`s[1:3]\`), or sorting in place. Every element placed inside a set must be **hashable** (immutable types like \`int\`, \`str\`, \`tuple\`), so \`list\`, \`dict\`, and \`set\` cannot be elements of a \`set\`.
 
-| Operation | Behavior | Missing Element Behavior |
-| :--- | :--- | :--- |
-| \`s.add(x)\` | Adds a single hashable element \`x\` | N/A (no-op if already present) |
-| \`s.update(iterable)\` | Adds all elements from one or more iterables | N/A |
-| \`s.remove(x)\` | Removes \`x\` from the set | Raises **\`KeyError\`**! |
-| \`s.discard(x)\` | Safely removes \`x\` from the set | **Does nothing** (no error) |
-| \`s.pop()\` | Removes and returns an arbitrary element | Raises \`KeyError\` if empty |
-| \`s.clear()\` | Empties all elements from \`s\` in place | N/A |
+| Operation | Behavior | Missing Element Behavior | Time Complexity |
+| :--- | :--- | :--- | :--- |
+| \`s.add(x)\` | Adds a single hashable element \`x\` | No-op if already present | O(1) avg |
+| \`s.update(it)\` | Adds all elements from one or more iterables | N/A | O(len(it)) |
+| \`s.remove(x)\` | Removes \`x\` from the set | Raises **\`KeyError\`**! | O(1) avg |
+| \`s.discard(x)\` | Safely removes \`x\` from the set | **Does nothing** (safe!) | O(1) avg |
+| \`s.pop()\` | Removes and returns an arbitrary element | Raises \`KeyError\` if empty | O(1) |
+| \`s.clear()\` | Removes all elements in place | N/A | O(n) |
 
-### 4.9 Practical Use Cases: Deduplication & Fast Lookups
+### 4.9 Set Comprehensions & Deduplication Patterns
+- **Set Comprehension:** \`{x % 10 for x in nums}\` builds a deduplicated set concisely.
 - **Fast Deduplication:** \`unique = set(items)\` strips duplicates in O(n) time.
-- **Order-Preserving Deduplication:** Because \`set\` does not preserve order, use \`list(dict.fromkeys(items))\` when original order matters.`,
+- **Order-Preserving Deduplication:** Because \`set\` does not preserve insertion order, use \`list(dict.fromkeys(items))\` when original order must be kept.`,
         codeSnippets: [
             {
                 language: 'python',
@@ -185,26 +192,31 @@ print("Order preserved:", list(dict.fromkeys(raw)))`
 
     "4-4": {
         content: `### 4.10 Mathematical Set Theory Operations
-Python sets model mathematical sets directly. Every operation has both a **symbolic operator** (requires both operands to be sets) and a **named method** (accepts *any* iterable such as a list or tuple):
+![Python Set Operations Venn Diagrams](/images/python/mod4-set-operations.jpg)
 
-| Operation | Operator | Method | Meaning |
+Python sets model algebraic set theory directly. Every operation is available as both a **symbolic operator** (requiring both operands to be sets) and a **named method** (which accepts *any* iterable—such as a \`list\`, \`tuple\`, or generator!):
+
+| Operation | Operator | Method | Mathematical Meaning |
 | :--- | :--- | :--- | :--- |
-| **Union** | \`A \\| B\` | \`A.union(B)\` | All elements in \`A\`, \`B\`, or both |
-| **Intersection** | \`A & B\` | \`A.intersection(B)\` | Only elements present in **both** \`A\` and \`B\` |
-| **Difference** | \`A - B\` | \`A.difference(B)\` | Elements in \`A\` that are **not** in \`B\` (order matters!) |
-| **Symmetric Difference** | \`A ^ B\` | \`A.symmetric_difference(B)\` | Elements in \`A\` or \`B\`, but **not** both |
+| **Union** | \`A \\| B\` | \`A.union(B)\` | All elements in \`A\`, \`B\`, or both (\`A ∪ B\`) |
+| **Intersection** | \`A & B\` | \`A.intersection(B)\` | Only elements in **both** \`A\` and \`B\` (\`A ∩ B\`) |
+| **Difference** | \`A - B\` | \`A.difference(B)\` | Elements in \`A\` that are **not** in \`B\` (\`A \\ B\`; asymmetric!) |
+| **Symmetric Difference** | \`A ^ B\` | \`A.symmetric_difference(B)\` | Elements in \`A\` or \`B\`, but **not** both (\`A Δ B\`) |
 
-- **In-Place Variants:** \`A |= B\` (\`update\`), \`A &= B\` (\`intersection_update\`), \`A -= B\` (\`difference_update\`), \`A ^= B\` (\`symmetric_difference_update\`) mutate \`A\` directly without allocating a new set.
+- **In-Place Mutating Variants:** \`A |= B\` (\`update\`), \`A &= B\` (\`intersection_update\`), \`A -= B\` (\`difference_update\`), and \`A ^= B\` (\`symmetric_difference_update\`) update \`A\` directly in place without allocating a new set.
 
 ### 4.11 Set Comparisons & Relationships
-- \`A.issubset(B)\` (or \`A <= B\`): \`True\` if every element of \`A\` is in \`B\` (\`A < B\` tests *proper* subset).
-- \`A.issuperset(B)\` (or \`A >= B\`): \`True\` if \`A\` contains every element of \`B\`.
-- \`A.isdisjoint(B)\`: \`True\` if \`A\` and \`B\` have **zero** elements in common (faster than \`len(A & B) == 0\` because it short-circuits on the first match).
+- **\`A.issubset(B)\` (\`A <= B\`):** \`True\` if every element of \`A\` is also in \`B\`. Use \`A < B\` for a **proper** subset (\`A <= B\` and \`A != B\`).
+- **\`A.issuperset(B)\` (\`A >= B\`):** \`True\` if \`A\` contains every element of \`B\`.
+- **\`A.isdisjoint(B)\`:** \`True\` if \`A\` and \`B\` share **zero** elements—faster than \`len(A & B) == 0\` because it short-circuits on the first common element!
 
 ### 4.12 \`frozenset\`: Immutable & Hashable Sets
-Because a regular \`set\` is mutable, it is **unhashable**—you cannot put a \`set\` inside another \`set\` or use it as a \`dict\` key.
+Because a standard \`set\` is mutable, it is **unhashable**—you cannot put a \`set\` inside another \`set\` or use it as a \`dict\` key.
 - **\`frozenset(iterable)\`** creates an **immutable, hashable** set!
-- Ideal for unordered composite dictionary keys (e.g., representing an undirected graph edge \`frozenset({u, v})\` or a permission bundle) and constant lookup tables.`,
+- **Real-World Use Cases:**
+  1. **Order-Independent Dictionary Keys:** Represent undirected graph edges \`frozenset({u, v})\` or role-permission bundles \`{frozenset({"read", "write"}): "Editor"}\`.
+  2. **Sets of Sets:** Store clusters or combinations inside a parent \`set\`.
+  3. **Constant Lookup Tables:** Prevent accidental mutation of configuration sets.`,
         codeSnippets: [
             {
                 language: 'python',
@@ -236,28 +248,36 @@ print("Role:", permissions[frozenset({"write", "read"})])`
     // ── MODULE 5: INPUT AND OUTPUT IN PYTHON ──────────────────────────────────
     "5-1": {
         content: `### 5.1 Opening Files & Context Managers (\`with\`)
-Python's built-in \`open(file, mode='r', encoding='utf-8')\` returns a file stream object.
-- **Always Specify \`encoding='utf-8'\`:** Windows defaults to legacy encodings (like \`cp1252\`), whereas Linux/macOS default to \`utf-8\`. Passing \`encoding='utf-8'\` explicitly prevents \`UnicodeDecodeError\` across machines.
+Python's built-in \`open(file, mode='r', encoding='utf-8')\` opens a stream to an OS file descriptor.
+- **Always Specify \`encoding='utf-8'\`:** Windows defaults to legacy encodings (like \`cp1252\`), whereas Linux and macOS default to \`utf-8\`. Passing \`encoding='utf-8'\` explicitly prevents \`UnicodeDecodeError\` and \`UnicodeEncodeError\` across platforms.
 
 #### Why \`with open(...) as f:\` is Mandatory
-Manual \`f = open(...); f.close()\` leaks OS file descriptors if an exception occurs before \`close()\`. The **\`with\` context manager** uses the \`__enter__\` / \`__exit__\` protocol to guarantee deterministic cleanup—Python automatically flushes and closes the file even if an exception or \`return\` happens inside the block.
+Manual \`f = open(...); f.close()\` leaks OS file descriptors (eventually hitting \`OSError: Too many open files\`) whenever an exception occurs before \`close()\`. The **\`with\` context manager** uses the \`__enter__\` / \`__exit__\` protocol to guarantee deterministic cleanup:
+\`\`\`
+with open("data.txt", "r", encoding="utf-8") as f:
+    ├── __enter__() opens stream
+    ├── body executes (even if an exception or return happens!)
+    └── __exit__() ALWAYS flushes & closes the OS file descriptor
+\`\`\`
+
+![Python Context Manager Lifecycle](/images/python/mod5-context-manager.jpg)
 
 ### 5.2 Complete File Modes Reference
-| Mode | Meaning | File Missing? | Existing Content? |
+| Mode | Meaning | If File Missing | If File Exists |
 | :--- | :--- | :--- | :--- |
 | \`'r'\` | Read text (default) | Raises \`FileNotFoundError\` | Preserved (read-only) |
-| \`'w'\` | Write text | Creates new file | **Truncates to 0 bytes!** |
+| \`'w'\` | Write text | Creates new file | **Truncates to 0 bytes immediately!** |
 | \`'a'\` | Append text | Creates new file | Preserved (writes at end) |
 | \`'x'\` | Exclusive create | Creates new file | Raises \`FileExistsError\` |
-| \`'r+'\` | Read & write | Raises \`FileNotFoundError\` | Preserved (cursor at 0) |
+| \`'r+'\` | Read & write | Raises \`FileNotFoundError\` | Preserved (cursor at byte 0) |
 | \`'w+'\` | Write & read | Creates new file | **Truncates to 0 bytes!** |
 
-### 5.3 Reading Strategies & Memory Efficiency
-- **\`f.read(size=-1)\`:** Reads the entire file (or \`size\` characters) into a single string. Dangerous for multi-GB logs!
-- **\`f.readline()\`:** Reads one line at a time (retaining the trailing \`\\n\`; returns \`""\` at EOF).
-- **\`f.readlines()\`:** Loads **every** line into a \`list[str]\` in RAM.
-- **\`for line in f:\` (Best Practice):** The file object is a lazy iterator—streams line by line in O(1) memory!
-- **Modern \`pathlib.Path\`:** \`Path("notes.txt").read_text(encoding="utf-8")\` and \`Path("dir") / "file.txt"\` replace clunky \`os.path.join\` calls with clean cross-platform objects.`,
+### 5.3 Reading Strategies, Memory Efficiency & \`pathlib.Path\`
+- **\`f.read(size=-1)\`:** Loads the entire file (or \`size\` characters) into one \`str\`. Dangerous for multi-GB logs!
+- **\`f.readline()\`:** Reads one line at a time (retaining trailing \`\\n\`; returns \`""\` at EOF).
+- **\`f.readlines()\`:** Loads **all** lines into a \`list[str]\` in RAM.
+- **\`for line in f:\` (Best Practice):** The file object is a lazy iterator—streams line by line in **O(1) memory**!
+- **Modern \`pathlib.Path\`:** Replaces clunky \`os.path.join\` calls with clean OOP paths: \`Path("logs") / "app.log"\`, \`.exists()\`, \`.read_text(encoding="utf-8")\`, \`.write_text()\`.`,
         codeSnippets: [
             {
                 language: 'python',
@@ -286,19 +306,21 @@ sample.unlink()  # Clean up demo file`
         content: `### 5.4 Writing & Appending Text Files
 Choosing the right write mode prevents accidental data loss:
 - **\`'w'\` (Overwrite):** Creates the file if missing, or **immediately truncates (wipes) all existing bytes** to zero the moment \`open()\` runs.
-- **\`'a'\` (Append):** Creates the file if missing, or positions the write cursor at the **end of the file**—ideal for audit logs and event streams.
-- **\`'x'\` (Exclusive Create):** Creates a brand-new file and raises \`FileExistsError\` if it already exists—preventing accidental overwrites.
+- **\`'a'\` (Append):** Creates the file if missing, or positions the write cursor at the **end of the file**—ideal for audit logs, metrics, and event streams.
+- **\`'x'\` (Exclusive Create):** Creates a brand-new file and raises \`FileExistsError\` if it already exists—safeguarding against accidental overwrites.
 
 ### 5.5 \`write()\`, \`writelines()\` & \`print(..., file=f)\`
-- **\`f.write(s)\`:** Writes a single string and returns the integer count of characters written. Unlike \`print()\`, it does **not** append \`\\n\` automatically!
-- **\`f.writelines(iterable)\`:** Writes each string in an iterable sequentially—you must include \`\\n\` at the end of each line yourself.
-- **\`print("entry", file=f)\`:** Conveniently formats multiple values with \`sep\` and automatically appends \`\\n\`.
+| Method / Function | Input Type | Adds \`\\n\` Automatically? | Return Value |
+| :--- | :--- | :--- | :--- |
+| \`f.write(s)\` | Single \`str\` | **No** | \`int\` (characters written) |
+| \`f.writelines(seq)\` | Iterable of \`str\` | **No** (include \`\\n\` in each item) | \`None\` |
+| \`print(..., file=f)\` | Any objects | **Yes** (configurable via \`end=\`) | \`None\` |
 
 ### 5.6 Buffering, \`.flush()\`, \`.tell()\` & \`.seek()\`
-For performance, Python and the OS buffer file writes in RAM rather than hitting disk on every \`write()\`:
-- **\`f.flush()\`:** Forces buffered data out to the OS immediately (useful in long-running log writers). Exiting a \`with\` block flushes and closes automatically.
-- **\`f.tell()\`:** Returns the current byte/character offset of the file cursor.
-- **\`f.seek(offset, whence=0)\`:** Moves the cursor (\`f.seek(0)\` rewinds to the beginning in \`'r+'\` or \`'w+'\` mode).`,
+Writing every single byte directly to disk is slow, so Python and the OS buffer writes in RAM:
+- **\`f.flush()\`:** Forces buffered data out to the OS kernel immediately (useful for real-time log tailing; note that exiting a \`with\` block flushes and closes automatically).
+- **\`f.tell()\`:** Returns the current integer byte/character offset of the file cursor.
+- **\`f.seek(offset, whence=0)\`:** Moves the cursor (\`f.seek(0)\` rewinds to the start; \`whence=2\` seeks relative to EOF in binary mode).`,
         codeSnippets: [
             {
                 language: 'python',
@@ -332,22 +354,22 @@ import os; os.remove(filename)`
 
     "5-3": {
         content: `### 5.7 Working with CSV Files (\`csv\` Module)
-Comma-Separated Values (CSV) is the universal tabular exchange format. **Never** parse CSV lines with \`line.split(",")\`—fields containing commas (like \`"Sharma, Asha"\`), embedded quotes, or newlines will corrupt your columns!
-- **\`csv.reader\` / \`csv.writer\`:** Reads/writes each row as a plain \`list[str]\` (you must cast numeric strings like \`int(row[1])\` yourself).
+Comma-Separated Values (CSV) is the universal tabular exchange format for spreadsheets and exports. **Never** parse CSV lines with \`line.split(",")\`—fields containing embedded commas (like \`"Sharma, Asha"\`), escaped quotes, or multi-line cells will corrupt your columns!
+- **\`csv.reader\` / \`csv.writer\`:** Reads/writes each row as a plain \`list[str]\` (remember to cast numeric strings like \`int(row[1])\` yourself).
 - **\`csv.DictReader\` / \`csv.DictWriter\` (Preferred):** Maps each row to a \`dict\` keyed by header column names (\`row["score"]\`), making code resilient to column reordering.
 - **The Windows \`newline=""\` Rule:** Always pass \`newline=""\` to \`open()\` when using \`csv.writer\` / \`DictWriter\`, otherwise Python's universal newline translation writes **blank empty rows** between every record on Windows!
 
 ### 5.8 Working with JSON (\`json\` Module)
 JSON (JavaScript Object Notation) is the standard lightweight format for REST APIs, NoSQL payloads, and config files:
-- **String Functions (\`s\` = string):** \`json.dumps(obj, indent=2, sort_keys=False)\` serializes to a JSON \`str\`; \`json.loads(s)\` parses a JSON \`str\` back to Python objects.
+- **String Functions (\`s\` = string):** \`json.dumps(obj, indent=2, sort_keys=False)\` serializes to a JSON \`str\`; \`json.loads(s)\` parses a JSON \`str\` back to Python objects (raising \`json.JSONDecodeError\` on malformed JSON).
 - **File Functions:** \`json.dump(obj, file_obj, indent=2)\` and \`json.load(file_obj)\` read/write directly to open file streams.
 
-| Python Type | JSON Equivalent | Notes |
+| Python Type | JSON Equivalent | Important Serialization Caveats |
 | :--- | :--- | :--- |
-| \`dict\` | \`object\` (\`{...}\`) | Keys must be strings in JSON (int keys become str!) |
+| \`dict\` | \`object\` (\`{...}\`) | JSON keys **must** be strings (int keys convert to \`str\`!) |
 | \`list\`, \`tuple\` | \`array\` (\`[...]\`) | Tuples serialize to arrays and load back as \`list\` |
-| \`str\` | \`string\` | Double-quoted in JSON |
-| \`int\`, \`float\` | \`number\` | \`NaN\`/\`Infinity\` are non-standard |
+| \`str\` | \`string\` | Always double-quoted in JSON |
+| \`int\`, \`float\` | \`number\` | \`set\` and \`datetime\` are **not** JSON-serializable by default |
 | \`True\`, \`False\` | \`true\`, \`false\` | Lowercase in JSON |
 | \`None\` | \`null\` | |`,
         codeSnippets: [
@@ -532,6 +554,8 @@ Whenever Python reads a variable name, it searches four nested scopes in strict 
 \`\`\`
 L (Local) ──▶ E (Enclosing) ──▶ G (Global / Module) ──▶ B (Built-in) ──▶ NameError
 \`\`\`
+![Python LEGB Scope Lookup Rule](/images/python/mod6-legb-scope.jpg)
+
 1. **Local (L):** Names assigned inside the current \`def\` or \`lambda\`.
 2. **Enclosing (E):** Names in any outer function surrounding a nested inner function.
 3. **Global (G):** Module-level names defined at the top level of the \`.py\` file.
@@ -581,6 +605,8 @@ print("Evens squared:", evens_squared)`
 
     "6-4": {
         content: `### 6.8 Recursion & Memoization (\`@functools.lru_cache\`)
+![Recursion Call Stack vs Decorators](/images/python/mod6-recursion-decorators.jpg)
+
 A **recursive function** solves a problem by breaking it into smaller instances of itself:
 1. **Base Case:** The stopping condition that returns directly without recursing.
 2. **Recursive Step:** Calls itself with strictly smaller/simpler input moving toward the base case.
@@ -685,6 +711,8 @@ Procedural programming organizes code into functions operating on separate data 
 Class (Blueprint: BankAccount) ──▶ Instantiation ──▶ Object 1 (acc1: bal=500)
                                                  ──▶ Object 2 (acc2: bal=1200)
 \`\`\`
+
+![Python OOP: Class vs Instances & Diamond MRO](/images/python/mod7-oop-mro.jpg)
 
 ### 7.2 The Four Pillars of OOP
 1. **Encapsulation:** Grouping data and the methods that operate on it inside a single class, protecting internal invariants from arbitrary external mutation.
@@ -877,6 +905,8 @@ print("Mangled key in __dict__:", u.__dict__)`
 Python supports single, multilevel (\`A -> B -> C\`), hierarchical, and **multiple inheritance** (\`class D(B, C):\`).
 - In diamond hierarchies (\`D\` inherits from \`B\` and \`C\`, both inheriting from \`A\`), Python computes a deterministic **MRO** using **C3 Linearization**—ensuring each ancestor is visited only once in left-to-right, depth-first-preserving order. Inspect it anytime with \`D.mro()\` or \`D.__mro__\`.
 
+![Python OOP: Diamond Inheritance & C3 MRO](/images/python/mod7-oop-mro.jpg)
+
 ### 7.14 Polymorphism & Duck Typing
 *"If it walks like a duck and quacks like a duck, it's a duck."*
 In Python, polymorphism does **not** strictly require a shared base class—any object implementing the expected methods (e.g., \`.read()\` on a file, \`io.StringIO\`, or network socket) works seamlessly!`,
@@ -1016,6 +1046,9 @@ Python's exception block supports four clauses that give you surgical control ov
       │
       └──(No exception)──▶ [ else block ] ────────────────────────▶ [ finally ]
 \`\`\`
+
+![Python try-except-else-finally Execution Flow](/images/python/mod8-exception-flow.jpg)
+
 - **\`try:\`** Keep this block as small as possible—wrap **only** the specific line(s) expected to fail so you don't accidentally mask unrelated bugs.
 - **\`except (Err1, Err2) as e:\`** Handles one or more specific exception classes. **Order matters:** always list **more specific** subclasses (e.g., \`FileNotFoundError\`) *before* broader parent classes (e.g., \`OSError\`).
 - **\`else:\`** Executes **only if \`try\` completed with zero exceptions**. Putting post-success logic in \`else:\` keeps it from being caught by the \`except\` block above!

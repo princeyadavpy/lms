@@ -16,9 +16,8 @@ A **programming language** is a formal notation for instructing a computer to pe
 #### Core Architectural Characteristics
 - **High-Level Abstraction:** You write problem-solving logic without manually allocating heap memory, freeing pointers, or managing CPU registers. Python's automatic memory manager and garbage collector handle object lifecycles behind the scenes.
 - **Interpreted Execution Model:** Unlike C or C++, you do not run an explicit ahead-of-time compiler to produce a standalone machine-code binary. Instead, the **CPython** runtime compiles your \`.py\` source into platform-independent **bytecode (\`.pyc\`)** and executes it inside the **Python Virtual Machine (PVM)** line by line.
-\`\`\`
-[ source.py ] ──▶ (Compiler) ──▶ [ Bytecode (.pyc) ] ──▶ (PVM) ──▶ [ Output ]
-\`\`\`
+
+![CPython Execution Pipeline](/images/python/mod1-cpython-pipeline.jpg)
 - **Dynamically Typed:** Variables are labels bound to objects at runtime, not fixed memory slots with static type declarations. Writing \`x = 5\` binds \`x\` to an \`int\` object; later writing \`x = "hello"\` rebinds \`x\` to a \`str\` object.
 - **Multi-Paradigm:** Python seamlessly supports **procedural** scripts, **object-oriented** class hierarchies, and **functional** patterns (first-class functions, closures, generators, comprehensions).
 
@@ -270,11 +269,8 @@ print("Extra CLI args:", sys.argv[1:])`
     "1-5": {
         content: `### 1.10 Variables, Object References & Mutability
 In C/Java, a variable is a fixed-size memory box. In Python, a variable is a **name (reference)** bound to an **object** living on the heap.
-\`\`\`
-  x = 10      ──▶  [ int(10) at 0x7ff... ]
-  y = x       ──▶  Both x and y point to the SAME object!
-  x = 20      ──▶  x rebinds to a NEW [ int(20) ]; y still points to 10!
-\`\`\`
+
+![Variable Binding and String Slicing](/images/python/mod1-variables-references.jpg)
 - **\`type(obj)\`:** Returns the exact runtime class of an object.
 - **\`isinstance(obj, cls)\`:** Preferred type check because it respects inheritance (e.g., \`isinstance(True, int)\` is \`True\`).
 - **\`id(obj)\`:** Returns the object's unique memory identity integer during its lifetime.
@@ -405,15 +401,8 @@ print("sqrt(144):", math.sqrt(144), "| gcd(48, 18):", math.gcd(48, 18))`
     "2-1": {
         content: `### 2.1 Conditional Execution: \`if\`, \`elif\`, \`else\`
 Control flow statements allow your program to evaluate boolean conditions and choose different execution branches dynamically at runtime.
-\`\`\`
-[Condition 1?] ──True──▶ [Execute if-block]   ──▶ [Continue after block]
-      │ False
-      ▼
-[Condition 2?] ──True──▶ [Execute elif-block] ──▶ [Continue after block]
-      │ False
-      ▼
-[Execute else-block] ───────────────────────────▶ [Continue after block]
-\`\`\`
+
+![Python if-elif-else Control Flow](/images/python/mod2-conditionals-flow.jpg)
 - **Mutually Exclusive Branches:** Python evaluates conditions top-to-bottom and executes **only the first** branch that evaluates to truthy; all remaining \`elif\` and \`else\` branches are skipped completely.
 - **Nested Conditionals & Guard Clauses:** You can nest \`if\` statements inside another \`if\`, **but** deep nesting (3+ levels) hurts readability. Prefer **early returns / guard clauses** inside functions (\`if not valid: return\`) to keep code flat.
 
@@ -487,33 +476,37 @@ match http_status:
 
     "2-2": {
         content: `### 2.5 The \`while\` Loop: Condition-Controlled Iteration
-A \`while\` loop repeatedly executes an indented body **as long as** its boolean condition remains truthy. Choose \`while\` when the number of iterations cannot be known ahead of time (e.g., reading network packets, retrying failed API calls with backoff, or converging a numerical algorithm).
+A \`while\` loop repeatedly executes an indented block **as long as** its boolean condition evaluates to truthy. Unlike a \`for\` loop—which iterates a known number of times over a collection—use \`while\` when the stopping point depends on a **runtime condition** (e.g., waiting for valid user input, retrying an unstable network call with exponential backoff, or reading chunks until EOF).
 
-\`\`\`
-     ┌───────────────────────────────┐
-     ▼                               │
-[ Condition? ] ──True──▶ [ Loop Body ]
-     │
-   False
-     ▼
-[ Optional else: ] ──▶ [ Continue ]
-\`\`\`
+![Python Loops: while vs for](/images/python/mod2-loops-flow.jpg)
 
 #### Anatomy of a Safe \`while\` Loop
-1. **Initialization:** Set the loop control variable *before* entering the loop.
-2. **Entry-Controlled Condition:** Tested *before* every iteration. If initially \`False\`, the body executes **zero times**.
-3. **Progress / State Update:** Ensure at least one path inside the body moves the state closer to terminating—otherwise you create an **infinite loop** (press \`Ctrl+C\` in terminal to interrupt).
+Every bug-free \`while\` loop has three parts:
+1. **Initialization:** Set the loop state *before* entering \`while\` (e.g., \`retries = 3\`).
+2. **Entry-Controlled Test:** Python checks the condition *before* every iteration. If the condition is \`False\` on the very first check, the body executes **zero times**.
+3. **Progress / State Update:** At least one code path inside the body must move the loop variable toward making the condition \`False\`. Forgetting to update \`retries -= 1\` creates an **infinite loop** (press \`Ctrl+C\` in a terminal to send \`KeyboardInterrupt\`).
 
 ### 2.6 Sentinel Loops, Walrus Operator (\`:=\`) & Emulating \`do-while\`
-- **Sentinel Loops:** A sentinel is a special marker value (like \`"quit"\` or \`-1\`) that tells a loop to stop reading input.
-- **Emulating \`do-while\`:** Python has no \`do-while\` keyword. When you need the body to run **at least once**, use \`while True:\` paired with an internal \`if exit_condition: break\`.
-- **Walrus Operator (\`:=\`, Python 3.8+):** Assignment expressions let you read and test a value in one step:
-  \`while (line := file.readline()) != "":\` — eliminating duplicate \`readline()\` calls before and inside the loop!
+- **Sentinel-Controlled Loops:** A *sentinel* is a special marker value (such as \`"quit"\`, \`"exit"\`, or \`-1\`) that signals the end of input.
+- **Emulating \`do-while\`:** Languages like C/Java have \`do { ... } while (cond);\`, which always runs at least once. Python achieves this cleanly with \`while True:\` + an internal \`if exit_cond: break\`:
+\`\`\`python
+while True:
+    cmd = input("Enter command ('quit' to exit): ").strip().lower()
+    if cmd == "quit":
+        break
+    print("Executing:", cmd)
+\`\`\`
+- **The Walrus Operator (\`:=\`, Python 3.8+):** Assignment expressions assign and test a value in a single expression, avoiding duplicate reads before and inside the loop:
+\`\`\`python
+while (line := file.readline()) != "":
+    process(line)
+\`\`\`
 
-### 2.7 The \`while-else\` Construct
-Python allows an optional \`else:\` block attached to a \`while\` loop:
-- Runs **only when the loop terminates naturally** (its condition evaluated to \`False\`).
-- **Skipped** if the loop exited prematurely via \`break\`, \`return\`, or an unhandled exception—making \`while-else\` ideal for search loops with a "not found" fallback.`,
+### 2.7 The \`while-else\` Construct & Common Pitfalls
+Python supports an optional \`else:\` clause directly aligned with \`while\`:
+- **When \`else:\` Runs:** Executed **only if the loop finished naturally** (its condition became \`False\`).
+- **When \`else:\` Is Skipped:** Skipped completely if the loop exited via \`break\`, \`return\`, or an exception.
+- **Pitfall — Floating-Point Loop Counters:** Never write \`while x != 1.0: x += 0.1\`. Due to IEEE 754 rounding, \`x\` may never equal \`1.0\` exactly and will loop forever! Always use \`while x < 1.0:\` or integer counters.`,
         codeSnippets: [
             {
                 language: 'python',
@@ -548,28 +541,38 @@ else:
 
     "2-3": {
         content: `### 2.8 The \`for\` Loop: Collection-Controlled Iteration
-Unlike C-style \`for (int i = 0; i < n; i++)\` counter loops, Python's \`for\` loop is a **for-each** iterator that traverses any **iterable** (\`list\`, \`tuple\`, \`str\`, \`dict\`, \`set\`, \`range\`, file streams, generators) directly—eliminating off-by-one index bugs!
-- **Iterating Over Dictionaries:**
-  - \`for k in d:\` iterates over **keys**.
+Unlike C/Java's index-based \`for (int i = 0; i < n; i++)\` loops, Python's \`for\` loop is a **for-each iterator** that traverses any **iterable** (\`list\`, \`tuple\`, \`str\`, \`dict\`, \`set\`, \`range\`, open files, generators) directly—eliminating manual index bookkeeping and off-by-one errors!
+
+![Python Loops: while vs for](/images/python/mod2-loops-flow.jpg)
+
+#### Iterating Over Every Core Collection
+- **Strings:** \`for ch in "Python":\` yields each character.
+- **Lists / Tuples:** \`for item in items:\` yields each element in order.
+- **Dictionaries:**
+  - \`for k in d:\` iterates over **keys** (default).
   - \`for v in d.values():\` iterates over **values**.
-  - \`for k, v in d.items():\` unpacks **key-value pairs** cleanly.
+  - \`for k, v in d.items():\` unpacks **key-value pairs** cleanly in one step.
 
 ### 2.9 Mastering \`range(start, stop, step)\`
-\`range()\` returns a lazy arithmetic sequence object (O(1) memory, even for \`range(10**9)\`):
-| Call | Generated Sequence | Notes |
+\`range()\` returns a lazy arithmetic sequence object taking **O(1) constant memory** (~48 bytes even for \`range(10**9)\`):
+
+| Call | Generated Sequence | Rules & Behavior |
 | :--- | :--- | :--- |
-| \`range(5)\` | \`0, 1, 2, 3, 4\` | Starts at \`0\`, \`stop\` is exclusive |
+| \`range(5)\` | \`0, 1, 2, 3, 4\` | Starts at \`0\`, \`stop\` is **exclusive** |
 | \`range(2, 6)\` | \`2, 3, 4, 5\` | \`start\` inclusive, \`stop\` exclusive |
 | \`range(0, 10, 2)\` | \`0, 2, 4, 6, 8\` | Custom positive \`step\` |
-| \`range(5, 0, -1)\` | \`5, 4, 3, 2, 1\` | Negative \`step\` counts backward |
+| \`range(5, 0, -1)\` | \`5, 4, 3, 2, 1\` | Negative \`step\` counts down (\`start > stop\`) |
+| \`range(5, 5)\` | *(empty)* | Runs zero times when \`start == stop\` |
 
-### 2.10 Idiomatic Helpers: \`enumerate()\`, \`zip()\` & \`reversed()\`
-- **\`enumerate(iterable, start=0)\`:** Yields \`(index, value)\` pairs so you never write \`for i in range(len(items)):\`.
-- **\`zip(iter1, iter2, strict=False)\`:** Pairs elements across multiple iterables in parallel, stopping at the shortest iterable (pass \`strict=True\` in Python 3.10+ to catch mismatched lengths, or use \`itertools.zip_longest()\`).
-- **\`reversed(seq)\` / \`sorted(iterable)\`:** Iterate in reverse or sorted order without mutating the original list.
+### 2.10 Idiomatic Helpers: \`enumerate()\`, \`zip()\`, \`reversed()\` & \`sorted()\`
+- **\`enumerate(iterable, start=0)\`:** Yields \`(index, value)\` tuples so you never need \`for i in range(len(items)):\`.
+- **\`zip(iter1, iter2, strict=False)\`:** Walks multiple iterables in lockstep, stopping at the shortest iterable. In Python 3.10+, pass \`strict=True\` to raise \`ValueError\` if lengths differ (or use \`itertools.zip_longest()\`).
+- **\`reversed(seq)\` & \`sorted(iterable)\`:** Iterate backward or in sorted order without mutating the original list.
 
 ### 2.11 Nested Loops, Pattern Printing & \`for-else\`
-Nested \`for\` loops iterate over 2D matrices, grids, or star/number patterns (outer loop controls **rows**, inner loop controls **columns**, total steps = O(N × M)). Like \`while-else\`, a \`for-else\` block executes **only if** the loop exhausted every item without hitting \`break\`—ideal for search and primality checks.`,
+Nested \`for\` loops process 2D grids, matrices, and star/number patterns:
+- The **outer loop** controls **rows**; the **inner loop** controls **columns** (total iterations = \`N × M\`).
+- **\`for-else\`:** Just like \`while-else\`, an \`else:\` block after \`for\` runs **only if** the loop finished all items without hitting \`break\`—perfect for primality testing and linear search.`,
         codeSnippets: [
             {
                 language: 'python',
@@ -614,23 +617,25 @@ else:
     },
 
     "2-4": {
-        content: `### 2.12 Loop Control & Jump Statements
-Python provides five statements that alter normal sequential or loop execution:
+        content: `### 2.12 Loop Control & Jump Statements Overview
+Python provides five statements that alter normal sequential or loop execution flow:
 
-| Statement | Valid Scope | Execution Behavior |
-| :--- | :--- | :--- |
-| **\`break\`** | Inside \`for\` / \`while\` | Immediately exits the **innermost** enclosing loop (skips \`else:\`) |
-| **\`continue\`** | Inside \`for\` / \`while\` | Aborts the current iteration and jumps to the loop's next iteration check |
-| **\`pass\`** | Any indented block | Null operation (no-op) placeholder to satisfy Python's indentation grammar |
-| **\`assert\`** | Anywhere | Evaluates a boolean invariant; raises \`AssertionError\` if falsy |
-| **\`return\`** | Inside \`def\` functions | Immediately exits the function (even from nested loops!) and returns a value |
+| Statement | Valid Scope | Execution Behavior | Skips \`else:\`? |
+| :--- | :--- | :--- | :--- |
+| **\`break\`** | Inside \`for\` / \`while\` | Immediately exits the **innermost** enclosing loop | **Yes** |
+| **\`continue\`** | Inside \`for\` / \`while\` | Aborts the current iteration and jumps to the next iteration check | N/A |
+| **\`pass\`** | Any indented block | Null operation (no-op) placeholder to satisfy indentation grammar | N/A |
+| **\`assert\`** | Anywhere | Evaluates a boolean invariant; raises \`AssertionError\` if falsy | N/A |
+| **\`return\`** | Inside \`def\` functions | Exits the entire function immediately (even from nested loops) | **Yes** |
 
-#### Deep Dive & Common Pitfalls
-- **\`break\` in Nested Loops:** \`break\` only exits **one** loop level (the innermost loop). To break out of multiple nested loops cleanly without ugly boolean flags, extract the nested loops into a helper function and use \`return\`.
-- **\`continue\` in \`while\` Loops:** Always update your loop counter *before* hitting \`continue\`, otherwise the condition never changes and you trigger an infinite loop!
-- **\`pass\` vs \`...\` (Ellipsis):** Both act as valid placeholders for stub functions/classes during scaffolding; \`...\` is also used in type stubs (\`.pyi\`) and NumPy multi-dimensional slicing.
-- **\`assert\` Security Warning:** Never use \`assert\` for user input validation or authorization checks! Running Python with \`python -O\` (optimize flag) **strips all \`assert\` statements** at compile time. Always use \`if not valid: raise ValueError(...)\` in production.
-- **\`return\` vs \`print()\`:** \`print()\` only displays text to the console and returns \`None\`; \`return\` hands an actual value back to the caller for further computation.`,
+### 2.13 Deep Dive: \`break\`, \`continue\` & Nested Loops
+- **\`break\` Only Exits One Level:** In a nested loop, \`break\` terminates **only the innermost loop**. To exit multiple nested loops cleanly without messy boolean flags, wrap the loops inside a helper function and use \`return\` (or \`itertools.product()\`).
+- **\`continue\` Infinite-Loop Trap in \`while\`:** In a \`for\` loop, \`continue\` automatically advances to the next item. In a \`while\` loop, if your counter update (\`i += 1\`) is placed *after* \`continue\`, \`i\` never increments and the loop runs forever! Always update \`i\` *before* \`continue\`.
+
+### 2.14 \`pass\`, Ellipsis (\`...\`), \`assert\` & \`return\`
+- **\`pass\` vs \`...\` (Ellipsis):** Both act as valid no-op placeholders for stub functions, empty classes, or unimplemented \`except\` branches. \`...\` is also used in type stub files (\`.pyi\`) and NumPy slicing.
+- **\`assert\` Production Security Warning:** \`assert cond, "msg"\` is strictly a **developer debugging tool**. Running Python with optimization (\`python -O\`) **completely strips every \`assert\` statement**! Never use \`assert\` for user input validation, API checks, or permissions—use \`if not valid: raise ValueError(...)\`.
+- **\`return\` vs \`print()\`:** \`print()\` only writes text to stdout and returns \`None\`; \`return\` sends an actual Python object back to the caller.`,
         codeSnippets: [
             {
                 language: 'python',
@@ -664,9 +669,9 @@ assert len(output) == 3, "Expected 3 processed items"`
     // ── MODULE 3: LISTS, RANGES AND TUPLES ────────────────────────────────────
     "3-1": {
         content: `### 3.1 Python Lists: Dynamic Mutable Arrays
-A \`list\` is an **ordered, mutable, heterogeneous** sequence backed by a contiguous, dynamically resized array of object pointers.
-- **Indexing:** Zero-based from the left (\`lst[0]\`), negative from the right (\`lst[-1]\`). Out-of-bounds indexing raises \`IndexError\`.
-- **Slicing (\`lst[start:stop:step]\`):** Returns a **new shallow-copied list**. You can also mutate ranges in place with **slice assignment**: \`nums[1:3] = [99, 100, 101]\` (even changing the list's length!).
+A \`list\` is an **ordered, mutable, heterogeneous** sequence backed by a contiguous, dynamically over-allocated array of object pointers (\`PyObject*\`). Because elements sit in contiguous slots in memory, random access by index (\`lst[i]\`) is **O(1)**!
+- **Indexing:** Zero-based from the left (\`lst[0]\`), negative from the right (\`lst[-1]\` is the last element). Out-of-bounds indexing raises \`IndexError\`.
+- **Slicing (\`lst[start:stop:step]\`):** Returns a **new shallow-copied list**. Out-of-bounds slices clamp gracefully without crashing. You can also mutate ranges in place with **slice assignment**: \`nums[1:3] = [99, 100, 101]\` (even growing or shrinking the list!).
 
 ### 3.2 Essential List Methods & Time Complexities
 | Method | Operation | Return Value | Time Complexity |
@@ -676,16 +681,17 @@ A \`list\` is an **ordered, mutable, heterogeneous** sequence backed by a contig
 | \`lst.insert(i, x)\` | Insert \`x\` at index \`i\`, shifting elements right | \`None\` (in-place) | **O(n)** |
 | \`lst.pop(i=-1)\` | Remove & return element at \`i\` (default last) | Removed element | **O(1)** end / **O(n)** middle |
 | \`lst.remove(x)\` | Remove **first** occurrence of \`x\` (or \`ValueError\`) | \`None\` (in-place) | **O(n)** |
-| \`lst.index(x)\` | Return index of first \`x\` (or \`ValueError\`) | \`int\` | **O(n)** |
+| \`lst.index(x, start, end)\` | Return index of first \`x\` (or \`ValueError\`) | \`int\` | **O(n)** |
 | \`lst.count(x)\` | Count occurrences of \`x\` | \`int\` | **O(n)** |
-| \`lst.sort(key=None, reverse=False)\` | Sort in place using **Timsort** | \`None\` (in-place) | **O(n log n)** |
+| \`lst.sort(key=None, reverse=False)\` | Sort in place using **Timsort** (stable!) | \`None\` (in-place) | **O(n log n)** |
 | \`sorted(iterable)\` | Return a **new** sorted list (works on any iterable) | New \`list\` | **O(n log n)** |
-| \`lst.reverse()\` | Reverse elements in place | \`None\` (in-place) | **O(n)** |
+| \`lst.reverse()\` / \`lst.clear()\` | Reverse in place / Remove all items | \`None\` (in-place) | **O(n)** |
 
-### 3.3 Common Pitfalls to Avoid
+### 3.3 Common List Pitfalls & Best Practices
 - **\`append(x)\` vs \`extend(x)\`:** \`a.append([4, 5])\` nests the list (\`[1, 2, 3, [4, 5]]\`), whereas \`a.extend([4, 5])\` flattens it (\`[1, 2, 3, 4, 5]\`).
-- **The \`None\` Return Trap:** Writing \`x = nums.sort()\` or \`nums = nums.append(10)\` assigns \`None\` because mutating list methods modify the list in place and return \`None\`!
-- **Modifying a List While Iterating:** Removing items from a list while looping over it skips elements due to index shifting! Iterate over a slice copy \`for x in lst[:]:\` or build a new list with a comprehension instead.`,
+- **The \`None\` Return Trap:** Writing \`x = nums.sort()\` or \`nums = nums.append(10)\` assigns \`None\` because mutating list methods modify the list in place and return \`None\`! Use \`sorted(nums)\` when you want a new list.
+- **Modifying a List While Iterating:** Removing items from a list inside \`for x in lst:\` skips elements because indices shift left! Iterate over a slice copy \`for x in lst[:]:\` or build a filtered list with a comprehension.
+- **Need Fast Left-End Pops?** \`lst.pop(0)\` is **O(n)** because every remaining element shifts left. Use \`collections.deque\` for O(1) \`popleft()\` queues!`,
         codeSnippets: [
             {
                 language: 'python',
@@ -714,24 +720,22 @@ print("New sorted:", new_sorted)`
 
     "3-2": {
         content: `### 3.4 The Reference Aliasing & Copying Trap
-In Python, \`b = a\` **never** duplicates a list—it binds a second name to the **exact same list object** in memory!
-\`\`\`
-Aliasing (b = a)          Shallow Copy (b = a.copy())       Deep Copy (copy.deepcopy(a))
-a ──▶ [ ref1, ref2 ]      a ──▶ [ ref1, ref2 ]              a ──▶ [ ref1, ref2 ]
-b ─────┘                  b ──▶ [ ref1, ref2 ] (shared!)    b ──▶ [ copy1, copy2 ] (isolated!)
-\`\`\`
-- **Aliasing (\`b = a\`):** Mutating \`b[0]\` or \`b.append(9)\` mutates \`a\` too.
-- **Shallow Copy (\`a.copy()\`, \`a[:]\`, \`list(a)\`):** Allocates a **new outer list**, so \`b.append(9)\` does *not* affect \`a\`. **However**, nested mutable objects (like sublists in a 2D matrix) are still shared references!
+In Python, \`b = a\` **never** duplicates a list—it binds a second name to the **exact same list object** in memory! Understanding the three copy levels prevents some of the hardest-to-spot bugs in Python:
+
+![Aliasing vs Shallow Copy vs Deep Copy](/images/python/mod3-copy-aliasing.jpg)
+- **Aliasing (\`b = a\`):** Zero copy. Mutating \`b[0]\` or \`b.append(9)\` mutates \`a\` too (\`a is b\` is \`True\`).
+- **Shallow Copy (\`a.copy()\`, \`a[:]\`, \`list(a)\`):** Allocates a **new outer list**, so \`b.append(9)\` does *not* affect \`a\`. **However**, nested mutable objects (like inner rows in a 2D matrix \`[[1, 2], [3, 4]]\`) are still shared references—mutating \`b[0][0]\` still mutates \`a[0][0]\`!
 - **Deep Copy (\`import copy; b = copy.deepcopy(a)\`):** Recursively clones every nested object so \`a\` and \`b\` are 100% independent.
+- **Multiplication Trap (\`[[0] * 3] * 3\`):** Creates 3 references to the **same** inner row! Always initialize 2D grids with a comprehension: \`[[0] * 3 for _ in range(3)]\`.
 
 ### 3.5 Iterators (\`iter()\` & \`next()\`)
-- **Iterable:** Any object with \`__iter__()\` (lists, strings, dicts, files, ranges) that can produce an iterator.
-- **Iterator:** A stateful, single-pass cursor with \`__next__()\` that yields one item at a time and raises **\`StopIteration\`** when exhausted (which \`for\` loops catch silently).
-- Call \`next(it, default)\` to avoid \`StopIteration\` crashes when manually advancing an iterator.
+- **Iterable:** Any object implementing \`__iter__()\` (lists, strings, dicts, sets, files, ranges) that can produce an iterator.
+- **Iterator:** A stateful, single-pass cursor implementing \`__next__()\` that yields one item at a time and raises **\`StopIteration\`** when exhausted (which \`for\` loops handle automatically).
+- **Safe Manual Stepping:** Call \`next(it, default_val)\` to return \`default_val\` instead of crashing with \`StopIteration\`.
 
 ### 3.6 \`enumerate()\` & \`zip()\`
-- **\`enumerate(iterable, start=0)\`:** Wraps any iterable to yield \`(index, item)\` pairs cleanly.
-- **\`zip(*iterables, strict=False)\`:** Walks multiple iterables in lockstep. In Python 3.10+, pass \`strict=True\` to raise \`ValueError\` if the inputs have mismatched lengths instead of silently truncating!`,
+- **\`enumerate(iterable, start=0)\`:** Wraps any iterable to yield \`(index, item)\` pairs cleanly without manual \`i = 0\` counters.
+- **\`zip(*iterables, strict=False)\`:** Walks multiple iterables in parallel. In Python 3.10+, pass \`strict=True\` to raise \`ValueError\` if the inputs have mismatched lengths instead of silently truncating!`,
         codeSnippets: [
             {
                 language: 'python',
@@ -773,13 +777,16 @@ Comprehensions provide concise, declarative, C-optimized syntax for building col
 - **Filtering vs Ternary Placement:**
   - **Filter** (\`if\` without \`else\`) goes at the **end**: \`[x for x in nums if x > 0]\`.
   - **Transform** (\`if-else\` ternary) goes at the **front**: \`["Even" if x % 2 == 0 else "Odd" for x in nums]\`.
-- **Nested Comprehensions:** Read left-to-right just like nested \`for\` loops: \`[val for row in matrix for val in row]\` flattens a 2D matrix cleanly. *(Avoid nesting deeper than 2 levels for readability.)*
+- **Nested Comprehensions:** Clauses read left-to-right just like nested \`for\` loops: \`[val for row in matrix for val in row]\` flattens a 2D matrix cleanly. *(Avoid nesting deeper than 2 levels—use a regular \`for\` loop if readability suffers!)*
+- **Set & Dict Variants:** \`{x % 5 for x in nums}\` creates a \`set\`; \`{k: v for k, v in pairs}\` creates a \`dict\`.
 
 ### 3.8 Generators & the \`yield\` Keyword
-A **generator function** looks like a normal \`def\` function, except it uses **\`yield\`** instead of \`return\`.
-- When called, it does **not** run immediately—it returns a **generator object** (an iterator).
-- Each \`next()\` call resumes execution until the next \`yield\`, **pauses** the function's stack frame and local variables in place, and returns the yielded value.
-- **O(1) Memory (Lazy Evaluation):** Essential for streaming 10GB log files, infinite sequences, or data pipelines without loading everything into RAM.
+A **generator function** looks like a normal \`def\` function, except it uses **\`yield\`** instead of \`return\`:
+
+![List Comprehension vs Generator in Python](/images/python/mod3-generators-yield.jpg)
+- When called, a generator function does **not** execute its body immediately—it returns a **generator object** (which is its own iterator).
+- **O(1) Constant Memory (Lazy Evaluation):** Instead of building a 10-million-element list in RAM, generators compute one item on demand—ideal for streaming multi-GB log files, database cursors, or infinite sequences!
+- **Single-Pass Rule:** Once a generator finishes, it is exhausted; iterating over it a second time yields nothing unless you call the generator function again.
 
 ### 3.9 Generator Expressions & \`yield from\`
 - **Generator Expression:** Replace \`[...]\` with \`(...)\`: \`total = sum(x * x for x in range(1_000_000))\` computes the sum using **~200 bytes** of RAM instead of ~8 MB!
@@ -831,18 +838,18 @@ print("Generator bytes:", sys.getsizeof(gen_exp))`
     "3-4": {
         content: `### 3.10 The \`range\` Sequence Object
 \`range\` is an **immutable sequence** representing an arithmetic progression.
-- **Constant O(1) Memory:** \`range(1_000_000_000)\` stores only \`start\`, \`stop\`, and \`step\` (~48 bytes!), never allocating a billion integers.
-- **O(1) Indexing & Membership:** \`r[500]\` and \`500_000 in range(1_000_000)\` compute the result mathematically in **O(1) time** without iterating!
+- **Constant O(1) Memory:** \`range(1_000_000_000)\` stores only \`start\`, \`stop\`, and \`step\` (~48 bytes!), never allocating a billion integers in RAM.
+- **O(1) Indexing, Slicing & Membership:** \`r[500]\` and \`500_000 in range(1_000_000)\` compute the result mathematically in **O(1) constant time** without iterating! Slicing a \`range\` returns another \`range\`.
 
 ### 3.11 Ordered Tuples: Immutable Sequences
 A \`tuple\` is an **ordered, immutable** sequence (\`(10, 20, 30)\`).
-- **Single-Element Tuple Trap:** Parentheses alone do *not* make a tuple—the **comma** does! \`(42,)\` is a 1-element \`tuple\`, whereas \`(42)\` is just the integer \`42\`!
+- **Single-Element Tuple Trap:** Parentheses alone do *not* create a tuple—the **trailing comma** does! \`(42,)\` is a 1-element \`tuple\`, whereas \`(42)\` is just the integer \`42\`!
 - **Tuple Packing & Unpacking:**
   - Packing: \`point = 10, 20\`
   - Unpacking: \`x, y = point\` (raises \`ValueError\` if counts don't match).
-  - **Extended Unpacking (\`*\`):** \`first, *middle, last = [1, 2, 3, 4, 5]\` (\`middle\` is always a \`list\`).
-  - **Swapping Variables:** \`a, b = b, a\` swaps in one line via tuple packing/unpacking without a temp variable.
-- **Immutability Nuance:** A tuple's *references* cannot be rebound, **but** if a tuple contains a mutable list (\`t = ([1, 2], "a")\`), \`t[0].append(3)\` still mutates the inner list!
+  - **Extended Unpacking (\`*\`):** \`first, *middle, last = [1, 2, 3, 4, 5]\` (\`middle\` is always a \`list\`; \`*\` can appear only once).
+  - **Swapping Variables:** \`a, b = b, a\` swaps in one line via tuple packing/unpacking without a temporary variable.
+- **Immutability Nuance:** A tuple's *references* cannot be rebound, **but** if a tuple contains a mutable list (\`t = ([1, 2], "a")\`), \`t[0].append(3)\` still mutates the inner list! (Such a tuple is also unhashable.)
 
 ### 3.12 Tuple vs List & \`collections.namedtuple\`
 | Feature | \`list\` | \`tuple\` |
@@ -850,9 +857,10 @@ A \`tuple\` is an **ordered, immutable** sequence (\`(10, 20, 30)\`).
 | **Mutability** | Mutable | Immutable |
 | **Hashable (Dict Key / Set)?** | Never | Yes (if all elements are hashable) |
 | **Methods** | 11 mutating + query methods | Only \`.count(x)\` and \`.index(x)\` |
-| **Semantic Meaning** | Homogeneous collection of items | Heterogeneous fixed record (row, RGB, coord) |
+| **Memory & Speed** | Slightly larger (over-allocated) | Smaller, faster creation |
+| **Semantic Meaning** | Homogeneous collection of items | Heterogeneous fixed record (DB row, RGB, coord) |
 
-Use **\`collections.namedtuple("Point", ["x", "y"])\`** to give tuple fields readable dot-access names (\`p.x\`, \`p.y\`) while keeping tuple immutability and low memory footprint.`,
+Use **\`collections.namedtuple("Point", ["x", "y"])\`** (or \`typing.NamedTuple\`) to give tuple fields readable dot-access names (\`p.x\`, \`p.y\`) while retaining tuple immutability, unpacking, and minimal memory overhead.`,
         codeSnippets: [
             {
                 language: 'python',
