@@ -1,4 +1,11 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import PointersStringsArraysVisualizer from './PointersStringsArraysVisualizer';
+import ElapsedTimeVisualizer from './ElapsedTimeVisualizer';
+import DynamicMemoryVisualizer from './DynamicMemoryVisualizer';
+import StackVisualizer from './StackVisualizer';
+import ExpressionConversionVisualizer from './ExpressionConversionVisualizer';
+import ExpressionEvaluationVisualizer from './ExpressionEvaluationVisualizer';
+import LinkedListVisualizer from './LinkedListVisualizer';
 import QueueVisualizer from './QueueVisualizer';
 import CircularQueueVisualizer from './CircularQueueVisualizer';
 import SimpleRecursionVisualizer from './SimpleRecursionVisualizer';
@@ -2437,7 +2444,8 @@ export default function DSAInteractiveVisualizer({
             return parsedOrderIdx;
         }
         const mTitle = (currentModule?.title || '').toLowerCase();
-        if (mTitle.includes('algorithm') || mTitle.includes('01')) return 1;
+        const lTitle = (currentLessonDoc?.title || '').toLowerCase();
+        if (mTitle.includes('algorithm') || mTitle.includes('01') || lTitle.includes('pointer') || lTitle.includes('array')) return 1;
         if (mTitle.includes('stack') || mTitle.includes('02')) return 2;
         if (mTitle.includes('list') || mTitle.includes('queue') || mTitle.includes('03')) return 3;
         if (mTitle.includes('recursion') || mTitle.includes('04')) return 4;
@@ -5074,8 +5082,22 @@ void rabinKarp(char pat[], char txt[]) {
                 </div>
             </div>
 
-            {/* ── MODULE 3.2 / 3.3 QUEUES STUDIOS OR TWO-COLUMN SPLIT ──────── */}
-            {activeModuleNumber === 3 && selectedTopicId === 2 ? (
+            {/* ── MODULE 1.3–9.2 INTERACTIVE STUDIOS OR TWO-COLUMN SPLIT ──── */}
+            {activeModuleNumber === 1 && selectedTopicId === 3 ? (
+                <PointersStringsArraysVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 1 && selectedTopicId === 4 ? (
+                <ElapsedTimeVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 1 && selectedTopicId === 5 ? (
+                <DynamicMemoryVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 2 && selectedTopicId === 1 ? (
+                <StackVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 2 && selectedTopicId === 2 ? (
+                <ExpressionConversionVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 2 && selectedTopicId === 3 ? (
+                <ExpressionEvaluationVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 3 && selectedTopicId === 1 ? (
+                <LinkedListVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 3 && selectedTopicId === 2 ? (
                 <QueueVisualizer onLog={addLog} />
             ) : activeModuleNumber === 3 && selectedTopicId === 3 ? (
                 <CircularQueueVisualizer onLog={addLog} />
