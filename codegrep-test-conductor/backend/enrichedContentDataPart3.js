@@ -365,6 +365,9 @@ Sharing plain Python lists with manual locks is error-prone. The built-in **\`qu
 \`\`\`
 [ Producer Thread(s) ] ──(q.put)──▶ [ Thread-Safe Queue ] ──(q.get)──▶ [ Consumer Thread(s) ]
 \`\`\`
+
+![Concurrency: Producer-Consumer Queue Model](/images/python/mod10-queue-deadlock.jpg)
+
 - **\`q.put(item, timeout=None)\`:** Enqueues \`item\` (blocks automatically if \`maxsize\` is reached—providing built-in backpressure!).
 - **\`q.get(timeout=None)\`:** Dequeues the next item (blocks efficiently without busy-waiting if the queue is empty).
 - **\`q.task_done()\` & \`q.join()\`:** Consumers call \`q.task_done()\` after finishing each item; the main thread calls \`q.join()\` to wait until every enqueued item is processed.
@@ -415,6 +418,9 @@ A **deadlock** freezes threads permanently when two or more threads form a circu
 Thread A holds Lock 1 ──(waits for)──▶ Lock 2 (held by Thread B)
 Thread B holds Lock 2 ──(waits for)──▶ Lock 1 (held by Thread A)
 \`\`\`
+
+![Circular Deadlock: Deadly Embrace](/images/python/mod10-queue-deadlock.jpg)
+
 #### Four Classic Prevention Strategies
 1. **Consistent Global Lock Ordering:** Always acquire multiple locks in the exact same deterministic order (e.g., always \`lock1\` before \`lock2\`, or sort locks by \`id(lock)\`).
 2. **Bounded Timeouts:** Use \`if lock.acquire(timeout=1.0):\` and release/back off if the second lock cannot be acquired in time.
@@ -606,6 +612,9 @@ Always pass dynamic values as a tuple/sequence in the **second argument** of \`e
 \`\`\`python
 cur.execute("SELECT * FROM users WHERE name = ?", (user_input,))
 \`\`\`
+
+![SQL Injection vs Parameterized Query](/images/python/mod11-sql-injection.jpg)
+
 The database driver binds parameters at the protocol level, separating SQL code from user data so **SQL injection is impossible**. *(Note the trailing comma in \`(user_input,)\` for a 1-element tuple!)*
 
 ### 11.9 Batch Inserts (\`executemany\`), \`lastrowid\`, \`UPDATE\` & \`DELETE\`
@@ -754,6 +763,8 @@ A Python \`list\` is an array of pointers to separate heap-allocated \`PyObject\
 - **Memory Efficiency:** Uses 4x–10x less RAM than Python lists.
 - **Vectorized C / SIMD Speed:** Operations like \`arr * 2\` execute in compiled C loops without Python bytecode or GIL overhead—running **10x–100x faster**!
 
+![Python List vs NumPy ndarray Memory Layout](/images/python/mod12-numpy-axes.jpg)
+
 ### 12.2 Creating \`ndarray\`s & Core Attributes
 - **From Python Sequences:** \`np.array([[1, 2, 3], [4, 5, 6]], dtype=np.float64)\`
 - **Factory Functions:** \`np.zeros((2, 3))\`, \`np.ones((3, 3))\`, \`np.full((2, 2), 7)\`, \`np.eye(3)\` (identity matrix).
@@ -829,6 +840,8 @@ Understanding \`axis\` is essential for 2D/3D array processing:
 - **\`axis=0\`:** Collapses the **row** axis (computes vertically down each **column**).
 - **\`axis=1\`:** Collapses the **column** axis (computes horizontally across each **row**).
 - **Core Reductions:** \`sum()\`, \`mean()\`, \`std()\`, \`var()\`, \`min()\`, \`max()\`, \`argmin()\`, \`argmax()\` (indices of min/max).
+
+![NumPy 2D Array Axes: axis=0 vs axis=1](/images/python/mod12-numpy-axes.jpg)
 
 ### 12.6 Vectorized Conditionals, Sorting & Array File I/O
 - **\`np.where(condition, x, y)\`:** Vectorized ternary operator—picks from \`x\` where \`condition\` is \`True\`, else \`y\`, with zero Python loops!
@@ -987,6 +1000,8 @@ print("\\nDept counts:\\n", df["dept"].value_counts())`
 Matplotlib offers two interfaces: the stateful \`plt.plot()\` (quick one-offs) and the **Object-Oriented (OO) API** (\`fig, ax = plt.subplots()\`). Always prefer the **OO API**—it gives explicit control over multi-panel dashboards and avoids global state bugs:
 - **\`Figure\` (\`fig\`):** The outer canvas/container holding one or more plots.
 - **\`Axes\` (\`ax\`):** An individual coordinate system with x/y axes, ticks, title, legend, and plotted data.
+
+![Anatomy of a Matplotlib Figure (OO Interface)](/images/python/mod12-matplotlib-anatomy.jpg)
 
 ### 12.14 Core Chart Types & Publication-Ready Styling
 | Chart | Method | Best For |
