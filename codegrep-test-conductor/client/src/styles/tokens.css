@@ -1,36 +1,171 @@
 /* ============================================================
-   HiGen Labs — Clean Minimal LMS Design Tokens (MasterStudy Style)
+   HiGen Labs — Exact Trainers Hive Color & Font Design Tokens
+   Matched directly to Trainers Hive (:root Light + .dark Theme)
    ============================================================ */
 
 :root {
-  --brand-navy: #273044;
-  --brand-blue: #195EC8;
-  --brand-blue-hover: #144EA6;
-  --brand-sky: #385BCE;
-  --brand-mint: #17D292;
-  --brand-orange: #F97316;
+  /* Exact Trainers Hive Light Mode HSL & Hex Tokens */
+  --palette-bg: #F8FBFB;          /* hsl(190 30% 98%) */
+  --palette-surface: #FFFFFF;     /* hsl(0 0% 100%) */
+  --palette-accent: #D4ECEC;      /* hsl(180 40% 88%) */
+  --palette-secondary: #577075;   /* hsl(190 15% 40%) */
+  --palette-primary: #206060;     /* hsl(180 50% 25%) */
 
-  --page-bg: #F5F7FA;
+  /* Semantic Surface & Text Tokens (Light Mode) */
+  --bg-page: #F8FBFB;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #F2F8F9;         /* hsl(190 30% 96%) */
+  --bg-card: #FFFFFF;
+  --bg-card-inner: #F8FBFB;
+  --bg-card-hover: #EAF4F4;
+  --bg-header: rgba(255, 255, 255, 0.94);
+  --bg-input: #FFFFFF;
+
+  --color-primary: #206060;       /* hsl(180 50% 25%) */
+  --color-primary-hover: #194D4D; /* hsl(180 50% 20%) */
+  --color-primary-text: #FFFFFF;
+  --color-secondary: #577075;     /* hsl(190 15% 40%) */
+  --color-secondary-hover: #1F3947;
+  --color-accent: #D4ECEC;        /* hsl(180 40% 88%) */
+  --color-accent-soft: rgba(212, 236, 236, 0.58);
+
+  --text-main: #172B36;           /* hsl(200 40% 15%) */
+  --text-heading: #172B36;
+  --text-body: #243E4C;
+  --text-secondary: #577075;      /* hsl(190 15% 40%) */
+  --text-muted: #577075;
+
+  --border-subtle: #DCE8EA;       /* hsl(190 20% 89%) */
+  --border-strong: #A6C8C9;       /* hsl(180 28% 72%) */
+
+  /* Compatibility aliases */
+  --brand-navy: #172B36;
+  --brand-blue: #206060;
+  --brand-blue-hover: #194D4D;
+  --brand-sky: #577075;
+  --brand-mint: #206060;
+  --brand-orange: #B45309;
+  --page-bg: #F8FBFB;
   --surface: #FFFFFF;
-  --border: #E5E7EB;
+  --border: #DCE8EA;
+  --border-accent: #A6C8C9;
 
-  --text-primary: #273044;
-  --text-body: #4B5563;
-  --text-secondary: #64748B;
+  --bg-primary: #F8FBFB;
+  --bg-secondary: #F2F8F9;
+  --bg-tertiary: #FFFFFF;
+  --text-primary: #172B36;
 
-  --font-heading: 'Montserrat', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-primary: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-code: 'JetBrains Mono', monospace;
+  --accent-blue: #206060;
+  --accent-blue-dim: rgba(32, 96, 96, 0.10);
+  --accent-green: #18794E;
+  --accent-green-dim: rgba(24, 121, 78, 0.11);
+  --accent-purple: #206060;
+  --accent-purple-dim: rgba(212, 236, 236, 0.65);
+  --accent-orange: #B45309;
+  --accent-orange-dim: rgba(180, 83, 9, 0.12);
+  --accent-red: #B91C1C;
+  --accent-red-dim: rgba(185, 28, 28, 0.11);
 
-  --radius-card: 12px;
-  --radius-button: 8px;
+  /* Typography — Exact Trainers Hive Font Stack */
+  --font-heading: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-primary: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-code: 'JetBrains Mono', Menlo, monospace;
+
+  /* Unified Course Content Typography Scale (All Courses) */
+  --course-h1-size: clamp(1.45rem, 1.3rem + 0.65vw, 1.85rem);
+  --course-h2-size: clamp(1.25rem, 1.15rem + 0.45vw, 1.55rem);
+  --course-h3-size: clamp(1.12rem, 1.05rem + 0.3vw, 1.32rem);
+  --course-h4-size: clamp(1.02rem, 0.98rem + 0.18vw, 1.14rem);
+  --course-h5-size: clamp(0.96rem, 0.93rem + 0.12vw, 1.04rem);
+  --course-body-size: clamp(0.95rem, 0.92rem + 0.12vw, 1.03rem);
+  --course-table-size: clamp(0.86rem, 0.84rem + 0.1vw, 0.94rem);
+  --course-code-size: clamp(13px, 12.5px + 0.12vw, 14.5px);
+  --course-gutter-size: 12px;
+
+  /* Geometry & Elevation (Trainers Hive --radius: .75rem) */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-card: 16px;
+  --radius-button: 10px;
+
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  --shadow-card: 0 1px 3px 0 rgba(23, 43, 54, 0.05), 0 1px 2px -1px rgba(23, 43, 54, 0.03);
+  --shadow-hover: 0 8px 20px -4px rgba(32, 96, 96, 0.12), 0 3px 8px -2px rgba(23, 43, 54, 0.05);
 
   --content-max-width: 1350px;
 }
 
+/* Exact Trainers Hive Dark Mode HSL & Hex Tokens (.dark) */
+html.dark {
+  --palette-bg: #0F1D24;          /* hsl(200 40% 10%) */
+  --palette-surface: #14262E;     /* hsl(200 40% 13%) */
+  --palette-elevated: #1C313B;    /* hsl(200 35% 17%) */
+  --palette-secondary: #99B0B5;   /* hsl(190 15% 65%) */
+  --palette-accent: #339999;      /* hsl(180 50% 40%) */
+  --palette-text: #EEF5F6;        /* hsl(190 30% 95%) */
+
+  --bg-page: #0F1D24;
+  --bg-surface: #14262E;
+  --bg-elevated: #1C313B;
+  --bg-card: #14262E;
+  --bg-card-inner: #1C313B;
+  --bg-card-hover: #213A46;
+  --bg-header: rgba(15, 29, 36, 0.92);
+  --bg-input: #0F1D24;
+
+  --color-primary: #339999;       /* hsl(180 50% 40%) */
+  --color-primary-hover: #3EB2B2;
+  --color-primary-text: #0D1D26;  /* hsl(200 50% 10%) */
+  --color-secondary: #99B0B5;     /* hsl(190 15% 65%) */
+  --color-secondary-hover: #B6C9CD;
+  --color-accent: #2D5353;        /* hsl(180 30% 25%) */
+  --color-accent-soft: rgba(51, 153, 153, 0.16);
+
+  --text-main: #EEF5F6;           /* hsl(190 30% 95%) */
+  --text-heading: #EEF5F6;
+  --text-body: #D2E1E4;
+  --text-secondary: #99B0B5;      /* hsl(190 15% 65%) */
+  --text-muted: #99B0B5;
+
+  --border-subtle: #223842;       /* hsl(200 30% 19%) */
+  --border-strong: #376C6E;
+
+  /* Compatibility aliases */
+  --brand-navy: #EEF5F6;
+  --brand-blue: #339999;
+  --brand-blue-hover: #3EB2B2;
+  --brand-sky: #99B0B5;
+  --page-bg: #0F1D24;
+  --surface: #14262E;
+  --border: #223842;
+  --border-accent: #376C6E;
+
+  --bg-primary: #0F1D24;
+  --bg-secondary: #14262E;
+  --bg-tertiary: #1C313B;
+  --text-primary: #EEF5F6;
+
+  --accent-blue: #339999;
+  --accent-blue-dim: rgba(51, 153, 153, 0.16);
+  --accent-green: #34D399;
+  --accent-green-dim: rgba(52, 211, 153, 0.14);
+  --accent-purple: #339999;
+  --accent-purple-dim: rgba(51, 153, 153, 0.16);
+  --accent-orange: #FBBF24;
+  --accent-orange-dim: rgba(251, 191, 36, 0.14);
+  --accent-red: #F87171;
+  --accent-red-dim: rgba(248, 113, 113, 0.15);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.28), 0 1px 3px rgba(0, 0, 0, 0.2);
+  --shadow-hover: 0 12px 28px -6px rgba(0, 0, 0, 0.42), 0 4px 12px -4px rgba(0, 0, 0, 0.25);
+}
+
 /* ── WCAG 2.2 AA Accessibility: Keyboard Focus & Reduced Motion ── */
 *:focus-visible {
-  outline: 2px solid var(--brand-blue);
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 
@@ -49,7 +184,7 @@
 .lms-section h3,
 .lms-section h4 {
   font-family: var(--font-heading);
-  color: var(--brand-navy);
+  color: var(--text-heading);
   letter-spacing: -0.02em;
 }
 
@@ -57,14 +192,14 @@
 .lesson-markdown-body {
   font-family: var(--font-primary);
   color: var(--text-body);
-  font-size: 17px;
+  font-size: 16.5px;
   line-height: 1.75;
   overflow-wrap: break-word;
 }
 
 @media (min-width: 768px) {
   .lesson-markdown-body {
-    font-size: 17.5px;
+    font-size: 17px;
   }
 }
 
@@ -72,38 +207,54 @@
 .lesson-markdown-body h2,
 .lesson-markdown-body h3,
 .lesson-markdown-body h4 {
-  color: var(--brand-navy);
+  color: var(--text-heading);
   font-family: var(--font-heading);
   line-height: 1.3;
-}
-
-.lesson-markdown-body h1 {
-  font-size: 30px;
   font-weight: 700;
 }
 
-.lesson-markdown-body h2 {
-  font-size: 24px;
-  font-weight: 700;
-}
+.lesson-markdown-body h1 { font-size: 28px; }
+.lesson-markdown-body h2 { font-size: 22px; }
+.lesson-markdown-body h3 { font-size: 18px; font-weight: 600; }
 
-.lesson-markdown-body h3 {
-  font-size: 20px;
-  font-weight: 600;
-}
-
-.lesson-markdown-body p {
+.lesson-markdown-body p,
+.lesson-markdown-body li {
   font-size: inherit;
   line-height: 1.75;
   color: var(--text-body);
 }
 
+.lesson-markdown-body strong {
+  color: var(--text-heading);
+  font-weight: 700;
+}
+
+.lesson-markdown-body :not(pre) > code {
+  color: var(--color-primary);
+  background-color: var(--color-accent-soft);
+  border: 1px solid var(--border-subtle);
+  padding: 0.15rem 0.4rem;
+  border-radius: 0.375rem;
+  font-size: 0.85em;
+  font-weight: 600;
+  font-family: var(--font-code);
+}
+
+.lesson-markdown-body pre,
+.lesson-markdown-body pre code {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
+
 /* ── Code Blocks inside Lesson Content ─────────────────────────── */
 .lesson-code-block {
-  background: #0F172A;
-  color: #E2E8F0;
+  background: #0F1D24;
+  color: #EEF5F6;
   font-family: var(--font-code);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
 }
 
 .lesson-code-line {
@@ -114,6 +265,6 @@
 
 @media (min-width: 768px) {
   .lesson-code-line {
-    font-size: 15px;
+    font-size: 14.5px;
   }
 }
