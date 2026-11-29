@@ -3,6 +3,8 @@ import Split from 'react-split';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
 import CodeEditor from '../../components/CodeEditor';
+import ThemeToggle from '../../components/ui/ThemeToggle';
+import { useTheme } from '../../contexts/ThemeContext';
 import { detectVirtualMachine } from '../../utils/vmDetection';
 import companyLogo from '../../assets/company-logo.png';
 import { Clock, Shield, AlertTriangle, ArrowLeft, ArrowRight, Play, CheckCircle2, Award, Check, Laptop } from 'lucide-react';
@@ -10,6 +12,7 @@ import { Clock, Shield, AlertTriangle, ArrowLeft, ArrowRight, Play, CheckCircle2
 const TestTaker = () => {
     const { id } = useParams();
     const navigate = useNavigate();
+    const { isDark } = useTheme();
 
     // ── Test state ──────────────────────────────────────────────────────────
     const [test, setTest] = useState(null);
@@ -22,7 +25,11 @@ const TestTaker = () => {
     // ── Editor state ────────────────────────────────────────────────────────
     const [code, setCode] = useState('// Write your code here\n');
     const [language, setLanguage] = useState('javascript');
-    const [theme, setTheme] = useState('vs-dark');
+    const [theme, setTheme] = useState(() => (isDark ? 'vs-dark' : 'light'));
+
+    useEffect(() => {
+        setTheme(isDark ? 'vs-dark' : 'light');
+    }, [isDark]);
     const [isDesktop, setIsDesktop] = useState(() => {
         if (typeof window === 'undefined') return true;
         const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '');
@@ -490,23 +497,29 @@ const TestTaker = () => {
     // ── Mobile / Tablet Exam Restriction ─────────────────────────────────────
     if (!isDesktop) {
         return (
-            <div className="min-h-screen flex items-center justify-center p-4" style={{ background: '#f8fafc' }}>
-                <div className="max-w-md w-full bg-white rounded-3xl p-7 sm:p-8 border border-slate-200 shadow-xl text-center space-y-5">
-                    <div className="w-16 h-16 rounded-2xl bg-blue-50 text-blue-600 border border-blue-200 flex items-center justify-center mx-auto">
+            <div className="min-h-screen flex items-center justify-center p-4 relative" style={{ backgroundColor: 'var(--bg-page)' }}>
+                <div className="absolute top-4 right-4"><ThemeToggle /></div>
+                <div className="max-w-md w-full th-card rounded-3xl p-4 sm:p-5 text-center space-y-5">
+                    <div
+                        className="w-16 h-16 rounded-2xl border flex items-center justify-center mx-auto"
+                        style={{ backgroundColor: 'var(--accent-blue-dim)', borderColor: 'var(--border-subtle)', color: 'var(--color-primary)' }}
+                    >
                         <Laptop size={30} />
                     </div>
                     <div className="space-y-2">
-                        <span className="inline-flex items-center px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[11px] font-bold uppercase tracking-wider">
+                        <span className="inline-flex items-center px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-[11px] font-bold uppercase tracking-wider">
                             Laptop / Desktop Required
                         </span>
-                        <h2 className="text-xl font-black text-slate-900">Exams Only Open on Laptop</h2>
-                        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        <h2 className="text-xl font-bold" style={{ color: 'var(--text-heading)', fontFamily: 'var(--font-heading)' }}>
+                            Exams Only Open on Laptop
+                        </h2>
+                        <p className="text-xs sm:text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                             Proctored examinations are not allowed on mobile phones or tablets. Please switch to a laptop or desktop computer to take this exam.
                         </p>
                     </div>
                     <button
                         onClick={() => navigate('/student')}
-                        className="w-full py-3 rounded-xl bg-slate-900 text-white font-bold text-xs shadow-md hover:bg-slate-800 transition-all cursor-pointer"
+                        className="th-btn-primary w-full py-3 rounded-xl font-semibold text-xs cursor-pointer"
                     >
                         Back to Student Dashboard
                     </button>
@@ -518,38 +531,46 @@ const TestTaker = () => {
     // ── Submission Complete View ──────────────────────────────────────────────
     if (submissionResult) {
         return (
-            <div className="min-h-screen flex items-center justify-center p-6" style={{ background: '#f8fafc' }}>
-                <div className="max-w-md w-full bg-white rounded-3xl p-8 border border-slate-200 shadow-xl text-center space-y-6">
-                    <div className="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center mx-auto">
+            <div className="min-h-screen flex items-center justify-center p-6 relative" style={{ backgroundColor: 'var(--bg-page)' }}>
+                <div className="absolute top-4 right-4"><ThemeToggle /></div>
+                <div className="max-w-md w-full th-card rounded-3xl p-5 text-center space-y-4">
+                    <div className="w-16 h-16 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 flex items-center justify-center mx-auto">
                         <CheckCircle2 size={32} />
                     </div>
                     <div>
-                        <h2 className="text-2xl font-black text-slate-900">Exam Submitted! 🎉</h2>
-                        <p className="text-sm text-slate-500 mt-1">Your responses have been recorded and evaluated.</p>
+                        <h2 className="text-2xl font-bold" style={{ color: 'var(--text-heading)', fontFamily: 'var(--font-heading)' }}>
+                            Exam Submitted!
+                        </h2>
+                        <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>
+                            Your responses have been recorded and evaluated.
+                        </p>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 bg-slate-50 rounded-2xl border border-slate-200 text-center">
+                    <div
+                        className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-2xl border text-center"
+                        style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)' }}
+                    >
                         <div>
-                            <span className="text-[11px] font-bold text-slate-400 block uppercase">Score</span>
-                            <span className="text-xl font-black text-blue-600 mt-0.5 block">{submissionResult.totalMarks || 30} pts</span>
+                            <span className="text-[11px] font-semibold block uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>Score</span>
+                            <span className="text-xl font-bold mt-0.5 block" style={{ color: 'var(--text-heading)' }}>{submissionResult.totalMarks || 30} pts</span>
                         </div>
                         <div>
-                            <span className="text-[11px] font-bold text-slate-400 block uppercase">Percentile</span>
-                            <span className="text-xl font-black text-emerald-600 mt-0.5 block">{submissionResult.percentile || 95}%</span>
+                            <span className="text-[11px] font-semibold block uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>Percentile</span>
+                            <span className="text-xl font-bold text-emerald-600 dark:text-emerald-300 mt-0.5 block">{submissionResult.percentile || 95}%</span>
                         </div>
                         <div>
-                            <span className="text-[11px] font-bold text-slate-400 block uppercase">Rank</span>
-                            <span className="text-xl font-black text-amber-500 mt-0.5 block">#{submissionResult.rank || 1}</span>
+                            <span className="text-[11px] font-semibold block uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>Rank</span>
+                            <span className="text-xl font-bold text-amber-600 dark:text-amber-300 mt-0.5 block">#{submissionResult.rank || 1}</span>
                         </div>
                     </div>
 
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
                         You answered {Object.keys(answers).length} of {test?.questions?.length || 0} questions.
                     </p>
 
                     <button
                         onClick={() => navigate('/student')}
-                        className="w-full py-3 rounded-xl bg-blue-600 text-white font-bold text-sm shadow-md hover:bg-blue-700 transition-all"
+                        className="th-btn-primary w-full py-3 rounded-xl font-semibold text-sm cursor-pointer"
                     >
                         Return to Student Dashboard
                     </button>
@@ -560,10 +581,15 @@ const TestTaker = () => {
 
     if (testLoading) {
         return (
-            <div className="h-screen flex items-center justify-center" style={{ background: '#f8fafc' }}>
+            <div className="h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--bg-page)' }}>
                 <div className="text-center space-y-3">
-                    <div className="w-10 h-10 border-3 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto" />
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Initializing Exam Session...</p>
+                    <div
+                        className="w-10 h-10 border-3 border-t-transparent rounded-full animate-spin mx-auto"
+                        style={{ borderColor: 'var(--color-primary)', borderTopColor: 'transparent' }}
+                    />
+                    <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+                        Initializing Exam Session...
+                    </p>
                 </div>
             </div>
         );
@@ -571,18 +597,21 @@ const TestTaker = () => {
 
     if (testError) {
         return (
-            <div className="h-screen flex items-center justify-center p-4" style={{ background: '#f8fafc' }}>
-                <div className="max-w-md w-full bg-white rounded-3xl p-8 border border-red-200 text-center space-y-4 shadow-lg">
-                    <div className="w-14 h-14 rounded-2xl bg-red-50 text-red-600 border border-red-200 flex items-center justify-center mx-auto">
+            <div className="h-screen flex items-center justify-center p-4 relative" style={{ backgroundColor: 'var(--bg-page)' }}>
+                <div className="absolute top-4 right-4"><ThemeToggle /></div>
+                <div className="max-w-md w-full th-card rounded-3xl p-5 border-rose-500/30 text-center space-y-4">
+                    <div className="w-14 h-14 rounded-2xl bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/30 flex items-center justify-center mx-auto">
                         <AlertTriangle size={28} />
                     </div>
-                    <h2 className="text-xl font-black text-slate-900">Unable to Load Exam</h2>
-                    <p className="text-xs text-slate-500">{testError}</p>
+                    <h2 className="text-xl font-bold" style={{ color: 'var(--text-heading)', fontFamily: 'var(--font-heading)' }}>
+                        Unable to Load Exam
+                    </h2>
+                    <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>{testError}</p>
                     <button
                         onClick={() => navigate('/student/exams')}
-                        className="w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition-all"
+                        className="th-btn-primary w-full py-2.5 rounded-xl text-xs font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5"
                     >
-                        ← Back to Exam Selection
+                        <ArrowLeft size={14} /> Back to Exam Selection
                     </button>
                 </div>
             </div>
@@ -594,49 +623,65 @@ const TestTaker = () => {
     const questions = test?.questions || [];
 
     return (
-        <div className="h-screen w-screen flex flex-col overflow-hidden select-none" style={{ background: '#f8fafc', color: '#0f172a' }}>
+        <div
+            className="h-screen w-screen flex flex-col overflow-hidden select-none"
+            style={{ backgroundColor: 'var(--bg-page)', color: 'var(--text-body)' }}
+        >
 
             {/* Pre-Exam Consent & Proctoring Setup Modal */}
             {!hasAgreedConsent && (
-                <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
-                    <div className="bg-white border border-slate-200 rounded-3xl shadow-2xl p-6 sm:p-8 max-w-lg w-full space-y-5 animate-fadeInUp">
-                        <div className="flex items-center gap-3">
-                            <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 shrink-0">
-                                <Shield className="w-6 h-6" />
+                <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[#111B24]/80 backdrop-blur-md p-4">
+                    <div className="th-card rounded-3xl shadow-2xl p-6 sm:p-5 max-w-lg w-full space-y-5 animate-fadeInUp">
+                        <div className="flex items-center justify-between gap-3">
+                            <div className="flex items-center gap-3">
+                                <div
+                                    className="w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0"
+                                    style={{ backgroundColor: 'var(--accent-blue-dim)', borderColor: 'var(--border-subtle)', color: 'var(--color-primary)' }}
+                                >
+                                    <Shield className="w-6 h-6" />
+                                </div>
+                                <div>
+                                    <h2 className="text-lg font-bold tracking-tight" style={{ color: 'var(--text-heading)', fontFamily: 'var(--font-heading)' }}>
+                                        Proctored Examination Mode
+                                    </h2>
+                                    <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                                        Security monitoring and academic integrity protocols
+                                    </p>
+                                </div>
                             </div>
-                            <div>
-                                <h2 className="text-lg font-black text-slate-900 tracking-tight">Proctored Examination Mode</h2>
-                                <p className="text-xs text-slate-500">Security monitoring and academic integrity protocols</p>
-                            </div>
+                            <ThemeToggle />
                         </div>
 
-                        <div className="space-y-2.5 text-xs text-slate-700 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                        <div
+                            className="space-y-2.5 text-xs p-4 rounded-2xl border"
+                            style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)', color: 'var(--text-body)' }}
+                        >
                             <div className="flex items-start gap-2.5">
-                                <span className="text-blue-600 font-bold shrink-0">🖥️</span>
+                                <span className="font-bold shrink-0" style={{ color: 'var(--color-primary)' }}>•</span>
                                 <span><strong>Fullscreen Enforcement:</strong> Fullscreen mode is required. Exiting fullscreen halts testing and logs an infraction.</span>
                             </div>
                             <div className="flex items-start gap-2.5">
-                                <span className="text-blue-600 font-bold shrink-0">📋</span>
+                                <span className="font-bold shrink-0" style={{ color: 'var(--color-primary)' }}>•</span>
                                 <span><strong>Clipboard Blocked:</strong> Copy, cut, and paste operations are intercepted and disabled.</span>
                             </div>
                             <div className="flex items-start gap-2.5">
-                                <span className="text-blue-600 font-bold shrink-0">📸</span>
+                                <span className="font-bold shrink-0" style={{ color: 'var(--color-primary)' }}>•</span>
                                 <span><strong>Screenshot Protection:</strong> PrintScreen and screen capture hotkeys are blocked.</span>
                             </div>
                             <div className="flex items-start gap-2.5">
-                                <span className="text-blue-600 font-bold shrink-0">🖱️</span>
+                                <span className="font-bold shrink-0" style={{ color: 'var(--color-primary)' }}>•</span>
                                 <span><strong>Context Menu Disabled:</strong> Right-click is blocked inside the exam window.</span>
                             </div>
                             <div className="flex items-start gap-2.5">
-                                <span className="text-blue-600 font-bold shrink-0">🔗</span>
+                                <span className="font-bold shrink-0" style={{ color: 'var(--color-primary)' }}>•</span>
                                 <span><strong>Tab & Focus Tracking:</strong> Switching tabs or backgrounding this window is recorded.</span>
                             </div>
                         </div>
 
-                        <div className="flex items-center justify-between pt-2">
+                        <div className="flex items-center justify-between pt-2 gap-3">
                             <button
                                 onClick={() => navigate('/student/exams')}
-                                className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer"
+                                className="th-btn-outline px-4 py-2.5 rounded-xl text-xs font-semibold cursor-pointer"
                             >
                                 Cancel & Exit
                             </button>
@@ -645,9 +690,9 @@ const TestTaker = () => {
                                     setHasAgreedConsent(true);
                                     enterFullscreen();
                                 }}
-                                className="px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 transition-all shadow-md flex items-center gap-2 cursor-pointer"
+                                className="th-btn-primary px-6 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer"
                             >
-                                <Play className="w-3.5 h-3.5 fill-white" />
+                                <Play className="w-3.5 h-3.5 fill-current" />
                                 <span>Enter Fullscreen & Start Exam</span>
                             </button>
                         </div>
@@ -657,23 +702,25 @@ const TestTaker = () => {
 
             {/* Fullscreen Violation Lock Barrier */}
             {hasAgreedConsent && !isFullscreen && !submissionResult && (
-                <div className="fixed inset-0 z-[105] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-6 text-center">
-                    <div className="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl border border-red-200 space-y-5 animate-fadeInUp">
-                        <div className="w-16 h-16 rounded-2xl bg-red-50 text-red-600 border border-red-200 flex items-center justify-center mx-auto">
+                <div className="fixed inset-0 z-[105] bg-[#111B24]/92 backdrop-blur-md flex items-center justify-center p-6 text-center">
+                    <div className="th-card rounded-3xl p-5 max-w-md w-full shadow-2xl border-rose-500/35 space-y-5 animate-fadeInUp">
+                        <div className="w-16 h-16 rounded-2xl bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/30 flex items-center justify-center mx-auto">
                             <AlertTriangle className="w-8 h-8" />
                         </div>
                         <div>
-                            <h3 className="text-xl font-black text-slate-900">Fullscreen Exited</h3>
-                            <p className="text-xs text-slate-600 mt-2 leading-relaxed">
+                            <h3 className="text-xl font-bold" style={{ color: 'var(--text-heading)', fontFamily: 'var(--font-heading)' }}>
+                                Fullscreen Exited
+                            </h3>
+                            <p className="text-xs mt-2 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                                 Security violation recorded. Examination rules require you to remain in full-screen mode at all times.
                             </p>
                         </div>
-                        <div className="p-3 bg-red-50 rounded-xl border border-red-200 text-xs text-red-700 font-bold">
+                        <div className="p-3 bg-rose-500/10 rounded-xl border border-rose-500/30 text-xs text-rose-700 dark:text-rose-300 font-semibold">
                             Total Security Warnings: {warningCount}
                         </div>
                         <button
                             onClick={enterFullscreen}
-                            className="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2"
+                            className="th-btn-primary w-full py-3 rounded-xl font-semibold text-xs cursor-pointer flex items-center justify-center gap-2"
                         >
                             <span>Re-Enter Fullscreen to Resume Exam</span>
                             <ArrowRight className="w-4 h-4" />
@@ -684,13 +731,15 @@ const TestTaker = () => {
 
             {/* Window Focus Loss Barrier */}
             {hasAgreedConsent && isFullscreen && !isFocused && !submissionResult && (
-                <div className="fixed inset-0 z-[104] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-6 text-center">
-                    <div className="bg-white rounded-3xl p-8 max-w-sm w-full shadow-2xl border border-amber-200 space-y-4">
-                        <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center mx-auto">
+                <div className="fixed inset-0 z-[104] bg-[#111B24]/80 backdrop-blur-md flex items-center justify-center p-6 text-center">
+                    <div className="th-card rounded-3xl p-5 max-w-sm w-full shadow-2xl border-amber-500/35 space-y-4">
+                        <div className="w-14 h-14 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30 flex items-center justify-center mx-auto">
                             <Shield className="w-7 h-7" />
                         </div>
-                        <h3 className="text-base font-black text-slate-900">Exam Window Lost Focus</h3>
-                        <p className="text-xs text-slate-500">
+                        <h3 className="text-base font-bold" style={{ color: 'var(--text-heading)', fontFamily: 'var(--font-heading)' }}>
+                            Exam Window Lost Focus
+                        </h3>
+                        <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
                             Tab switch or window blur detected. Click anywhere to return to the active exam session.
                         </p>
                     </div>
@@ -699,10 +748,10 @@ const TestTaker = () => {
 
             {/* Real-time Floating Violation Alert Toast */}
             {activeViolationToast && (
-                <div className="fixed top-20 right-6 z-[130] bg-red-600 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 border border-red-500 animate-fadeInUp max-w-md">
+                <div className="fixed top-20 right-6 z-[130] bg-rose-600 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 border border-rose-400/50 animate-fadeInUp max-w-md">
                     <AlertTriangle className="w-5 h-5 shrink-0" />
                     <div className="text-xs font-semibold leading-tight">
-                        <strong className="block text-red-100 font-bold uppercase text-[10px]">Proctoring Security Alert</strong>
+                        <strong className="block text-rose-100 font-bold uppercase text-[10px]">Proctoring Security Alert</strong>
                         {activeViolationToast}
                     </div>
                 </div>
@@ -710,18 +759,31 @@ const TestTaker = () => {
 
             {/* Submit Confirmation Modal */}
             {showSubmitModal && (
-                <div className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-                    <div className="bg-white border border-slate-200 rounded-3xl shadow-2xl p-8 max-w-sm w-full text-center space-y-4">
-                        <div className="w-16 h-16 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mx-auto border border-blue-100">
+                <div className="fixed inset-0 z-[110] flex items-center justify-center bg-[#111B24]/60 backdrop-blur-sm p-4">
+                    <div className="th-card rounded-3xl shadow-2xl p-5 max-w-sm w-full text-center space-y-4">
+                        <div
+                            className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto border"
+                            style={{ backgroundColor: 'var(--accent-blue-dim)', borderColor: 'var(--border-subtle)', color: 'var(--color-primary)' }}
+                        >
                             <Award size={32} />
                         </div>
-                        <h3 className="text-xl font-black text-slate-900">Submit Exam?</h3>
-                        <p className="text-slate-500 text-xs">Are you sure you want to finalize your exam submission? This action cannot be reversed.</p>
+                        <h3 className="text-xl font-bold" style={{ color: 'var(--text-heading)', fontFamily: 'var(--font-heading)' }}>
+                            Submit Exam?
+                        </h3>
+                        <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                            Are you sure you want to finalize your exam submission? This action cannot be reversed.
+                        </p>
                         <div className="flex gap-3 pt-2">
-                            <button onClick={() => setShowSubmitModal(false)} className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition-colors">
+                            <button
+                                onClick={() => setShowSubmitModal(false)}
+                                className="th-btn-outline flex-1 py-2.5 rounded-xl text-xs font-semibold cursor-pointer"
+                            >
                                 Review Answers
                             </button>
-                            <button onClick={() => { setShowSubmitModal(false); doSubmit(false); }} className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs transition-colors shadow-md">
+                            <button
+                                onClick={() => { setShowSubmitModal(false); doSubmit(false); }}
+                                className="th-btn-primary flex-1 py-2.5 rounded-xl text-xs font-semibold cursor-pointer"
+                            >
                                 Confirm Submit
                             </button>
                         </div>
@@ -730,45 +792,64 @@ const TestTaker = () => {
             )}
 
             {/* Header */}
-            <header className="h-16 px-3 sm:px-6 flex justify-between items-center gap-2 z-10 shrink-0 bg-white border-b border-slate-200 shadow-sm">
+            <header
+                className="h-16 px-3 sm:px-6 flex justify-between items-center gap-2 z-10 shrink-0 border-b backdrop-blur-md"
+                style={{ backgroundColor: 'var(--bg-header)', borderColor: 'var(--border-subtle)' }}
+            >
                 <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                    <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center p-1 bg-slate-50 border border-slate-200 shrink-0">
+                    <div
+                        className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center p-1 border shrink-0"
+                        style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)' }}
+                    >
                         <img src={companyLogo} alt="HiGen Labs" className="w-full h-full object-contain" />
                     </div>
                     <div className="min-w-0">
-                        <h1 className="text-xs sm:text-sm font-extrabold text-slate-900 leading-tight truncate">{isMock ? 'Sandbox Environment' : (test?.title || 'Exam Session')}</h1>
-                        <span className="hidden sm:block text-[11px] font-semibold text-blue-600">HiGen Labs Exam Engine</span>
+                        <h1 className="text-xs sm:text-sm font-bold leading-tight truncate" style={{ color: 'var(--text-heading)', fontFamily: 'var(--font-heading)' }}>
+                            {isMock ? 'Sandbox Environment' : (test?.title || 'Exam Session')}
+                        </h1>
+                        <span className="hidden sm:block text-[11px] font-medium" style={{ color: 'var(--text-secondary)' }}>
+                            HiGen Labs Exam Engine
+                        </span>
                     </div>
                 </div>
 
-                <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+                <div className="flex items-center gap-2 sm:gap-3 shrink-0">
                     {timeLeft !== null && (
-                        <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-mono font-bold"
-                            style={{
-                                background: timeLeft < 300 ? '#fef2f2' : '#eff6ff',
-                                color: timeLeft < 300 ? '#dc2626' : '#2563eb',
-                                border: `1px solid ${timeLeft < 300 ? '#fecdd3' : '#bfdbfe'}`
-                            }}>
+                        <div
+                            className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-mono font-bold border ${
+                                timeLeft < 300
+                                    ? 'bg-rose-500/12 text-rose-600 dark:text-rose-300 border-rose-500/30'
+                                    : ''
+                            }`}
+                            style={timeLeft >= 300 ? {
+                                backgroundColor: 'var(--accent-blue-dim)',
+                                color: 'var(--text-heading)',
+                                borderColor: 'var(--border-subtle)'
+                            } : undefined}
+                        >
                             <Clock size={14} />
                             <span>{formatTime(timeLeft)}</span>
                         </div>
                     )}
 
                     <div className="hidden sm:flex items-center text-xs">
-                        <span className="px-3 py-1 rounded-xl font-bold flex items-center gap-1.5"
-                            style={{
-                                background: warningCount > 0 ? '#fef2f2' : '#f0fdf4',
-                                color: warningCount > 0 ? '#dc2626' : '#16a34a',
-                                border: `1px solid ${warningCount > 0 ? '#fecdd3' : '#bbf7d0'}`
-                            }}>
+                        <span
+                            className={`px-3 py-1.5 rounded-xl font-semibold flex items-center gap-1.5 border ${
+                                warningCount > 0
+                                    ? 'bg-rose-500/12 text-rose-600 dark:text-rose-300 border-rose-500/30'
+                                    : 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                            }`}
+                        >
                             <Shield size={13} />
                             {warningCount > 0 ? `${warningCount} Warning(s)` : 'Proctored Secure'}
                         </span>
                     </div>
 
+                    <ThemeToggle />
+
                     <button
                         onClick={() => setShowSubmitModal(true)}
-                        className="px-3 sm:px-5 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-md transition-all cursor-pointer whitespace-nowrap"
+                        className="th-btn-primary px-3 sm:px-5 py-2 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap"
                     >
                         Submit Exam
                     </button>
@@ -779,52 +860,68 @@ const TestTaker = () => {
             <main className="flex-1 overflow-hidden">
                 {currentQuestion?.type?.toUpperCase() === 'MCQ' ? (
                     /* Centered Single-Column Layout for MCQ Questions */
-                    <div className="h-full w-full bg-slate-50 flex flex-col overflow-hidden">
+                    <div className="h-full w-full flex flex-col overflow-hidden" style={{ backgroundColor: 'var(--bg-page)' }}>
                         {/* Question Navigator */}
                         {questions.length > 1 && (
-                            <div className="p-3 border-b border-slate-200 bg-white shrink-0 flex justify-center">
+                            <div
+                                className="p-3 border-b shrink-0 flex justify-center"
+                                style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)' }}
+                            >
                                 <div className="flex flex-wrap gap-2 max-w-3xl w-full">
-                                    {questions.map((q, i) => (
-                                        <button
-                                            key={q._id}
-                                            onClick={() => switchQuestion(i)}
-                                            className={`w-9 h-9 rounded-xl text-xs font-bold transition-all flex items-center justify-center relative cursor-pointer ${
-                                                i === currentQIndex
-                                                    ? 'bg-blue-600 text-white shadow-md'
-                                                    : answers[q._id]
-                                                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-300'
-                                                        : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'
-                                            }`}
-                                        >
-                                            {i + 1}
-                                            {markedForReview[q._id] && (
-                                                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-amber-500 rounded-full border border-white" />
-                                            )}
-                                        </button>
-                                    ))}
+                                    {questions.map((q, i) => {
+                                        const isActive = i === currentQIndex;
+                                        const isAnswered = Boolean(answers[q._id]);
+                                        return (
+                                            <button
+                                                key={q._id}
+                                                onClick={() => switchQuestion(i)}
+                                                className={`w-9 h-9 rounded-xl text-xs font-bold transition-all flex items-center justify-center relative cursor-pointer border ${
+                                                    isActive
+                                                        ? 'th-btn-primary border-transparent shadow-sm'
+                                                        : isAnswered
+                                                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/35'
+                                                            : 'th-btn-outline'
+                                                }`}
+                                            >
+                                                {i + 1}
+                                                {markedForReview[q._id] && (
+                                                    <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-amber-500 rounded-full border border-white dark:border-[#111B24]" />
+                                                )}
+                                            </button>
+                                        );
+                                    })}
                                 </div>
                             </div>
                         )}
 
                         {/* Content Area */}
                         <div className="flex-1 overflow-y-auto p-3 sm:p-6 md:p-10 flex justify-center">
-                            <div className="max-w-3xl w-full bg-white p-5 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6">
+                            <div className="max-w-3xl w-full th-card p-5 sm:p-5 rounded-3xl space-y-4 h-fit">
                                 {currentQuestion ? (
                                     <>
-                                        <div className="flex flex-wrap justify-between items-start gap-3 sm:gap-4 pb-4 border-b border-slate-100">
+                                        <div
+                                            className="flex flex-wrap justify-between items-start gap-3 sm:gap-4 pb-4 border-b"
+                                            style={{ borderColor: 'var(--border-subtle)' }}
+                                        >
                                             <div>
-                                                <h2 className="text-xl font-black text-slate-900 flex gap-2">
-                                                    <span className="text-blue-600">{currentQIndex + 1}.</span>
+                                                <h2 className="text-xl font-bold flex gap-2" style={{ color: 'var(--text-heading)', fontFamily: 'var(--font-heading)' }}>
+                                                    <span style={{ color: 'var(--color-secondary)' }}>{currentQIndex + 1}.</span>
                                                     {currentQuestion.title}
                                                 </h2>
                                                 <div className="flex gap-2 mt-2">
                                                     {currentQuestion.difficulty && (
-                                                        <span className="text-[11px] px-2.5 py-0.5 rounded-full font-bold uppercase bg-slate-100 text-slate-700 border border-slate-200">
+                                                        <span
+                                                            className="text-[11px] px-2.5 py-0.5 rounded-full font-semibold uppercase border"
+                                                            style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
+                                                        >
                                                             {currentQuestion.difficulty}
                                                         </span>
                                                     )}
                                                     {currentQuestion.marks && (
-                                                        <span className="text-[11px] text-blue-700 px-2.5 py-0.5 bg-blue-50 rounded-full font-bold border border-blue-200">
+                                                        <span
+                                                            className="text-[11px] px-2.5 py-0.5 rounded-full font-semibold border"
+                                                            style={{ backgroundColor: 'var(--accent-blue-dim)', borderColor: 'var(--border-subtle)', color: 'var(--text-heading)' }}
+                                                        >
                                                             {currentQuestion.marks} Marks
                                                         </span>
                                                     )}
@@ -832,17 +929,17 @@ const TestTaker = () => {
                                             </div>
                                             <button
                                                 onClick={toggleMarkForReview}
-                                                className={`text-xs px-3.5 py-1.5 rounded-xl font-bold transition-all cursor-pointer ${
+                                                className={`text-xs px-3.5 py-1.5 rounded-xl font-semibold transition-all cursor-pointer border ${
                                                     markedForReview[currentQuestion._id]
-                                                        ? 'bg-amber-50 text-amber-700 border border-amber-300'
-                                                        : 'bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100'
+                                                        ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/35'
+                                                        : 'th-btn-outline'
                                                 }`}
                                             >
-                                                {markedForReview[currentQuestion._id] ? '★ Marked' : '☆ Mark for Review'}
+                                                {markedForReview[currentQuestion._id] ? 'Marked for Review' : 'Mark for Review'}
                                             </button>
                                         </div>
 
-                                        <div className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">
+                                        <div className="text-sm leading-relaxed whitespace-pre-wrap" style={{ color: 'var(--text-body)' }}>
                                             {currentQuestion.description}
                                         </div>
 
@@ -854,18 +951,24 @@ const TestTaker = () => {
                                                     return (
                                                         <label
                                                             key={oi}
-                                                            className={`flex items-center p-4 rounded-2xl border cursor-pointer transition-all ${
-                                                                isSelected
-                                                                    ? 'bg-blue-50 border-blue-500 shadow-sm text-blue-900 font-bold'
-                                                                    : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-700'
-                                                            }`}
+                                                            className="flex items-center p-4 rounded-2xl border cursor-pointer transition-all"
+                                                            style={isSelected ? {
+                                                                backgroundColor: 'var(--accent-blue-dim)',
+                                                                borderColor: 'var(--color-primary)',
+                                                                color: 'var(--text-heading)',
+                                                                fontWeight: 600
+                                                            } : {
+                                                                backgroundColor: 'var(--bg-elevated)',
+                                                                borderColor: 'var(--border-subtle)',
+                                                                color: 'var(--text-body)'
+                                                            }}
                                                         >
                                                             <input
                                                                 type="radio"
                                                                 name={`mcq_${currentQuestion._id}`}
                                                                 checked={isSelected}
                                                                 onChange={() => handleMCQAnswer(opt)}
-                                                                className="w-4 h-4 text-blue-600 focus:ring-blue-500"
+                                                                className="w-4 h-4 accent-[#206060] dark:accent-[#339999]"
                                                             />
                                                             <span className="ml-3 text-sm">{opt}</span>
                                                         </label>
@@ -875,78 +978,102 @@ const TestTaker = () => {
                                         )}
                                     </>
                                 ) : (
-                                    <div className="text-center text-slate-400 py-10">No question selected</div>
+                                    <div className="text-center py-5" style={{ color: 'var(--text-secondary)' }}>
+                                        No question selected
+                                    </div>
                                 )}
                             </div>
                         </div>
 
                         {/* Nav Buttons */}
-                        <div className="p-4 border-t border-slate-200 bg-white flex justify-center shrink-0">
+                        <div
+                            className="p-4 border-t flex justify-center shrink-0"
+                            style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)' }}
+                        >
                             <div className="max-w-3xl w-full flex justify-between">
                                 <button
                                     onClick={() => switchQuestion(Math.max(0, currentQIndex - 1))}
                                     disabled={currentQIndex === 0}
-                                    className="px-5 py-2 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl disabled:opacity-40 transition-colors border border-slate-200 cursor-pointer"
+                                    className="th-btn-outline inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold rounded-xl disabled:opacity-40 cursor-pointer"
                                 >
-                                    ← Previous
+                                    <ArrowLeft size={14} /> Previous
                                 </button>
                                 <button
                                     onClick={() => switchQuestion(Math.min(questions.length - 1, currentQIndex + 1))}
                                     disabled={currentQIndex === questions.length - 1}
-                                    className="px-5 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl disabled:opacity-40 transition-colors shadow-sm cursor-pointer"
+                                    className="th-btn-primary inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold rounded-xl disabled:opacity-40 cursor-pointer"
                                 >
-                                    Next Question →
+                                    Next Question <ArrowRight size={14} />
                                 </button>
                             </div>
                         </div>
                     </div>
                 ) : (() => {
                     const problemPane = (
-                        <div className="h-full bg-slate-50 flex flex-col overflow-hidden lg:border-r border-slate-200">
+                        <div
+                            className="h-full flex flex-col overflow-hidden lg:border-r"
+                            style={{ backgroundColor: 'var(--bg-page)', borderColor: 'var(--border-subtle)' }}
+                        >
                             {/* Question Navigator */}
                             {questions.length > 1 && (
-                                <div className="p-3 border-b border-slate-200 bg-white shrink-0">
+                                <div
+                                    className="p-3 border-b shrink-0"
+                                    style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)' }}
+                                >
                                     <div className="flex flex-wrap gap-1.5">
-                                        {questions.map((q, i) => (
-                                            <button
-                                                key={q._id}
-                                                onClick={() => switchQuestion(i)}
-                                                className={`w-8 h-8 rounded-xl text-xs font-bold transition-all flex items-center justify-center relative cursor-pointer ${
-                                                    i === currentQIndex
-                                                        ? 'bg-blue-600 text-white shadow-sm'
-                                                        : answers[q._id]
-                                                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-300'
-                                                            : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'
-                                                }`}
-                                            >
-                                                {i + 1}
-                                                {markedForReview[q._id] && (
-                                                    <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-amber-500 rounded-full border border-white" />
-                                                )}
-                                            </button>
-                                        ))}
+                                        {questions.map((q, i) => {
+                                            const isActive = i === currentQIndex;
+                                            const isAnswered = Boolean(answers[q._id]);
+                                            return (
+                                                <button
+                                                    key={q._id}
+                                                    onClick={() => switchQuestion(i)}
+                                                    className={`w-8 h-8 rounded-xl text-xs font-bold transition-all flex items-center justify-center relative cursor-pointer border ${
+                                                        isActive
+                                                            ? 'th-btn-primary border-transparent shadow-sm'
+                                                            : isAnswered
+                                                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/35'
+                                                                : 'th-btn-outline'
+                                                    }`}
+                                                >
+                                                    {i + 1}
+                                                    {markedForReview[q._id] && (
+                                                        <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-amber-500 rounded-full border border-white dark:border-[#111B24]" />
+                                                    )}
+                                                </button>
+                                            );
+                                        })}
                                     </div>
                                 </div>
                             )}
 
                             {/* Content */}
-                            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 bg-white">
+                            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5" style={{ backgroundColor: 'var(--bg-surface)' }}>
                                 {currentQuestion ? (
                                     <>
-                                        <div className="flex flex-wrap justify-between items-start gap-3 pb-3 border-b border-slate-100">
+                                        <div
+                                            className="flex flex-wrap justify-between items-start gap-3 pb-3 border-b"
+                                            style={{ borderColor: 'var(--border-subtle)' }}
+                                        >
                                             <div>
-                                                <h2 className="text-base sm:text-lg font-black text-slate-900 flex gap-2">
-                                                    <span className="text-blue-600">{currentQIndex + 1}.</span>
+                                                <h2 className="text-base sm:text-lg font-bold flex gap-2" style={{ color: 'var(--text-heading)', fontFamily: 'var(--font-heading)' }}>
+                                                    <span style={{ color: 'var(--color-secondary)' }}>{currentQIndex + 1}.</span>
                                                     {currentQuestion.title}
                                                 </h2>
                                                 <div className="flex flex-wrap gap-2 mt-2">
                                                     {currentQuestion.difficulty && (
-                                                        <span className="text-[10px] px-2.5 py-0.5 rounded-full font-bold uppercase bg-slate-100 text-slate-700 border border-slate-200">
+                                                        <span
+                                                            className="text-[10px] px-2.5 py-0.5 rounded-full font-semibold uppercase border"
+                                                            style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
+                                                        >
                                                             {currentQuestion.difficulty}
                                                         </span>
                                                     )}
                                                     {currentQuestion.marks && (
-                                                        <span className="text-[10px] text-blue-700 px-2.5 py-0.5 bg-blue-50 rounded-full font-bold border border-blue-200">
+                                                        <span
+                                                            className="text-[10px] px-2.5 py-0.5 rounded-full font-semibold border"
+                                                            style={{ backgroundColor: 'var(--accent-blue-dim)', borderColor: 'var(--border-subtle)', color: 'var(--text-heading)' }}
+                                                        >
                                                             {currentQuestion.marks} Marks
                                                         </span>
                                                     )}
@@ -954,33 +1081,49 @@ const TestTaker = () => {
                                             </div>
                                             <button
                                                 onClick={toggleMarkForReview}
-                                                className={`text-xs px-3 py-1 rounded-xl font-bold transition-all cursor-pointer ${
+                                                className={`text-xs px-3 py-1.5 rounded-xl font-semibold transition-all cursor-pointer border ${
                                                     markedForReview[currentQuestion._id]
-                                                        ? 'bg-amber-50 text-amber-700 border border-amber-300'
-                                                        : 'bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100'
+                                                        ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/35'
+                                                        : 'th-btn-outline'
                                                 }`}
                                             >
-                                                {markedForReview[currentQuestion._id] ? '★ Marked' : '☆ Mark'}
+                                                {markedForReview[currentQuestion._id] ? 'Marked' : 'Mark'}
                                             </button>
                                         </div>
 
-                                        <div className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">
+                                        <div className="text-sm leading-relaxed whitespace-pre-wrap" style={{ color: 'var(--text-body)' }}>
                                             {currentQuestion.description}
                                         </div>
 
                                         {/* Sample Cases */}
-                                        <div className="pt-4 border-t border-slate-100">
-                                            <h4 className="font-bold text-xs uppercase tracking-wider text-slate-500 mb-3">Sample Test Cases</h4>
+                                        <div className="pt-4 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
+                                            <h4 className="font-bold text-xs uppercase tracking-wider mb-3" style={{ color: 'var(--text-secondary)' }}>
+                                                Sample Test Cases
+                                            </h4>
                                             <div className="space-y-3">
                                                 {(currentQuestion.testCases || []).filter(tc => !tc.isHidden).map((tc, i) => (
-                                                    <div key={i} className="p-3 rounded-xl bg-slate-50 border border-slate-200 font-mono text-xs">
-                                                        <div className="mb-2">
-                                                            <span className="text-[10px] font-bold text-slate-400 uppercase block mb-1">Input</span>
-                                                            <div className="p-2 rounded bg-white border border-slate-200 text-slate-800 overflow-x-auto">{tc.input}</div>
+                                                    <div
+                                                        key={i}
+                                                        className="p-3.5 rounded-xl border font-mono text-xs space-y-2.5"
+                                                        style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)' }}
+                                                    >
+                                                        <div>
+                                                            <span className="text-[10px] font-bold uppercase block mb-1" style={{ color: 'var(--text-secondary)' }}>Input</span>
+                                                            <div
+                                                                className="p-2.5 rounded-lg border overflow-x-auto"
+                                                                style={{ backgroundColor: 'var(--bg-page)', borderColor: 'var(--border-subtle)', color: 'var(--text-heading)' }}
+                                                            >
+                                                                {tc.input}
+                                                            </div>
                                                         </div>
                                                         <div>
-                                                            <span className="text-[10px] font-bold text-slate-400 uppercase block mb-1">Expected Output</span>
-                                                            <div className="p-2 rounded bg-white border border-slate-200 text-slate-800 overflow-x-auto">{tc.output}</div>
+                                                            <span className="text-[10px] font-bold uppercase block mb-1" style={{ color: 'var(--text-secondary)' }}>Expected Output</span>
+                                                            <div
+                                                                className="p-2.5 rounded-lg border overflow-x-auto"
+                                                                style={{ backgroundColor: 'var(--bg-page)', borderColor: 'var(--border-subtle)', color: 'var(--text-heading)' }}
+                                                            >
+                                                                {tc.output}
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 ))}
@@ -988,32 +1131,37 @@ const TestTaker = () => {
                                         </div>
                                     </>
                                 ) : (
-                                    <div className="text-center text-slate-400 py-10">No question selected</div>
+                                    <div className="text-center py-5" style={{ color: 'var(--text-secondary)' }}>
+                                        No question selected
+                                    </div>
                                 )}
                             </div>
 
                             {/* Nav Buttons */}
-                            <div className="p-3 sm:p-4 border-t border-slate-200 bg-white flex justify-between shrink-0">
+                            <div
+                                className="p-3 sm:p-4 border-t flex justify-between shrink-0"
+                                style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)' }}
+                            >
                                 <button
                                     onClick={() => switchQuestion(Math.max(0, currentQIndex - 1))}
                                     disabled={currentQIndex === 0}
-                                    className="px-4 py-1.5 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl disabled:opacity-40 transition-colors border border-slate-200 cursor-pointer"
+                                    className="th-btn-outline inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-xl disabled:opacity-40 cursor-pointer"
                                 >
-                                    Previous
+                                    <ArrowLeft size={13} /> Previous
                                 </button>
                                 <button
                                     onClick={() => switchQuestion(Math.min(questions.length - 1, currentQIndex + 1))}
                                     disabled={currentQIndex === questions.length - 1}
-                                    className="px-4 py-1.5 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-xl disabled:opacity-40 transition-colors shadow-sm cursor-pointer"
+                                    className="th-btn-primary inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-xl disabled:opacity-40 cursor-pointer"
                                 >
-                                    Next Question
+                                    Next Question <ArrowRight size={13} />
                                 </button>
                             </div>
                         </div>
                     );
 
                     const editorPane = (
-                        <div className="h-full w-full flex flex-col min-w-0 min-h-0 overflow-hidden bg-white">
+                        <div className="h-full w-full flex flex-col min-w-0 min-h-0 overflow-hidden" style={{ backgroundColor: 'var(--bg-surface)' }}>
                             <Split
                                 sizes={[65, 35]}
                                 minSize={[150, 100]}
@@ -1022,11 +1170,14 @@ const TestTaker = () => {
                                 className="flex-1 flex flex-col w-full h-full min-w-0 min-h-0 overflow-hidden"
                             >
                                 {/* Editor */}
-                                <div className="flex flex-col min-h-0 min-w-0 w-full bg-white overflow-hidden">
-                                    <div className="h-11 border-b border-slate-200 bg-slate-50 flex justify-between items-center px-3 sm:px-4 shrink-0 overflow-x-auto">
+                                <div className="flex flex-col min-h-0 min-w-0 w-full overflow-hidden" style={{ backgroundColor: 'var(--bg-elevated)' }}>
+                                    <div
+                                        className="h-11 border-b flex justify-between items-center px-3 sm:px-4 shrink-0 overflow-x-auto"
+                                        style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
+                                    >
                                         <div className="flex gap-2">
                                             <select
-                                                className="bg-white text-slate-800 text-xs px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-300 font-semibold outline-none shadow-sm cursor-pointer"
+                                                className="th-input text-xs px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold outline-none cursor-pointer"
                                                 value={language}
                                                 onChange={e => handleLanguageChange(e.target.value)}
                                             >
@@ -1037,7 +1188,7 @@ const TestTaker = () => {
                                                 <option value="c">C (GCC 14)</option>
                                             </select>
                                             <select
-                                                className="bg-white text-slate-800 text-xs px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-300 font-semibold outline-none shadow-sm cursor-pointer"
+                                                className="th-input text-xs px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold outline-none cursor-pointer"
                                                 value={theme}
                                                 onChange={e => setTheme(e.target.value)}
                                             >
@@ -1052,18 +1203,29 @@ const TestTaker = () => {
                                 </div>
 
                                 {/* Console */}
-                                <div className="flex flex-col min-h-0 min-w-0 w-full bg-slate-50 border-t border-slate-200 overflow-hidden">
-                                    <div className="min-h-10 bg-white border-b border-slate-200 flex flex-wrap justify-between items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-0 shrink-0">
+                                <div className="flex flex-col min-h-0 min-w-0 w-full border-t overflow-hidden" style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}>
+                                    <div
+                                        className="min-h-10 border-b flex flex-wrap justify-between items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-0 shrink-0"
+                                        style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)' }}
+                                    >
                                         <div className="flex gap-3 sm:gap-4 h-full items-center">
                                             <button
                                                 onClick={() => setOutputTab('result')}
-                                                className={`text-xs font-bold h-8 sm:h-10 border-b-2 px-1 cursor-pointer ${outputTab === 'result' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
+                                                className="text-xs font-bold h-8 sm:h-10 border-b-2 px-1 cursor-pointer transition-colors"
+                                                style={{
+                                                    borderColor: outputTab === 'result' ? 'var(--color-primary)' : 'transparent',
+                                                    color: outputTab === 'result' ? 'var(--text-heading)' : 'var(--text-secondary)'
+                                                }}
                                             >
                                                 Test Result
                                             </button>
                                             <button
                                                 onClick={() => setOutputTab('submission')}
-                                                className={`text-xs font-bold h-8 sm:h-10 border-b-2 px-1 cursor-pointer ${outputTab === 'submission' ? 'border-emerald-600 text-emerald-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
+                                                className="text-xs font-bold h-8 sm:h-10 border-b-2 px-1 cursor-pointer transition-colors"
+                                                style={{
+                                                    borderColor: outputTab === 'submission' ? '#10b981' : 'transparent',
+                                                    color: outputTab === 'submission' ? '#10b981' : 'var(--text-secondary)'
+                                                }}
                                             >
                                                 Submission
                                             </button>
@@ -1072,33 +1234,36 @@ const TestTaker = () => {
                                             <button
                                                 onClick={handleRun}
                                                 disabled={isRunning || isSubmittingCode}
-                                                className="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-300 transition-colors cursor-pointer"
+                                                className="th-btn-outline text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-lg cursor-pointer"
                                             >
                                                 {isRunning ? 'Running...' : 'Run Code'}
                                             </button>
                                             <button
                                                 onClick={handleSubmitCode}
                                                 disabled={isRunning || isSubmittingCode}
-                                                className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 sm:px-4 py-1.5 rounded-lg transition-colors shadow-sm cursor-pointer"
+                                                className="th-btn-primary text-xs font-semibold px-3 sm:px-4 py-1.5 rounded-lg cursor-pointer"
                                             >
                                                 {isSubmittingCode ? 'Judging...' : 'Submit Code'}
                                             </button>
                                         </div>
                                     </div>
 
-                                    <div className="flex-1 overflow-y-auto p-3 sm:p-4 text-xs font-mono bg-slate-900 text-slate-100">
+                                    <div
+                                        className="flex-1 overflow-y-auto p-3 sm:p-4 text-xs font-mono"
+                                        style={{ backgroundColor: '#111B24', color: '#F7F4F3' }}
+                                    >
                                         {outputTab === 'result' && (
                                             <>
-                                                {!runResult && !isRunning && <div className="text-slate-400">Run code to see test execution output here.</div>}
-                                                {isRunning && <div className="text-blue-400">Executing code against test cases...</div>}
+                                                {!runResult && !isRunning && <div className="text-[#9DB6C9]">Run code to see test execution output here.</div>}
+                                                {isRunning && <div className="text-[#9DB6C9]">Executing code against test cases...</div>}
                                                 {runResult && !isRunning && (
                                                     runResult.error ? (
-                                                        <div className="text-red-400">{runResult.error}</div>
+                                                        <div className="text-rose-400">{runResult.error}</div>
                                                     ) : (
                                                         <div className="space-y-2">
                                                             <div className="text-emerald-400 font-bold">Standard Output:</div>
-                                                            <pre className="text-slate-300 whitespace-pre-wrap">{runResult.stdout || 'Execution complete (no output).'}</pre>
-                                                            {runResult.stderr && <pre className="text-red-400 whitespace-pre-wrap">{runResult.stderr}</pre>}
+                                                            <pre className="text-[#F7F4F3]/90 whitespace-pre-wrap">{runResult.stdout || 'Execution complete (no output).'}</pre>
+                                                            {runResult.stderr && <pre className="text-rose-400 whitespace-pre-wrap">{runResult.stderr}</pre>}
                                                         </div>
                                                     )
                                                 )}
@@ -1106,8 +1271,8 @@ const TestTaker = () => {
                                         )}
                                         {outputTab === 'submission' && (
                                             <>
-                                                {!submitResult && !isSubmittingCode && <div className="text-slate-400">Click "Submit Code" to test against hidden judge cases.</div>}
-                                                {isSubmittingCode && <div className="text-blue-400">Evaluating against all test cases...</div>}
+                                                {!submitResult && !isSubmittingCode && <div className="text-[#9DB6C9]">Click &ldquo;Submit Code&rdquo; to test against hidden judge cases.</div>}
+                                                {isSubmittingCode && <div className="text-[#9DB6C9]">Evaluating against all test cases...</div>}
                                                 {submitResult && !isSubmittingCode && (
                                                     <div className="space-y-2">
                                                         <div className="font-bold text-emerald-400">
@@ -1139,18 +1304,29 @@ const TestTaker = () => {
 
                     return (
                         <div className="flex flex-col h-full overflow-hidden">
-                            <div className="flex border-b border-slate-200 bg-white px-3 shrink-0">
+                            <div
+                                className="flex border-b px-3 shrink-0"
+                                style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)' }}
+                            >
                                 <button
                                     type="button"
                                     onClick={() => setMobileCodingTab('problem')}
-                                    className={`flex-1 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${mobileCodingTab === 'problem' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500'}`}
+                                    className="flex-1 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer"
+                                    style={{
+                                        borderColor: mobileCodingTab === 'problem' ? 'var(--color-primary)' : 'transparent',
+                                        color: mobileCodingTab === 'problem' ? 'var(--text-heading)' : 'var(--text-secondary)'
+                                    }}
                                 >
                                     Problem
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => setMobileCodingTab('code')}
-                                    className={`flex-1 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${mobileCodingTab === 'code' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500'}`}
+                                    className="flex-1 py-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer"
+                                    style={{
+                                        borderColor: mobileCodingTab === 'code' ? 'var(--color-primary)' : 'transparent',
+                                        color: mobileCodingTab === 'code' ? 'var(--text-heading)' : 'var(--text-secondary)'
+                                    }}
                                 >
                                     Code & Console
                                 </button>

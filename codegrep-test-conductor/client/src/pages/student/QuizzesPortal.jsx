@@ -1,19 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../api/axios';
+import ScrollReveal from '../../components/ui/ScrollReveal';
 import { HelpCircle, CheckCircle2, Lock, Clock, AlertCircle, ArrowRight } from 'lucide-react';
 
 const statusConfig = {
-    Completed:  { bg: '#f0fdf4', color: '#16a34a', border: '#bbf7d0', label: 'Completed' },
-    Available:  { bg: '#eff6ff', color: '#2563eb', border: '#bfdbfe', label: 'Available' },
-    Locked:     { bg: '#f8fafc', color: '#94a3b8', border: '#e2e8f0', label: 'Locked' },
-    Pending:    { bg: '#fffbeb', color: '#d97706', border: '#fde68a', label: 'Pending' },
+    Completed: { cls: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/30', label: 'Completed' },
+    Available: { cls: 'bg-[var(--color-accent-soft)] text-[var(--color-primary)] border-[var(--border-subtle)]', label: 'Available' },
+    Locked:    { cls: 'bg-[var(--bg-surface)] text-[var(--text-muted)] border-[var(--border-subtle)]', label: 'Locked' },
+    Pending:   { cls: 'bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/30', label: 'Pending' },
 };
 
 const QuizzesPortal = () => {
     const [courses, setCourses] = useState([]);
     const [loading, setLoading] = useState(true);
-
     const [selectedCourseFilter, setSelectedCourseFilter] = useState('ALL');
     const [selectedStatusFilter, setSelectedStatusFilter] = useState('ALL');
 
@@ -23,7 +23,6 @@ const QuizzesPortal = () => {
         }).catch(console.error).finally(() => setLoading(false));
     }, []);
 
-    // Extract dynamic quizzes from loaded courses
     const dynamicQuizzes = courses.flatMap(c =>
         (c.quizzes || []).map(q => ({
             id: `${c._id}-${q.moduleId}`,
@@ -58,108 +57,137 @@ const QuizzesPortal = () => {
     });
 
     return (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', paddingBottom: '48px' }}>
-            <div>
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '5px 12px', borderRadius: '999px', background: '#eff6ff', border: '1px solid #bfdbfe', color: '#2563eb', fontSize: '12px', fontWeight: 700, marginBottom: '10px' }}>
-                    <HelpCircle size={14} /> Quizzes
-                </div>
-                <h1 style={{ fontSize: '24px', fontWeight: 900, color: '#0f172a', margin: '0 0 6px', letterSpacing: '-0.03em' }}>
-                    Centralized Quizzes Portal
-                </h1>
-                <p style={{ fontSize: '13px', color: '#64748b', margin: 0 }}>
-                    Review available module checks, test your conceptual knowledge, and unlock subsequent curriculum.
-                </p>
-            </div>
-
-            {/* Filter Pills */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
-                {['ALL', 'Available', 'Completed', 'Locked'].map(st => (
-                    <button
-                        key={st}
-                        onClick={() => setSelectedStatusFilter(st)}
-                        style={{
-                            padding: '6px 14px',
-                            borderRadius: '999px',
-                            fontSize: '12px',
-                            fontWeight: 700,
-                            cursor: 'pointer',
-                            border: '1px solid',
-                            borderColor: selectedStatusFilter === st ? '#2563eb' : '#e2e8f0',
-                            background: selectedStatusFilter === st ? '#2563eb' : '#ffffff',
-                            color: selectedStatusFilter === st ? '#ffffff' : '#64748b',
-                            transition: 'all 0.15s'
-                        }}
-                    >
-                        {st === 'ALL' ? `All Quizzes (${displayQuizzes.length})` : `${st} (${displayQuizzes.filter(q => q.status === st).length})`}
-                    </button>
-                ))}
-            </div>
-
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '16px' }}>
-                {filteredQuizzes.map(quiz => {
-                    const st = statusConfig[quiz.status] || statusConfig.Available;
-                    const isCompleted = quiz.status === 'Completed';
-                    const isLocked = quiz.status === 'Locked';
-
-                    return (
-                        <div key={quiz.id}
-                            style={{ padding: '20px', borderRadius: '16px', background: '#ffffff', border: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(0,0,0,0.06)', display: 'flex', flexDirection: 'column', gap: '14px', transition: 'border-color 0.15s, box-shadow 0.15s', opacity: isLocked ? 0.75 : 1 }}
-                            onMouseEnter={(e) => { if (!isLocked) { e.currentTarget.style.borderColor = '#bfdbfe'; e.currentTarget.style.boxShadow = '0 4px 12px rgba(37,99,235,0.1)'; } }}
-                            onMouseLeave={(e) => { e.currentTarget.style.borderColor = '#e2e8f0'; e.currentTarget.style.boxShadow = '0 1px 3px rgba(0,0,0,0.06)'; }}>
-
-                            {/* Top Row */}
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-                                <span style={{ fontSize: '10px', fontWeight: 700, padding: '4px 10px', borderRadius: '999px', background: '#f1f5f9', color: '#475569', border: '1px solid #e2e8f0', maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                    {quiz.courseName}
-                                </span>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '11px', fontWeight: 700, color: st.color }}>
-                                    {isCompleted ? <CheckCircle2 size={13} /> : isLocked ? <Lock size={13} /> : <Clock size={13} />}
-                                    <span>{isCompleted ? `${quiz.score}/${quiz.maxMarks}` : st.label}</span>
-                                </div>
-                            </div>
-
-                            {/* Title */}
-                            <div>
-                                <h3 style={{ fontSize: '14px', fontWeight: 700, color: '#0f172a', margin: '0 0 6px', lineHeight: 1.3 }}>{quiz.title}</h3>
-                                {isLocked ? (
-                                    <p style={{ display: 'flex', alignItems: 'flex-start', gap: '6px', fontSize: '12px', color: '#d97706', margin: 0 }}>
-                                        <AlertCircle size={13} style={{ marginTop: '1px', flexShrink: 0 }} />
-                                        {quiz.prerequisite}
-                                    </p>
-                                ) : (
-                                    <p style={{ fontSize: '12px', color: '#94a3b8', margin: 0 }}>
-                                        {quiz.timeLimit} mins · Max {quiz.maxMarks} marks · {quiz.attempts}/3 attempts
-                                    </p>
-                                )}
-                            </div>
-
-                            {/* CTA Row */}
-                            <div style={{ paddingTop: '12px', borderTop: '1px solid #f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                                {isLocked ? (
-                                    <span style={{ fontSize: '12px', color: '#94a3b8', fontStyle: 'italic' }}>Complete prerequisites to unlock</span>
-                                ) : isCompleted ? (
-                                    <Link to={quiz.courseId ? `/student/courses/${quiz.courseId}/learn` : '/student'}
-                                        style={{ fontSize: '12px', fontWeight: 700, color: '#2563eb', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}
-                                        onMouseEnter={(e) => e.currentTarget.style.textDecoration = 'underline'}
-                                        onMouseLeave={(e) => e.currentTarget.style.textDecoration = 'none'}>
-                                        Review Solutions <ArrowRight size={13} />
-                                    </Link>
-                                ) : (
-                                    <Link to={quiz.courseId ? `/student/courses/${quiz.courseId}/learn` : '/student'}
-                                        style={{ padding: '7px 16px', borderRadius: '10px', fontSize: '12px', fontWeight: 700, background: '#eff6ff', color: '#2563eb', border: '1px solid #2563eb', textDecoration: 'none', transition: 'all 0.15s' }}
-                                        onMouseEnter={(e) => { e.currentTarget.style.background = '#2563eb'; e.currentTarget.style.color = '#fff'; }}
-                                        onMouseLeave={(e) => { e.currentTarget.style.background = '#eff6ff'; e.currentTarget.style.color = '#2563eb'; }}>
-                                        Start Quiz
-                                    </Link>
-                                )}
-                                <span style={{ fontSize: '11px', padding: '3px 10px', borderRadius: '999px', fontWeight: 700, background: st.bg, color: st.color, border: `1px solid ${st.border}` }}>
-                                    {quiz.status}
-                                </span>
-                            </div>
+        <div className="space-y-4 pb-5">
+            {/* Header Banner */}
+            <div className="rounded-2xl p-4 sm:p-5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] animate-fadeInUp">
+                <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                    <div>
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--color-primary)] text-xs font-bold mb-3">
+                            <HelpCircle size={13} />
+                            <span>Knowledge Quizzes</span>
                         </div>
-                    );
-                })}
+                        <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--text-heading)] tracking-tight m-0">
+                            Centralized Quizzes Portal
+                        </h1>
+                        <p className="text-sm text-[var(--text-muted)] mt-1.5 m-0">
+                            Review available module checks, test your conceptual knowledge, and unlock subsequent curriculum.
+                        </p>
+                    </div>
+
+                    {courses.length > 0 && (
+                        <select
+                            value={selectedCourseFilter}
+                            onChange={e => setSelectedCourseFilter(e.target.value)}
+                            aria-label="Filter by course"
+                            className="th-input w-full md:w-64 cursor-pointer"
+                        >
+                            <option value="ALL">All Courses</option>
+                            {courses.map(c => (
+                                <option key={c._id} value={c._id}>{c.title}</option>
+                            ))}
+                        </select>
+                    )}
+                </div>
+
+                {/* Filter Pills */}
+                <div className="flex flex-wrap gap-2 items-center pt-5 mt-5 border-t border-[var(--border-subtle)]">
+                    {['ALL', 'Available', 'Completed', 'Locked'].map(st => {
+                        const active = selectedStatusFilter === st;
+                        const count = st === 'ALL' ? displayQuizzes.length : displayQuizzes.filter(q => q.status === st).length;
+                        return (
+                            <button
+                                key={st}
+                                type="button"
+                                onClick={() => setSelectedStatusFilter(st)}
+                                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer border transition-all ${
+                                    active
+                                        ? 'bg-[var(--color-primary)] text-[var(--color-primary-text)] border-transparent shadow-xs'
+                                        : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:text-[var(--text-heading)]'
+                                }`}
+                            >
+                                {st === 'ALL' ? `All Quizzes (${count})` : `${st} (${count})`}
+                            </button>
+                        );
+                    })}
+                </div>
             </div>
+
+            {loading ? (
+                <div className="flex justify-center items-center h-48 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
+                    <div className="hl-spinner w-8 h-8" />
+                </div>
+            ) : (
+                <ScrollReveal>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                        {filteredQuizzes.map(quiz => {
+                            const st = statusConfig[quiz.status] || statusConfig.Available;
+                            const isCompleted = quiz.status === 'Completed';
+                            const isLocked = quiz.status === 'Locked';
+
+                            return (
+                                <div
+                                    key={quiz.id}
+                                    className={`p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] flex flex-col justify-between gap-4 transition-all duration-200 ${
+                                        isLocked ? 'opacity-75' : 'hover:border-[var(--border-strong)] hover:-translate-y-0.5 hover:shadow-[var(--shadow-hover)]'
+                                    }`}
+                                >
+                                    <div className="space-y-3">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[var(--bg-elevated)] text-[var(--text-secondary)] border border-[var(--border-subtle)] max-w-[190px] truncate">
+                                                {quiz.courseName}
+                                            </span>
+                                            <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--color-primary)] shrink-0">
+                                                {isCompleted ? <CheckCircle2 size={14} className="text-emerald-600 dark:text-emerald-400" /> : isLocked ? <Lock size={14} className="text-[var(--text-muted)]" /> : <Clock size={14} />}
+                                                <span>{isCompleted ? `${quiz.score}/${quiz.maxMarks}` : st.label}</span>
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <h3 className="text-sm font-bold text-[var(--text-heading)] m-0 mb-1.5 leading-snug">
+                                                {quiz.title}
+                                            </h3>
+                                            {isLocked ? (
+                                                <p className="flex items-start gap-1.5 text-xs text-amber-700 dark:text-amber-300 m-0">
+                                                    <AlertCircle size={13} className="mt-0.5 shrink-0" />
+                                                    <span>{quiz.prerequisite}</span>
+                                                </p>
+                                            ) : (
+                                                <p className="text-xs text-[var(--text-muted)] m-0">
+                                                    {quiz.timeLimit} mins • Max {quiz.maxMarks} marks • {quiz.attempts}/3 attempts
+                                                </p>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
+                                        {isLocked ? (
+                                            <span className="text-xs text-[var(--text-muted)] italic">Complete prerequisites</span>
+                                        ) : isCompleted ? (
+                                            <Link
+                                                to={quiz.courseId ? `/student/courses/${quiz.courseId}/learn` : '/student'}
+                                                className="text-xs font-bold text-[var(--color-primary)] hover:underline no-underline inline-flex items-center gap-1"
+                                            >
+                                                <span>Review Solutions</span>
+                                                <ArrowRight size={13} />
+                                            </Link>
+                                        ) : (
+                                            <Link
+                                                to={quiz.courseId ? `/student/courses/${quiz.courseId}/learn` : '/student'}
+                                                className="px-4 py-2 rounded-[10px] text-xs font-semibold bg-[var(--color-primary)] text-[var(--color-primary-text)] hover:bg-[var(--color-primary-hover)] no-underline transition-all shadow-2xs"
+                                            >
+                                                Start Quiz
+                                            </Link>
+                                        )}
+                                        <span className={`text-[11px] px-2.5 py-0.5 rounded-full font-bold border ${st.cls}`}>
+                                            {quiz.status}
+                                        </span>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </ScrollReveal>
+            )}
         </div>
     );
 };

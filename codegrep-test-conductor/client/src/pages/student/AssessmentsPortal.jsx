@@ -1,13 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { CheckSquare, Clock, FileCode, CheckCircle2, AlertCircle, ArrowRight, Upload } from 'lucide-react';
+import ScrollReveal from '../../components/ui/ScrollReveal';
+import { CheckSquare, ArrowRight } from 'lucide-react';
 
 const statusConfig = {
-    Submitted:     { bg: '#f0fdf4', color: '#16a34a', border: '#bbf7d0' },
-    'Under Review':{ bg: '#fffbeb', color: '#d97706', border: '#fde68a' },
-    Upcoming:      { bg: '#eff6ff', color: '#2563eb', border: '#bfdbfe' },
-    Overdue:       { bg: '#fff1f2', color: '#e11d48', border: '#fecdd3' },
-    Evaluated:     { bg: '#f5f3ff', color: '#7c3aed', border: '#ddd6fe' },
+    Submitted:      'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
+    'Under Review': 'bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/30',
+    Upcoming:       'bg-[var(--color-accent-soft)] text-[var(--color-primary)] border-[var(--border-subtle)]',
+    Overdue:        'bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-500/30',
+    Evaluated:      'bg-[var(--color-accent-soft)] text-[var(--color-primary)] border-[var(--border-subtle)]',
 };
 
 const AssessmentsPortal = () => {
@@ -31,77 +32,77 @@ const AssessmentsPortal = () => {
     ];
 
     return (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', paddingBottom: '48px' }}>
-            <div>
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '5px 12px', borderRadius: '999px', background: '#f5f3ff', border: '1px solid #ddd6fe', color: '#7c3aed', fontSize: '12px', fontWeight: 700, marginBottom: '10px' }}>
-                    <CheckSquare size={14} /> Assessments
+        <div className="space-y-4 pb-5">
+            {/* Header Banner */}
+            <div className="rounded-2xl p-4 sm:p-5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] animate-fadeInUp">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--color-primary)] text-xs font-bold mb-3">
+                    <CheckSquare size={13} />
+                    <span>Assessments</span>
                 </div>
-                <h1 style={{ fontSize: '24px', fontWeight: 900, color: '#0f172a', margin: '0 0 6px', letterSpacing: '-0.03em' }}>
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--text-heading)] tracking-tight m-0">
                     Centralized Assessments &amp; Practical Submissions
                 </h1>
-                <p style={{ fontSize: '13px', color: '#64748b', margin: 0 }}>
-                    Submit technical homework, coding problems, and view grading feedback from instructors.
+                <p className="text-sm text-[var(--text-muted)] mt-1.5 m-0">
+                    Submit technical homework, coding problems, and review grading feedback from instructors.
                 </p>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                {assessments.map(ass => {
-                    const st = statusConfig[ass.status] || statusConfig.Upcoming;
-                    return (
-                        <div key={ass.id}
-                            style={{ padding: '24px', borderRadius: '16px', background: '#ffffff', border: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(0,0,0,0.06)', display: 'flex', flexDirection: 'column', gap: '16px', transition: 'border-color 0.15s' }}
-                            onMouseEnter={(e) => e.currentTarget.style.borderColor = '#bfdbfe'}
-                            onMouseLeave={(e) => e.currentTarget.style.borderColor = '#e2e8f0'}>
-
-                            {/* Header */}
-                            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
-                                <div>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-                                        <span style={{ fontSize: '10px', fontWeight: 800, padding: '3px 10px', borderRadius: '6px', background: '#eff6ff', color: '#2563eb', border: '1px solid #bfdbfe', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                                            {ass.type}
-                                        </span>
-                                        <span style={{ fontSize: '12px', color: '#94a3b8' }}>·</span>
-                                        <span style={{ fontSize: '12px', fontWeight: 600, color: '#475569' }}>{ass.courseName}</span>
-                                    </div>
-                                    <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#0f172a', margin: 0 }}>{ass.title}</h3>
-                                </div>
-                                <span style={{ fontSize: '12px', fontWeight: 700, padding: '5px 14px', borderRadius: '999px', background: st.bg, color: st.color, border: `1px solid ${st.border}`, flexShrink: 0 }}>
-                                    {ass.status}
-                                </span>
-                            </div>
-
-                            {/* Score + Feedback */}
-                            {ass.score && (
-                                <div style={{ padding: '14px', borderRadius: '12px', background: '#f8fafc', border: '1px solid #e2e8f0', display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px', fontSize: '13px' }}>
+            <ScrollReveal>
+                <div className="flex flex-col gap-4">
+                    {assessments.map(ass => {
+                        const stCls = statusConfig[ass.status] || statusConfig.Upcoming;
+                        return (
+                            <div
+                                key={ass.id}
+                                className="p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] hover:border-[var(--border-strong)] hover:-translate-y-0.5 hover:shadow-[var(--shadow-hover)] flex flex-col gap-4 transition-all duration-200"
+                            >
+                                <div className="flex flex-wrap items-start justify-between gap-3">
                                     <div>
-                                        <span style={{ color: '#64748b' }}>Awarded Score: </span>
-                                        <strong style={{ color: '#16a34a', fontWeight: 700 }}>{ass.score}</strong>
-                                    </div>
-                                    {ass.feedback && (
-                                        <div style={{ color: '#475569', fontStyle: 'italic', maxWidth: '400px', fontSize: '12px' }}>
-                                            "{ass.feedback}"
+                                        <div className="flex flex-wrap items-center gap-2 mb-2">
+                                            <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[var(--color-accent-soft)] text-[var(--color-primary)] border border-[var(--border-subtle)] uppercase tracking-wider">
+                                                {ass.type}
+                                            </span>
+                                            <span className="text-xs text-[var(--text-muted)]">•</span>
+                                            <span className="text-xs font-semibold text-[var(--text-secondary)]">{ass.courseName}</span>
                                         </div>
-                                    )}
+                                        <h3 className="text-base font-bold text-[var(--text-heading)] m-0">{ass.title}</h3>
+                                    </div>
+                                    <span className={`text-xs font-bold px-3.5 py-1 rounded-full border shrink-0 ${stCls}`}>
+                                        {ass.status}
+                                    </span>
                                 </div>
-                            )}
 
-                            {/* Footer */}
-                            <div style={{ paddingTop: '12px', borderTop: '1px solid #f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '12px' }}>
-                                <span style={{ color: '#94a3b8' }}>
-                                    {ass.submittedAt ? `Submitted: ${ass.submittedAt}` : `Deadline: ${ass.deadline}`}
-                                </span>
-                                <Link to="/student/courses"
-                                    style={{ display: 'flex', alignItems: 'center', gap: '5px', fontWeight: 700, color: '#2563eb', textDecoration: 'none', fontSize: '12px' }}
-                                    onMouseEnter={(e) => e.currentTarget.style.textDecoration = 'underline'}
-                                    onMouseLeave={(e) => e.currentTarget.style.textDecoration = 'none'}>
-                                    <span>Go to Problem Workspace</span>
-                                    <ArrowRight size={13} />
-                                </Link>
+                                {ass.score && (
+                                    <div className="p-4 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex flex-wrap items-start justify-between gap-3 text-xs">
+                                        <div>
+                                            <span className="text-[var(--text-muted)]">Awarded Score: </span>
+                                            <strong className="text-emerald-600 dark:text-emerald-400 font-bold">{ass.score}</strong>
+                                        </div>
+                                        {ass.feedback && (
+                                            <div className="text-[var(--text-body)] italic max-w-md">
+                                                "{ass.feedback}"
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+
+                                <div className="pt-3 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2 text-xs">
+                                    <span className="text-[var(--text-muted)] font-medium">
+                                        {ass.submittedAt ? `Submitted: ${ass.submittedAt}` : `Deadline: ${ass.deadline}`}
+                                    </span>
+                                    <Link
+                                        to="/student/courses"
+                                        className="inline-flex items-center gap-1.5 font-bold text-[var(--color-primary)] hover:underline no-underline"
+                                    >
+                                        <span>Go to Problem Workspace</span>
+                                        <ArrowRight size={13} />
+                                    </Link>
+                                </div>
                             </div>
-                        </div>
-                    );
-                })}
-            </div>
+                        );
+                    })}
+                </div>
+            </ScrollReveal>
         </div>
     );
 };

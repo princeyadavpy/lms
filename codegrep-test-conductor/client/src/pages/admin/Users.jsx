@@ -7,9 +7,7 @@ import {
     UploadCloud,
     Zap,
     Search,
-    Shield,
     CheckCircle2,
-    XCircle,
     Trash2,
     X
 } from 'lucide-react';
@@ -18,16 +16,15 @@ const ROLES = ['Student', 'Teacher', 'Recruiter', 'Admin'];
 
 const roleBadge = (role, isActive = true) => {
     const colors = {
-        Admin: 'bg-red-50 text-red-700 border-red-200',
-        Teacher: 'bg-blue-50 text-blue-700 border-blue-200',
-        Student: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-        Recruiter: 'bg-purple-50 text-purple-700 border-purple-200',
+        Admin: 'bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-500/30',
+        Teacher: 'bg-[var(--color-accent-soft)] text-[var(--color-primary)] border-[var(--border-subtle)]',
+        Student: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
+        Recruiter: 'bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/30',
     };
-    const base = colors[role] || 'bg-slate-50 text-slate-700 border-slate-200';
+    const base = colors[role] || 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)]';
     return `px-2.5 py-0.5 rounded-full border text-xs font-bold inline-flex items-center gap-1 ${base} ${!isActive ? 'opacity-50' : ''}`;
 };
 
-// ── CSV parser (runs client-side) ─────────────────────────────────
 function parseCSV(text) {
     const lines = text.trim().split('\n').filter(Boolean);
     if (lines.length < 2) return [];
@@ -40,7 +37,6 @@ function parseCSV(text) {
     }).filter(u => u.name && u.email);
 }
 
-// ── Create User Modal ─────────────────────────────────────────────
 function CreateUserModal({ onClose, onCreated }) {
     const [form, setForm] = useState({ name: '', email: '', password: '', role: 'Student' });
     const [loading, setLoading] = useState(false);
@@ -58,51 +54,49 @@ function CreateUserModal({ onClose, onCreated }) {
     };
 
     return (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fadeIn">
-            <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-[460px] p-6 sm:p-8 shadow-2xl animate-scaleUp">
-                <div className="flex justify-between items-center mb-6 pb-3 border-b border-slate-100">
-                    <h3 className="text-slate-900 text-lg font-black tracking-tight flex items-center gap-2">
-                        <UserPlus className="w-5 h-5 text-blue-600" />
+        <div className="fixed inset-0 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fadeIn">
+            <div className="bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-3xl w-full max-w-[460px] p-6 sm:p-5 shadow-2xl animate-scaleUp">
+                <div className="flex justify-between items-center mb-6 pb-3 border-b border-[var(--border-subtle)]">
+                    <h3 className="text-[var(--text-heading)] text-lg font-extrabold tracking-tight flex items-center gap-2 m-0">
+                        <UserPlus className="w-5 h-5 text-[var(--color-primary)]" />
                         <span>Create New User</span>
                     </h3>
-                    <button onClick={onClose} className="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100">
+                    <button type="button" onClick={onClose} className="text-[var(--text-muted)] hover:text-[var(--text-heading)] p-1.5 rounded-full hover:bg-[var(--bg-surface)] bg-transparent border-0 cursor-pointer">
                         <X className="w-5 h-5" />
                     </button>
                 </div>
                 <form onSubmit={submit} className="flex flex-col gap-4">
                     {error && (
-                        <div className="bg-red-50 border border-red-200 text-red-600 font-semibold p-3.5 rounded-xl text-xs">
+                        <div className="bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 font-semibold p-3.5 rounded-xl text-xs">
                             {error}
                         </div>
                     )}
                     {[['Full Name', 'name', 'text', 'Jane Smith'], ['Email Address', 'email', 'email', 'jane@company.com'], ['Password', 'password', 'password', 'Min 6 characters']].map(([label, key, type, ph]) => (
                         <div key={key}>
-                            <label className="block text-slate-700 text-[11px] font-bold uppercase tracking-wider mb-1">{label}</label>
+                            <label className="block text-[var(--text-heading)] text-[11px] font-bold uppercase tracking-wider mb-1">{label}</label>
                             <input
                                 value={form[key]}
                                 onChange={e => setForm(p => ({ ...p, [key]: e.target.value }))}
                                 type={type}
                                 placeholder={ph}
                                 required
-                                className="w-full px-3.5 py-2.5 border border-slate-300 bg-slate-50 rounded-xl text-slate-900 text-sm focus:bg-white focus:outline-none focus:border-blue-600 transition-all font-medium placeholder-slate-400"
+                                className="th-input"
                             />
                         </div>
                     ))}
                     <div>
-                        <label className="block text-slate-700 text-[11px] font-bold uppercase tracking-wider mb-1">Account Role</label>
+                        <label className="block text-[var(--text-heading)] text-[11px] font-bold uppercase tracking-wider mb-1">Account Role</label>
                         <select
                             value={form.role}
                             onChange={e => setForm(p => ({ ...p, role: e.target.value }))}
-                            className="w-full px-3.5 py-2.5 border border-slate-300 bg-slate-50 rounded-xl text-slate-900 text-sm focus:bg-white focus:outline-none focus:border-blue-600 font-medium"
+                            className="th-input"
                         >
                             {ROLES.map(r => <option key={r} value={r}>{r}</option>)}
                         </select>
                     </div>
-                    <div className="flex justify-end gap-3 pt-3 border-t border-slate-100 mt-2">
-                        <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">
-                            Cancel
-                        </button>
-                        <button type="submit" disabled={loading} className="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 transition-all shadow-xs cursor-pointer">
+                    <div className="flex justify-end gap-3 pt-3 border-t border-[var(--border-subtle)] mt-2">
+                        <button type="button" onClick={onClose} className="th-btn-outline text-xs">Cancel</button>
+                        <button type="submit" disabled={loading} className="th-btn-primary text-xs">
                             {loading ? 'Creating...' : 'Create User'}
                         </button>
                     </div>
@@ -112,7 +106,6 @@ function CreateUserModal({ onClose, onCreated }) {
     );
 }
 
-// ── Bulk Import Modal ─────────────────────────────────────────────
 function BulkImportModal({ onClose, onDone }) {
     const [rows, setRows] = useState([]);
     const [result, setResult] = useState(null);
@@ -143,30 +136,36 @@ function BulkImportModal({ onClose, onDone }) {
     };
 
     return (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fadeIn">
-            <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-[560px] p-6 sm:p-8 shadow-2xl animate-scaleUp">
-                <div className="flex justify-between items-center mb-6 pb-3 border-b border-slate-100">
-                    <h3 className="text-slate-900 text-lg font-black tracking-tight flex items-center gap-2">
-                        <UploadCloud className="w-5 h-5 text-blue-600" />
+        <div className="fixed inset-0 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fadeIn">
+            <div className="bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-3xl w-full max-w-[560px] p-6 sm:p-5 shadow-2xl animate-scaleUp">
+                <div className="flex justify-between items-center mb-6 pb-3 border-b border-[var(--border-subtle)]">
+                    <h3 className="text-[var(--text-heading)] text-lg font-extrabold tracking-tight flex items-center gap-2 m-0">
+                        <UploadCloud className="w-5 h-5 text-[var(--color-primary)]" />
                         <span>Bulk Import Users (CSV)</span>
                     </h3>
-                    <button onClick={onClose} className="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100">
+                    <button type="button" onClick={onClose} className="text-[var(--text-muted)] hover:text-[var(--text-heading)] p-1.5 rounded-full hover:bg-[var(--bg-surface)] bg-transparent border-0 cursor-pointer">
                         <X className="w-5 h-5" />
                     </button>
                 </div>
-                {error && <div className="bg-red-50 border border-red-200 text-red-600 font-semibold p-3.5 rounded-xl text-xs mb-4">{error}</div>}
+                {error && <div className="bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 font-semibold p-3.5 rounded-xl text-xs mb-4">{error}</div>}
                 {!result ? (
                     <>
-                        <p className="text-xs text-slate-500 mb-4 font-medium">Upload a CSV file with columns: <strong>name, email, password, role</strong></p>
-                        <input ref={fileRef} type="file" accept=".csv" onChange={handleFile} className="mb-4 block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer" />
+                        <p className="text-xs text-[var(--text-muted)] mb-4 font-medium">Upload a CSV file with columns: <strong className="text-[var(--text-heading)]">name, email, password, role</strong></p>
+                        <input
+                            ref={fileRef}
+                            type="file"
+                            accept=".csv"
+                            onChange={handleFile}
+                            className="mb-4 block w-full text-xs text-[var(--text-muted)] file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border file:border-[var(--border-subtle)] file:text-xs file:font-bold file:bg-[var(--bg-surface)] file:text-[var(--color-primary)] cursor-pointer"
+                        />
                         {rows.length > 0 && (
-                            <div className="mb-4 max-h-40 overflow-y-auto border border-slate-200 rounded-xl p-3 bg-slate-50 text-xs text-slate-700">
-                                <span className="font-bold text-blue-600">{rows.length} users ready to import</span>
+                            <div className="mb-4 max-h-40 overflow-y-auto border border-[var(--border-subtle)] rounded-xl p-3 bg-[var(--bg-surface)] text-xs text-[var(--text-body)]">
+                                <span className="font-bold text-[var(--color-primary)]">{rows.length} users ready to import</span>
                             </div>
                         )}
-                        <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
-                            <button onClick={onClose} className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Cancel</button>
-                            <button onClick={submit} disabled={!rows.length || loading} className="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 transition-all shadow-xs cursor-pointer">
+                        <div className="flex justify-end gap-3 pt-3 border-t border-[var(--border-subtle)]">
+                            <button type="button" onClick={onClose} className="th-btn-outline text-xs">Cancel</button>
+                            <button type="button" onClick={submit} disabled={!rows.length || loading} className="th-btn-primary text-xs">
                                 {loading ? 'Importing...' : `Import ${rows.length} Users`}
                             </button>
                         </div>
@@ -174,19 +173,19 @@ function BulkImportModal({ onClose, onDone }) {
                 ) : (
                     <div className="text-center py-4">
                         <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto mb-2" />
-                        <h4 className="text-base font-black text-slate-900 mb-1">Import Complete</h4>
-                        <p className="text-xs text-slate-500 mb-4">Successfully processed user list.</p>
+                        <h4 className="text-base font-extrabold text-[var(--text-heading)] mb-1">Import Complete</h4>
+                        <p className="text-xs text-[var(--text-muted)] mb-4">Successfully processed user list.</p>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
-                            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4">
-                                <div className="text-2xl font-black text-emerald-600">{result.created}</div>
-                                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Created</div>
+                            <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-4">
+                                <div className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">{result.created}</div>
+                                <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Created</div>
                             </div>
-                            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4">
-                                <div className="text-2xl font-black text-amber-600">{result.skipped}</div>
-                                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Skipped</div>
+                            <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-4">
+                                <div className="text-2xl font-extrabold text-amber-600 dark:text-amber-400">{result.skipped}</div>
+                                <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Skipped</div>
                             </div>
                         </div>
-                        <button onClick={() => { onDone(); onClose(); }} className="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 transition-all">Done</button>
+                        <button type="button" onClick={() => { onDone(); onClose(); }} className="th-btn-primary w-full justify-center">Done</button>
                     </div>
                 )}
             </div>
@@ -194,7 +193,6 @@ function BulkImportModal({ onClose, onDone }) {
     );
 }
 
-// ── Quick Invite Modal ────────────────────────────────────────────
 function QuickInviteModal({ onClose, onDone }) {
     const [emails, setEmails] = useState('');
     const [loading, setLoading] = useState(false);
@@ -213,34 +211,36 @@ function QuickInviteModal({ onClose, onDone }) {
     };
 
     return (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fadeIn">
-            <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-[560px] p-6 sm:p-8 shadow-2xl animate-scaleUp">
-                <div className="flex justify-between items-center mb-5 pb-3 border-b border-slate-100">
-                    <h3 className="text-slate-900 text-lg font-black tracking-tight flex items-center gap-2">
-                        <Zap className="w-5 h-5 text-blue-600" />
+        <div className="fixed inset-0 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fadeIn">
+            <div className="bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-3xl w-full max-w-[560px] p-6 sm:p-5 shadow-2xl animate-scaleUp">
+                <div className="flex justify-between items-center mb-5 pb-3 border-b border-[var(--border-subtle)]">
+                    <h3 className="text-[var(--text-heading)] text-lg font-extrabold tracking-tight flex items-center gap-2 m-0">
+                        <Zap className="w-5 h-5 text-[var(--color-primary)]" />
                         <span>Quick Invite Students</span>
                     </h3>
-                    <button onClick={onClose} className="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100">
+                    <button type="button" onClick={onClose} className="text-[var(--text-muted)] hover:text-[var(--text-heading)] p-1.5 rounded-full hover:bg-[var(--bg-surface)] bg-transparent border-0 cursor-pointer">
                         <X className="w-5 h-5" />
                     </button>
                 </div>
-                {error && <div className="bg-red-50 border border-red-200 text-red-600 font-semibold p-3.5 rounded-xl text-xs mb-4">{error}</div>}
+                {error && <div className="bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 font-semibold p-3.5 rounded-xl text-xs mb-4">{error}</div>}
                 {!result ? (
                     <>
                         <div className="mb-4">
-                            <label className="block text-slate-700 text-[11px] font-bold uppercase tracking-wider mb-2">Student Emails (comma or newline separated)</label>
+                            <label className="block text-[var(--text-heading)] text-[11px] font-bold uppercase tracking-wider mb-2">
+                                Student Emails (comma or newline separated)
+                            </label>
                             <textarea
                                 value={emails}
                                 onChange={e => setEmails(e.target.value)}
                                 rows={6}
                                 placeholder="student1@example.com, student2@example.com&#10;student3@example.com"
-                                className="w-full border border-slate-300 rounded-xl bg-slate-50 text-slate-900 px-3.5 py-2.5 text-xs focus:bg-white focus:outline-none focus:border-blue-600 transition-all font-mono resize-none"
+                                className="th-input font-mono text-xs resize-none"
                             />
-                            <p className="text-[11px] text-slate-400 font-medium mt-2">Passwords will be auto-generated. Duplicate emails are skipped.</p>
+                            <p className="text-[11px] text-[var(--text-muted)] font-medium mt-2">Passwords will be auto-generated. Duplicate emails are skipped.</p>
                         </div>
-                        <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
-                            <button onClick={onClose} className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Cancel</button>
-                            <button onClick={submit} disabled={loading} className="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 transition-all shadow-xs cursor-pointer">
+                        <div className="flex justify-end gap-3 pt-3 border-t border-[var(--border-subtle)]">
+                            <button type="button" onClick={onClose} className="th-btn-outline text-xs">Cancel</button>
+                            <button type="button" onClick={submit} disabled={loading} className="th-btn-primary text-xs">
                                 {loading ? 'Inviting...' : 'Invite Students'}
                             </button>
                         </div>
@@ -248,18 +248,18 @@ function QuickInviteModal({ onClose, onDone }) {
                 ) : (
                     <div className="text-center py-4">
                         <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto mb-2" />
-                        <h4 className="text-base font-black text-slate-900 mb-1">Invites Sent</h4>
+                        <h4 className="text-base font-extrabold text-[var(--text-heading)] mb-1">Invites Sent</h4>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 mt-4">
-                            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4">
-                                <div className="text-2xl font-black text-emerald-600">{result.created}</div>
-                                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Created</div>
+                            <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-4">
+                                <div className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">{result.created}</div>
+                                <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Created</div>
                             </div>
-                            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4">
-                                <div className="text-2xl font-black text-amber-600">{result.skipped}</div>
-                                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Skipped (Exists)</div>
+                            <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-4">
+                                <div className="text-2xl font-extrabold text-amber-600 dark:text-amber-400">{result.skipped}</div>
+                                <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">Skipped (Exists)</div>
                             </div>
                         </div>
-                        <button onClick={() => { onDone(); onClose(); }} className="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 transition-all">Done</button>
+                        <button type="button" onClick={() => { onDone(); onClose(); }} className="th-btn-primary w-full justify-center">Done</button>
                     </div>
                 )}
             </div>
@@ -267,9 +267,8 @@ function QuickInviteModal({ onClose, onDone }) {
     );
 }
 
-// ── Main Users Page ───────────────────────────────────────────────
 const Users = () => {
-    const { user: currentUser } = useContext(AuthContext);
+    useContext(AuthContext);
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -328,41 +327,32 @@ const Users = () => {
     });
 
     return (
-        <div className="space-y-6 animate-fadeInUp pb-12">
+        <div className="space-y-4 pb-5">
             {showCreate && <CreateUserModal onClose={() => setShowCreate(false)} onCreated={u => { setUsers(prev => [u, ...prev]); }} />}
             {showBulk && <BulkImportModal onClose={() => setShowBulk(false)} onDone={fetchUsers} />}
             {showQuickInvite && <QuickInviteModal onClose={() => setShowQuickInvite(false)} onDone={fetchUsers} />}
 
             {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="rounded-2xl p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-fadeInUp">
                 <div>
-                    <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-                        <UsersIcon className="w-6 h-6 text-blue-600" />
+                    <h1 className="text-2xl font-extrabold text-[var(--text-heading)] tracking-tight flex items-center gap-2.5 m-0">
+                        <UsersIcon className="w-6 h-6 text-[var(--color-primary)]" />
                         <span>User Management</span>
                     </h1>
-                    <p className="text-xs text-slate-500 font-medium mt-1">
-                        {users.length} total users registered across institutions · {filtered.length} currently shown
+                    <p className="text-xs text-[var(--text-muted)] font-medium mt-1 m-0">
+                        {users.length} total users registered across institutions • {filtered.length} currently shown
                     </p>
                 </div>
                 <div className="flex items-center gap-2.5 flex-wrap">
-                    <button
-                        onClick={() => setShowQuickInvite(true)}
-                        className="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
-                    >
+                    <button type="button" onClick={() => setShowQuickInvite(true)} className="th-btn-outline text-xs">
                         <Zap className="w-3.5 h-3.5 text-amber-500" />
                         <span>Quick Invite</span>
                     </button>
-                    <button
-                        onClick={() => setShowBulk(true)}
-                        className="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
-                    >
-                        <UploadCloud className="w-3.5 h-3.5 text-blue-500" />
+                    <button type="button" onClick={() => setShowBulk(true)} className="th-btn-outline text-xs">
+                        <UploadCloud className="w-3.5 h-3.5 text-[var(--color-primary)]" />
                         <span>Bulk Import</span>
                     </button>
-                    <button
-                        onClick={() => setShowCreate(true)}
-                        className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
-                    >
+                    <button type="button" onClick={() => setShowCreate(true)} className="th-btn-primary text-xs">
                         <UserPlus className="w-3.5 h-3.5" />
                         <span>Add User</span>
                     </button>
@@ -370,27 +360,27 @@ const Users = () => {
             </div>
 
             {/* Main Table Card */}
-            <div className="rounded-2xl bg-white border border-slate-200/90 shadow-[0_2px_10px_rgba(0,0,0,0.03)] overflow-hidden">
-                {/* Search & Filters */}
-                <div className="p-4 sm:p-5 border-b border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-3">
+            <div className="rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] overflow-hidden">
+                <div className="p-4 sm:p-5 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 flex flex-wrap items-center justify-between gap-3">
                     <div className="relative flex-1 min-w-[220px]">
-                        <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                        <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none" />
                         <input
                             placeholder="Search by name or email..."
                             value={search}
                             onChange={e => setSearch(e.target.value)}
-                            className="w-full pl-9 pr-4 py-2 border border-slate-300 rounded-xl bg-white text-slate-900 text-xs focus:outline-none focus:border-blue-600 transition-all font-medium placeholder-slate-400"
+                            className="th-input pl-9 text-xs"
                         />
                     </div>
                     <div className="flex items-center gap-1.5 overflow-x-auto">
                         {['All', ...ROLES].map(r => (
                             <button
+                                type="button"
                                 key={r}
                                 onClick={() => setFilterRole(r)}
-                                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                                className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${
                                     filterRole === r
-                                        ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                                        : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100/70'
+                                        ? 'bg-[var(--color-primary)] text-[var(--color-primary-text)] border-transparent'
+                                        : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
                                 }`}
                             >
                                 {r}
@@ -401,78 +391,85 @@ const Users = () => {
 
                 {loading ? (
                     <div className="flex items-center justify-center h-64">
-                        <div className="hl-spinner" style={{ width: '32px', height: '32px' }} />
+                        <div className="hl-spinner w-8 h-8" />
                     </div>
                 ) : error ? (
-                    <div className="flex items-center justify-center h-64 text-red-500 font-bold text-sm">{error}</div>
+                    <div className="flex items-center justify-center h-64 text-rose-600 dark:text-rose-400 font-bold text-sm">{error}</div>
                 ) : (
                     <div className="overflow-x-auto">
-                        <table className="w-full text-left border-collapse">
+                        <table className="hl-table">
                             <thead>
-                                <tr className="border-b border-slate-200/80 bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                    <th className="py-3 px-6">User</th>
-                                    <th className="py-3 px-6">Email</th>
-                                    <th className="py-3 px-6">Role</th>
-                                    <th className="py-3 px-6">Status</th>
-                                    <th className="py-3 px-6">Joined</th>
-                                    <th className="py-3 px-6 text-right">Actions</th>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Joined</th>
+                                    <th className="text-right">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-100 text-sm">
+                            <tbody>
                                 {filtered.length === 0 ? (
                                     <tr>
-                                        <td colSpan="6" className="text-center p-12 text-slate-400 font-medium">
+                                        <td colSpan="6" className="text-center p-6 text-[var(--text-muted)] font-medium">
                                             No users match your criteria.
                                         </td>
                                     </tr>
                                 ) : (
                                     filtered.map(user => (
-                                        <tr key={user._id} className={`hover:bg-slate-50/70 transition-colors ${!user.isActive ? 'opacity-60' : ''}`}>
-                                            <td className="py-3.5 px-6">
+                                        <tr key={user._id} className={!user.isActive ? 'opacity-60' : ''}>
+                                            <td>
                                                 <div className="flex items-center gap-3">
-                                                    <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 flex items-center justify-center font-black text-xs shrink-0">
+                                                    <div className="w-9 h-9 rounded-xl bg-[var(--bg-elevated)] text-[var(--color-primary)] border border-[var(--border-subtle)] flex items-center justify-center font-extrabold text-xs shrink-0">
                                                         {user.name?.charAt(0).toUpperCase()}
                                                     </div>
-                                                    <span className="font-bold text-slate-900">{user.name}</span>
+                                                    <span className="font-bold text-[var(--text-heading)]">{user.name}</span>
                                                 </div>
                                             </td>
-                                            <td className="py-3.5 px-6 font-medium text-slate-600">{user.email}</td>
-                                            <td className="py-3.5 px-6">
+                                            <td className="font-medium text-[var(--text-body)]">{user.email}</td>
+                                            <td>
                                                 {editingRole === user._id ? (
                                                     <select
                                                         autoFocus
                                                         defaultValue={user.role}
                                                         onChange={e => handleRoleChange(user._id, e.target.value)}
                                                         onBlur={() => setEditingRole(null)}
-                                                        className="border border-blue-500 rounded-xl bg-white text-slate-900 text-xs px-2.5 py-1 focus:outline-none font-bold"
+                                                        className="th-input text-xs py-1 px-2.5 w-32 font-bold"
                                                     >
                                                         {ROLES.map(r => <option key={r} value={r}>{r}</option>)}
                                                     </select>
                                                 ) : (
-                                                    <button onClick={() => setEditingRole(user._id)} title="Click to change role" className="cursor-pointer">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setEditingRole(user._id)}
+                                                        title="Click to change role"
+                                                        className="cursor-pointer bg-transparent border-0 p-0"
+                                                    >
                                                         <span className={roleBadge(user.role, user.isActive !== false)}>{user.role}</span>
                                                     </button>
                                                 )}
                                             </td>
-                                            <td className="py-3.5 px-6">
+                                            <td>
                                                 <button
+                                                    type="button"
                                                     onClick={() => handleToggleStatus(user._id)}
                                                     className={`px-2.5 py-0.5 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
                                                         user.isActive !== false
-                                                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                                            : 'bg-slate-100 text-slate-500 border-slate-200'
+                                                            ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                                                            : 'bg-[var(--bg-elevated)] text-[var(--text-muted)] border-[var(--border-subtle)]'
                                                     }`}
                                                 >
                                                     {user.isActive !== false ? 'Active' : 'Inactive'}
                                                 </button>
                                             </td>
-                                            <td className="py-3.5 px-6 text-xs text-slate-400 font-medium whitespace-nowrap">
+                                            <td className="text-xs text-[var(--text-muted)] font-medium whitespace-nowrap">
                                                 {user.createdAt ? new Date(user.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}
                                             </td>
-                                            <td className="py-3.5 px-6 text-right">
+                                            <td className="text-right">
                                                 <button
+                                                    type="button"
                                                     onClick={() => handleDelete(user._id, user.name)}
-                                                    className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                                                    className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 bg-transparent border-0 transition-colors cursor-pointer"
                                                     title="Delete user"
                                                 >
                                                     <Trash2 className="w-4 h-4" />

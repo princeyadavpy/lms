@@ -1,19 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import api from '../../api/axios';
 import CodeEditor from '../../components/CodeEditor';
-import {
-    Code2,
-    Play,
-    CheckCircle2,
-    XCircle,
-    Clock,
-    Terminal,
-    BarChart3,
-    ArrowLeft,
-    RefreshCw,
-    Sparkles
-} from 'lucide-react';
+import { Code2, Play, CheckCircle2, XCircle, BarChart3, Terminal } from 'lucide-react';
 
 const LabsPortal = () => {
     const { labId } = useParams();
@@ -21,7 +10,6 @@ const LabsPortal = () => {
     const [selectedLab, setSelectedLab] = useState(null);
     const [loading, setLoading] = useState(true);
 
-    // Code execution state
     const [code, setCode] = useState('');
     const [language, setLanguage] = useState('cpp');
     const [customInput, setCustomInput] = useState('');
@@ -52,21 +40,35 @@ const LabsPortal = () => {
         fetchLabs();
     }, [labId]);
 
+    const getStarterForLang = (lab, langKey) => {
+        if (lab?.starterCode?.[langKey]) return lab.starterCode[langKey];
+        const templates = {
+            cpp: '#include <iostream>\nusing namespace std;\n\nint main() {\n    // Write your solution here\n    return 0;\n}',
+            c: '#include <stdio.h>\n\nint main() {\n    // Write your solution here\n    return 0;\n}',
+            python: 'def solve():\n    # Write your solution here\n    pass\n\nsolve()',
+            java: 'public class Main {\n    public static void main(String[] args) {\n        // Write your solution here\n    }\n}',
+            javascript: 'function solve() {\n    // Write your solution here\n}\n\nsolve();'
+        };
+        return templates[langKey] || templates.cpp;
+    };
+
+    const handleLanguageChange = (nextLang) => {
+        setLanguage(nextLang);
+        setCode(getStarterForLang(selectedLab, nextLang));
+        setRunOutput('');
+        setSubmissionResult(null);
+    };
+
     const loadLabDetails = async (lab) => {
         setSelectedLab(lab);
         setSubmissionResult(null);
         setRunOutput('');
-        const lang = lab.language || 'cpp';
+        const rawLang = (lab.language || 'cpp').toLowerCase().trim();
+        const lang = rawLang === 'c++' ? 'cpp' : rawLang;
         setLanguage(lang);
-
-        const initialStub = lab.starterCode?.[lang] ||
-            (lang === 'cpp'
-                ? '#include <iostream>\nusing namespace std;\n\nint main() {\n    // Write your solution here\n    cout << "Hello World" << endl;\n    return 0;\n}'
-                : 'def solve():\n    # Write your solution here\n    print("Hello World")\n\nsolve()');
-        setCode(initialStub);
+        setCode(getStarterForLang(lab, lang));
     };
 
-    // Run Code against custom input
     const handleRunCode = async () => {
         if (!selectedLab) return;
         setRunningCode(true);
@@ -88,7 +90,6 @@ const LabsPortal = () => {
         }
     };
 
-    // Submit Code against all hidden test cases
     const handleSubmitCode = async () => {
         if (!selectedLab) return;
         setSubmittingCode(true);
@@ -111,54 +112,75 @@ const LabsPortal = () => {
     if (loading) {
         return (
             <div className="flex h-96 items-center justify-center">
-                <div className="hl-spinner" />
+                <div className="hl-spinner w-8 h-8" />
             </div>
         );
     }
 
     return (
-        <div className="space-y-6 animate-fadeInUp pb-12">
-            <div className="flex items-center justify-between pb-2 border-b" style={{ borderColor: '#e2e8f0' }}>
+        <div className="space-y-4 animate-fadeInUp pb-6">
+            {/* Header Banner */}
+            <div className="rounded-2xl p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-black tracking-tight flex items-center gap-2" style={{ color: '#0f172a' }}>
-                        <Code2 className="w-6 h-6" style={{ color: '#2563eb' }} />
-                        <span>Practice Labs & Coding Sandbox</span>
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--color-primary)] text-xs font-bold mb-2">
+                        <Terminal size={13} />
+                        <span>Coding Studio</span>
+                    </div>
+                    <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text-heading)] flex items-center gap-2 m-0">
+                        <span>Practice Labs &amp; Coding Sandbox</span>
                     </h1>
-                    <p className="text-xs mt-1" style={{ color: '#64748b' }}>Multi-language practical programming exercises with automated Judge0 compilation</p>
+                    <p className="text-xs text-[var(--text-muted)] mt-1 m-0">
+                        Multi-language practical programming exercises with automated Judge0 compilation
+                    </p>
                 </div>
+                <span className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[var(--bg-elevated)] text-[var(--color-primary)] border border-[var(--border-subtle)] w-fit">
+                    {labs.length} Labs Available
+                </span>
             </div>
 
-            {/* Split layout: Labs List (Left) & Active Lab Code Studio (Right) */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
+            {/* Split layout or Empty State */}
+            {labs.length === 0 ? (
+                <div className="p-8 text-center rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] flex flex-col items-center justify-center gap-2.5">
+                    <div className="w-12 h-12 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--color-primary)] flex items-center justify-center">
+                        <Code2 className="w-6 h-6" />
+                    </div>
+                    <h2 className="text-base font-bold text-[var(--text-heading)] m-0">No Practice Labs Assigned Yet</h2>
+                    <p className="text-xs text-[var(--text-muted)] max-w-md m-0">
+                        Labs will appear here once your instructor or institution administrator assigns practice exercises to your batch.
+                    </p>
+                </div>
+            ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
                 {/* Left Drawer: Labs Selector */}
                 <div className="lg:col-span-4 space-y-3">
-                    <h2 className="text-xs font-bold uppercase tracking-wider px-1" style={{ color: '#64748b' }}>Available Lab Exercises</h2>
+                    <h2 className="text-xs font-bold uppercase tracking-wider px-1 text-[var(--text-muted)]">
+                        Assigned Lab Exercises
+                    </h2>
                     <div className="space-y-2.5">
                         {labs.map((lab) => {
                             const isSelected = selectedLab?._id === lab._id;
                             return (
                                 <button
                                     key={lab._id}
+                                    type="button"
                                     onClick={() => loadLabDetails(lab)}
-                                    className="w-full text-left p-4 rounded-2xl transition-all duration-200"
-                                    style={{
-                                        background: isSelected ? '#eff6ff' : '#ffffff',
-                                        border: isSelected ? '1px solid #2563eb' : '1px solid #e2e8f0',
-                                        boxShadow: isSelected ? '0 4px 12px rgba(37, 99, 235, 0.12)' : '0 1px 3px rgba(0,0,0,0.05)'
-                                    }}
+                                    className={`w-full text-left p-4 rounded-2xl border transition-all duration-200 cursor-pointer ${
+                                        isSelected
+                                            ? 'bg-[var(--bg-elevated)] border-[var(--color-primary)] shadow-[var(--shadow-hover)]'
+                                            : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]'
+                                    }`}
                                 >
                                     <div className="flex items-center justify-between gap-2 mb-2">
-                                        <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded" style={{ background: '#eff6ff', color: '#2563eb', border: '1px solid #bfdbfe' }}>
+                                        <span className="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-[var(--color-accent-soft)] text-[var(--color-primary)] border border-[var(--border-subtle)]">
                                             {lab.language || 'cpp'}
                                         </span>
-                                        <span className="text-xs font-bold flex items-center gap-1" style={{ color: '#d97706' }}>
+                                        <span className="text-xs font-bold flex items-center gap-1 text-[var(--text-secondary)]">
                                             <BarChart3 className="w-3.5 h-3.5" />
-                                            <span>{lab.userScore || 45}/{lab.maxScore || 50}</span>
+                                            <span>{lab.userScore != null ? `${lab.userScore}/${lab.maxScore || 50}` : `Max ${lab.maxScore || 50} pts`}</span>
                                         </span>
                                     </div>
-                                    <h3 className="text-xs font-bold line-clamp-1" style={{ color: '#0f172a' }}>{lab.title}</h3>
-                                    <p className="text-[11px] line-clamp-2 mt-1" style={{ color: '#64748b' }}>{lab.description}</p>
+                                    <h3 className="text-xs font-bold line-clamp-1 text-[var(--text-heading)] m-0">{lab.title}</h3>
+                                    <p className="text-[11px] line-clamp-2 mt-1 text-[var(--text-muted)] m-0">{lab.description}</p>
                                 </button>
                             );
                         })}
@@ -168,18 +190,17 @@ const LabsPortal = () => {
                 {/* Right Area: Interactive Editor & Execution Hub */}
                 <div className="lg:col-span-8 space-y-4">
                     {selectedLab ? (
-                        <div className="p-6 rounded-3xl space-y-5" style={{ background: '#ffffff', border: '1px solid #e2e8f0', boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}>
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b" style={{ borderColor: '#f1f5f9' }}>
+                        <div className="p-5 sm:p-6 rounded-3xl space-y-5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)]">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--border-subtle)]">
                                 <div>
-                                    <h2 className="text-lg font-black" style={{ color: '#0f172a' }}>{selectedLab.title}</h2>
-                                    <span className="text-xs" style={{ color: '#64748b' }}>{selectedLab.category} • Max Score: {selectedLab.maxScore}</span>
+                                    <h2 className="text-lg font-extrabold text-[var(--text-heading)] m-0">{selectedLab.title}</h2>
+                                    <span className="text-xs text-[var(--text-muted)]">{selectedLab.category} • Max Score: {selectedLab.maxScore}</span>
                                 </div>
-                                <div className="flex items-center gap-2">
+                                <div className="flex flex-wrap items-center gap-2">
                                     <select
                                         value={language}
-                                        onChange={(e) => setLanguage(e.target.value)}
-                                        className="px-3 py-1.5 rounded-xl text-xs font-mono focus:outline-none"
-                                        style={{ background: '#f8fafc', border: '1px solid #e2e8f0', color: '#0f172a' }}
+                                        onChange={(e) => handleLanguageChange(e.target.value)}
+                                        className="px-3 py-2 rounded-xl text-xs font-mono bg-[var(--bg-input)] border border-[var(--border-subtle)] text-[var(--text-heading)] focus:outline-none focus:border-[var(--color-primary)]"
                                     >
                                         <option value="cpp">C++ (GCC 14)</option>
                                         <option value="python">Python (3.12)</option>
@@ -188,22 +209,19 @@ const LabsPortal = () => {
                                         <option value="c">C (GCC 14)</option>
                                     </select>
                                     <button
+                                        type="button"
                                         onClick={handleRunCode}
                                         disabled={runningCode}
-                                        className="flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-bold transition-all"
-                                        style={{ background: '#eff6ff', color: '#2563eb', border: '1px solid #bfdbfe' }}
+                                        className="th-btn-outline py-2 px-3.5 text-xs"
                                     >
                                         <Play className="w-3.5 h-3.5" />
                                         <span>{runningCode ? 'Compiling...' : 'Run Code'}</span>
                                     </button>
                                     <button
+                                        type="button"
                                         onClick={handleSubmitCode}
                                         disabled={submittingCode}
-                                        className="flex items-center gap-1.5 px-5 py-1.5 rounded-xl text-xs font-bold text-white transition-all"
-                                        style={{
-                                            background: '#2563eb',
-                                            boxShadow: '0 2px 8px rgba(37,99,235,0.3)'
-                                        }}
+                                        className="th-btn-primary py-2 px-4 text-xs"
                                     >
                                         <span>{submittingCode ? 'Grading...' : 'Submit Lab'}</span>
                                     </button>
@@ -211,80 +229,86 @@ const LabsPortal = () => {
                             </div>
 
                             {/* Problem Statement */}
-                            <div className="p-4 rounded-2xl text-xs leading-relaxed" style={{ background: '#f8fafc', border: '1px solid #e2e8f0', color: '#334155' }}>
-                                <h4 className="font-bold mb-1" style={{ color: '#0f172a' }}>Problem Statement</h4>
-                                <p>{selectedLab.description}</p>
+                            <div className="p-4 rounded-2xl text-xs leading-relaxed bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-body)]">
+                                <h4 className="font-bold mb-1 text-[var(--text-heading)]">Problem Statement</h4>
+                                <p className="m-0">{selectedLab.description}</p>
                             </div>
 
                             {/* Code Editor */}
-                            <div className="h-96 rounded-2xl overflow-hidden border border-white/10 shadow-2xl">
+                            <div className="h-96 rounded-2xl overflow-hidden border border-[var(--border-subtle)] shadow-sm">
                                 <CodeEditor
                                     code={code}
                                     setCode={setCode}
                                     language={language}
-                                    theme="vs-dark"
                                 />
                             </div>
 
                             {/* Custom Input / Run Output */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div className="space-y-1.5">
-                                    <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Custom Stdin Input</label>
+                                    <label className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                                        Custom Stdin Input
+                                    </label>
                                     <textarea
                                         value={customInput}
                                         onChange={(e) => setCustomInput(e.target.value)}
                                         placeholder="Enter custom input arguments here..."
                                         rows={3}
-                                        className="w-full p-3 rounded-xl bg-slate-950 font-mono text-xs border border-white/5 text-white placeholder-slate-600 focus:outline-none focus:border-sky-500"
+                                        className="w-full p-3 rounded-xl bg-[#111B24] font-mono text-xs border border-[var(--border-subtle)] text-[#F7F4F3] placeholder:text-[#9DB6C9]/50 focus:outline-none focus:border-[var(--color-accent)]"
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Execution Output (Stdout)</label>
-                                    <div className="p-3 rounded-xl bg-slate-950 font-mono text-xs text-emerald-400 border border-white/5 min-h-[75px] max-h-[120px] overflow-y-auto whitespace-pre-wrap">
+                                    <label className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                                        Execution Output (Stdout)
+                                    </label>
+                                    <div className="p-3 rounded-xl bg-[#111B24] font-mono text-xs text-emerald-400 border border-[var(--border-subtle)] min-h-[78px] max-h-[120px] overflow-y-auto whitespace-pre-wrap">
                                         {runOutput || 'No output yet.'}
                                     </div>
                                 </div>
                             </div>
 
-                            {/* Submission Results / Test Cases evaluation */}
+                            {/* Submission Results */}
                             {submissionResult && (
-                                <div className="p-5 rounded-2xl bg-slate-900 border border-white/10 space-y-4">
-                                    <div className="flex items-center justify-between">
-                                        <h4 className="text-xs font-bold uppercase tracking-wider text-white">Automated Test Case Evaluation</h4>
-                                        <span className="text-sm font-black" style={{ color: submissionResult.failedCount === 0 ? 'var(--accent-green)' : '#f59e0b' }}>
+                                <div className="p-5 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] space-y-4">
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-heading)] m-0">
+                                            Automated Test Case Evaluation
+                                        </h4>
+                                        <span className={`text-sm font-extrabold ${submissionResult.failedCount === 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
                                             Score: {submissionResult.score} / {submissionResult.maxScore} ({submissionResult.passedCount}/{submissionResult.totalCases} Passed)
                                         </span>
                                     </div>
                                     <div className="space-y-2">
                                         {submissionResult.results.map((res, idx) => (
-                                            <div key={idx} className="flex items-center justify-between p-2.5 rounded-xl bg-white/5 border border-white/5 text-xs">
+                                            <div key={idx} className="flex items-center justify-between p-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs">
                                                 <div className="flex items-center gap-2">
                                                     {res.passed ? (
-                                                        <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                                                        <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                                                     ) : (
-                                                        <XCircle className="w-4 h-4 text-red-400" />
+                                                        <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400" />
                                                     )}
-                                                    <span className="text-slate-200">Test Case #{idx + 1} {res.isHidden ? '(Hidden)' : ''}</span>
+                                                    <span className="text-[var(--text-heading)] font-medium">
+                                                        Test Case #{idx + 1} {res.isHidden ? '(Hidden)' : ''}
+                                                    </span>
                                                 </div>
-                                                <span className="text-slate-400 font-mono">{res.time}s • {res.status}</span>
+                                                <span className="text-[var(--text-muted)] font-mono">{res.time}s • {res.status}</span>
                                             </div>
                                         ))}
                                     </div>
                                 </div>
                             )}
-
                         </div>
                     ) : (
-                        <div className="text-center py-24 text-slate-400">
+                        <div className="rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-center py-24 text-[var(--text-muted)] text-sm">
+                            <Code2 className="w-8 h-8 mx-auto mb-2 opacity-60" />
                             Select a practice lab to begin coding.
                         </div>
                     )}
                 </div>
-
             </div>
+            )}
         </div>
     );
 };
 
 export default LabsPortal;
-

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import VisualizerSectionBar from './VisualizerSectionBar';
 import { highlightCodeLine } from '../../../utils/highlightCodeLine';
 import {
     Activity,
@@ -651,35 +652,12 @@ export default function PriorityQueueVisualizer({ onLog }) {
             </div>
 
             {/* 3 Section Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                {sections.map(sec => {
-                    const Icon = sec.icon;
-                    const active = activeSection === sec.id;
-                    return (
-                        <button
-                            key={sec.id}
-                            type="button"
-                            onClick={() => { setActiveSection(sec.id); setRacePlaying(false); setSec2Playing(false); }}
-                            className={`text-left p-4 rounded-2xl border transition-all cursor-pointer bg-white ${
-                                active
-                                    ? 'border-[#134E4A] ring-2 ring-[#CCFBF1] shadow-sm'
-                                    : 'border-[#E2E8F0] hover:border-[#99F6E4]'
-                            }`}
-                        >
-                            <div className="flex items-center justify-between mb-2">
-                                <span className={`text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${
-                                    active ? 'bg-[#134E4A] text-white' : 'bg-[#ECFDF5] text-[#0F766E]'
-                                }`}>
-                                    {sec.badge}
-                                </span>
-                                <Icon size={17} className={active ? 'text-[#134E4A]' : 'text-[#475569]'} />
-                            </div>
-                            <div className="font-extrabold text-sm text-[#0F172A]">{sec.title}</div>
-                            <div className="text-xs text-[#475569] mt-0.5">{sec.subtitle}</div>
-                        </button>
-                    );
-                })}
-            </div>
+            <VisualizerSectionBar
+                moduleLabel="Module 7.4"
+                sections={sections}
+                activeSection={activeSection}
+                onSelectSection={(id) => { setActiveSection(id); setRacePlaying(false); setSec2Playing(false); }}
+            />
 
             {/* SECTION 1: FIFO VS PRIORITY QUEUE */}
             {activeSection === 1 && (

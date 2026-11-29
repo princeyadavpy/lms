@@ -156,3 +156,4 @@ print(f'Part3: {orig3} -> {len(c3)} (+{len(c3)-orig3})')
 with open(f3, 'w', encoding='utf-8') as fh:
     fh.write(c3)
 print('Part3 written.')
+

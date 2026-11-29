@@ -28,6 +28,7 @@ const practiceLabSchema = new mongoose.Schema({
     // Target mapping
     institutionId: { type: mongoose.Schema.Types.ObjectId, ref: 'Organization', default: null },
     batchIds: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Batch' }],
+    assignedStudents: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
 
     isActive: { type: Boolean, default: true }
 }, { timestamps: true });

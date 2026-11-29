@@ -1,39 +1,29 @@
+import React from 'react';
+import { Building2 } from 'lucide-react';
+
 /**
  * OrgBadge — Shows organization plan tier in nav/sidebar
  */
 const planColors = {
-    free: { bg: 'rgba(160,160,176,0.15)', text: '#a0a0b0', border: 'rgba(160,160,176,0.3)', label: 'Free' },
-    starter: { bg: 'rgba(74,222,128,0.12)', text: '#4ade80', border: 'rgba(74,222,128,0.3)', label: 'Starter' },
-    pro: { bg: 'rgba(139,113,255,0.15)', text: '#8B71FF', border: 'rgba(139,113,255,0.4)', label: 'Pro ⚡' },
-    enterprise: { bg: 'rgba(251,191,36,0.12)', text: '#fbbf24', border: 'rgba(251,191,36,0.3)', label: 'Enterprise 👑' }
+    free: { cls: 'bg-[var(--bg-surface)] text-[var(--text-muted)] border-[var(--border-subtle)]', label: 'Free' },
+    starter: { cls: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25', label: 'Starter' },
+    pro: { cls: 'bg-[var(--color-accent-soft)] text-[var(--color-primary)] border-[var(--border-subtle)]', label: 'Pro' },
+    enterprise: { cls: 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25', label: 'Enterprise' },
 };
 
 export default function OrgBadge({ plan = 'free', orgName = null }) {
-    const colors = planColors[plan] || planColors.free;
+    const cfg = planColors[plan] || planColors.free;
 
     return (
-        <div style={{
-            display: 'flex', flexDirection: 'column', gap: 4,
-            padding: '10px 14px',
-            background: 'rgba(255,255,255,0.04)',
-            borderRadius: 10, border: '1px solid rgba(255,255,255,0.08)'
-        }}>
+        <div className="flex flex-col gap-1.5 px-3.5 py-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
             {orgName && (
-                <span style={{ fontSize: 13, color: '#fff', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                    🏢 {orgName}
+                <span className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-heading)] truncate">
+                    <Building2 className="w-3.5 h-3.5 text-[var(--color-primary)] shrink-0" />
+                    <span className="truncate">{orgName}</span>
                 </span>
             )}
-            <span style={{
-                display: 'inline-flex', alignItems: 'center',
-                fontSize: 11, fontWeight: 700,
-                color: colors.text,
-                background: colors.bg,
-                border: `1px solid ${colors.border}`,
-                borderRadius: 20, padding: '2px 10px',
-                width: 'fit-content', letterSpacing: '0.5px',
-                textTransform: 'uppercase'
-            }}>
-                {colors.label}
+            <span className={`inline-flex items-center w-fit px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${cfg.cls}`}>
+                {cfg.label}
             </span>
         </div>
     );

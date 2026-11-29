@@ -843,51 +843,7 @@ async function seed() {
             await pyBatch.save();
         }
 
-        // 6. Practice Labs (Matching Reference Image 1)
-        console.log('Seeding Practice Labs...');
-        await PracticeLab.findOneAndUpdate(
-            { code: 'CPP-LAB-01' },
-            {
-                title: 'CPP - Classes and Objects - lab',
-                code: 'CPP-LAB-01',
-                category: 'Classes and Objects',
-                language: 'cpp',
-                difficulty: 'Medium',
-                totalQuestions: 10,
-                maxScore: 50,
-                description: 'Implement a Student class with encapsulation, constructor overloading, and member methods to compute GPA.',
-                testCases: [
-                    { input: 'Alice 90 95', output: 'Alice: 92.5', isHidden: false },
-                    { input: 'Bob 80 85', output: 'Bob: 82.5', isHidden: true }
-                ],
-                starterCode: {
-                    cpp: '#include <iostream>\n#include <string>\nusing namespace std;\n\nclass Student {\n    // Write your class here\n};\n\nint main() {\n    return 0;\n}'
-                }
-            },
-            { upsert: true, new: true }
-        );
-
-        await PracticeLab.findOneAndUpdate(
-            { code: 'CPP-LAB-02' },
-            {
-                title: 'CPP - Strings - lab',
-                code: 'CPP-LAB-02',
-                category: 'Strings',
-                language: 'cpp',
-                difficulty: 'Easy',
-                totalQuestions: 10,
-                maxScore: 50,
-                description: 'String manipulation routines: anagram checking, palindrome validation, and substring occurrences.',
-                testCases: [
-                    { input: 'racecar', output: 'true', isHidden: false },
-                    { input: 'hello', output: 'false', isHidden: true }
-                ],
-                starterCode: {
-                    cpp: '#include <iostream>\n#include <string>\nusing namespace std;\n\nbool isPalindrome(string s) {\n    // Your solution\n    return false;\n}'
-                }
-            },
-            { upsert: true, new: true }
-        );
+        // Practice labs are managed dynamically via the Admin Console (/admin/labs)
 
         // 7. Seed Initial Student Progress matching Reference Image 1
         console.log('Seeding Progress for Pranshu Pathak...');

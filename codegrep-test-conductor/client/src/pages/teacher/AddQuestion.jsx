@@ -1,6 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import api from '../../api/axios';
 import { useNavigate } from 'react-router-dom';
+import {
+    Plus, Trash2, Edit3, Eye, EyeOff, ChevronDown, ChevronUp,
+    Code2, ListChecks, CheckCircle2, AlertCircle, Lock, ArrowLeft
+} from 'lucide-react';
 
 const STUB_LANGUAGES = [
     { key: 'python',     label: 'Python',     placeholder: 'def solution(nums: list[int], target: int) -> list[int]:\n    # your code here\n    pass' },
@@ -27,8 +31,17 @@ const formFromQuestion = (q) => ({
 });
 
 const DifficultyBadge = ({ d }) => {
-    const cls = d === 'Easy' ? 'bg-[#10b981] text-[#000B1A]' : d === 'Hard' ? 'bg-[#ef4444] text-[#000B1A]' : 'bg-[#facc15] text-[#000B1A]';
-    return d ? <span className={`text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded-none border-2 border-[#000B1A] font-black shadow-[2px_2px_0_0_#000B1A] ${cls}`}>{d}</span> : null;
+    if (!d) return null;
+    const styleMap = {
+        Easy: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
+        Hard: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30',
+        Medium: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30',
+    };
+    return (
+        <span className={`inline-flex items-center text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${styleMap[d] || styleMap.Medium}`}>
+            {d}
+        </span>
+    );
 };
 
 const AddQuestion = () => {
@@ -159,7 +172,7 @@ const AddQuestion = () => {
             if (res.data.success) {
                 setExistingQuestions(prev => prev.map(q => q._id === qId ? res.data.data : q));
                 setEditingId(null);
-                setSuccess(`✅ "${res.data.data.title}" updated!`);
+                setSuccess(`"${res.data.data.title}" updated successfully!`);
                 setTimeout(() => setSuccess(null), 3000);
             }
         } catch (err) {
@@ -213,87 +226,196 @@ const AddQuestion = () => {
     };
 
     return (
-        <div className="max-w-4xl mx-auto space-y-6">
+        <div className="max-w-4xl mx-auto space-y-4">
             {/* Existing Questions for selected test */}
             {selectedTestId && (
-                <div className="neo-panel border-[#000B1A] overflow-hidden">
-                    <div className="px-6 py-4 border-b-2 border-[#000B1A] bg-white flex justify-between items-center">
-                        <h3 className="font-black text-[#000B1A] uppercase tracking-widest">Questions in this Test ({existingQuestions.length})</h3>
+                <div className="th-card rounded-2xl overflow-hidden">
+                    <div
+                        className="px-6 py-4 flex justify-between items-center border-b"
+                        style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)' }}
+                    >
+                        <div className="flex items-center gap-2.5">
+                            <h3 className="text-base font-bold" style={{ color: 'var(--text-heading)', fontFamily: 'var(--font-heading)' }}>
+                                Questions in this Test
+                            </h3>
+                            <span
+                                className="px-2.5 py-0.5 rounded-full text-xs font-semibold"
+                                style={{ backgroundColor: 'var(--accent-blue-dim)', color: 'var(--text-heading)' }}
+                            >
+                                {existingQuestions.length}
+                            </span>
+                        </div>
                     </div>
+
                     {existingQuestions.length === 0 ? (
-                        <p className="text-center text-[#000B1A]/70 py-6 text-sm font-bold">No questions added yet.</p>
+                        <div className="py-5 text-center text-sm" style={{ color: 'var(--text-secondary)' }}>
+                            No questions added yet. Use the form below to add your first question.
+                        </div>
                     ) : (
-                        <div className="divide-y-2 divide-white/80">
+                        <div className="divide-y" style={{ borderColor: 'var(--border-subtle)' }}>
                             {existingQuestions.map((q, i) => (
-                                <div key={q._id}>
+                                <div key={q._id} style={{ borderColor: 'var(--border-subtle)' }}>
                                     {/* Row */}
-                                    <div className="px-6 py-3 flex items-center justify-between hover:bg-[#000B1A]/5 transition-colors">
-                                        <div className="flex items-center gap-3 min-w-0">
-                                            <span className="w-7 h-7 rounded-none border-2 border-[#000B1A] bg-[#3b82f6] text-[#000B1A] text-xs font-black flex items-center justify-center flex-shrink-0 shadow-[2px_2px_0_0_#000B1A]">{i + 1}</span>
+                                    <div className="px-6 py-4 flex items-center justify-between gap-3 transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.02]">
+                                        <div className="flex items-center gap-3.5 min-w-0">
+                                            <span
+                                                className="w-8 h-8 rounded-xl text-xs font-bold flex items-center justify-center flex-shrink-0"
+                                                style={{
+                                                    backgroundColor: 'var(--color-primary)',
+                                                    color: 'var(--color-primary-text)'
+                                                }}
+                                            >
+                                                {i + 1}
+                                            </span>
                                             <div className="min-w-0">
-                                                <p className="text-sm font-black text-[#000B1A] truncate">{q.title}</p>
-                                                <div className="flex items-center gap-2 mt-0.5">
-                                                    <span className={`text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-none border-2 border-[#000B1A] font-black shadow-[2px_2px_0_0_#000B1A] ${q.type === 'Coding' ? 'bg-[#a855f7] text-[#000B1A]' : 'bg-[#3b82f6] text-[#000B1A]'}`}>{q.type}</span>
-                                                    <span className="text-xs text-[#000B1A]/70 font-bold">{q.marks} pts</span>
+                                                <p className="text-sm font-semibold truncate" style={{ color: 'var(--text-heading)' }}>{q.title}</p>
+                                                <div className="flex flex-wrap items-center gap-2 mt-1">
+                                                    <span
+                                                        className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
+                                                            q.type === 'Coding'
+                                                                ? 'bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25'
+                                                                : 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/25'
+                                                        }`}
+                                                    >
+                                                        {q.type}
+                                                    </span>
+                                                    <span className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>{q.marks} pts</span>
                                                     <DifficultyBadge d={q.difficulty} />
-                                                    {q.type === 'Coding' && <span className="text-xs text-[#000B1A]/70 font-bold">{q.testCases?.length ?? 0} test cases</span>}
+                                                    {q.type === 'Coding' && (
+                                                        <span className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
+                                                            {q.testCases?.length ?? 0} test cases
+                                                        </span>
+                                                    )}
                                                 </div>
                                             </div>
                                         </div>
-                                        <div className="flex items-center gap-2 flex-shrink-0 ml-3">
-                                            <button onClick={() => { setExpandedId(expandedId === q._id ? null : q._id); setEditingId(null); }}
-                                                className="text-[#000B1A] hover:text-[#000B1A] hover:bg-[#3b82f6] px-3 py-1 rounded-none border-2 border-[#000B1A] shadow-[2px_2px_0_0_#000B1A] text-sm font-black transition-colors">
-                                                {expandedId === q._id ? '▲ Hide' : '▼ View'}
+                                        <div className="flex items-center gap-2 flex-shrink-0">
+                                            <button
+                                                type="button"
+                                                onClick={() => { setExpandedId(expandedId === q._id ? null : q._id); setEditingId(null); }}
+                                                className="th-btn-outline inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer"
+                                            >
+                                                {expandedId === q._id ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                                                <span>{expandedId === q._id ? 'Hide' : 'View'}</span>
                                             </button>
-                                            <button onClick={() => startEdit(q)}
-                                                className="text-[#000B1A] hover:text-[#000B1A] hover:bg-[#3b82f6] px-3 py-1 rounded-none border-2 border-[#000B1A] shadow-[2px_2px_0_0_#000B1A] text-sm font-black transition-colors">
-                                                ✏️ Edit
+                                            <button
+                                                type="button"
+                                                onClick={() => startEdit(q)}
+                                                className="th-btn-outline inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer"
+                                            >
+                                                <Edit3 size={13} />
+                                                <span>Edit</span>
                                             </button>
-                                            <button onClick={() => handleDeleteQuestion(q._id)} className="text-[#000B1A] hover:text-[#000B1A] hover:bg-[#ef4444] px-3 py-1 rounded-none border-2 border-[#000B1A] shadow-[2px_2px_0_0_#000B1A] text-sm font-black transition-colors">Delete</button>
+                                            <button
+                                                type="button"
+                                                onClick={() => handleDeleteQuestion(q._id)}
+                                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold border border-rose-500/30 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                                            >
+                                                <Trash2 size={13} />
+                                                <span>Delete</span>
+                                            </button>
                                         </div>
                                     </div>
 
                                     {/* Expanded View */}
                                     {expandedId === q._id && editingId !== q._id && (
-                                        <div className="px-6 pb-5 bg-white border-t-2 border-[#000B1A] space-y-4 pt-3">
+                                        <div
+                                            className="px-6 pb-5 pt-4 border-t space-y-4"
+                                            style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)' }}
+                                        >
                                             {q.description && (
                                                 <div>
-                                                    <p className="text-[10px] font-black text-[#000B1A]/70 uppercase tracking-widest mb-1">Description</p>
-                                                    <pre className="text-sm text-[#000B1A] whitespace-pre-wrap font-bold bg-white border-2 border-[#000B1A] rounded-none p-3 shadow-[4px_4px_0_0_#000B1A]">{q.description}</pre>
+                                                    <p className="text-[11px] font-semibold uppercase tracking-wider mb-1.5" style={{ color: 'var(--text-secondary)' }}>
+                                                        Description
+                                                    </p>
+                                                    <pre
+                                                        className="text-sm whitespace-pre-wrap rounded-xl p-3.5 border leading-relaxed"
+                                                        style={{
+                                                            backgroundColor: 'var(--bg-surface)',
+                                                            borderColor: 'var(--border-subtle)',
+                                                            color: 'var(--text-body)',
+                                                            fontFamily: 'var(--font-primary)'
+                                                        }}
+                                                    >
+                                                        {q.description}
+                                                    </pre>
                                                 </div>
                                             )}
                                             {q.type === 'MCQ' && (
                                                 <div>
-                                                    <p className="text-[10px] font-black text-[#000B1A]/70 uppercase tracking-widest mb-2">Options</p>
-                                                    <div className="space-y-1.5">
-                                                        {q.options?.map((opt, oi) => (
-                                                            <div key={oi} className={`flex items-center gap-2 px-3 py-2 rounded-none border-2 border-[#000B1A] shadow-[2px_2px_0_0_#000B1A] text-sm font-bold ${opt === q.correctAnswer ? 'bg-[#10b981] text-[#000B1A]' : 'bg-white text-[#000B1A]'}`}>
-                                                                <span className="font-bold w-5">{String.fromCharCode(65 + oi)}.</span>
-                                                                {opt}
-                                                                {opt === q.correctAnswer && <span className="ml-auto text-[#000B1A] text-xs font-black uppercase tracking-wider">✓ Correct</span>}
-                                                            </div>
-                                                        ))}
+                                                    <p className="text-[11px] font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--text-secondary)' }}>
+                                                        Options
+                                                    </p>
+                                                    <div className="space-y-2">
+                                                        {q.options?.map((opt, oi) => {
+                                                            const isCorrect = opt === q.correctAnswer;
+                                                            return (
+                                                                <div
+                                                                    key={oi}
+                                                                    className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border text-sm font-medium ${
+                                                                        isCorrect
+                                                                            ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-700 dark:text-emerald-300'
+                                                                            : ''
+                                                                    }`}
+                                                                    style={!isCorrect ? {
+                                                                        backgroundColor: 'var(--bg-surface)',
+                                                                        borderColor: 'var(--border-subtle)',
+                                                                        color: 'var(--text-body)'
+                                                                    } : undefined}
+                                                                >
+                                                                    <span className="font-bold w-5">{String.fromCharCode(65 + oi)}.</span>
+                                                                    <span>{opt}</span>
+                                                                    {isCorrect && (
+                                                                        <span className="ml-auto inline-flex items-center gap-1 text-xs font-semibold">
+                                                                            <CheckCircle2 size={14} /> Correct
+                                                                        </span>
+                                                                    )}
+                                                                </div>
+                                                            );
+                                                        })}
                                                     </div>
                                                 </div>
                                             )}
                                             {q.type === 'Coding' && q.testCases?.length > 0 && (
                                                 <div>
-                                                    <p className="text-[10px] font-black text-[#000B1A]/70 uppercase tracking-widest mb-2">Test Cases ({q.testCases.length})</p>
-                                                    <div className="space-y-2">
+                                                    <p className="text-[11px] font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--text-secondary)' }}>
+                                                        Test Cases ({q.testCases.length})
+                                                    </p>
+                                                    <div className="space-y-2.5">
                                                         {q.testCases.map((tc, ti) => (
-                                                            <div key={ti} className="bg-white border-2 border-[#000B1A] rounded-none p-3 shadow-[4px_4px_0_0_#000B1A]">
-                                                                <div className="flex items-center gap-2 mb-2">
-                                                                    <span className="text-xs font-bold text-[#000B1A]/60">Case #{ti + 1}</span>
-                                                                    {tc.isHidden && <span className="text-[10px] bg-[#f97316] text-[#000B1A] px-2 py-0.5 rounded-none border-2 border-[#000B1A] font-black uppercase tracking-wider shadow-[2px_2px_0_0_#000B1A]">🔒 Hidden</span>}
+                                                            <div
+                                                                key={ti}
+                                                                className="rounded-xl p-3.5 border"
+                                                                style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
+                                                            >
+                                                                <div className="flex items-center gap-2 mb-2.5">
+                                                                    <span className="text-xs font-semibold" style={{ color: 'var(--text-secondary)' }}>
+                                                                        Case #{ti + 1}
+                                                                    </span>
+                                                                    {tc.isHidden && (
+                                                                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                                                                            <Lock size={10} /> Hidden
+                                                                        </span>
+                                                                    )}
                                                                 </div>
                                                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                                                     <div>
-                                                                        <p className="text-[10px] text-[#000B1A]/70 font-black uppercase tracking-widest mb-1">Input</p>
-                                                                        <pre className="text-xs bg-white border-2 border-[#000B1A] rounded-none px-2 py-1.5 font-mono font-bold text-[#000B1A] whitespace-pre-wrap">{tc.input || '(empty)'}</pre>
+                                                                        <p className="text-[11px] font-semibold uppercase tracking-wider mb-1" style={{ color: 'var(--text-secondary)' }}>Input</p>
+                                                                        <pre
+                                                                            className="text-xs rounded-lg px-3 py-2 border font-mono whitespace-pre-wrap"
+                                                                            style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)', color: 'var(--text-heading)' }}
+                                                                        >
+                                                                            {tc.input || '(empty)'}
+                                                                        </pre>
                                                                     </div>
                                                                     <div>
-                                                                        <p className="text-[10px] text-[#000B1A]/70 font-black uppercase tracking-widest mb-1">Expected Output</p>
-                                                                        <pre className="text-xs bg-white border-2 border-[#000B1A] rounded-none px-2 py-1.5 font-mono font-bold text-[#000B1A] whitespace-pre-wrap">{tc.output || '(empty)'}</pre>
+                                                                        <p className="text-[11px] font-semibold uppercase tracking-wider mb-1" style={{ color: 'var(--text-secondary)' }}>Expected Output</p>
+                                                                        <pre
+                                                                            className="text-xs rounded-lg px-3 py-2 border font-mono whitespace-pre-wrap"
+                                                                            style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)', color: 'var(--text-heading)' }}
+                                                                        >
+                                                                            {tc.output || '(empty)'}
+                                                                        </pre>
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -306,53 +428,124 @@ const AddQuestion = () => {
 
                                     {/* Inline Edit Form */}
                                     {editingId === q._id && (
-                                        <div className="px-6 pb-5 bg-white border-t-2 border-[#000B1A] space-y-4 pt-4">
+                                        <div
+                                            className="px-6 pb-6 pt-4 border-t space-y-4"
+                                            style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)' }}
+                                        >
                                             <div className="flex items-center justify-between">
-                                                <h4 className="font-black uppercase tracking-widest text-[#000B1A] text-sm">✏️ Edit Question</h4>
-                                                <button onClick={cancelEdit} className="text-[#000B1A]/70 hover:text-[#000B1A] text-sm font-bold">✕ Cancel</button>
+                                                <h4 className="font-bold text-sm flex items-center gap-2" style={{ color: 'var(--text-heading)' }}>
+                                                    <Edit3 size={15} /> Edit Question
+                                                </h4>
+                                                <button
+                                                    type="button"
+                                                    onClick={cancelEdit}
+                                                    className="text-xs font-semibold px-2.5 py-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
+                                                    style={{ color: 'var(--text-secondary)' }}
+                                                >
+                                                    Cancel
+                                                </button>
                                             </div>
-                                            {editError && <div className="bg-[#ef4444] border-2 border-[#0d0a1c] text-[#000B1A] rounded-none px-4 py-2 text-sm font-black shadow-[4px_4px_0_0_#0d0a1c]">{editError}</div>}
-                                            <div className="flex gap-3">
-                                                {['Coding', 'MCQ'].map(type => (
-                                                    <button key={type} type="button" onClick={() => setEditType(type)}
-                                                        className={`flex-1 py-2.5 rounded-none text-sm font-black border-2 border-[#000B1A] shadow-[4px_4px_0_0_#000B1A] transition-transform hover:-translate-x-[2px] hover:-translate-y-[2px] ${editType === type ? (type === 'Coding' ? 'bg-[#a855f7] text-[#000B1A]' : 'bg-[#3b82f6] text-[#000B1A]') : 'bg-white text-[#000B1A] hover:bg-[#000B1A]/5'}`}>
-                                                        {type === 'Coding' ? '💻 Coding' : '🔤 MCQ'}
-                                                    </button>
-                                                ))}
+
+                                            {editError && (
+                                                <div className="flex items-center gap-2 bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 rounded-xl px-4 py-2.5 text-sm font-medium">
+                                                    <AlertCircle size={16} />
+                                                    <span>{editError}</span>
+                                                </div>
+                                            )}
+
+                                            <div className="grid grid-cols-2 gap-3">
+                                                {['Coding', 'MCQ'].map(type => {
+                                                    const active = editType === type;
+                                                    return (
+                                                        <button
+                                                            key={type}
+                                                            type="button"
+                                                            onClick={() => setEditType(type)}
+                                                            className={`py-2.5 px-4 rounded-xl text-sm font-semibold border flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                                                                active ? 'th-btn-primary border-transparent' : 'th-btn-outline'
+                                                            }`}
+                                                        >
+                                                            {type === 'Coding' ? <Code2 size={16} /> : <ListChecks size={16} />}
+                                                            <span>{type}</span>
+                                                        </button>
+                                                    );
+                                                })}
                                             </div>
+
                                             <div className="grid grid-cols-1 md:grid-cols-6 gap-3">
                                                 <div className="md:col-span-3">
-                                                    <label className="block text-[10px] font-black text-[#000B1A] uppercase tracking-wider mb-1">Title *</label>
-                                                    <input name="title" value={editForm.title} onChange={handleEditFormChange} className="w-full border-2 border-[#000B1A] rounded-none bg-white text-[#000B1A] px-3 py-2 text-sm shadow-[4px_4px_0_0_#000B1A] focus:outline-none focus:translate-x-[2px] focus:translate-y-[2px] transition-transform font-bold" />
+                                                    <label className="block text-xs font-semibold mb-1.5" style={{ color: 'var(--text-heading)' }}>Title *</label>
+                                                    <input
+                                                        name="title"
+                                                        value={editForm.title}
+                                                        onChange={handleEditFormChange}
+                                                        className="th-input w-full px-3.5 py-2 rounded-xl text-sm"
+                                                    />
                                                 </div>
                                                 <div>
-                                                    <label className="block text-[10px] font-black text-[#000B1A] uppercase tracking-wider mb-1">Marks</label>
-                                                    <input name="marks" type="number" min="1" value={editForm.marks} onChange={handleEditFormChange} className="w-full border-2 border-[#000B1A] rounded-none bg-white text-[#000B1A] px-3 py-2 text-sm shadow-[4px_4px_0_0_#000B1A] focus:outline-none focus:translate-x-[2px] focus:translate-y-[2px] transition-transform font-bold" />
+                                                    <label className="block text-xs font-semibold mb-1.5" style={{ color: 'var(--text-heading)' }}>Marks</label>
+                                                    <input
+                                                        name="marks"
+                                                        type="number"
+                                                        min="1"
+                                                        value={editForm.marks}
+                                                        onChange={handleEditFormChange}
+                                                        className="th-input w-full px-3.5 py-2 rounded-xl text-sm"
+                                                    />
                                                 </div>
                                                 <div className="md:col-span-2">
-                                                    <label className="block text-[10px] font-black text-[#000B1A] uppercase tracking-wider mb-1">Difficulty</label>
-                                                    <select name="difficulty" value={editForm.difficulty} onChange={handleEditFormChange} className="w-full border-2 border-[#000B1A] rounded-none bg-white text-[#000B1A] px-3 py-2 text-sm shadow-[4px_4px_0_0_#000B1A] focus:outline-none focus:translate-x-[2px] focus:translate-y-[2px] transition-transform font-bold">
+                                                    <label className="block text-xs font-semibold mb-1.5" style={{ color: 'var(--text-heading)' }}>Difficulty</label>
+                                                    <select
+                                                        name="difficulty"
+                                                        value={editForm.difficulty}
+                                                        onChange={handleEditFormChange}
+                                                        className="th-input w-full px-3.5 py-2 rounded-xl text-sm"
+                                                    >
                                                         {['Easy', 'Medium', 'Hard'].map(d => <option key={d}>{d}</option>)}
                                                     </select>
                                                 </div>
                                             </div>
+
                                             <div>
-                                                <label className="block text-[10px] font-black text-[#000B1A] uppercase tracking-wider mb-1">Description</label>
-                                                <textarea name="description" value={editForm.description} onChange={handleEditFormChange} rows={3}
-                                                    className="w-full border-2 border-[#000B1A] rounded-none bg-white text-[#000B1A] px-3 py-2 text-sm shadow-[4px_4px_0_0_#000B1A] focus:outline-none focus:translate-x-[2px] focus:translate-y-[2px] transition-transform font-bold resize-none font-mono" />
+                                                <label className="block text-xs font-semibold mb-1.5" style={{ color: 'var(--text-heading)' }}>Description</label>
+                                                <textarea
+                                                    name="description"
+                                                    value={editForm.description}
+                                                    onChange={handleEditFormChange}
+                                                    rows={3}
+                                                    className="th-input w-full px-3.5 py-2 rounded-xl text-sm font-mono resize-y"
+                                                />
                                             </div>
+
                                             {editType === 'MCQ' && (
-                                                <div className="border-2 border-[#000B1A] rounded-none bg-white p-4 space-y-3 shadow-[4px_4px_0_0_#000B1A]">
-                                                    <h4 className="font-black uppercase tracking-wider text-[#000B1A] text-sm">Answer Options</h4>
+                                                <div
+                                                    className="rounded-xl border p-4 space-y-3"
+                                                    style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
+                                                >
+                                                    <h4 className="font-bold text-sm" style={{ color: 'var(--text-heading)' }}>Answer Options</h4>
                                                     {editForm.options?.map((opt, oi) => (
                                                         <div key={oi} className="flex items-center gap-3">
-                                                            <span className="w-7 h-7 rounded-none bg-white border-2 border-[#000B1A] flex items-center justify-center text-sm font-black text-[#000B1A] flex-shrink-0 shadow-[2px_2px_0_0_#000B1A]">{String.fromCharCode(65 + oi)}</span>
-                                                            <input value={opt} onChange={e => updateEditOption(oi, e.target.value)} className="flex-1 w-full border-2 border-[#000B1A] rounded-none bg-white text-[#000B1A] px-3 py-2 text-sm shadow-[4px_4px_0_0_#000B1A] focus:outline-none focus:translate-x-[2px] focus:translate-y-[2px] transition-transform font-bold" />
+                                                            <span
+                                                                className="w-8 h-8 rounded-lg border flex items-center justify-center text-xs font-bold flex-shrink-0"
+                                                                style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)', color: 'var(--text-heading)' }}
+                                                            >
+                                                                {String.fromCharCode(65 + oi)}
+                                                            </span>
+                                                            <input
+                                                                value={opt}
+                                                                onChange={e => updateEditOption(oi, e.target.value)}
+                                                                className="th-input flex-1 w-full px-3.5 py-2 rounded-xl text-sm"
+                                                            />
                                                         </div>
                                                     ))}
                                                     <div>
-                                                        <label className="block text-[10px] font-black text-[#000B1A] uppercase tracking-wider mb-1">Correct Answer *</label>
-                                                        <select name="correctAnswer" value={editForm.correctAnswer} onChange={handleEditFormChange} className="w-full border-2 border-[#000B1A] rounded-none bg-white text-[#000B1A] px-3 py-2 text-sm shadow-[4px_4px_0_0_#000B1A] focus:outline-none focus:translate-x-[2px] focus:translate-y-[2px] transition-transform font-bold">
+                                                        <label className="block text-xs font-semibold mb-1.5" style={{ color: 'var(--text-heading)' }}>Correct Answer *</label>
+                                                        <select
+                                                            name="correctAnswer"
+                                                            value={editForm.correctAnswer}
+                                                            onChange={handleEditFormChange}
+                                                            className="th-input w-full px-3.5 py-2 rounded-xl text-sm"
+                                                        >
                                                             <option value="">-- Select correct answer --</option>
                                                             {editForm.options?.filter(o => o.trim()).map((opt, oi) => (
                                                                 <option key={oi} value={opt}>{String.fromCharCode(65 + oi)}: {opt}</option>
@@ -361,45 +554,93 @@ const AddQuestion = () => {
                                                     </div>
                                                 </div>
                                             )}
+
                                             {editType === 'Coding' && (
-                                                <div className="border-2 border-[#000B1A] rounded-none bg-white p-4 space-y-3 shadow-[4px_4px_0_0_#000B1A]">
+                                                <div
+                                                    className="rounded-xl border p-4 space-y-3"
+                                                    style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
+                                                >
                                                     <div className="flex justify-between items-center">
-                                                        <h4 className="font-black text-[#000B1A] uppercase tracking-wider text-sm">Test Cases ({editForm.testCases?.length})</h4>
-                                                        <button type="button" onClick={addEditTestCase} className="text-[#000B1A] text-[10px] font-black uppercase tracking-wider bg-white border-2 border-[#000B1A] px-3 py-1.5 rounded-none shadow-[2px_2px_0_0_#000B1A] hover:bg-[#000B1A]/5 transition-colors">+ Add Case</button>
+                                                        <h4 className="font-bold text-sm" style={{ color: 'var(--text-heading)' }}>
+                                                            Test Cases ({editForm.testCases?.length})
+                                                        </h4>
+                                                        <button
+                                                            type="button"
+                                                            onClick={addEditTestCase}
+                                                            className="th-btn-outline inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
+                                                        >
+                                                            <Plus size={13} /> Add Case
+                                                        </button>
                                                     </div>
                                                     {editForm.testCases?.map((tc, ti) => (
-                                                        <div key={ti} className="bg-white rounded-none border-2 border-[#000B1A] p-3 space-y-2 shadow-[4px_4px_0_0_#000B1A]">
+                                                        <div
+                                                            key={ti}
+                                                            className="rounded-xl border p-3.5 space-y-2.5"
+                                                            style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)' }}
+                                                        >
                                                             <div className="flex justify-between items-center">
-                                                                <span className="text-[10px] font-black text-[#000B1A]/70 uppercase tracking-widest">Case #{ti + 1}</span>
+                                                                <span className="text-xs font-semibold" style={{ color: 'var(--text-secondary)' }}>Case #{ti + 1}</span>
                                                                 <div className="flex items-center gap-3">
-                                                                    <label className="flex items-center gap-1.5 cursor-pointer">
-                                                                        <input type="checkbox" checked={tc.isHidden} onChange={e => updateEditTC(ti, 'isHidden', e.target.checked)} className="w-3.5 h-3.5 text-[#a855f7] border-2 border-[#000B1A] rounded-none bg-white" />
-                                                                        <span className="text-xs font-bold text-[#000B1A]/80">🔒 Hidden</span>
+                                                                    <label className="flex items-center gap-1.5 cursor-pointer text-xs font-medium" style={{ color: 'var(--text-body)' }}>
+                                                                        <input
+                                                                            type="checkbox"
+                                                                            checked={tc.isHidden}
+                                                                            onChange={e => updateEditTC(ti, 'isHidden', e.target.checked)}
+                                                                            className="w-4 h-4 rounded accent-[#206060] dark:accent-[#339999]"
+                                                                        />
+                                                                        <Lock size={12} /> Hidden
                                                                     </label>
                                                                     {editForm.testCases.length > 1 && (
-                                                                        <button type="button" onClick={() => removeEditTestCase(ti)} className="text-[#000B1A] bg-[#ef4444] border-2 border-[#000B1A] text-[10px] font-black uppercase tracking-wider shadow-[2px_2px_0_0_#000B1A] hover:-translate-y-0.5 px-2 py-1 rounded-none transition-transform">Remove</button>
+                                                                        <button
+                                                                            type="button"
+                                                                            onClick={() => removeEditTestCase(ti)}
+                                                                            className="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
+                                                                        >
+                                                                            Remove
+                                                                        </button>
                                                                     )}
                                                                 </div>
                                                             </div>
                                                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                                                 <div>
-                                                                    <label className="block text-[10px] font-black text-[#000B1A]/70 uppercase tracking-widest mb-1">Input</label>
-                                                                    <textarea value={tc.input} onChange={e => updateEditTC(ti, 'input', e.target.value)} rows={2} className="w-full border-2 border-[#000B1A] rounded-none bg-white text-[#000B1A] px-3 py-2 text-sm font-mono font-bold shadow-[4px_4px_0_0_#000B1A] focus:outline-none focus:translate-x-[2px] focus:translate-y-[2px] transition-transform resize-none" />
+                                                                    <label className="block text-[11px] font-semibold uppercase tracking-wider mb-1" style={{ color: 'var(--text-secondary)' }}>Input</label>
+                                                                    <textarea
+                                                                        value={tc.input}
+                                                                        onChange={e => updateEditTC(ti, 'input', e.target.value)}
+                                                                        rows={2}
+                                                                        className="th-input w-full px-3 py-2 rounded-lg text-sm font-mono resize-none"
+                                                                    />
                                                                 </div>
                                                                 <div>
-                                                                    <label className="block text-[10px] font-black text-[#000B1A]/70 uppercase tracking-widest mb-1">Expected Output</label>
-                                                                    <textarea value={tc.output} onChange={e => updateEditTC(ti, 'output', e.target.value)} rows={2} className="w-full border-2 border-[#000B1A] rounded-none bg-white text-[#000B1A] px-3 py-2 text-sm font-mono font-bold shadow-[4px_4px_0_0_#000B1A] focus:outline-none focus:translate-x-[2px] focus:translate-y-[2px] transition-transform resize-none" />
+                                                                    <label className="block text-[11px] font-semibold uppercase tracking-wider mb-1" style={{ color: 'var(--text-secondary)' }}>Expected Output</label>
+                                                                    <textarea
+                                                                        value={tc.output}
+                                                                        onChange={e => updateEditTC(ti, 'output', e.target.value)}
+                                                                        rows={2}
+                                                                        className="th-input w-full px-3 py-2 rounded-lg text-sm font-mono resize-none"
+                                                                    />
                                                                 </div>
                                                             </div>
                                                         </div>
                                                     ))}
                                                 </div>
                                             )}
+
                                             <div className="flex justify-end gap-3 pt-1">
-                                                <button type="button" onClick={cancelEdit} className="px-5 py-2 border-2 border-[#000B1A] rounded-none text-sm font-black text-[#000B1A] shadow-[4px_4px_0_0_#000B1A] hover:bg-[#000B1A]/5 transition-colors">Cancel</button>
-                                                <button type="button" onClick={() => handleUpdate(q._id)} disabled={editSaving}
-                                                    className="neo-button px-8 py-2 text-sm disabled:opacity-60">
-                                                    {editSaving ? 'Saving...' : '✓ Save Changes'}
+                                                <button
+                                                    type="button"
+                                                    onClick={cancelEdit}
+                                                    className="th-btn-outline px-5 py-2 rounded-xl text-sm font-semibold cursor-pointer"
+                                                >
+                                                    Cancel
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleUpdate(q._id)}
+                                                    disabled={editSaving}
+                                                    className="th-btn-primary px-6 py-2 rounded-xl text-sm font-semibold disabled:opacity-60 cursor-pointer"
+                                                >
+                                                    {editSaving ? 'Saving...' : 'Save Changes'}
                                                 </button>
                                             </div>
                                         </div>
@@ -412,20 +653,43 @@ const AddQuestion = () => {
             )}
 
             {/* Add Question Form */}
-            <div className="neo-panel border-[#000B1A] overflow-hidden">
-                <div className="p-6 border-b-2 border-[#000B1A] bg-white">
-                    <h2 className="text-xl font-black uppercase tracking-widest text-[#000B1A]">Add Question to Test</h2>
-                    <p className="text-sm text-[#000B1A]/70 font-bold mt-0.5">Select a test, choose type, and configure your question</p>
+            <div className="th-card rounded-2xl overflow-hidden">
+                <div
+                    className="p-6 border-b"
+                    style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)' }}
+                >
+                    <h2 className="text-xl font-bold" style={{ color: 'var(--text-heading)', fontFamily: 'var(--font-heading)' }}>
+                        Add Question to Test
+                    </h2>
+                    <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>
+                        Select a test, choose question type, and configure evaluation details.
+                    </p>
                 </div>
-                <form onSubmit={handleSubmit} className="p-8 space-y-6">
-                    {error && <div className="bg-[#ef4444] border-2 border-[#0d0a1c] text-[#000B1A] rounded-none px-4 py-3 text-sm font-black shadow-[4px_4px_0_0_#0d0a1c]">{error}</div>}
-                    {success && <div className="bg-[#10b981] border-2 border-[#0d0a1c] text-[#000B1A] rounded-none px-4 py-3 text-sm font-black shadow-[4px_4px_0_0_#0d0a1c]">{success}</div>}
+
+                <form onSubmit={handleSubmit} className="p-6 sm:p-5 space-y-4">
+                    {error && (
+                        <div className="flex items-center gap-2.5 bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 rounded-xl px-4 py-3 text-sm font-medium">
+                            <AlertCircle size={18} className="shrink-0" />
+                            <span>{error}</span>
+                        </div>
+                    )}
+                    {success && (
+                        <div className="flex items-center gap-2.5 bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 rounded-xl px-4 py-3 text-sm font-medium">
+                            <CheckCircle2 size={18} className="shrink-0" />
+                            <span>{success}</span>
+                        </div>
+                    )}
 
                     {/* Test Selector */}
                     <div>
-                        <label className="block text-sm font-black text-[#000B1A] uppercase tracking-wider mb-2">Select Test <span className="text-red-500">*</span></label>
-                        <select value={selectedTestId} onChange={e => setSelectedTestId(e.target.value)}
-                            className="w-full border-2 border-[#000B1A] rounded-none bg-white text-[#000B1A] px-4 py-3 text-sm shadow-[4px_4px_0_0_#000B1A] focus:outline-none focus:translate-x-[2px] focus:translate-y-[2px] transition-transform font-bold">
+                        <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--text-heading)' }}>
+                            Select Test <span className="text-rose-500">*</span>
+                        </label>
+                        <select
+                            value={selectedTestId}
+                            onChange={e => setSelectedTestId(e.target.value)}
+                            className="th-input w-full px-4 py-3 rounded-xl text-sm font-medium"
+                        >
                             <option value="">-- Choose a test --</option>
                             {tests.map(t => <option key={t._id} value={t._id}>{t.title} ({t.status})</option>)}
                         </select>
@@ -433,58 +697,112 @@ const AddQuestion = () => {
 
                     {/* Question Type */}
                     <div>
-                        <label className="block text-sm font-black text-[#000B1A] uppercase tracking-wider mb-2">Question Type</label>
-                        <div className="flex space-x-3">
-                            {['Coding', 'MCQ'].map(type => (
-                                <button key={type} type="button" onClick={() => setQuestionType(type)}
-                                    className={`flex-1 py-3 rounded-none text-sm font-black border-2 border-[#000B1A] shadow-[4px_4px_0_0_#000B1A] transition-transform hover:-translate-x-[2px] hover:-translate-y-[2px] ${questionType === type ? (type === 'Coding' ? 'bg-[#a855f7] text-[#000B1A]' : 'bg-[#3b82f6] text-[#000B1A]') : 'bg-white text-[#000B1A] hover:bg-[#000B1A]/5'}`}>
-                                    {type === 'Coding' ? '💻 Coding Problem' : '🔤 Multiple Choice'}
-                                </button>
-                            ))}
+                        <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--text-heading)' }}>
+                            Question Type
+                        </label>
+                        <div className="grid grid-cols-2 gap-3">
+                            {['Coding', 'MCQ'].map(type => {
+                                const active = questionType === type;
+                                return (
+                                    <button
+                                        key={type}
+                                        type="button"
+                                        onClick={() => setQuestionType(type)}
+                                        className={`py-3 px-4 rounded-xl text-sm font-semibold border flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                                            active ? 'th-btn-primary border-transparent shadow-sm' : 'th-btn-outline'
+                                        }`}
+                                    >
+                                        {type === 'Coding' ? <Code2 size={17} /> : <ListChecks size={17} />}
+                                        <span>{type === 'Coding' ? 'Coding Problem' : 'Multiple Choice'}</span>
+                                    </button>
+                                );
+                            })}
                         </div>
                     </div>
 
                     {/* Title & Marks */}
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                         <div className="md:col-span-3">
-                            <label className="block text-sm font-black text-[#000B1A] uppercase tracking-wider mb-2">Question Title <span className="text-red-500">*</span></label>
-                            <input name="title" value={form.title} onChange={handleFormChange} placeholder={questionType === 'Coding' ? 'e.g. Two Sum' : 'e.g. What is a closure in JavaScript?'}
-                                className="w-full border-2 border-[#000B1A] rounded-none bg-white text-[#000B1A] px-4 py-3 text-sm shadow-[4px_4px_0_0_#000B1A] focus:outline-none focus:translate-x-[2px] focus:translate-y-[2px] transition-transform font-bold" />
+                            <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--text-heading)' }}>
+                                Question Title <span className="text-rose-500">*</span>
+                            </label>
+                            <input
+                                name="title"
+                                value={form.title}
+                                onChange={handleFormChange}
+                                placeholder={questionType === 'Coding' ? 'e.g. Two Sum' : 'e.g. What is a closure in JavaScript?'}
+                                className="th-input w-full px-4 py-3 rounded-xl text-sm"
+                            />
                         </div>
                         <div>
-                            <label className="block text-sm font-black text-[#000B1A] uppercase tracking-wider mb-2">Marks</label>
-                            <input name="marks" type="number" min="1" value={form.marks} onChange={handleFormChange}
-                                className="w-full border-2 border-[#000B1A] rounded-none bg-white text-[#000B1A] px-4 py-3 text-sm shadow-[4px_4px_0_0_#000B1A] focus:outline-none focus:translate-x-[2px] focus:translate-y-[2px] transition-transform font-bold" />
+                            <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--text-heading)' }}>
+                                Marks
+                            </label>
+                            <input
+                                name="marks"
+                                type="number"
+                                min="1"
+                                value={form.marks}
+                                onChange={handleFormChange}
+                                className="th-input w-full px-4 py-3 rounded-xl text-sm"
+                            />
                         </div>
                     </div>
 
                     {/* Description */}
                     <div>
-                        <label className="block text-sm font-black text-[#000B1A] uppercase tracking-wider mb-2">
-                            Description {questionType === 'Coding' && <span className="text-[#000B1A]/60 font-bold ml-1">(Markdown supported)</span>}
+                        <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--text-heading)' }}>
+                            Description {questionType === 'Coding' && (
+                                <span className="font-normal normal-case ml-1" style={{ color: 'var(--text-secondary)' }}>
+                                    (Markdown supported)
+                                </span>
+                            )}
                         </label>
-                        <textarea name="description" value={form.description} onChange={handleFormChange} rows={5}
+                        <textarea
+                            name="description"
+                            value={form.description}
+                            onChange={handleFormChange}
+                            rows={5}
                             placeholder={questionType === 'Coding'
                                 ? 'Problem statement with constraints, examples...\n\n**Example:**\n- Input: nums = [2,7,11,15], target = 9\n- Output: [0,1]'
                                 : 'Full question text...'}
-                            className="w-full border-2 border-[#000B1A] rounded-none bg-white text-[#000B1A] px-4 py-3 text-sm shadow-[4px_4px_0_0_#000B1A] focus:outline-none focus:translate-x-[2px] focus:translate-y-[2px] transition-transform font-bold resize-none font-mono" />
+                            className="th-input w-full px-4 py-3 rounded-xl text-sm font-mono resize-y"
+                        />
                     </div>
 
                     {/* ── MCQ Options ── */}
                     {questionType === 'MCQ' && (
-                        <div className="border-2 border-[#000B1A] rounded-none p-5 space-y-4 bg-white shadow-[4px_4px_0_0_#000B1A]">
-                            <h4 className="font-black uppercase tracking-wider text-[#000B1A] text-sm">Answer Options</h4>
+                        <div
+                            className="rounded-2xl border p-5 space-y-4"
+                            style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)' }}
+                        >
+                            <h4 className="font-bold text-sm" style={{ color: 'var(--text-heading)' }}>Answer Options</h4>
                             {form.options.map((opt, i) => (
-                                <div key={i} className="flex items-center space-x-3">
-                                    <span className="w-8 h-8 rounded-none border-2 border-[#000B1A] bg-white flex items-center justify-center text-sm font-black text-[#000B1A] flex-shrink-0 shadow-[2px_2px_0_0_#000B1A]">{String.fromCharCode(65 + i)}</span>
-                                    <input value={opt} onChange={e => updateOption(i, e.target.value)} placeholder={`Option ${String.fromCharCode(65 + i)}`}
-                                        className="flex-1 w-full border-2 border-[#000B1A] rounded-none bg-white text-[#000B1A] px-4 py-2.5 text-sm shadow-[4px_4px_0_0_#000B1A] focus:outline-none focus:translate-x-[2px] focus:translate-y-[2px] transition-transform font-bold" />
+                                <div key={i} className="flex items-center gap-3">
+                                    <span
+                                        className="w-9 h-9 rounded-xl border flex items-center justify-center text-sm font-bold flex-shrink-0"
+                                        style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)', color: 'var(--text-heading)' }}
+                                    >
+                                        {String.fromCharCode(65 + i)}
+                                    </span>
+                                    <input
+                                        value={opt}
+                                        onChange={e => updateOption(i, e.target.value)}
+                                        placeholder={`Option ${String.fromCharCode(65 + i)}`}
+                                        className="th-input flex-1 w-full px-4 py-2.5 rounded-xl text-sm"
+                                    />
                                 </div>
                             ))}
                             <div className="pt-2">
-                                <label className="block text-sm font-black text-[#000B1A] uppercase tracking-wider mb-2">Correct Answer <span className="text-red-500">*</span></label>
-                                <select name="correctAnswer" value={form.correctAnswer} onChange={handleFormChange}
-                                    className="w-full border-2 border-[#000B1A] rounded-none bg-white text-[#000B1A] px-4 py-2.5 text-sm shadow-[4px_4px_0_0_#000B1A] focus:outline-none focus:translate-x-[2px] focus:translate-y-[2px] transition-transform font-bold">
+                                <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--text-heading)' }}>
+                                    Correct Answer <span className="text-rose-500">*</span>
+                                </label>
+                                <select
+                                    name="correctAnswer"
+                                    value={form.correctAnswer}
+                                    onChange={handleFormChange}
+                                    className="th-input w-full px-4 py-2.5 rounded-xl text-sm"
+                                >
                                     <option value="">-- Select correct answer --</option>
                                     {form.options.filter(o => o.trim()).map((opt, i) => (
                                         <option key={i} value={opt}>{String.fromCharCode(65 + i)}: {opt}</option>
@@ -496,32 +814,49 @@ const AddQuestion = () => {
 
                     {/* ── Coding: Starter Code Stubs ── */}
                     {questionType === 'Coding' && (
-                        <div className="rounded-xl overflow-hidden" style={{ border: '1px solid rgba(0,212,170,0.25)', background: 'rgba(0,212,170,0.04)' }}>
-                            <div className="px-5 py-3 flex items-center gap-3" style={{ borderBottom: '1px solid rgba(0,212,170,0.15)', background: 'rgba(0,212,170,0.06)' }}>
-                                <span style={{ color: '#00d4aa', fontSize: '16px' }}>⟨/⟩</span>
+                        <div
+                            className="rounded-2xl border overflow-hidden"
+                            style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)' }}
+                        >
+                            <div
+                                className="px-5 py-3.5 flex items-center gap-3 border-b"
+                                style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
+                            >
+                                <span
+                                    className="w-8 h-8 rounded-lg flex items-center justify-center text-sm font-mono font-bold"
+                                    style={{ backgroundColor: 'var(--accent-blue-dim)', color: 'var(--text-heading)' }}
+                                >
+                                    &lt;/&gt;
+                                </span>
                                 <div>
-                                    <h4 className="text-sm font-semibold" style={{ color: '#e8eaf6' }}>Starter Code Templates</h4>
-                                    <p className="text-xs" style={{ color: '#4a5578' }}>Optional — pre-fill the editor for students. They complete the function body.</p>
+                                    <h4 className="text-sm font-bold" style={{ color: 'var(--text-heading)' }}>Starter Code Templates</h4>
+                                    <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                                        Optional — pre-fill the editor for students. They complete the function body.
+                                    </p>
                                 </div>
                             </div>
                             <div className="p-4 space-y-3">
-                                {/* Language Tabs */}
-                                <div className="flex gap-1 flex-wrap">
-                                    {STUB_LANGUAGES.map(lang => (
-                                        <button key={lang.key} type="button"
-                                            onClick={() => setActiveStubLang(lang.key)}
-                                            className="px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
-                                            style={{
-                                                background: activeStubLang === lang.key ? 'rgba(0,212,170,0.15)' : 'rgba(255,255,255,0.04)',
-                                                color: activeStubLang === lang.key ? '#00d4aa' : '#4a5578',
-                                                border: `1px solid ${activeStubLang === lang.key ? 'rgba(0,212,170,0.4)' : 'rgba(255,255,255,0.08)'}`,
-                                            }}>
-                                            {lang.label}
-                                            {form.starterCode[lang.key]?.trim() && <span className="ml-1.5" style={{ color: '#00d4aa' }}>●</span>}
-                                        </button>
-                                    ))}
+                                <div className="flex gap-1.5 flex-wrap">
+                                    {STUB_LANGUAGES.map(lang => {
+                                        const isSelected = activeStubLang === lang.key;
+                                        return (
+                                            <button
+                                                key={lang.key}
+                                                type="button"
+                                                onClick={() => setActiveStubLang(lang.key)}
+                                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer border ${
+                                                    isSelected ? 'th-btn-primary border-transparent' : 'th-btn-outline'
+                                                }`}
+                                            >
+                                                {lang.label}
+                                                {form.starterCode[lang.key]?.trim() && (
+                                                    <span className="ml-1.5 inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 align-middle" />
+                                                )}
+                                            </button>
+                                        );
+                                    })}
                                 </div>
-                                {/* Code area */}
+
                                 {STUB_LANGUAGES.filter(l => l.key === activeStubLang).map(lang => (
                                     <div key={lang.key}>
                                         <textarea
@@ -530,16 +865,9 @@ const AddQuestion = () => {
                                             rows={8}
                                             placeholder={lang.placeholder}
                                             spellCheck={false}
-                                            className="w-full rounded-lg px-4 py-3 text-sm resize-y focus:outline-none"
-                                            style={{
-                                                fontFamily: 'JetBrains Mono, monospace',
-                                                background: '#0d1117',
-                                                color: '#e8eaf6',
-                                                border: '1px solid rgba(255,255,255,0.1)',
-                                                caretColor: '#00d4aa',
-                                            }}
+                                            className="th-input w-full rounded-xl px-4 py-3 text-sm font-mono resize-y"
                                         />
-                                        <p className="text-xs mt-1.5" style={{ color: '#4a5578' }}>
+                                        <p className="text-xs mt-1.5" style={{ color: 'var(--text-secondary)' }}>
                                             Leave blank to use default empty editor for {lang.label}
                                         </p>
                                     </div>
@@ -550,48 +878,83 @@ const AddQuestion = () => {
 
                     {/* ── Coding Test Cases ── */}
                     {questionType === 'Coding' && (
-                        <div className="border-2 border-[#000B1A] rounded-none p-5 space-y-4 bg-white shadow-[4px_4px_0_0_#000B1A]">
+                        <div
+                            className="rounded-2xl border p-5 space-y-4"
+                            style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)' }}
+                        >
                             <div className="flex justify-between items-center">
-                                <h4 className="font-black text-[#000B1A] uppercase tracking-wider text-sm">Test Cases <span className="text-[#000B1A]/70 font-bold">({form.testCases.length} total)</span></h4>
-                                <button type="button" onClick={addTestCase}
-                                    className="text-[#000B1A] text-[10px] font-black uppercase tracking-wider bg-white border-2 border-[#000B1A] px-3 py-1.5 rounded-none shadow-[2px_2px_0_0_#000B1A] hover:bg-[#000B1A]/5 transition-colors">
-                                    + Add Case
+                                <h4 className="font-bold text-sm" style={{ color: 'var(--text-heading)' }}>
+                                    Test Cases <span className="font-normal" style={{ color: 'var(--text-secondary)' }}>({form.testCases.length} total)</span>
+                                </h4>
+                                <button
+                                    type="button"
+                                    onClick={addTestCase}
+                                    className="th-btn-outline inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer"
+                                >
+                                    <Plus size={14} /> Add Case
                                 </button>
                             </div>
                             {form.testCases.map((tc, i) => (
-                                <div key={i} className="bg-white rounded-none border-2 border-[#000B1A] p-4 space-y-3 shadow-[4px_4px_0_0_#000B1A]">
-                                    <div className="flex justify-between items-center mb-2">
-                                        <span className="text-[10px] font-black text-[#000B1A]/70 uppercase tracking-widest">Test Case #{i + 1}</span>
-                                        <div className="flex items-center space-x-3">
-                                            <label className="flex items-center space-x-1.5 cursor-pointer">
-                                                <input type="checkbox" checked={tc.isHidden} onChange={e => updateTestCase(i, 'isHidden', e.target.checked)}
-                                                    className="w-3.5 h-3.5 text-[#a855f7] border-2 border-[#000B1A] rounded-none bg-white" />
-                                                <span className="text-xs font-bold text-[#000B1A]/80">Hidden</span>
+                                <div
+                                    key={i}
+                                    className="rounded-xl border p-4 space-y-3"
+                                    style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
+                                >
+                                    <div className="flex justify-between items-center">
+                                        <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+                                            Test Case #{i + 1}
+                                        </span>
+                                        <div className="flex items-center gap-3">
+                                            <label className="flex items-center gap-1.5 cursor-pointer text-xs font-medium" style={{ color: 'var(--text-body)' }}>
+                                                <input
+                                                    type="checkbox"
+                                                    checked={tc.isHidden}
+                                                    onChange={e => updateTestCase(i, 'isHidden', e.target.checked)}
+                                                    className="w-4 h-4 rounded accent-[#206060] dark:accent-[#339999]"
+                                                />
+                                                <span>Hidden</span>
                                             </label>
                                             {form.testCases.length > 1 && (
-                                                <button type="button" onClick={() => removeTestCase(i)}
-                                                    className="text-[#000B1A] bg-[#ef4444] border-2 border-[#000B1A] text-[10px] font-black uppercase tracking-wider shadow-[2px_2px_0_0_#000B1A] hover:-translate-y-0.5 px-2 py-1 rounded-none transition-transform">Remove</button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => removeTestCase(i)}
+                                                    className="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
+                                                >
+                                                    <Trash2 size={12} /> Remove
+                                                </button>
                                             )}
                                         </div>
                                     </div>
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                         <div>
-                                            <label className="block text-[10px] font-black text-[#000B1A]/70 uppercase tracking-widest mb-1">Input (stdin)</label>
-                                            <textarea value={tc.input} onChange={e => updateTestCase(i, 'input', e.target.value)}
-                                                rows={3} placeholder="e.g. 2 7&#10;9"
-                                                className="w-full border-2 border-[#000B1A] rounded-none bg-white text-[#000B1A] px-3 py-2 text-sm font-mono font-bold shadow-[4px_4px_0_0_#000B1A] focus:outline-none focus:translate-x-[2px] focus:translate-y-[2px] transition-transform resize-none" />
+                                            <label className="block text-[11px] font-semibold uppercase tracking-wider mb-1.5" style={{ color: 'var(--text-secondary)' }}>
+                                                Input (stdin)
+                                            </label>
+                                            <textarea
+                                                value={tc.input}
+                                                onChange={e => updateTestCase(i, 'input', e.target.value)}
+                                                rows={3}
+                                                placeholder={'e.g. 2 7\n9'}
+                                                className="th-input w-full px-3 py-2 rounded-xl text-sm font-mono resize-none"
+                                            />
                                         </div>
                                         <div>
-                                            <label className="block text-[10px] font-black text-[#000B1A]/70 uppercase tracking-widest mb-1">Expected Output (stdout)</label>
-                                            <textarea value={tc.output} onChange={e => updateTestCase(i, 'output', e.target.value)}
-                                                rows={3} placeholder="e.g. 0 1"
-                                                className="w-full border-2 border-[#000B1A] rounded-none bg-white text-[#000B1A] px-3 py-2 text-sm font-mono font-bold shadow-[4px_4px_0_0_#000B1A] focus:outline-none focus:translate-x-[2px] focus:translate-y-[2px] transition-transform resize-none" />
+                                            <label className="block text-[11px] font-semibold uppercase tracking-wider mb-1.5" style={{ color: 'var(--text-secondary)' }}>
+                                                Expected Output (stdout)
+                                            </label>
+                                            <textarea
+                                                value={tc.output}
+                                                onChange={e => updateTestCase(i, 'output', e.target.value)}
+                                                rows={3}
+                                                placeholder="e.g. 0 1"
+                                                className="th-input w-full px-3 py-2 rounded-xl text-sm font-mono resize-none"
+                                            />
                                         </div>
                                     </div>
                                     {tc.isHidden && (
-                                        <div className="flex items-center space-x-2 bg-white border-2 border-[#f97316] rounded-none shadow-[2px_2px_0_0_#f97316] px-3 py-2 text-[10px] font-black uppercase tracking-wider text-[#f97316]">
-                                            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path></svg>
-                                            <span>This test case is hidden — input/output won't be shown to students</span>
+                                        <div className="flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2 text-xs font-medium text-amber-700 dark:text-amber-300">
+                                            <EyeOff size={14} className="shrink-0" />
+                                            <span>This test case is hidden — input/output won&apos;t be shown to students</span>
                                         </div>
                                     )}
                                 </div>
@@ -599,11 +962,21 @@ const AddQuestion = () => {
                         </div>
                     )}
 
-                    <div className="flex justify-end space-x-3 pt-2">
-                        <button type="button" onClick={() => navigate('/teacher')} className="px-6 py-3 border-2 border-[#000B1A] rounded-none text-sm font-black text-[#000B1A] shadow-[4px_4px_0_0_#000B1A] hover:bg-[#000B1A]/5 transition-colors">Cancel</button>
-                        <button type="submit" disabled={loading || !selectedTestId}
-                            className="neo-button px-8 py-3 text-sm disabled:opacity-60 disabled:cursor-not-allowed">
-                            {loading ? 'Adding...' : '+ Add Question'}
+                    <div className="flex justify-end gap-3 pt-2">
+                        <button
+                            type="button"
+                            onClick={() => navigate('/teacher')}
+                            className="th-btn-outline inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer"
+                        >
+                            <ArrowLeft size={15} /> Cancel
+                        </button>
+                        <button
+                            type="submit"
+                            disabled={loading || !selectedTestId}
+                            className="th-btn-primary inline-flex items-center gap-2 px-7 py-2.5 rounded-xl text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                        >
+                            <Plus size={16} />
+                            <span>{loading ? 'Adding...' : 'Add Question'}</span>
                         </button>
                     </div>
                 </form>

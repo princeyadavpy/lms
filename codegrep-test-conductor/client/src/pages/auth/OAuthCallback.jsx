@@ -17,7 +17,6 @@ export default function OAuthCallback() {
         const role = params.get('role');
 
         if (token) {
-            // Store token so AuthContext.checkUser() will pick it up via /auth/me
             localStorage.setItem('token', token);
 
             checkUser().then(() => {
@@ -36,18 +35,9 @@ export default function OAuthCallback() {
     }, []);
 
     return (
-        <div style={{
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            height: '100vh', background: '#0a0a0f', color: '#fff',
-            fontFamily: 'Inter, sans-serif', flexDirection: 'column', gap: '16px'
-        }}>
-            <div style={{
-                width: 48, height: 48, border: '3px solid #8B71FF',
-                borderTopColor: 'transparent', borderRadius: '50%',
-                animation: 'spin 0.8s linear infinite'
-            }} />
-            <p style={{ color: '#a0a0b0', fontSize: 16 }}>Completing sign-in...</p>
-            <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+        <div className="flex flex-col items-center justify-center h-screen w-screen bg-[var(--bg-page)] text-[var(--text-heading)] gap-4">
+            <div className="w-11 h-11 rounded-full border-3 border-[var(--border-subtle)] border-t-[var(--color-primary)] animate-spin" />
+            <p className="text-sm font-medium text-[var(--text-muted)]">Completing sign-in...</p>
         </div>
     );
 }

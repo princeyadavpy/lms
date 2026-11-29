@@ -44,17 +44,28 @@ exports.getPracticeLabs = async (req, res) => {
         if (category && category !== 'all') query.category = category;
         if (difficulty && difficulty !== 'all') query.difficulty = difficulty;
 
-        const labs = await PracticeLab.find(query).sort('createdAt').lean();
+        // Only show labs assigned to the student's batch, institution, or directly to the student
+        if (req.user?.role === 'Student') {
+            const userBatchIds = (req.user.batchIds || []).map(b => b?._id || b).filter(Boolean);
+            const userInstId = req.user.institutionId?._id || req.user.institutionId || req.user.orgId?._id || req.user.orgId || null;
 
-        // Sample static scores for student display
-        const enriched = labs.map(lab => ({
-            ...lab,
-            userScore: lab.maxScore ? Math.round(lab.maxScore * 0.9) : 45, // default display score
-            solvedCount: lab.totalQuestions || 10,
-            completionPercent: 90
-        }));
+            const assignmentFilters = [{ assignedStudents: req.user._id }];
+            if (userBatchIds.length > 0) {
+                assignmentFilters.push({ batchIds: { $in: userBatchIds } });
+            }
+            if (userInstId) {
+                assignmentFilters.push({ institutionId: userInstId, batchIds: { $size: 0 } });
+            }
+            query.$or = assignmentFilters;
+        }
 
-        res.status(200).json({ success: true, count: enriched.length, data: enriched });
+        const labs = await PracticeLab.find(query)
+            .populate('institutionId', 'name')
+            .populate('batchIds', 'name')
+            .sort('createdAt')
+            .lean();
+
+        res.status(200).json({ success: true, count: labs.length, data: labs });
     } catch (err) {
         res.status(500).json({ success: false, msg: err.message });
     }
@@ -157,7 +168,40 @@ exports.submitLabCode = async (req, res) => {
 exports.createPracticeLab = async (req, res) => {
     try {
         const lab = await PracticeLab.create(req.body);
-        res.status(201).json({ success: true, data: lab });
+        const populated = await PracticeLab.findById(lab._id)
+            .populate('institutionId', 'name')
+            .populate('batchIds', 'name')
+            .lean();
+        res.status(201).json({ success: true, data: populated });
+    } catch (err) {
+        res.status(500).json({ success: false, msg: err.message });
+    }
+};
+
+// PUT /api/labs/:id — Update Practice Lab (Admin/Teacher)
+exports.updatePracticeLab = async (req, res) => {
+    try {
+        const lab = await PracticeLab.findByIdAndUpdate(
+            req.params.id,
+            req.body,
+            { new: true, runValidators: true }
+        )
+            .populate('institutionId', 'name')
+            .populate('batchIds', 'name')
+            .lean();
+        if (!lab) return res.status(404).json({ success: false, msg: 'Practice lab not found' });
+        res.status(200).json({ success: true, data: lab });
+    } catch (err) {
+        res.status(500).json({ success: false, msg: err.message });
+    }
+};
+
+// DELETE /api/labs/:id — Delete Practice Lab (Admin/Teacher)
+exports.deletePracticeLab = async (req, res) => {
+    try {
+        const lab = await PracticeLab.findByIdAndDelete(req.params.id);
+        if (!lab) return res.status(404).json({ success: false, msg: 'Practice lab not found' });
+        res.status(200).json({ success: true, msg: 'Practice lab deleted' });
     } catch (err) {
         res.status(500).json({ success: false, msg: err.message });
     }

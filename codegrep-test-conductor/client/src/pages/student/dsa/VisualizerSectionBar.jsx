@@ -10,7 +10,7 @@ export default function VisualizerSectionBar({
     sections,
     activeSection,
     onSelectSection,
-    showAllSections,
+    showAllSections = false,
     onToggleShowAll,
 }) {
     return (
@@ -44,18 +44,20 @@ export default function VisualizerSectionBar({
                 </div>
             </div>
 
-            <button
-                type="button"
-                onClick={onToggleShowAll}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer shrink-0 ${
-                    showAllSections
-                        ? 'bg-[#1E5E5E] text-white border-[#1E5E5E] dark:bg-[#56C7BA] dark:text-[#0A2225] dark:border-[#56C7BA]'
-                        : 'bg-[var(--bg-surface)] text-[var(--text-heading)] border-[var(--border-subtle)] hover:bg-[var(--bg-elevated)]'
-                }`}
-            >
-                <Layers size={12} />
-                <span>{showAllSections ? 'Focused (1)' : `All (${sections.length})`}</span>
-            </button>
+            {onToggleShowAll && (
+                <button
+                    type="button"
+                    onClick={onToggleShowAll}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer shrink-0 ${
+                        showAllSections
+                            ? 'bg-[#1E5E5E] text-white border-[#1E5E5E] dark:bg-[#56C7BA] dark:text-[#0A2225] dark:border-[#56C7BA]'
+                            : 'bg-[var(--bg-surface)] text-[var(--text-heading)] border-[var(--border-subtle)] hover:bg-[var(--bg-elevated)]'
+                    }`}
+                >
+                    <Layers size={12} />
+                    <span>{showAllSections ? 'Focused (1)' : `All (${sections.length})`}</span>
+                </button>
+            )}
         </div>
     );
 }

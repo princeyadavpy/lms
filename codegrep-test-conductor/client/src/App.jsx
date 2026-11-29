@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, AuthContext } from './contexts/AuthContext';
+import { ThemeProvider } from './contexts/ThemeContext';
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
 import OAuthCallback from './pages/auth/OAuthCallback';
@@ -25,6 +26,7 @@ import AdminOverview from './pages/admin/Overview';
 import AdminInstitutions from './pages/admin/AdminInstitutions';
 import AdminBatches from './pages/admin/AdminBatches';
 import AdminCourses from './pages/admin/AdminCourses';
+import AdminLabs from './pages/admin/AdminLabs';
 import AdminUsers from './pages/admin/Users';
 import AdminTests from './pages/admin/Tests';
 import AdminSubmissions from './pages/admin/Submissions';
@@ -39,34 +41,34 @@ import AddQuestion from './pages/teacher/AddQuestion';
 import TestQuestions from './pages/teacher/TestQuestions';
 
 const LoadingScreen = () => (
-  <div className="flex h-screen w-screen items-center justify-center bg-[#070b14] relative overflow-hidden select-none">
+  <div className="flex h-screen w-screen items-center justify-center bg-[var(--bg-page)] relative overflow-hidden select-none transition-colors duration-200">
     {/* Subtle ambient lighting */}
-    <div className="absolute w-[450px] h-[450px] rounded-full bg-blue-600/10 blur-[100px] pointer-events-none -top-20 -left-20" />
-    <div className="absolute w-[400px] h-[400px] rounded-full bg-indigo-600/10 blur-[100px] pointer-events-none -bottom-20 -right-20" />
+    <div className="absolute w-[420px] h-[420px] rounded-full bg-[var(--color-accent)]/20 blur-[110px] pointer-events-none -top-24 -left-24" />
+    <div className="absolute w-[380px] h-[380px] rounded-full bg-[var(--color-secondary)]/15 blur-[110px] pointer-events-none -bottom-24 -right-24" />
 
-    <div className="relative z-10 flex flex-col items-center text-center p-8 max-w-sm">
-      {/* Branded Logo with soft ambient glow */}
+    <div className="relative z-10 flex flex-col items-center text-center p-5 max-w-sm">
       <div className="relative mb-5">
-        <div className="absolute inset-0 rounded-2xl bg-gradient-to-tr from-blue-500/25 to-indigo-500/25 blur-md animate-pulse" />
-        <div className="relative w-14 h-14 rounded-2xl bg-[#0b1222] border border-slate-800/80 p-2.5 shadow-xl flex items-center justify-center">
+        <div className="relative w-14 h-14 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] p-2.5 shadow-md flex items-center justify-center">
           <img src={companyLogo} alt="HiGen Labs" className="w-full h-full object-contain" />
         </div>
       </div>
 
-      {/* Brand title */}
       <div className="flex items-center gap-1.5 mb-1">
-        <span className="text-base font-black tracking-tight text-white">HiGen</span>
-        <span className="text-base font-bold tracking-tight text-blue-400">Labs</span>
+        <span className="text-lg font-extrabold tracking-tight text-[var(--text-heading)]" style={{ fontFamily: 'var(--font-heading)' }}>
+          HiGen
+        </span>
+        <span className="text-lg font-bold tracking-tight text-[var(--color-secondary)]" style={{ fontFamily: 'var(--font-heading)' }}>
+          Labs
+        </span>
       </div>
 
-      <p className="text-[12px] text-slate-400 font-medium mb-5">Learning & Examination Portal</p>
+      <p className="text-xs text-[var(--text-muted)] font-medium mb-5">Learning &amp; Examination Portal</p>
 
-      {/* Sleek animated progress line */}
-      <div className="w-44 h-1 bg-slate-800 rounded-full overflow-hidden relative">
-        <div className="absolute inset-y-0 w-20 bg-slate-300 rounded-full animate-loader-bar" />
+      <div className="w-44 h-1.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-full overflow-hidden relative">
+        <div className="absolute inset-y-0 w-20 bg-[var(--color-primary)] rounded-full animate-loader-bar" />
       </div>
 
-      <p className="text-[11px] text-slate-500 mt-3 font-mono">Initializing workspace...</p>
+      <p className="text-[11px] text-[var(--text-muted)] mt-3 font-mono">Initializing workspace...</p>
     </div>
   </div>
 );
@@ -105,72 +107,76 @@ const basename = rawBase.endsWith('/') && rawBase !== '/' ? rawBase.slice(0, -1)
 
 const App = () => {
   return (
-    <AuthProvider>
-      <Router basename={basename}>
-        <Routes>
-          <Route path="/" element={<RootRedirect />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/auth/oauth-callback" element={<OAuthCallback />} />
+    <ThemeProvider>
+      <AuthProvider>
+        <Router basename={basename}>
+          <Routes>
+            <Route path="/" element={<RootRedirect />} />
+            <Route path="/landing" element={<Landing />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/auth/oauth-callback" element={<OAuthCallback />} />
 
-          <Route path="/exam/mock" element={<TestTaker />} />
-          <Route path="/exam/:id" element={
-            <PrivateRoute>
-              <TestTaker />
-            </PrivateRoute>
-          } />
+            <Route path="/exam/mock" element={<TestTaker />} />
+            <Route path="/exam/:id" element={
+              <PrivateRoute>
+                <TestTaker />
+              </PrivateRoute>
+            } />
 
-          <Route path="/admin" element={
-            <PrivateRoute allowedRoles={['Admin']}>
-              <AdminLayout />
-            </PrivateRoute>
-          }>
-            <Route index element={<AdminOverview />} />
-            <Route path="institutions" element={<AdminInstitutions />} />
-            <Route path="batches" element={<AdminBatches />} />
-            <Route path="courses" element={<AdminCourses />} />
-            <Route path="users" element={<AdminUsers />} />
-            <Route path="tests" element={<AdminTests />} />
-            <Route path="submissions" element={<AdminSubmissions />} />
-            <Route path="settings" element={<AdminSettings />} />
-          </Route>
+            <Route path="/admin" element={
+              <PrivateRoute allowedRoles={['Admin']}>
+                <AdminLayout />
+              </PrivateRoute>
+            }>
+              <Route index element={<AdminOverview />} />
+              <Route path="institutions" element={<AdminInstitutions />} />
+              <Route path="batches" element={<AdminBatches />} />
+              <Route path="courses" element={<AdminCourses />} />
+              <Route path="labs" element={<AdminLabs />} />
+              <Route path="users" element={<AdminUsers />} />
+              <Route path="tests" element={<AdminTests />} />
+              <Route path="submissions" element={<AdminSubmissions />} />
+              <Route path="settings" element={<AdminSettings />} />
+            </Route>
 
-          <Route path="/teacher" element={
-            <PrivateRoute allowedRoles={['Teacher', 'Admin', 'Recruiter']}>
-              <TeacherLayout />
-            </PrivateRoute>
-          }>
-            <Route index element={<TeacherOverview />} />
-            <Route path="create-test" element={<CreateTest />} />
-            <Route path="my-tests" element={<MyTests />} />
-            <Route path="tests/:testId/questions" element={<TestQuestions />} />
-            <Route path="add-question" element={<AddQuestion />} />
-            <Route path="monitor" element={<LiveMonitor />} />
-            <Route path="submissions" element={<AdminSubmissions />} />
-          </Route>
+            <Route path="/teacher" element={
+              <PrivateRoute allowedRoles={['Teacher', 'Admin', 'Recruiter']}>
+                <TeacherLayout />
+              </PrivateRoute>
+            }>
+              <Route index element={<TeacherOverview />} />
+              <Route path="create-test" element={<CreateTest />} />
+              <Route path="my-tests" element={<MyTests />} />
+              <Route path="tests/:testId/questions" element={<TestQuestions />} />
+              <Route path="add-question" element={<AddQuestion />} />
+              <Route path="monitor" element={<LiveMonitor />} />
+              <Route path="submissions" element={<AdminSubmissions />} />
+            </Route>
 
-          <Route path="/student" element={
-            <PrivateRoute allowedRoles={['Student', 'Admin', 'Teacher']}>
-              <StudentLayout />
-            </PrivateRoute>
-          }>
-            <Route index element={<StudentDashboard />} />
-            <Route path="courses" element={<CoursesPortal />} />
-            <Route path="courses/:courseId/learn" element={<CourseLearningView />} />
-            <Route path="labs" element={<LabsPortal />} />
-            <Route path="labs/:labId" element={<LabsPortal />} />
-            <Route path="quizzes" element={<QuizzesPortal />} />
-            <Route path="assessments" element={<AssessmentsPortal />} />
-            <Route path="progress" element={<MyProgress />} />
-            <Route path="exams" element={<StudentExams />} />
-            <Route path="submissions" element={<MySubmissions />} />
-            <Route path="profile" element={<StudentProfile />} />
-          </Route>
+            <Route path="/student" element={
+              <PrivateRoute allowedRoles={['Student', 'Admin', 'Teacher']}>
+                <StudentLayout />
+              </PrivateRoute>
+            }>
+              <Route index element={<StudentDashboard />} />
+              <Route path="courses" element={<CoursesPortal />} />
+              <Route path="courses/:courseId/learn" element={<CourseLearningView />} />
+              <Route path="labs" element={<LabsPortal />} />
+              <Route path="labs/:labId" element={<LabsPortal />} />
+              <Route path="quizzes" element={<QuizzesPortal />} />
+              <Route path="assessments" element={<AssessmentsPortal />} />
+              <Route path="progress" element={<MyProgress />} />
+              <Route path="exams" element={<StudentExams />} />
+              <Route path="submissions" element={<MySubmissions />} />
+              <Route path="profile" element={<StudentProfile />} />
+            </Route>
 
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Router>
-    </AuthProvider>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Router>
+      </AuthProvider>
+    </ThemeProvider>
   );
 };
 

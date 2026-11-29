@@ -6,7 +6,9 @@ const {
     getLabById,
     runLabCode,
     submitLabCode,
-    createPracticeLab
+    createPracticeLab,
+    updatePracticeLab,
+    deletePracticeLab
 } = require('../controllers/labController');
 
 router.use(protect);
@@ -15,7 +17,11 @@ router.route('/')
     .get(getPracticeLabs)
     .post(authorize('Admin', 'SuperAdmin', 'Teacher', 'Instructor'), createPracticeLab);
 
-router.get('/:id', getLabById);
+router.route('/:id')
+    .get(getLabById)
+    .put(authorize('Admin', 'SuperAdmin', 'Teacher', 'Instructor'), updatePracticeLab)
+    .delete(authorize('Admin', 'SuperAdmin', 'Teacher', 'Instructor'), deletePracticeLab);
+
 router.post('/:id/run', runLabCode);
 router.post('/:id/submit', submitLabCode);
 

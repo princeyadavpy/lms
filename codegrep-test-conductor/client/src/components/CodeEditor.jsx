@@ -1,8 +1,14 @@
 import React from 'react';
 import Editor from '@monaco-editor/react';
+import { useTheme } from '../contexts/ThemeContext';
 
 const CodeEditor = ({ code, setCode, language, theme, onMount }) => {
-    const handleEditorChange = (value, event) => {
+    const { isDark } = useTheme();
+    const resolvedTheme = theme === 'vs-dark' || theme === 'light'
+        ? (theme === 'vs-dark' && !isDark ? 'light' : theme)
+        : (isDark ? 'vs-dark' : 'light');
+
+    const handleEditorChange = (value) => {
         setCode(value);
     };
 
@@ -13,7 +19,7 @@ const CodeEditor = ({ code, setCode, language, theme, onMount }) => {
                     height="100%"
                     width="100%"
                     language={language}
-                    theme={theme}
+                    theme={resolvedTheme}
                     value={code}
                     onChange={handleEditorChange}
                     onMount={onMount}

@@ -567,6 +567,47 @@ button {
   color: #1E5E5E !important;
 }
 
+/* ── Light Mode Alignment for Hero Banners & Purple Accents in DSA Visualizers ── */
+.visualizer-theme-bridge .bg-gradient-to-br.from-slate-900 {
+  background: linear-gradient(135deg, #F2F8F9 0%, #EAF4F4 60%, #FFFFFF 100%) !important;
+  border-color: #DCE8EA !important;
+  color: #172B36 !important;
+  box-shadow: var(--shadow-card) !important;
+}
+.visualizer-theme-bridge .bg-gradient-to-br.from-slate-900 h2,
+.visualizer-theme-bridge .bg-gradient-to-br.from-slate-900 .text-white {
+  color: #172B36 !important;
+}
+.visualizer-theme-bridge .bg-gradient-to-br.from-slate-900 .text-slate-300,
+.visualizer-theme-bridge .bg-gradient-to-br.from-slate-900 .text-slate-400 {
+  color: #577075 !important;
+}
+.visualizer-theme-bridge .bg-gradient-to-br.from-slate-900 .bg-slate-900\/70 {
+  background-color: #FFFFFF !important;
+  border-color: #DCE8EA !important;
+}
+.visualizer-theme-bridge .bg-gradient-to-br.from-slate-900 .text-emerald-300 {
+  color: #047857 !important;
+}
+.visualizer-theme-bridge .bg-gradient-to-br.from-slate-900 .text-rose-300 {
+  color: #B91C1C !important;
+}
+.visualizer-theme-bridge .bg-gradient-to-br.from-slate-900 .text-sky-300 {
+  color: #1E5E5E !important;
+}
+.visualizer-theme-bridge .bg-gradient-to-br.from-slate-900 .bg-purple-500\/20,
+.visualizer-theme-bridge .bg-gradient-to-br.from-slate-900 .bg-indigo-500\/20,
+.visualizer-theme-bridge .bg-gradient-to-br.from-slate-900 .bg-teal-500\/20 {
+  background-color: #EAF2F3 !important;
+  border-color: #CFE0E2 !important;
+  color: #1E5E5E !important;
+}
+.visualizer-theme-bridge button.bg-purple-600 {
+  background-color: #206060 !important;
+  color: #FFFFFF !important;
+  border-color: #206060 !important;
+}
+
 /* ── Code Blocks Across Visualizers: Light & Dark Mode Surfaces ── */
 .visualizer-theme-bridge .bg-slate-950,
 .visualizer-theme-bridge .bg-\[\#0F172A\],
@@ -581,13 +622,81 @@ button {
   background-color: var(--bg-surface) !important;
   border-color: var(--border-subtle) !important;
 }
+.visualizer-theme-bridge .bg-slate-950 .text-white:not(button):not(button *),
+.visualizer-theme-bridge .bg-slate-950 .text-slate-100,
 .visualizer-theme-bridge .bg-slate-950 .text-slate-200,
 .visualizer-theme-bridge .bg-slate-950 .text-slate-300,
+.visualizer-theme-bridge .bg-slate-950 .text-teal-100,
+.visualizer-theme-bridge .bg-\[\#0F172A\] .text-white:not(button):not(button *),
+.visualizer-theme-bridge .bg-\[\#0F172A\] .text-slate-100,
 .visualizer-theme-bridge .bg-\[\#0F172A\] .text-slate-200,
 .visualizer-theme-bridge .bg-\[\#0F172A\] .text-slate-300,
+.visualizer-theme-bridge .bg-\[\#0F172A\] .text-teal-100,
+.visualizer-theme-bridge .bg-\[\#0f172a\] .text-white:not(button):not(button *),
+.visualizer-theme-bridge .bg-\[\#0f172a\] .text-slate-100,
 .visualizer-theme-bridge .bg-\[\#0f172a\] .text-slate-200,
-.visualizer-theme-bridge .bg-\[\#0f172a\] .text-slate-300 {
+.visualizer-theme-bridge .bg-\[\#0f172a\] .text-slate-300,
+.visualizer-theme-bridge .bg-\[\#0f172a\] .text-teal-100 {
   color: var(--text-heading) !important;
+}
+.visualizer-theme-bridge .bg-slate-950 .text-teal-200,
+.visualizer-theme-bridge .bg-slate-950 .text-teal-400,
+.visualizer-theme-bridge .bg-slate-950 .text-blue-300,
+.visualizer-theme-bridge .bg-slate-950 .text-blue-400,
+.visualizer-theme-bridge .bg-slate-950 .text-purple-300,
+.visualizer-theme-bridge .bg-slate-950 .text-purple-400,
+.visualizer-theme-bridge .bg-slate-950 .text-sky-300,
+.visualizer-theme-bridge .bg-\[\#0F172A\] .text-teal-200,
+.visualizer-theme-bridge .bg-\[\#0F172A\] .text-teal-400,
+.visualizer-theme-bridge .bg-\[\#0F172A\] .text-blue-300,
+.visualizer-theme-bridge .bg-\[\#0F172A\] .text-blue-400,
+.visualizer-theme-bridge .bg-\[\#0F172A\] .text-purple-300,
+.visualizer-theme-bridge .bg-\[\#0F172A\] .text-purple-400,
+.visualizer-theme-bridge .bg-\[\#0F172A\] .text-sky-300,
+.visualizer-theme-bridge .bg-\[\#0f172a\] .text-teal-200,
+.visualizer-theme-bridge .bg-\[\#0f172a\] .text-teal-400,
+.visualizer-theme-bridge .bg-\[\#0f172a\] .text-blue-300,
+.visualizer-theme-bridge .bg-\[\#0f172a\] .text-blue-400,
+.visualizer-theme-bridge .bg-\[\#0f172a\] .text-purple-300,
+.visualizer-theme-bridge .bg-\[\#0f172a\] .text-purple-400,
+.visualizer-theme-bridge .bg-\[\#0f172a\] .text-sky-300 {
+  color: #1E5E5E !important;
+}
+.visualizer-theme-bridge .bg-slate-950 .text-emerald-300,
+.visualizer-theme-bridge .bg-slate-950 .text-emerald-400,
+.visualizer-theme-bridge .bg-\[\#0F172A\] .text-emerald-300,
+.visualizer-theme-bridge .bg-\[\#0F172A\] .text-emerald-400,
+.visualizer-theme-bridge .bg-\[\#0f172a\] .text-emerald-300,
+.visualizer-theme-bridge .bg-\[\#0f172a\] .text-emerald-400 {
+  color: #047857 !important;
+}
+.visualizer-theme-bridge .bg-slate-950 .text-amber-300,
+.visualizer-theme-bridge .bg-slate-950 .text-amber-400,
+.visualizer-theme-bridge .bg-\[\#0F172A\] .text-amber-300,
+.visualizer-theme-bridge .bg-\[\#0F172A\] .text-amber-400,
+.visualizer-theme-bridge .bg-\[\#0f172a\] .text-amber-300,
+.visualizer-theme-bridge .bg-\[\#0f172a\] .text-amber-400 {
+  color: #B45309 !important;
+}
+.visualizer-theme-bridge .bg-slate-950 .text-rose-300,
+.visualizer-theme-bridge .bg-slate-950 .text-rose-400,
+.visualizer-theme-bridge .bg-\[\#0F172A\] .text-rose-300,
+.visualizer-theme-bridge .bg-\[\#0F172A\] .text-rose-400,
+.visualizer-theme-bridge .bg-\[\#0f172a\] .text-rose-300,
+.visualizer-theme-bridge .bg-\[\#0f172a\] .text-rose-400 {
+  color: #B91C1C !important;
+}
+.visualizer-theme-bridge .bg-slate-950 .bg-teal-500\/20,
+.visualizer-theme-bridge .bg-slate-950 .bg-blue-500\/15,
+.visualizer-theme-bridge .bg-slate-950 .bg-purple-500\/20,
+.visualizer-theme-bridge .bg-\[\#0F172A\] .bg-teal-500\/20,
+.visualizer-theme-bridge .bg-\[\#0F172A\] .bg-blue-500\/15,
+.visualizer-theme-bridge .bg-\[\#0F172A\] .bg-purple-500\/20,
+.visualizer-theme-bridge .bg-\[\#0f172a\] .bg-teal-500\/20,
+.visualizer-theme-bridge .bg-\[\#0f172a\] .bg-blue-500\/15,
+.visualizer-theme-bridge .bg-\[\#0f172a\] .bg-purple-500\/20 {
+  background-color: #EAF2F3 !important;
+  border-color: #CFE0E2 !important;
 }
 .visualizer-theme-bridge .bg-slate-950 .text-slate-400,
 .visualizer-theme-bridge .bg-slate-950 .text-slate-500,
@@ -610,14 +719,87 @@ button {
   border-color: var(--border-subtle) !important;
 }
 .visualizer-theme-bridge .bg-slate-950 button.bg-\[\#134E4A\],
-.visualizer-theme-bridge .bg-slate-950 button.bg-blue-600 {
+.visualizer-theme-bridge .bg-slate-950 button.bg-blue-600,
+.visualizer-theme-bridge .bg-slate-950 button.bg-purple-600,
+.visualizer-theme-bridge .bg-\[\#0F172A\] button.bg-\[\#134E4A\],
+.visualizer-theme-bridge .bg-\[\#0F172A\] button.bg-blue-600,
+.visualizer-theme-bridge .bg-\[\#0F172A\] button.bg-purple-600,
+.visualizer-theme-bridge .bg-\[\#0f172a\] button.bg-\[\#134E4A\],
+.visualizer-theme-bridge .bg-\[\#0f172a\] button.bg-blue-600,
+.visualizer-theme-bridge .bg-\[\#0f172a\] button.bg-purple-600 {
   background-color: #1E5E5E !important;
   color: #FFFFFF !important;
 }
 html.dark .visualizer-theme-bridge .bg-slate-950 button.bg-\[\#134E4A\],
-html.dark .visualizer-theme-bridge .bg-slate-950 button.bg-blue-600 {
+html.dark .visualizer-theme-bridge .bg-slate-950 button.bg-blue-600,
+html.dark .visualizer-theme-bridge .bg-slate-950 button.bg-purple-600,
+html.dark .visualizer-theme-bridge .bg-\[\#0F172A\] button.bg-\[\#134E4A\],
+html.dark .visualizer-theme-bridge .bg-\[\#0F172A\] button.bg-blue-600,
+html.dark .visualizer-theme-bridge .bg-\[\#0F172A\] button.bg-purple-600,
+html.dark .visualizer-theme-bridge .bg-\[\#0f172a\] button.bg-\[\#134E4A\],
+html.dark .visualizer-theme-bridge .bg-\[\#0f172a\] button.bg-blue-600,
+html.dark .visualizer-theme-bridge .bg-\[\#0f172a\] button.bg-purple-600 {
   background-color: #56C7BA !important;
   color: #0A2225 !important;
+}
+html.dark .visualizer-theme-bridge .bg-slate-950 .text-teal-200,
+html.dark .visualizer-theme-bridge .bg-slate-950 .text-teal-400,
+html.dark .visualizer-theme-bridge .bg-slate-950 .text-blue-300,
+html.dark .visualizer-theme-bridge .bg-slate-950 .text-blue-400,
+html.dark .visualizer-theme-bridge .bg-slate-950 .text-purple-300,
+html.dark .visualizer-theme-bridge .bg-slate-950 .text-purple-400,
+html.dark .visualizer-theme-bridge .bg-slate-950 .text-sky-300,
+html.dark .visualizer-theme-bridge .bg-\[\#0F172A\] .text-teal-200,
+html.dark .visualizer-theme-bridge .bg-\[\#0F172A\] .text-teal-400,
+html.dark .visualizer-theme-bridge .bg-\[\#0F172A\] .text-blue-300,
+html.dark .visualizer-theme-bridge .bg-\[\#0F172A\] .text-blue-400,
+html.dark .visualizer-theme-bridge .bg-\[\#0F172A\] .text-purple-300,
+html.dark .visualizer-theme-bridge .bg-\[\#0F172A\] .text-purple-400,
+html.dark .visualizer-theme-bridge .bg-\[\#0F172A\] .text-sky-300,
+html.dark .visualizer-theme-bridge .bg-\[\#0f172a\] .text-teal-200,
+html.dark .visualizer-theme-bridge .bg-\[\#0f172a\] .text-teal-400,
+html.dark .visualizer-theme-bridge .bg-\[\#0f172a\] .text-blue-300,
+html.dark .visualizer-theme-bridge .bg-\[\#0f172a\] .text-blue-400,
+html.dark .visualizer-theme-bridge .bg-\[\#0f172a\] .text-purple-300,
+html.dark .visualizer-theme-bridge .bg-\[\#0f172a\] .text-purple-400,
+html.dark .visualizer-theme-bridge .bg-\[\#0f172a\] .text-sky-300 {
+  color: #5CE1D2 !important;
+}
+html.dark .visualizer-theme-bridge .bg-slate-950 .text-emerald-300,
+html.dark .visualizer-theme-bridge .bg-slate-950 .text-emerald-400,
+html.dark .visualizer-theme-bridge .bg-\[\#0F172A\] .text-emerald-300,
+html.dark .visualizer-theme-bridge .bg-\[\#0F172A\] .text-emerald-400,
+html.dark .visualizer-theme-bridge .bg-\[\#0f172a\] .text-emerald-300,
+html.dark .visualizer-theme-bridge .bg-\[\#0f172a\] .text-emerald-400 {
+  color: #6EE7B7 !important;
+}
+html.dark .visualizer-theme-bridge .bg-slate-950 .text-amber-300,
+html.dark .visualizer-theme-bridge .bg-slate-950 .text-amber-400,
+html.dark .visualizer-theme-bridge .bg-\[\#0F172A\] .text-amber-300,
+html.dark .visualizer-theme-bridge .bg-\[\#0F172A\] .text-amber-400,
+html.dark .visualizer-theme-bridge .bg-\[\#0f172a\] .text-amber-300,
+html.dark .visualizer-theme-bridge .bg-\[\#0f172a\] .text-amber-400 {
+  color: #FCD34D !important;
+}
+html.dark .visualizer-theme-bridge .bg-slate-950 .text-rose-300,
+html.dark .visualizer-theme-bridge .bg-slate-950 .text-rose-400,
+html.dark .visualizer-theme-bridge .bg-\[\#0F172A\] .text-rose-300,
+html.dark .visualizer-theme-bridge .bg-\[\#0F172A\] .text-rose-400,
+html.dark .visualizer-theme-bridge .bg-\[\#0f172a\] .text-rose-300,
+html.dark .visualizer-theme-bridge .bg-\[\#0f172a\] .text-rose-400 {
+  color: #FDA4AF !important;
+}
+html.dark .visualizer-theme-bridge .bg-slate-950 .bg-teal-500\/20,
+html.dark .visualizer-theme-bridge .bg-slate-950 .bg-blue-500\/15,
+html.dark .visualizer-theme-bridge .bg-slate-950 .bg-purple-500\/20,
+html.dark .visualizer-theme-bridge .bg-\[\#0F172A\] .bg-teal-500\/20,
+html.dark .visualizer-theme-bridge .bg-\[\#0F172A\] .bg-blue-500\/15,
+html.dark .visualizer-theme-bridge .bg-\[\#0F172A\] .bg-purple-500\/20,
+html.dark .visualizer-theme-bridge .bg-\[\#0f172a\] .bg-teal-500\/20,
+html.dark .visualizer-theme-bridge .bg-\[\#0f172a\] .bg-blue-500\/15,
+html.dark .visualizer-theme-bridge .bg-\[\#0f172a\] .bg-purple-500\/20 {
+  background-color: #153139 !important;
+  border-color: #25525C !important;
 }
 
 html.dark .visualizer-theme-bridge,
@@ -805,10 +987,74 @@ html.dark .visualizer-theme-bridge .text-violet-900,
 html.dark .visualizer-theme-bridge .text-violet-950 {
   color: #D8B4FE !important;
 }
-html.dark .visualizer-theme-bridge button.bg-slate-900 {
+html.dark .visualizer-theme-bridge button.bg-slate-900,
+html.dark .visualizer-theme-bridge button.bg-purple-600 {
   background-color: #56C7BA !important;
   color: #0A2225 !important;
   border-color: #56C7BA !important;
+}
+/* ── Dark Mode Alignment for Hex-Styled Module 7-9 Visualizers & Banners ── */
+html.dark .visualizer-theme-bridge .bg-\[\#F8FAFC\],
+html.dark .visualizer-theme-bridge .bg-\[\#F1F5F9\] {
+  background-color: #0F1D24 !important;
+  color: #EEF5F6 !important;
+}
+html.dark .visualizer-theme-bridge .bg-\[\#ECFDF5\],
+html.dark .visualizer-theme-bridge .bg-\[\#CCFBF1\] {
+  background-color: rgba(51, 153, 153, 0.16) !important;
+}
+html.dark .visualizer-theme-bridge .border-\[\#E2E8F0\],
+html.dark .visualizer-theme-bridge .border-\[\#CBD5E1\],
+html.dark .visualizer-theme-bridge .border-\[\#99F6E4\] {
+  border-color: rgba(153, 176, 181, 0.22) !important;
+}
+html.dark .visualizer-theme-bridge .text-\[\#0F172A\] {
+  color: #EEF5F6 !important;
+}
+html.dark .visualizer-theme-bridge .text-\[\#475569\],
+html.dark .visualizer-theme-bridge .text-\[\#64748B\] {
+  color: #99B0B5 !important;
+}
+html.dark .visualizer-theme-bridge .text-\[\#134E4A\],
+html.dark .visualizer-theme-bridge .text-\[\#0F766E\],
+html.dark .visualizer-theme-bridge .text-\[\#1D4ED8\] {
+  color: #5CE1D2 !important;
+}
+html.dark .visualizer-theme-bridge .text-\[\#047857\] {
+  color: #6EE7B7 !important;
+}
+html.dark .visualizer-theme-bridge .bg-gradient-to-br.from-slate-900 {
+  background: linear-gradient(135deg, #0F1D24 0%, #132C35 60%, #14262E 100%) !important;
+  border-color: #223842 !important;
+  color: #EEF5F6 !important;
+}
+html.dark .visualizer-theme-bridge .bg-gradient-to-br.from-slate-900 h2,
+html.dark .visualizer-theme-bridge .bg-gradient-to-br.from-slate-900 .text-white {
+  color: #EEF5F6 !important;
+}
+html.dark .visualizer-theme-bridge .bg-gradient-to-br.from-slate-900 .text-slate-300,
+html.dark .visualizer-theme-bridge .bg-gradient-to-br.from-slate-900 .text-slate-400 {
+  color: #99B0B5 !important;
+}
+html.dark .visualizer-theme-bridge .bg-gradient-to-br.from-slate-900 .bg-slate-900\/70 {
+  background-color: #14262E !important;
+  border-color: #223842 !important;
+}
+html.dark .visualizer-theme-bridge .bg-gradient-to-br.from-slate-900 .text-emerald-300 {
+  color: #6EE7B7 !important;
+}
+html.dark .visualizer-theme-bridge .bg-gradient-to-br.from-slate-900 .text-rose-300 {
+  color: #FDA4AF !important;
+}
+html.dark .visualizer-theme-bridge .bg-gradient-to-br.from-slate-900 .text-sky-300 {
+  color: #5CE1D2 !important;
+}
+html.dark .visualizer-theme-bridge .bg-gradient-to-br.from-slate-900 .bg-purple-500\/20,
+html.dark .visualizer-theme-bridge .bg-gradient-to-br.from-slate-900 .bg-indigo-500\/20,
+html.dark .visualizer-theme-bridge .bg-gradient-to-br.from-slate-900 .bg-teal-500\/20 {
+  background-color: #153139 !important;
+  border-color: #25525C !important;
+  color: #5CE1D2 !important;
 }
 html.dark .visualizer-theme-bridge input:not([type="range"]),
 html.dark .visualizer-theme-bridge select,

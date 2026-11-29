@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import VisualizerSectionBar from './VisualizerSectionBar';
 import { highlightCodeLine } from '../../../utils/highlightCodeLine';
 import {
     AlertTriangle,
@@ -755,39 +756,16 @@ export default function QuickSortVisualizer({ onLog }) {
             </div>
 
             {/* 3 Prominent Visual Section Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                {sections.map(sec => {
-                    const Icon = sec.icon;
-                    const active = activeSection === sec.id;
-                    return (
-                        <button
-                            key={sec.id}
-                            type="button"
-                            onClick={() => {
-                                setActiveSection(sec.id);
+            <VisualizerSectionBar
+                moduleLabel="Module 6.5"
+                sections={sections}
+                activeSection={activeSection}
+                onSelectSection={(id) => {
+                                setActiveSection(id);
                                 setSec1Playing(false);
                                 setSec2Playing(false);
                             }}
-                            className={`text-left p-4 rounded-2xl border-2 transition-all cursor-pointer ${
-                                active
-                                    ? 'bg-purple-50 border-purple-500 shadow-md'
-                                    : 'bg-white border-slate-200 hover:border-purple-300 hover:bg-slate-50'
-                            }`}
-                        >
-                            <div className="flex items-center justify-between mb-2">
-                                <span className={`text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${
-                                    active ? 'bg-purple-600 text-white' : 'bg-slate-100 text-slate-600'
-                                }`}>
-                                    {sec.badge}
-                                </span>
-                                <Icon size={17} className={active ? 'text-purple-600' : 'text-slate-400'} />
-                            </div>
-                            <div className="font-extrabold text-sm text-slate-900">{sec.title}</div>
-                            <div className="text-xs text-slate-500 mt-0.5">{sec.subtitle}</div>
-                        </button>
-                    );
-                })}
-            </div>
+            />
 
             {/* SECTION 1: THE PIVOT & PARTITION ENGINE */}
             {activeSection === 1 && (

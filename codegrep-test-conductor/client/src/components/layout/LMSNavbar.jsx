@@ -1,8 +1,9 @@
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useContext, useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../contexts/AuthContext';
 import api from '../../api/axios';
 import companyLogo from '../../assets/company-logo.png';
+import ThemeToggle from '../ui/ThemeToggle';
 import {
     LayoutDashboard, BookOpen, Code2, CheckSquare, HelpCircle,
     TrendingUp, Bell, ChevronDown, LogOut, User, Shield, Award, Menu, X
@@ -17,6 +18,7 @@ const LMSNavbar = () => {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [notifications, setNotifications] = useState([]);
     const [unreadCount, setUnreadCount] = useState(0);
+    const navRef = useRef(null);
 
     const fetchNotifications = async () => {
         if (!user) return;
@@ -34,6 +36,18 @@ const LMSNavbar = () => {
     useEffect(() => {
         fetchNotifications();
     }, [user?._id]);
+
+    // Close dropdowns on outside click
+    useEffect(() => {
+        const handleClickOutside = (e) => {
+            if (navRef.current && !navRef.current.contains(e.target)) {
+                setProfileOpen(false);
+                setNotifOpen(false);
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
 
     const handleMarkRead = async (notif) => {
         if (!notif.isRead) {
@@ -61,50 +75,52 @@ const LMSNavbar = () => {
         return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     };
 
-    const handleLogout = () => { logout(); navigate('/login'); };
+    const handleLogout = () => {
+        logout();
+        navigate('/login');
+    };
     const currentPath = location.pathname;
 
     const navLinks = [
         { to: '/student', label: 'Dashboard', icon: LayoutDashboard, exact: true },
-        { to: '/student/courses', label: 'Learn', icon: BookOpen },
+        { to: '/student/courses', label: 'Courses', icon: BookOpen },
         { to: '/student/labs', label: 'Labs', icon: Code2 },
         { to: '/student/assessments', label: 'Assessments', icon: CheckSquare },
         { to: '/student/quizzes', label: 'Quizzes', icon: HelpCircle },
         { to: '/student/progress', label: 'My Progress', icon: TrendingUp },
     ];
 
-    const isActive = (link) => link.exact ? currentPath === link.to : currentPath.startsWith(link.to);
+    const isActive = (link) => (link.exact ? currentPath === link.to : currentPath.startsWith(link.to));
 
     return (
-        <header className="sticky top-0 z-50 w-full" style={{
-            background: '#ffffff',
-            borderBottom: '1px solid #e2e8f0',
-            boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.04)'
-        }}>
-            <div className="w-full max-w-[1536px] mx-auto px-3 sm:px-6 lg:px-8">
-                <div className="flex items-center justify-between gap-2 h-16">
-
-                    {/* ── Logo + Nav Links ─────────────────────────── */}
-                    <div className="flex items-center gap-2 lg:gap-6 xl:gap-8 min-w-0 flex-1">
-                        <Link to="/student" className="flex items-center gap-2 sm:gap-3 no-underline group min-w-0" style={{ textDecoration: 'none' }}>
-                            <div className="w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center shrink-0 transition-transform group-hover:scale-105">
-                                <img src={companyLogo} alt="HiGen Labs" className="w-full h-full object-contain" />
-                            </div>
+        <header
+            ref={navRef}
+            className="sticky top-0 z-50 w-full border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md transition-colors duration-200"
+        >
+            <div className="w-full max-w-7xl mx-auto px-4 sm:px-6">
+                <div className="flex items-center justify-between gap-3 h-16">
+                    {/* ── Left: Brand + Desktop Nav ─────────────────────────── */}
+                    <div className="flex items-center gap-4 xl:gap-5 min-w-0 flex-1">
+                        <Link
+                            to="/student"
+                            className="flex items-center gap-2.5 no-underline group min-w-0 shrink-0"
+                        >
+                            <img src={companyLogo} alt="HiGen Labs" className="h-8 w-auto object-contain shrink-0 transition-transform duration-200 group-hover:scale-105" />
                             <div className="flex flex-col justify-center min-w-0">
                                 <span
-                                    className="text-base sm:text-[20px] font-extrabold tracking-tight leading-none text-[#273044] truncate"
-                                    style={{ fontFamily: 'var(--font-heading)', letterSpacing: '-0.02em' }}
+                                    className="text-base sm:text-lg font-extrabold tracking-tight leading-none text-[var(--text-heading)] truncate"
+                                    style={{ fontFamily: 'var(--font-heading)' }}
                                 >
                                     HiGen Labs
                                 </span>
-                                <span className="hidden sm:block text-[10.5px] font-medium text-[#64748B] tracking-normal mt-1 leading-none">
-                                    Empowering the Future with AI
+                                <span className="hidden sm:block text-[10px] font-medium text-[var(--text-muted)] tracking-wide mt-0.5 leading-none">
+                                    Empowering Future Engineers
                                 </span>
                             </div>
                         </Link>
 
                         {/* Desktop Nav Links */}
-                        <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5 flex-nowrap">
+                        <nav className="hidden lg:flex items-center gap-1 flex-nowrap" aria-label="Main Navigation">
                             {navLinks.map((link) => {
                                 const active = isActive(link);
                                 const Icon = link.icon;
@@ -112,35 +128,13 @@ const LMSNavbar = () => {
                                     <Link
                                         key={link.to}
                                         to={link.to}
-                                        style={{
-                                            color: active ? '#195EC8' : '#4B5563',
-                                            background: active ? 'rgba(25, 94, 200, 0.08)' : 'transparent',
-                                            textDecoration: 'none',
-                                            display: 'inline-flex',
-                                            alignItems: 'center',
-                                            gap: '7px',
-                                            padding: '7px 12px',
-                                            borderRadius: '8px',
-                                            fontSize: '13.5px',
-                                            fontWeight: active ? 600 : 500,
-                                            transition: 'all 0.15s ease',
-                                            whiteSpace: 'nowrap',
-                                            flexShrink: 0
-                                        }}
-                                        onMouseEnter={(e) => {
-                                            if (!active) {
-                                                e.currentTarget.style.background = '#F5F7FA';
-                                                e.currentTarget.style.color = '#195EC8';
-                                            }
-                                        }}
-                                        onMouseLeave={(e) => {
-                                            if (!active) {
-                                                e.currentTarget.style.background = 'transparent';
-                                                e.currentTarget.style.color = '#4B5563';
-                                            }
-                                        }}
+                                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium whitespace-nowrap transition-all duration-150 no-underline ${
+                                            active
+                                                ? 'bg-[var(--bg-elevated)] text-[var(--color-primary)] font-semibold'
+                                                : 'text-[var(--text-secondary)] hover:text-[var(--text-heading)] hover:bg-[var(--bg-elevated)]/70'
+                                        }`}
                                     >
-                                        <Icon style={{ width: '15px', height: '15px', flexShrink: 0, color: active ? '#195EC8' : '#64748B' }} />
+                                        <Icon className="w-4 h-4 shrink-0" />
                                         <span>{link.label}</span>
                                     </Link>
                                 );
@@ -148,80 +142,53 @@ const LMSNavbar = () => {
                         </nav>
                     </div>
 
-                    {/* ── Right Actions ───────────────────────────── */}
-                    <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-
-                        {/* Exam Button (Tablet & Desktop top bar; moved into mobile menu on < sm) */}
+                    {/* ── Right Actions ─────────────────────────────────────── */}
+                    <div className="flex items-center gap-2 shrink-0">
+                        {/* Exam CTA */}
                         <Link
                             to="/student/exams"
-                            className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-[13px] font-semibold text-white bg-[#195EC8] hover:bg-[#144EA6] shadow-2xs no-underline transition-all shrink-0"
+                            className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] text-xs font-semibold bg-[var(--color-primary)] text-[var(--color-primary-text)] hover:bg-[var(--color-primary-hover)] shadow-xs no-underline transition-all duration-150 shrink-0"
                         >
                             <Award className="w-3.5 h-3.5 shrink-0" />
-                            <span>Exam</span>
+                            <span>Exams</span>
                         </Link>
+
+                        {/* Mandatory Theme Switcher */}
+                        <ThemeToggle />
 
                         {/* Notifications */}
                         <div className="relative">
                             <button
+                                type="button"
                                 onClick={() => {
                                     const next = !notifOpen;
                                     setNotifOpen(next);
                                     setProfileOpen(false);
                                     if (next) fetchNotifications();
                                 }}
-                                style={{
-                                    position: 'relative',
-                                    padding: '8px',
-                                    borderRadius: '8px',
-                                    color: notifOpen ? '#0f172a' : '#64748b',
-                                    background: notifOpen ? '#f1f5f9' : 'transparent',
-                                    border: 'none',
-                                    cursor: 'pointer',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    transition: 'all 0.15s ease'
-                                }}
-                                onMouseEnter={(e) => {
-                                    if (!notifOpen) {
-                                        e.currentTarget.style.color = '#0f172a';
-                                        e.currentTarget.style.background = '#f8fafc';
-                                    }
-                                }}
-                                onMouseLeave={(e) => {
-                                    if (!notifOpen) {
-                                        e.currentTarget.style.color = '#64748b';
-                                        e.currentTarget.style.background = 'transparent';
-                                    }
-                                }}
                                 aria-label="Notifications"
+                                title="Notifications"
+                                className={`relative h-9 w-9 rounded-full border border-[var(--border-subtle)] flex items-center justify-center transition-all duration-150 cursor-pointer ${
+                                    notifOpen
+                                        ? 'bg-[var(--color-accent-soft)] text-[var(--text-heading)] border-[var(--color-accent)]'
+                                        : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-heading)] hover:bg-[var(--color-accent-soft)]'
+                                }`}
                             >
-                                <Bell style={{ width: '18px', height: '18px' }} />
+                                <Bell className="w-[17px] h-[17px]" />
                                 {unreadCount > 0 && (
-                                    <span style={{
-                                        position: 'absolute',
-                                        top: '7px',
-                                        right: '7px',
-                                        width: '7px',
-                                        height: '7px',
-                                        borderRadius: '50%',
-                                        background: '#ef4444',
-                                        border: '1.5px solid #ffffff'
-                                    }} />
+                                    <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[9px] font-bold text-white leading-none ring-2 ring-[var(--bg-page)]">
+                                        {unreadCount > 9 ? '9+' : unreadCount}
+                                    </span>
                                 )}
                             </button>
 
                             {notifOpen && (
-                                <div className="fixed left-4 right-4 top-[70px] sm:left-auto sm:top-auto sm:absolute sm:right-0 sm:mt-2 sm:w-[340px] animate-fadeInUp" style={{
-                                    borderRadius: '14px', padding: '16px', zIndex: 100,
-                                    background: '#ffffff', border: '1px solid #e2e8f0',
-                                    boxShadow: '0 10px 25px -5px rgba(0,0,0,0.12), 0 8px 10px -6px rgba(0,0,0,0.1)'
-                                }}>
-                                    <div className="flex items-center justify-between pb-3 mb-3 gap-2" style={{ borderBottom: '1px solid #f1f5f9' }}>
+                                <div className="fixed left-4 right-4 top-[70px] sm:left-auto sm:top-auto sm:absolute sm:right-0 sm:mt-2 sm:w-[340px] rounded-2xl p-4 z-50 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] shadow-[var(--shadow-hover)] animate-fadeInUp">
+                                    <div className="flex items-center justify-between pb-3 mb-3 gap-2 border-b border-[var(--border-subtle)]">
                                         <div className="flex items-center gap-2">
-                                            <h4 style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#0f172a', margin: 0 }}>Notifications</h4>
+                                            <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-heading)] m-0">Notifications</h4>
                                             {unreadCount > 0 && (
-                                                <span style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '999px', fontWeight: 700, background: '#fef9c3', color: '#854d0e', border: '1px solid #fde047' }}>
+                                                <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-[var(--color-accent-soft)] text-[var(--color-primary)] border border-[var(--border-subtle)]">
                                                     {unreadCount} New
                                                 </span>
                                             )}
@@ -230,7 +197,7 @@ const LMSNavbar = () => {
                                             <button
                                                 type="button"
                                                 onClick={handleMarkAllRead}
-                                                className="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer bg-transparent border-0 p-0"
+                                                className="text-[11px] font-semibold text-[var(--color-primary)] hover:underline cursor-pointer bg-transparent border-0 p-0"
                                             >
                                                 Mark all read
                                             </button>
@@ -238,8 +205,8 @@ const LMSNavbar = () => {
                                     </div>
                                     <div className="max-h-72 overflow-y-auto flex flex-col gap-2 text-[13px]">
                                         {notifications.length === 0 ? (
-                                            <div className="py-6 text-center text-xs text-slate-500">
-                                                No notifications yet. You will be notified when courses or approvals arrive.
+                                            <div className="py-5 text-center text-xs text-[var(--text-muted)]">
+                                                No notifications yet. Updates on courses and assessments appear here.
                                             </div>
                                         ) : (
                                             notifications.map((n) => (
@@ -247,20 +214,18 @@ const LMSNavbar = () => {
                                                     key={n._id}
                                                     type="button"
                                                     onClick={() => handleMarkRead(n)}
-                                                    className="w-full text-left cursor-pointer transition-colors"
-                                                    style={{
-                                                        padding: '10px 12px',
-                                                        borderRadius: '10px',
-                                                        background: n.isRead ? '#f8fafc' : '#eff6ff',
-                                                        border: n.isRead ? '1px solid #f1f5f9' : '1px solid #bfdbfe'
-                                                    }}
+                                                    className={`w-full text-left p-3 rounded-xl border transition-colors cursor-pointer ${
+                                                        n.isRead
+                                                            ? 'bg-[var(--bg-surface)]/50 border-[var(--border-subtle)] hover:bg-[var(--bg-surface)]'
+                                                            : 'bg-[var(--color-accent-soft)] border-[var(--border-strong)] hover:bg-[var(--bg-surface)]'
+                                                    }`}
                                                 >
                                                     <div className="flex items-center justify-between gap-2 mb-0.5">
-                                                        <p style={{ fontWeight: 600, color: '#0f172a', margin: 0 }}>{n.title}</p>
-                                                        {!n.isRead && <span className="w-2 h-2 rounded-full bg-blue-600 shrink-0" />}
+                                                        <p className="font-semibold text-[var(--text-heading)] m-0 text-xs">{n.title}</p>
+                                                        {!n.isRead && <span className="w-2 h-2 rounded-full bg-[var(--color-primary)] shrink-0" />}
                                                     </div>
-                                                    <p style={{ color: '#64748b', fontSize: '12px', margin: '0 0 4px', lineHeight: 1.4 }}>{n.body}</p>
-                                                    <span style={{ color: '#2563eb', fontSize: '11px', fontWeight: 600 }}>{formatNotifTime(n.createdAt)}</span>
+                                                    <p className="text-[var(--text-muted)] text-xs m-0 mb-1 leading-snug">{n.body}</p>
+                                                    <span className="text-[var(--color-secondary)] text-[10px] font-semibold">{formatNotifTime(n.createdAt)}</span>
                                                 </button>
                                             ))
                                         )}
@@ -272,130 +237,82 @@ const LMSNavbar = () => {
                         {/* Profile Dropdown */}
                         <div className="relative shrink-0">
                             <button
-                                onClick={() => { setProfileOpen(!profileOpen); setNotifOpen(false); }}
-                                style={{
-                                    display: 'flex', alignItems: 'center', gap: '8px',
-                                    paddingLeft: '5px', paddingRight: '12px', paddingTop: '4px', paddingBottom: '4px',
-                                    borderRadius: '999px', border: '1px solid #e2e8f0',
-                                    background: profileOpen ? '#f1f5f9' : '#ffffff',
-                                    cursor: 'pointer', transition: 'all 0.15s ease'
+                                type="button"
+                                onClick={() => {
+                                    setProfileOpen(!profileOpen);
+                                    setNotifOpen(false);
                                 }}
-                                onMouseEnter={(e) => e.currentTarget.style.borderColor = '#cbd5e1'}
-                                onMouseLeave={(e) => e.currentTarget.style.borderColor = '#e2e8f0'}
+                                className="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] hover:bg-[var(--color-accent-soft)] transition-all duration-150 cursor-pointer"
                             >
-                                <div style={{
-                                    width: '30px', height: '30px', borderRadius: '50%',
-                                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                    fontSize: '13px', fontWeight: 700, color: '#ffffff',
-                                    background: '#2563eb',
-                                    position: 'relative',
-                                    flexShrink: 0
-                                }}>
-                                    {user?.name?.charAt(0).toUpperCase() || 'P'}
+                                <div className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-[var(--color-primary)] text-[var(--color-primary-text)] relative shrink-0">
+                                    {user?.name?.charAt(0).toUpperCase() || 'S'}
                                     {(user?.role === 'Admin' || user?.role === 'SuperAdmin' || user?.role === 'Teacher') && (
                                         <span
-                                            style={{
-                                                position: 'absolute',
-                                                bottom: '-1px',
-                                                right: '-1px',
-                                                width: '13px',
-                                                height: '13px',
-                                                borderRadius: '50%',
-                                                background: '#fef08a',
-                                                border: '1.5px solid #ffffff',
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'center'
-                                            }}
+                                            className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[var(--color-accent)] border border-[var(--bg-page)] flex items-center justify-center"
                                             title={user.role}
                                         >
-                                            <Shield style={{ width: '8px', height: '8px', color: '#854d0e' }} />
+                                            <Shield className="w-2 h-2 text-[#111B24]" />
                                         </span>
                                     )}
                                 </div>
                                 <div className="hidden sm:flex flex-col text-left">
-                                    <span style={{ fontSize: '13px', fontWeight: 700, color: '#0f172a', lineHeight: 1.2, maxWidth: '120px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                    <span className="text-xs font-bold text-[var(--text-heading)] leading-tight max-w-[110px] truncate">
                                         {user?.name || 'Student'}
                                     </span>
-                                    <span style={{ fontSize: '11px', color: '#64748b', fontWeight: 500, lineHeight: 1.2 }}>
+                                    <span className="text-[10px] text-[var(--text-muted)] font-medium leading-tight">
                                         {user?.role || 'Student'}
                                     </span>
                                 </div>
-                                <ChevronDown style={{ width: '13px', height: '13px', color: '#64748b', flexShrink: 0 }} />
+                                <ChevronDown className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />
                             </button>
 
                             {profileOpen && (
-                                <div className="absolute right-0 mt-2 animate-fadeInUp max-w-[calc(100vw-2rem)]" style={{
-                                    width: '260px', borderRadius: '14px', padding: '12px', zIndex: 100,
-                                    background: '#ffffff', border: '1px solid #e2e8f0',
-                                    boxShadow: '0 10px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1)'
-                                }}>
-                                    <div style={{ padding: '10px 12px', borderRadius: '10px', marginBottom: '8px', background: '#f8fafc', border: '1px solid #f1f5f9' }}>
-                                        <div className="flex items-center justify-between">
-                                            <p style={{ fontSize: '13px', fontWeight: 700, color: '#0f172a', margin: '0 0 2px' }}>{user?.name || 'Student'}</p>
-                                            {(user?.role === 'Admin' || user?.role === 'SuperAdmin' || user?.role === 'Teacher') && (
-                                                <span style={{ fontSize: '10px', padding: '1px 6px', borderRadius: '999px', fontWeight: 700, background: '#fef9c3', color: '#854d0e', border: '1px solid #fde047' }}>
-                                                    {user.role}
-                                                </span>
-                                            )}
+                                <div className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-2xl p-3 z-50 bg-[var(--bg-elevated)] border border-[var(--border-subtle)] shadow-[var(--shadow-hover)] animate-fadeInUp">
+                                    <div className="p-3 rounded-xl mb-2 bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <p className="text-xs font-bold text-[var(--text-heading)] m-0 truncate">{user?.name || 'Student'}</p>
+                                            <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-[var(--color-accent-soft)] text-[var(--color-primary)] border border-[var(--border-subtle)] shrink-0">
+                                                {user?.role || 'Student'}
+                                            </span>
                                         </div>
-                                        <p style={{ fontSize: '11px', color: '#64748b', margin: 0, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user?.email}</p>
+                                        <p className="text-[11px] text-[var(--text-muted)] m-0 mt-1 truncate">{user?.email}</p>
                                     </div>
 
-                                    {/* Admin / Teacher Switcher */}
                                     {(user?.role === 'Admin' || user?.role === 'Teacher' || user?.role === 'SuperAdmin') && (
                                         <Link
                                             to={user.role === 'Teacher' ? '/teacher' : '/admin'}
                                             onClick={() => setProfileOpen(false)}
-                                            style={{
-                                                display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 10px',
-                                                borderRadius: '8px', fontSize: '12px', fontWeight: 600,
-                                                color: '#854d0e', background: '#fef9c3', border: '1px solid #fde047',
-                                                textDecoration: 'none', marginBottom: '8px', transition: 'all 0.15s'
-                                            }}
-                                            onMouseEnter={(e) => e.currentTarget.style.background = '#fef08a'}
-                                            onMouseLeave={(e) => e.currentTarget.style.background = '#fef9c3'}
+                                            className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-[var(--color-accent-soft)] text-[var(--color-primary)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] no-underline mb-2 transition-colors"
                                         >
-                                            <Shield style={{ width: '14px', height: '14px', color: '#a16207', flexShrink: 0 }} />
+                                            <Shield className="w-3.5 h-3.5 shrink-0" />
                                             <span>Switch to {user.role === 'Teacher' ? 'Teacher Portal' : 'Admin Console'}</span>
                                         </Link>
                                     )}
 
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                                    <div className="flex flex-col gap-0.5">
                                         {[
                                             { to: '/student/profile', Icon: User, label: 'Student Profile' },
                                             { to: '/student/progress', Icon: TrendingUp, label: 'My Progress & Grades' },
-                                            { to: '/student/exams', Icon: Award, label: 'Exams & Submissions' }
-                                        ].map(item => (
+                                            { to: '/student/exams', Icon: Award, label: 'Exams' },
+                                            { to: '/student/submissions', Icon: CheckSquare, label: 'Exam Submissions' },
+                                        ].map((item) => (
                                             <Link
                                                 key={item.to}
                                                 to={item.to}
                                                 onClick={() => setProfileOpen(false)}
-                                                style={{
-                                                    display: 'flex', alignItems: 'center', gap: '8px', padding: '8px 10px',
-                                                    borderRadius: '8px', fontSize: '13px', fontWeight: 500, color: '#334155',
-                                                    textDecoration: 'none', transition: 'all 0.15s'
-                                                }}
-                                                onMouseEnter={(e) => { e.currentTarget.style.background = '#f8fafc'; e.currentTarget.style.color = '#0f172a'; }}
-                                                onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = '#334155'; }}
+                                                className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--text-body)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-heading)] no-underline transition-colors"
                                             >
-                                                <item.Icon style={{ width: '14px', height: '14px', color: '#64748b', flexShrink: 0 }} />
+                                                <item.Icon className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
                                                 <span>{item.label}</span>
                                             </Link>
                                         ))}
-                                        <div style={{ borderTop: '1px solid #f1f5f9', marginTop: '4px', paddingTop: '4px' }}>
+                                        <div className="border-t border-[var(--border-subtle)] mt-1.5 pt-1.5">
                                             <button
+                                                type="button"
                                                 onClick={handleLogout}
-                                                style={{
-                                                    width: '100%', display: 'flex', alignItems: 'center', gap: '8px',
-                                                    padding: '8px 10px', borderRadius: '8px', fontSize: '13px',
-                                                    fontWeight: 500, color: '#dc2626', background: 'transparent',
-                                                    border: 'none', cursor: 'pointer', transition: 'all 0.15s'
-                                                }}
-                                                onMouseEnter={(e) => e.currentTarget.style.background = '#fef2f2'}
-                                                onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                                                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 bg-transparent border-0 cursor-pointer transition-colors"
                                             >
-                                                <LogOut style={{ width: '14px', height: '14px', flexShrink: 0 }} />
+                                                <LogOut className="w-4 h-4 shrink-0" />
                                                 <span>Sign Out</span>
                                             </button>
                                         </div>
@@ -404,39 +321,28 @@ const LMSNavbar = () => {
                             )}
                         </div>
 
-                        {/* Mobile Menu Toggle Button */}
+                        {/* Mobile Menu Toggle */}
                         <div className="lg:hidden flex items-center">
                             <button
+                                type="button"
                                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                                style={{
-                                    padding: '7px',
-                                    borderRadius: '8px',
-                                    color: '#475569',
-                                    background: mobileMenuOpen ? '#f1f5f9' : 'transparent',
-                                    border: 'none',
-                                    cursor: 'pointer',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center'
-                                }}
                                 aria-label="Toggle Navigation Menu"
+                                className="p-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-heading)] hover:bg-[var(--color-accent-soft)] cursor-pointer transition-colors"
                             >
-                                {mobileMenuOpen ? <X style={{ width: '20px', height: '20px' }} /> : <Menu style={{ width: '20px', height: '20px' }} />}
+                                {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
                             </button>
                         </div>
                     </div>
                 </div>
 
-                {/* Mobile Dropdown Navigation (Overlay on top of page) */}
+                {/* Mobile Navigation Drawer */}
                 {mobileMenuOpen && (
                     <>
                         <div
-                            className="lg:hidden fixed inset-0 top-16 bg-slate-900/20 backdrop-blur-[1px] z-40"
+                            className="lg:hidden fixed inset-0 top-16 bg-black/40 backdrop-blur-[2px] z-40"
                             onClick={() => setMobileMenuOpen(false)}
                         />
-                        <div
-                            className="lg:hidden absolute left-0 right-0 top-full bg-white border-b border-slate-200 shadow-xl px-4 py-3 flex flex-col gap-1 z-50 animate-fadeIn"
-                        >
+                        <div className="lg:hidden absolute left-0 right-0 top-full bg-[var(--bg-elevated)] border-b border-[var(--border-subtle)] shadow-xl px-4 py-3 flex flex-col gap-1 z-50 animate-fadeIn">
                             {navLinks.map((link) => {
                                 const active = isActive(link);
                                 const Icon = link.icon;
@@ -445,21 +351,13 @@ const LMSNavbar = () => {
                                         key={link.to}
                                         to={link.to}
                                         onClick={() => setMobileMenuOpen(false)}
-                                        style={{
-                                            color: active ? '#0f172a' : '#475569',
-                                            background: active ? '#f1f5f9' : 'transparent',
-                                            textDecoration: 'none',
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            gap: '10px',
-                                            padding: '10px 14px',
-                                            borderRadius: '8px',
-                                            fontSize: '14px',
-                                            fontWeight: active ? 600 : 500,
-                                            transition: 'all 0.15s'
-                                        }}
+                                        className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium no-underline transition-colors ${
+                                            active
+                                                ? 'bg-[var(--bg-surface)] text-[var(--color-primary)] font-semibold border border-[var(--border-subtle)]'
+                                                : 'text-[var(--text-secondary)] hover:bg-[var(--color-accent-soft)] hover:text-[var(--text-heading)]'
+                                        }`}
                                     >
-                                        <Icon style={{ width: '17px', height: '17px', color: active ? '#0f172a' : '#64748b' }} />
+                                        <Icon className="w-4 h-4 shrink-0" />
                                         <span>{link.label}</span>
                                     </Link>
                                 );
@@ -467,10 +365,10 @@ const LMSNavbar = () => {
                             <Link
                                 to="/student/exams"
                                 onClick={() => setMobileMenuOpen(false)}
-                                className="sm:hidden mt-1.5 inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-lg text-[13px] font-semibold text-white bg-[#0f172a] hover:bg-[#1e293b] shadow-2xs no-underline transition-all"
+                                className="sm:hidden mt-2 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[var(--color-primary)] text-[var(--color-primary-text)] no-underline"
                             >
                                 <Award className="w-4 h-4 shrink-0" />
-                                <span>Exam</span>
+                                <span>Go to Exams</span>
                             </Link>
                         </div>
                     </>

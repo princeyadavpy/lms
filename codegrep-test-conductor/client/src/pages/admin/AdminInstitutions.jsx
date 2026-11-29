@@ -1,17 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import api from '../../api/axios';
-import {
-    GraduationCap,
-    Plus,
-    Building2,
-    Users,
-    Layers,
-    Search,
-    Shield,
-    CheckCircle2,
-    X,
-    ExternalLink
-} from 'lucide-react';
+import ScrollReveal from '../../components/ui/ScrollReveal';
+import { Plus, Building2, Search, X } from 'lucide-react';
 
 const AdminInstitutions = () => {
     const [institutions, setInstitutions] = useState([]);
@@ -85,33 +75,34 @@ const AdminInstitutions = () => {
     );
 
     return (
-        <div className="space-y-6 animate-fadeInUp pb-12">
+        <div className="space-y-4 pb-5">
             {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="rounded-2xl p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-fadeInUp">
                 <div>
-                    <h1 className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
-                        <Building2 className="w-6 h-6 text-blue-600" />
-                        <span>Institution & College Management</span>
+                    <h1 className="text-2xl font-extrabold text-[var(--text-heading)] tracking-tight flex items-center gap-2.5 m-0">
+                        <Building2 className="w-6 h-6 text-[var(--color-primary)]" />
+                        <span>Institution &amp; College Management</span>
                     </h1>
-                    <p className="text-xs text-slate-500 font-medium mt-1">
+                    <p className="text-xs text-[var(--text-muted)] font-medium mt-1 m-0">
                         Onboard universities, configure multi-tenant boundaries, and manage academic cohorts.
                     </p>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                     <div className="relative">
-                        <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                        <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none" />
                         <input
                             type="text"
                             placeholder="Search colleges..."
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="pl-9 pr-4 py-2 rounded-xl text-xs bg-white border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100 transition-all w-56"
+                            className="th-input pl-9 w-56"
                         />
                     </div>
                     <button
+                        type="button"
                         onClick={() => setShowCreateModal(true)}
-                        className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 active:bg-blue-800 transition-all shadow-xs cursor-pointer"
+                        className="th-btn-primary"
                     >
                         <Plus className="w-4 h-4" />
                         <span>Onboard Institution</span>
@@ -122,79 +113,82 @@ const AdminInstitutions = () => {
             {/* Institutions Grid */}
             {loading ? (
                 <div className="flex h-64 items-center justify-center">
-                    <div className="hl-spinner" style={{ width: '32px', height: '32px' }} />
+                    <div className="hl-spinner w-8 h-8" />
                 </div>
             ) : filtered.length === 0 ? (
-                <div className="rounded-2xl p-12 text-center bg-white border border-slate-200">
-                    <Building2 className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-                    <p className="text-base font-bold text-slate-800">No institutions found</p>
-                    <p className="text-xs text-slate-500 mt-1">Try adjusting your search or onboard a new institution above.</p>
+                <div className="rounded-2xl p-4 text-center bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
+                    <Building2 className="w-12 h-12 text-[var(--text-muted)] opacity-50 mx-auto mb-3" />
+                    <p className="text-base font-bold text-[var(--text-heading)] m-0">No institutions found</p>
+                    <p className="text-xs text-[var(--text-muted)] mt-1 m-0">Try adjusting your search or onboard a new institution above.</p>
                 </div>
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {filtered.map((inst) => (
-                        <div
-                            key={inst._id}
-                            className="p-6 rounded-2xl bg-white border border-slate-200 shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex flex-col justify-between space-y-4 hover:border-blue-300 hover:shadow-[0_8px_24px_rgba(37,99,235,0.08)] transition-all"
-                        >
-                            <div className="space-y-3">
-                                <div className="flex items-center justify-between">
-                                    <span className="text-[11px] font-black uppercase px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
-                                        {inst.code}
-                                    </span>
-                                    <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                                        {inst.type}
-                                    </span>
+                <ScrollReveal>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {filtered.map((inst) => (
+                            <div
+                                key={inst._id}
+                                className="p-6 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] flex flex-col justify-between space-y-4 hover:border-[var(--border-strong)] hover:-translate-y-0.5 hover:shadow-[var(--shadow-hover)] transition-all duration-200"
+                            >
+                                <div className="space-y-3">
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-[var(--bg-elevated)] text-[var(--color-primary)] border border-[var(--border-subtle)]">
+                                            {inst.code}
+                                        </span>
+                                        <span className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider">
+                                            {inst.type}
+                                        </span>
+                                    </div>
+
+                                    <h3 className="text-base font-bold text-[var(--text-heading)] m-0">{inst.name}</h3>
+                                    {inst.domain && (
+                                        <p className="text-xs font-medium text-[var(--text-muted)] m-0">{inst.domain}</p>
+                                    )}
+
+                                    <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-[var(--border-subtle)] text-xs">
+                                        <div className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+                                            <span className="text-[10px] text-[var(--text-muted)] uppercase font-bold block mb-0.5">Active Batches</span>
+                                            <span className="text-base font-extrabold text-[var(--color-primary)]">{inst.stats?.batchCount || 0}</span>
+                                        </div>
+                                        <div className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+                                            <span className="text-[10px] text-[var(--text-muted)] uppercase font-bold block mb-0.5">Enrolled Students</span>
+                                            <span className="text-base font-extrabold text-emerald-600 dark:text-emerald-400">{inst.stats?.studentCount || 0}</span>
+                                        </div>
+                                    </div>
                                 </div>
 
-                                <h3 className="text-base font-bold text-slate-900">{inst.name}</h3>
-                                {inst.domain && (
-                                    <p className="text-xs font-medium text-slate-500">{inst.domain}</p>
-                                )}
-
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-slate-100 text-xs">
-                                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                                        <span className="text-[10px] text-slate-500 uppercase font-bold block mb-0.5">Active Batches</span>
-                                        <span className="text-base font-black text-blue-600">{inst.stats?.batchCount || 0}</span>
-                                    </div>
-                                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                                        <span className="text-[10px] text-slate-500 uppercase font-bold block mb-0.5">Enrolled Students</span>
-                                        <span className="text-base font-black text-emerald-600">{inst.stats?.studentCount || 0}</span>
-                                    </div>
+                                <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs">
+                                    <span className="text-[var(--text-muted)] font-medium">Contact: {inst.contactPerson || 'Coordinator'}</span>
+                                    <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300 font-bold bg-emerald-500/12 px-2.5 py-0.5 rounded-full border border-emerald-500/30">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                        Active
+                                    </span>
                                 </div>
                             </div>
-
-                            <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                                <span className="text-slate-500 font-medium">Contact: {inst.contactPerson || 'Coordinator'}</span>
-                                <span className="inline-flex items-center gap-1 text-emerald-700 font-bold bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                                    Active
-                                </span>
-                            </div>
-                        </div>
-                    ))}
-                </div>
+                        ))}
+                    </div>
+                </ScrollReveal>
             )}
 
             {/* Modal: Onboard New Institution */}
             {showCreateModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn">
-                    <div className="w-full max-w-lg rounded-3xl bg-white border border-slate-200 shadow-2xl p-6 sm:p-8 space-y-5 animate-scaleUp">
-                        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                            <h3 className="text-lg font-black text-slate-900 flex items-center gap-2">
-                                <Building2 className="w-5 h-5 text-blue-600" />
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs animate-fadeIn">
+                    <div className="w-full max-w-lg rounded-3xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] shadow-2xl p-6 sm:p-5 space-y-5 animate-scaleUp">
+                        <div className="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
+                            <h3 className="text-lg font-extrabold text-[var(--text-heading)] flex items-center gap-2 m-0">
+                                <Building2 className="w-5 h-5 text-[var(--color-primary)]" />
                                 <span>Onboard College / Institution</span>
                             </h3>
                             <button
+                                type="button"
                                 onClick={() => setShowCreateModal(false)}
-                                className="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition-colors"
+                                className="text-[var(--text-muted)] hover:text-[var(--text-heading)] p-1.5 rounded-full hover:bg-[var(--bg-surface)] bg-transparent border-0 cursor-pointer"
                             >
                                 <X className="w-5 h-5" />
                             </button>
                         </div>
 
                         {createError && (
-                            <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-600 font-semibold">
+                            <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-700 dark:text-rose-300 font-semibold">
                                 {createError}
                             </div>
                         )}
@@ -202,46 +196,46 @@ const AdminInstitutions = () => {
                         <form onSubmit={handleCreate} className="space-y-4">
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
-                                    <label className="text-[11px] font-bold uppercase tracking-wider text-slate-700 block mb-1">Institution Name</label>
+                                    <label className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-heading)] block mb-1">Institution Name</label>
                                     <input
                                         required
                                         type="text"
                                         placeholder="e.g. Shoolini University"
                                         value={form.name}
                                         onChange={(e) => setForm({ ...form, name: e.target.value })}
-                                        className="w-full p-2.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-blue-600"
+                                        className="th-input text-xs"
                                     />
                                 </div>
                                 <div>
-                                    <label className="text-[11px] font-bold uppercase tracking-wider text-slate-700 block mb-1">Code / Abbr</label>
+                                    <label className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-heading)] block mb-1">Code / Abbr</label>
                                     <input
                                         required
                                         type="text"
                                         placeholder="e.g. SHOOLINI"
                                         value={form.code}
                                         onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })}
-                                        className="w-full p-2.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 uppercase placeholder-slate-400 focus:bg-white focus:outline-none focus:border-blue-600 font-mono"
+                                        className="th-input text-xs uppercase font-mono"
                                     />
                                 </div>
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
-                                    <label className="text-[11px] font-bold uppercase tracking-wider text-slate-700 block mb-1">Domain</label>
+                                    <label className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-heading)] block mb-1">Domain</label>
                                     <input
                                         type="text"
                                         placeholder="e.g. shoolini.edu"
                                         value={form.domain}
                                         onChange={(e) => setForm({ ...form, domain: e.target.value })}
-                                        className="w-full p-2.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-blue-600"
+                                        className="th-input text-xs"
                                     />
                                 </div>
                                 <div>
-                                    <label className="text-[11px] font-bold uppercase tracking-wider text-slate-700 block mb-1">Type</label>
+                                    <label className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-heading)] block mb-1">Type</label>
                                     <select
                                         value={form.type}
                                         onChange={(e) => setForm({ ...form, type: e.target.value })}
-                                        className="w-full p-2.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 focus:bg-white focus:outline-none focus:border-blue-600"
+                                        className="th-input text-xs"
                                     >
                                         <option value="University">University</option>
                                         <option value="College">College</option>
@@ -253,39 +247,39 @@ const AdminInstitutions = () => {
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
-                                    <label className="text-[11px] font-bold uppercase tracking-wider text-slate-700 block mb-1">Contact Person</label>
+                                    <label className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-heading)] block mb-1">Contact Person</label>
                                     <input
                                         type="text"
                                         placeholder="Dean / Coordinator"
                                         value={form.contactPerson}
                                         onChange={(e) => setForm({ ...form, contactPerson: e.target.value })}
-                                        className="w-full p-2.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-blue-600"
+                                        className="th-input text-xs"
                                     />
                                 </div>
                                 <div>
-                                    <label className="text-[11px] font-bold uppercase tracking-wider text-slate-700 block mb-1">Contact Email</label>
+                                    <label className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-heading)] block mb-1">Contact Email</label>
                                     <input
                                         type="email"
                                         placeholder="academics@college.edu"
                                         value={form.contactEmail}
                                         onChange={(e) => setForm({ ...form, contactEmail: e.target.value })}
-                                        className="w-full p-2.5 rounded-xl text-xs bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-blue-600"
+                                        className="th-input text-xs"
                                     />
                                 </div>
                             </div>
 
-                            <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
+                            <div className="flex justify-end gap-3 pt-3 border-t border-[var(--border-subtle)]">
                                 <button
                                     type="button"
                                     onClick={() => setShowCreateModal(false)}
-                                    className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors"
+                                    className="th-btn-outline text-xs"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={createLoading}
-                                    className="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 transition-all cursor-pointer shadow-xs"
+                                    className="th-btn-primary text-xs"
                                 >
                                     {createLoading ? 'Saving...' : 'Save Institution'}
                                 </button>

@@ -2,7 +2,8 @@ import React, { useState, useContext } from 'react';
 import { AuthContext } from '../../contexts/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
 import companyLogo from '../../assets/company-logo.png';
-import { Mail, Lock, Eye, EyeOff, ArrowRight, ShieldCheck, Sparkles, GraduationCap } from 'lucide-react';
+import ThemeToggle from '../../components/ui/ThemeToggle';
+import { Mail, Lock, Eye, EyeOff, ArrowRight, GraduationCap } from 'lucide-react';
 
 const Login = () => {
     const { login } = useContext(AuthContext);
@@ -30,75 +31,70 @@ const Login = () => {
     };
 
     return (
-        <div className="min-h-screen w-full flex flex-col bg-[#f8fafc] text-[#0f172a] relative overflow-hidden font-sans">
-            {/* Subtle background glow elements */}
-            <div className="absolute top-0 right-1/4 w-96 h-96 bg-blue-100/60 rounded-full blur-3xl pointer-events-none -translate-y-1/2" />
-            <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-purple-100/50 rounded-full blur-3xl pointer-events-none translate-y-1/2" />
+        <div className="min-h-screen w-full flex flex-col bg-[var(--bg-page)] text-[var(--text-body)] relative overflow-hidden font-sans transition-colors duration-200">
+            {/* Subtle Trainers Hive-inspired ambient glow */}
+            <div className="absolute top-0 right-1/4 w-96 h-96 bg-[var(--color-accent)]/20 rounded-full blur-3xl pointer-events-none -translate-y-1/2" />
+            <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-[var(--color-secondary)]/15 rounded-full blur-3xl pointer-events-none translate-y-1/2" />
 
-            {/* Top Minimal Brand Navbar */}
-            <header className="w-full h-16 bg-white/80 backdrop-blur-md border-b border-slate-200/80 px-6 sm:px-12 flex items-center justify-between z-20">
-                <Link to="/login" className="flex items-center gap-3 no-underline group">
-                    <div className="w-9 h-9 rounded-xl flex items-center justify-center p-1.5 bg-gradient-to-br from-blue-50 to-indigo-50 border border-slate-200 group-hover:scale-105 transition-transform shadow-xs">
-                        <img src={companyLogo} alt="HiGen Labs" className="w-full h-full object-contain" />
-                    </div>
+            {/* Sticky Glass Header with Theme Switcher */}
+            <header className="sticky top-0 w-full h-16 bg-[var(--bg-header)] backdrop-blur-md border-b border-[var(--border-subtle)] px-4 sm:px-5 lg:px-12 flex items-center justify-between z-20 transition-colors">
+                <Link to="/login" className="flex items-center gap-2.5 no-underline group">
+                    <img src={companyLogo} alt="HiGen Labs" className="h-8 w-auto object-contain shrink-0 transition-transform group-hover:scale-105" />
                     <div className="flex flex-col">
-                        <div className="flex items-center gap-0.5">
-                            <span className="text-base font-black tracking-tight text-slate-900">HiGen</span>
-                            <span className="text-base font-black tracking-tight bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">Labs</span>
-                        </div>
-                        <span className="text-[10px] font-semibold tracking-wider text-slate-500 uppercase">LMS & Assessment</span>
+                        <span className="text-base sm:text-lg font-extrabold tracking-tight text-[var(--text-heading)] leading-none" style={{ fontFamily: 'var(--font-heading)' }}>
+                            HiGen Labs
+                        </span>
+                        <span className="text-[10px] font-semibold tracking-wider text-[var(--text-muted)] uppercase mt-0.5">
+                            LMS &amp; Assessment
+                        </span>
                     </div>
                 </Link>
 
-                <div className="flex items-center gap-3">
-                    <span className="hidden sm:inline-block text-xs font-semibold text-slate-500">Need an account?</span>
+                <div className="flex items-center gap-2.5">
+                    <ThemeToggle />
+                    <span className="hidden sm:inline-block text-xs font-medium text-[var(--text-muted)]">Need an account?</span>
                     <Link
                         to="/register"
-                        className="text-xs font-bold px-4 py-2 rounded-full border border-slate-300 text-slate-700 bg-white hover:bg-slate-50 hover:border-slate-400 transition-all shadow-xs"
+                        className="text-xs font-semibold px-4 py-2 rounded-full border border-[var(--border-subtle)] text-[var(--text-heading)] bg-[var(--bg-elevated)] hover:bg-[var(--color-accent-soft)] hover:border-[var(--border-strong)] no-underline transition-all shadow-2xs"
                     >
                         Register
                     </Link>
                 </div>
             </header>
 
-            {/* Main Login Area */}
+            {/* Main Login Card */}
             <main className="flex-1 flex items-center justify-center p-4 sm:p-6 z-10 my-auto">
-                <div className="w-full max-w-[440px] bg-white rounded-3xl border border-slate-200/90 shadow-[0_8px_30px_rgb(0,0,0,0.06)] p-8 sm:p-10 relative">
-
-                    {/* Badge */}
-                    <div className="flex justify-center mb-6">
-                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200/70 text-blue-700 text-xs font-bold">
+                <div className="w-full max-w-[440px] bg-[var(--bg-surface)] rounded-3xl border border-[var(--border-subtle)] shadow-[var(--shadow-card)] p-4 sm:p-10 relative animate-fadeInUp">
+                    <div className="flex justify-center mb-5">
+                        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--color-primary)] text-xs font-bold">
                             <GraduationCap className="w-3.5 h-3.5" />
                             <span>HiGen Labs Learning Portal</span>
                         </div>
                     </div>
 
-                    {/* Header Text */}
-                    <div className="text-center mb-8">
-                        <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mb-2">
+                    <div className="text-center mb-4">
+                        <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--text-heading)] tracking-tight mb-2" style={{ fontFamily: 'var(--font-heading)' }}>
                             Welcome Back
                         </h1>
-                        <p className="text-sm font-medium text-slate-500">
-                            Sign in to access your curriculum, labs, & examinations
+                        <p className="text-sm font-medium text-[var(--text-muted)] m-0">
+                            Sign in to access your courses, labs, and assessments
                         </p>
                     </div>
 
-                    {/* Error Banner */}
                     {error && (
-                        <div className="mb-6 p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold flex items-center gap-2.5 animate-fadeIn">
-                            <span className="w-1.5 h-1.5 rounded-full bg-red-600 shrink-0" />
+                        <div className="mb-5 p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center gap-2.5 animate-fadeIn">
+                            <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
                             <span>{error}</span>
                         </div>
                     )}
 
-                    {/* Form */}
                     <form onSubmit={handleSubmit} className="space-y-4">
                         <div>
-                            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                            <label htmlFor="login-email" className="block text-[11px] font-bold uppercase tracking-wider text-[var(--text-heading)] mb-1.5">
                                 Email Address
                             </label>
                             <div className="relative">
-                                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--text-muted)]">
                                     <Mail className="w-4 h-4" />
                                 </div>
                                 <input
@@ -108,19 +104,17 @@ const Login = () => {
                                     placeholder="student@institution.edu"
                                     value={email}
                                     onChange={e => setEmail(e.target.value)}
-                                    className="w-full pl-10 pr-4 py-3 bg-slate-50/70 border border-slate-300 rounded-xl text-slate-900 text-sm font-medium placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:bg-white focus:ring-4 focus:ring-blue-100 transition-all"
+                                    className="w-full pl-10 pr-4 py-3 bg-[var(--bg-input)] border border-[var(--border-subtle)] rounded-xl text-[var(--text-heading)] text-sm font-medium placeholder:text-[var(--text-muted)]/60 focus:outline-none focus:border-[var(--color-primary)] focus:ring-3 focus:ring-[var(--color-accent-soft)] transition-all"
                                 />
                             </div>
                         </div>
 
                         <div>
-                            <div className="flex items-center justify-between mb-2">
-                                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                                    Password
-                                </label>
-                            </div>
+                            <label htmlFor="login-password" className="block text-[11px] font-bold uppercase tracking-wider text-[var(--text-heading)] mb-1.5">
+                                Password
+                            </label>
                             <div className="relative">
-                                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--text-muted)]">
                                     <Lock className="w-4 h-4" />
                                 </div>
                                 <input
@@ -130,12 +124,13 @@ const Login = () => {
                                     placeholder="••••••••"
                                     value={password}
                                     onChange={e => setPassword(e.target.value)}
-                                    className="w-full pl-10 pr-11 py-3 bg-slate-50/70 border border-slate-300 rounded-xl text-slate-900 text-sm font-medium placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:bg-white focus:ring-4 focus:ring-blue-100 transition-all"
+                                    className="w-full pl-10 pr-11 py-3 bg-[var(--bg-input)] border border-[var(--border-subtle)] rounded-xl text-[var(--text-heading)] text-sm font-medium placeholder:text-[var(--text-muted)]/60 focus:outline-none focus:border-[var(--color-primary)] focus:ring-3 focus:ring-[var(--color-accent-soft)] transition-all"
                                 />
                                 <button
                                     type="button"
                                     onClick={() => setShowPassword(!showPassword)}
-                                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
+                                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[var(--text-muted)] hover:text-[var(--text-heading)] transition-colors bg-transparent border-0 cursor-pointer"
+                                    aria-label={showPassword ? 'Hide password' : 'Show password'}
                                 >
                                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                                 </button>
@@ -146,10 +141,10 @@ const Login = () => {
                             id="login-submit"
                             type="submit"
                             disabled={loading}
-                            className="w-full py-3.5 px-4 mt-2 rounded-xl text-white font-bold text-sm bg-blue-600 hover:bg-blue-700 active:bg-blue-800 disabled:opacity-60 transition-all shadow-md shadow-blue-500/20 flex items-center justify-center gap-2 cursor-pointer"
+                            className="w-full py-3.5 px-4 mt-2 rounded-xl font-bold text-sm bg-[var(--color-primary)] text-[var(--color-primary-text)] hover:bg-[var(--color-primary-hover)] disabled:opacity-60 transition-all shadow-sm hover:shadow-md flex items-center justify-center gap-2 cursor-pointer border-0"
                         >
                             {loading ? (
-                                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                                <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
                             ) : (
                                 <>
                                     <span>Sign In to LMS</span>
@@ -161,15 +156,15 @@ const Login = () => {
 
                     {/* Divider */}
                     <div className="flex items-center gap-3 my-6">
-                        <div className="flex-1 h-px bg-slate-200" />
-                        <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">or</span>
-                        <div className="flex-1 h-px bg-slate-200" />
+                        <div className="flex-1 h-px bg-[var(--border-subtle)]" />
+                        <span className="text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider">or</span>
+                        <div className="flex-1 h-px bg-[var(--border-subtle)]" />
                     </div>
 
                     {/* Google OAuth Button */}
                     <a
                         href={`${import.meta.env.VITE_API_URL}/auth/google`}
-                        className="w-full py-3 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 text-sm font-bold flex items-center justify-center gap-3 transition-all shadow-xs"
+                        className="w-full py-3 px-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:bg-[var(--color-accent-soft)] hover:border-[var(--border-strong)] text-[var(--text-heading)] text-sm font-bold flex items-center justify-center gap-3 no-underline transition-all shadow-2xs"
                     >
                         <svg className="w-4 h-4" viewBox="0 0 24 24">
                             <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -180,11 +175,10 @@ const Login = () => {
                         <span>Continue with Google</span>
                     </a>
 
-                    {/* Bottom Links */}
-                    <div className="mt-8 pt-6 border-t border-slate-100 text-center">
-                        <p className="text-xs text-slate-500 font-medium">
+                    <div className="mt-4 pt-5 border-t border-[var(--border-subtle)] text-center">
+                        <p className="text-xs text-[var(--text-muted)] font-medium m-0">
                             New student?{' '}
-                            <Link to="/register" className="font-bold text-blue-600 hover:text-blue-700 hover:underline">
+                            <Link to="/register" className="font-bold text-[var(--color-primary)] hover:underline no-underline">
                                 Create an account
                             </Link>
                         </p>
@@ -192,8 +186,7 @@ const Login = () => {
                 </div>
             </main>
 
-            {/* Footer */}
-            <footer className="w-full py-4 text-center text-xs text-slate-400 font-medium z-10">
+            <footer className="w-full py-4 text-center text-xs text-[var(--text-muted)] font-medium z-10">
                 © {new Date().getFullYear()} HiGen Labs. All rights reserved.
             </footer>
         </div>

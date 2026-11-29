@@ -1,10 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import api from '../../api/axios';
-
-const statusBadge = (status) => {
-    const colors = { Submitted: 'bg-[#10b981] text-[#000B1A]', InProgress: 'bg-[#facc15] text-[#000B1A]' };
-    return `px-2.5 py-1 rounded-none border-2 border-[#000B1A] text-xs font-black shadow-[2px_2px_0_0_#000B1A] ${colors[status] || 'bg-white text-[#000B1A]'}`;
-};
+import { ChevronRight, Play, ShieldAlert, CheckCircle2, X, Search, Terminal, FileCode2, Trash2 } from 'lucide-react';
 
 const LANG_MAP = {
     python: { id: 100, name: 'Python (3.12.5)' },
@@ -16,15 +12,19 @@ const LANG_MAP = {
     go: { id: 106, name: 'Go (1.22.0)' },
 };
 
-// ── Manual Code Inspection, Grading & Judge0 Live Sandbox Modal ───────────────
+const badgeRisk = (risk) => {
+    if (risk === 'High') return 'bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-500/30';
+    if (risk === 'Medium') return 'bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/30';
+    return 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/30';
+};
+
 function AnswerViewer({ answer, onClose, onGrade }) {
     const [marks, setMarks] = useState(answer?.marks != null ? answer.marks : (answer?.marksAwarded != null ? answer.marksAwarded : ''));
     const [feedback, setFeedback] = useState(answer?.teacherFeedback || '');
     const [isGrading, setIsGrading] = useState(false);
     const [gradeSuccess, setGradeSuccess] = useState(false);
-    const [activeTab, setActiveTab] = useState('solution'); // 'solution' | 'runner'
+    const [activeTab, setActiveTab] = useState('solution');
 
-    // Runner state
     const isCoding = answer?.type === 'Coding';
     const initialCode = isCoding
         ? (typeof answer?.answerData === 'string' ? answer.answerData : (answer?.answerData?.code || ''))
@@ -39,9 +39,9 @@ function AnswerViewer({ answer, onClose, onGrade }) {
     const [expectedOutputVal, setExpectedOutputVal] = useState('');
     const [isRunning, setIsRunning] = useState(false);
     const [isTestingAll, setIsTestingAll] = useState(false);
-    const [runOutput, setRunOutput] = useState(null); // single run result
-    const [allCasesOutput, setAllCasesOutput] = useState(null); // full submit test cases result
-    const [consoleSubTab, setConsoleSubTab] = useState('stdout'); // 'stdout' | 'stderr' | 'compile' | 'cases'
+    const [runOutput, setRunOutput] = useState(null);
+    const [allCasesOutput, setAllCasesOutput] = useState(null);
+    const [consoleSubTab, setConsoleSubTab] = useState('stdout');
 
     useEffect(() => {
         setMarks(answer?.marks != null ? answer.marks : (answer?.marksAwarded != null ? answer.marksAwarded : ''));
@@ -59,7 +59,6 @@ function AnswerViewer({ answer, onClose, onGrade }) {
         setRunOutput(null);
         setAllCasesOutput(null);
 
-        // Pre-fill stdin with first test case if available
         const qObj = answer?.questionId;
         if (qObj && typeof qObj === 'object' && Array.isArray(qObj.testCases) && qObj.testCases.length > 0) {
             setStdinVal(qObj.testCases[0].input || '');
@@ -77,7 +76,6 @@ function AnswerViewer({ answer, onClose, onGrade }) {
     const maxMarks = questionObj?.marks || 10;
     const testCases = questionObj?.testCases || [];
 
-    // ▶ Run Single Test Input against Judge0
     const handleRunSingle = async () => {
         setIsRunning(true);
         setRunOutput(null);
@@ -106,7 +104,6 @@ function AnswerViewer({ answer, onClose, onGrade }) {
         }
     };
 
-    // 🧪 Run Against ALL Question Test Cases via Judge0
     const handleRunAllCases = async () => {
         if (!questionObj?._id) return alert('Question details not fully loaded for test case execution.');
         setIsTestingAll(true);
@@ -130,7 +127,6 @@ function AnswerViewer({ answer, onClose, onGrade }) {
         }
     };
 
-    // Submit manual grading & feedback
     const handleSaveManualEvaluation = async () => {
         if (marks === '') return alert('Please enter marks before saving evaluation');
         setIsGrading(true);
@@ -147,83 +143,90 @@ function AnswerViewer({ answer, onClose, onGrade }) {
     };
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-            <div className="neo-panel border-[#000B1A] bg-white w-full max-w-5xl max-h-[94vh] flex flex-col overflow-hidden animate-in fade-in zoom-in duration-200">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm animate-fadeIn">
+            <div className="bg-[var(--bg-elevated)] border border-[var(--border-subtle)] rounded-3xl w-full max-w-5xl max-h-[94vh] flex flex-col overflow-hidden shadow-2xl animate-scaleUp">
                 {/* Header */}
-                <div className="px-6 py-4 border-b-2 border-[#000B1A] bg-white flex flex-wrap items-center justify-between gap-3">
+                <div className="px-5 py-3 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h3 className="text-lg font-black text-[#000B1A] flex items-center gap-2 tracking-widest uppercase">
-                            🔍 Manual Code Inspection & Review
-                            <span className="text-xs font-bold text-[#000B1A] bg-white border-2 border-[#000B1A] px-2 py-0.5 rounded-none uppercase tracking-wider shadow-[2px_2px_0_0_#000B1A]">
+                        <h3 className="text-base font-extrabold text-[var(--text-heading)] flex items-center gap-2 m-0">
+                            <FileCode2 className="w-5 h-5 text-[var(--color-primary)]" />
+                            <span>Manual Code Inspection &amp; Review</span>
+                            <span className="text-[10px] font-bold text-[var(--color-primary)] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-2.5 py-0.5 rounded-full uppercase">
                                 {isCoding ? runLang : 'MCQ'}
                             </span>
                         </h3>
-                        <p className="text-xs text-[#000B1A]/80 mt-0.5 font-bold truncate max-w-xl">{qTitle}</p>
+                        <p className="text-xs text-[var(--text-muted)] mt-0.5 font-medium truncate max-w-xl m-0">{qTitle}</p>
                     </div>
 
-                    {/* Mode Tabs */}
                     <div className="flex items-center gap-2">
                         {isCoding && (
-                            <div className="flex border-2 border-[#000B1A] rounded-none overflow-hidden shadow-[2px_2px_0_0_#000B1A]">
+                            <div className="flex rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1 gap-1">
                                 <button
+                                    type="button"
                                     onClick={() => setActiveTab('solution')}
-                                    className={`px-3 py-1.5 text-xs font-black uppercase tracking-wider transition-colors ${activeTab === 'solution' ? 'bg-[#3b82f6] text-[#000B1A]' : 'bg-white text-[#000B1A] hover:bg-[#000B1A]/5'}`}
+                                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer border-0 ${
+                                        activeTab === 'solution'
+                                            ? 'bg-[var(--color-primary)] text-[var(--color-primary-text)]'
+                                            : 'bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-heading)]'
+                                    }`}
                                 >
-                                    📜 Manual Code Inspection
+                                    Code Inspection
                                 </button>
                                 <button
+                                    type="button"
                                     onClick={() => setActiveTab('runner')}
-                                    className={`px-3 py-1.5 text-xs font-black uppercase tracking-wider transition-colors ${activeTab === 'runner' ? 'bg-[#10b981] text-[#000B1A]' : 'bg-white text-[#000B1A] hover:bg-[#000B1A]/5'}`}
+                                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer border-0 ${
+                                        activeTab === 'runner'
+                                            ? 'bg-[var(--color-primary)] text-[var(--color-primary-text)]'
+                                            : 'bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-heading)]'
+                                    }`}
                                 >
-                                    ⚡ Test Sandbox (Judge0)
+                                    Test Sandbox (Judge0)
                                 </button>
                             </div>
                         )}
                         <button
+                            type="button"
                             onClick={onClose}
-                            className="p-2 hover:bg-[#000B1A]/5 rounded-none text-[#000B1A] transition-all font-black border-2 border-[#000B1A] shadow-[2px_2px_0_0_#000B1A]"
+                            className="p-2 rounded-full text-[var(--text-muted)] hover:text-[var(--text-heading)] hover:bg-[var(--bg-elevated)] bg-transparent border border-[var(--border-subtle)] cursor-pointer"
                         >
-                            ✕
+                            <X className="w-4 h-4" />
                         </button>
                     </div>
                 </div>
 
-                {/* Body Content */}
-                <div className="flex-1 overflow-auto p-6 bg-white space-y-4">
-                    {/* Tab 1: Manual Inspection & Grading */}
+                {/* Body */}
+                <div className="flex-1 overflow-auto p-6 space-y-4">
                     {activeTab === 'solution' && (
                         <div className="space-y-4">
                             {isCoding ? (
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                                    {/* Left 2 Cols: Student Code View with Line Numbers */}
                                     <div className="md:col-span-2 space-y-3">
-                                        <div className="flex justify-between items-center bg-[#000B1A] text-white px-4 py-2 border-2 border-[#000B1A]">
-                                            <span className="text-xs font-black uppercase tracking-wider">Student Code Submission</span>
-                                            <span className="text-[10px] font-bold text-slate-300 uppercase tracking-widest">{runLang}</span>
-                                        </div>
-
-                                        <div className="relative rounded-none border-2 border-[#000B1A] bg-[#1e1e1e] overflow-hidden shadow-[4px_4px_0_0_#000B1A]">
-                                            <pre className="p-5 font-mono text-xs leading-relaxed text-slate-200 overflow-x-auto max-h-[380px]">
+                                        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[#111B24] overflow-hidden">
+                                            <div className="flex justify-between items-center bg-[#1B2A36] text-[#F7F4F3] px-4 py-2.5 border-b border-white/10">
+                                                <span className="text-xs font-bold uppercase tracking-wider">Student Code Submission</span>
+                                                <span className="text-[10px] font-bold text-[#9DB6C9] uppercase">{runLang}</span>
+                                            </div>
+                                            <pre className="p-5 font-mono text-xs leading-relaxed text-[#F7F4F3] overflow-x-auto max-h-[380px] m-0">
                                                 <code>{initialCode}</code>
                                             </pre>
                                         </div>
 
                                         {questionObj?.description && (
-                                            <div className="border-2 border-[#000B1A] p-4 bg-white shadow-[4px_4px_0_0_#000B1A]">
-                                                <h4 className="text-xs font-black text-[#000B1A] uppercase tracking-wider mb-1">Problem Description</h4>
-                                                <p className="text-xs font-bold text-[#000B1A]/80 whitespace-pre-wrap">{questionObj.description}</p>
+                                            <div className="rounded-2xl border border-[var(--border-subtle)] p-4 bg-[var(--bg-surface)]">
+                                                <h4 className="text-xs font-bold text-[var(--text-heading)] uppercase tracking-wider mb-1">Problem Description</h4>
+                                                <p className="text-xs text-[var(--text-body)] whitespace-pre-wrap m-0">{questionObj.description}</p>
                                             </div>
                                         )}
                                     </div>
 
-                                    {/* Right 1 Col: Manual Evaluation & Feedback Form */}
-                                    <div className="border-2 border-[#000B1A] bg-slate-50 p-5 shadow-[4px_4px_0_0_#000B1A] space-y-4 flex flex-col">
-                                        <h4 className="text-xs font-black text-[#000B1A] uppercase tracking-widest border-b-2 border-[#000B1A] pb-2">
-                                            ✏️ Manual Evaluation
+                                    <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-4 flex flex-col">
+                                        <h4 className="text-xs font-bold text-[var(--text-heading)] uppercase tracking-wider border-b border-[var(--border-subtle)] pb-2.5 m-0">
+                                            Manual Evaluation
                                         </h4>
 
                                         <div>
-                                            <label className="block text-[10px] font-black text-[#000B1A] uppercase tracking-wider mb-1">
+                                            <label className="block text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1">
                                                 Awarded Score (Max {maxMarks} pts)
                                             </label>
                                             <div className="flex items-center gap-2">
@@ -233,74 +236,76 @@ function AnswerViewer({ answer, onClose, onGrade }) {
                                                     max={maxMarks}
                                                     value={marks}
                                                     onChange={(e) => setMarks(e.target.value)}
-                                                    className="w-full px-3 py-2 border-2 border-[#000B1A] text-base font-black bg-white text-[#000B1A] shadow-[2px_2px_0_0_#000B1A] focus:outline-none"
+                                                    className="th-input text-base font-extrabold"
                                                     placeholder="Score"
                                                 />
-                                                <span className="text-xs font-black text-[#000B1A] whitespace-nowrap">/ {maxMarks} pts</span>
+                                                <span className="text-xs font-bold text-[var(--text-muted)] whitespace-nowrap">/ {maxMarks} pts</span>
                                             </div>
                                         </div>
 
                                         <div className="flex-1 flex flex-col">
-                                            <label className="block text-[10px] font-black text-[#000B1A] uppercase tracking-wider mb-1">
-                                                Teacher Feedback &amp; Review Notes
+                                            <label className="block text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1">
+                                                Teacher Feedback &amp; Notes
                                             </label>
                                             <textarea
                                                 value={feedback}
                                                 onChange={(e) => setFeedback(e.target.value)}
                                                 rows={6}
-                                                placeholder="Enter review comments for the student (e.g. Clean solution, good time complexity O(N). Missing null check)..."
-                                                className="w-full p-3 text-xs font-bold border-2 border-[#000B1A] bg-white text-[#000B1A] shadow-[2px_2px_0_0_#000B1A] focus:outline-none resize-none flex-1"
+                                                placeholder="Enter review comments for the student..."
+                                                className="th-input text-xs resize-none flex-1"
                                             />
                                         </div>
 
                                         {gradeSuccess && (
-                                            <div className="bg-[#10b981] border-2 border-[#000B1A] text-[#000B1A] p-2 text-xs font-black text-center shadow-[2px_2px_0_0_#000B1A]">
+                                            <div className="bg-emerald-500/12 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 p-2.5 rounded-xl text-xs font-bold text-center">
                                                 ✓ Evaluation Saved Successfully!
                                             </div>
                                         )}
 
                                         <button
+                                            type="button"
                                             onClick={handleSaveManualEvaluation}
                                             disabled={isGrading}
-                                            className="neo-button !bg-[#10b981] w-full py-2.5 text-xs font-black uppercase tracking-wider disabled:opacity-50"
+                                            className="th-btn-primary w-full justify-center"
                                         >
                                             {isGrading ? 'Saving Evaluation...' : '✓ Save Manual Evaluation'}
                                         </button>
                                     </div>
                                 </div>
                             ) : (
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <div className="bg-white rounded-none border-2 border-[#000B1A] p-8 text-center shadow-[4px_4px_0_0_#000B1A]">
-                                        <div className="text-xs uppercase tracking-widest text-[#000B1A] font-bold mb-4">Student Selected Option</div>
-                                        <div className="text-4xl font-black text-[#000B1A] bg-white w-20 h-20 flex items-center justify-center rounded-none mx-auto border-2 border-[#000B1A] shadow-[4px_4px_0_0_#000B1A] mb-4">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 text-center">
+                                        <div className="text-xs uppercase tracking-wider text-[var(--text-muted)] font-bold mb-4">Student Selected Option</div>
+                                        <div className="text-3xl font-extrabold text-[var(--text-heading)] bg-[var(--bg-elevated)] w-20 h-20 flex items-center justify-center rounded-2xl mx-auto border border-[var(--border-subtle)] mb-4">
                                             {initialCode}
                                         </div>
                                         {questionObj?.correctAnswer && (
-                                            <div className="mt-4 p-3 border-2 border-[#000B1A] inline-block bg-[#10b981] text-[#000B1A] font-black text-sm shadow-[2px_2px_0_0_#000B1A]">
+                                            <div className="mt-4 px-4 py-2 rounded-xl border border-emerald-500/30 inline-block bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 font-bold text-xs">
                                                 Correct Answer: {questionObj.correctAnswer}
                                             </div>
                                         )}
                                     </div>
 
-                                    <div className="border-2 border-[#000B1A] bg-slate-50 p-6 shadow-[4px_4px_0_0_#000B1A] space-y-4">
-                                        <h4 className="text-xs font-black text-[#000B1A] uppercase tracking-widest border-b-2 border-[#000B1A] pb-2">
-                                            ✏️ Manual MCQ Evaluation
+                                    <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 space-y-4">
+                                        <h4 className="text-xs font-bold text-[var(--text-heading)] uppercase tracking-wider border-b border-[var(--border-subtle)] pb-2 m-0">
+                                            Manual MCQ Evaluation
                                         </h4>
                                         <div>
-                                            <label className="block text-[10px] font-black text-[#000B1A] uppercase tracking-wider mb-1">
+                                            <label className="block text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1">
                                                 Marks Awarded (Max {maxMarks} pts)
                                             </label>
                                             <input
                                                 type="number"
                                                 value={marks}
                                                 onChange={(e) => setMarks(e.target.value)}
-                                                className="w-full px-3 py-2 border-2 border-[#000B1A] text-sm font-bold bg-white text-[#000B1A] shadow-[2px_2px_0_0_#000B1A] focus:outline-none"
+                                                className="th-input text-sm font-bold"
                                             />
                                         </div>
                                         <button
+                                            type="button"
                                             onClick={handleSaveManualEvaluation}
                                             disabled={isGrading}
-                                            className="neo-button !bg-[#10b981] w-full py-2.5 text-xs font-black uppercase tracking-wider"
+                                            className="th-btn-primary w-full justify-center"
                                         >
                                             {isGrading ? 'Saving...' : '✓ Save Evaluation'}
                                         </button>
@@ -310,17 +315,15 @@ function AnswerViewer({ answer, onClose, onGrade }) {
                         </div>
                     )}
 
-                    {/* Tab 2: Interactive Judge0 Code Runner */}
                     {activeTab === 'runner' && isCoding && (
                         <div className="space-y-4">
-                            {/* Controls Bar */}
-                            <div className="flex flex-wrap items-center justify-between gap-3 p-4 border-2 border-[#000B1A] bg-white shadow-[4px_4px_0_0_#000B1A]">
+                            <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
                                 <div className="flex items-center gap-3">
-                                    <label className="text-xs font-black text-[#000B1A] uppercase tracking-wider">Language:</label>
+                                    <label className="text-xs font-bold text-[var(--text-heading)] uppercase tracking-wider">Language:</label>
                                     <select
                                         value={runLang}
                                         onChange={(e) => setRunLang(e.target.value)}
-                                        className="border-2 border-[#000B1A] bg-white text-[#000B1A] px-3 py-1.5 text-xs font-black shadow-[2px_2px_0_0_#000B1A] focus:outline-none"
+                                        className="th-input w-48 py-1.5 text-xs font-bold"
                                     >
                                         {Object.entries(LANG_MAP).map(([key, val]) => (
                                             <option key={key} value={key}>{val.name}</option>
@@ -329,63 +332,54 @@ function AnswerViewer({ answer, onClose, onGrade }) {
                                 </div>
 
                                 <div className="flex items-center gap-2">
-                                    <button
-                                        onClick={handleRunSingle}
-                                        disabled={isRunning || isTestingAll}
-                                        className="neo-button !bg-[#3b82f6] px-4 py-2 text-xs font-black flex items-center gap-2 disabled:opacity-50"
-                                    >
-                                        {isRunning ? 'Running...' : '▶ Run Code (Judge0 API)'}
+                                    <button type="button" onClick={handleRunSingle} disabled={isRunning || isTestingAll} className="th-btn-outline text-xs">
+                                        <Play className="w-3.5 h-3.5" />
+                                        <span>{isRunning ? 'Running...' : 'Run Code (Judge0)'}</span>
                                     </button>
                                     {questionObj && (
-                                        <button
-                                            onClick={handleRunAllCases}
-                                            disabled={isRunning || isTestingAll}
-                                            className="neo-button !bg-[#10b981] px-4 py-2 text-xs font-black flex items-center gap-2 disabled:opacity-50"
-                                        >
-                                            {isTestingAll ? 'Testing All Cases...' : '🧪 Test All Test Cases'}
+                                        <button type="button" onClick={handleRunAllCases} disabled={isRunning || isTestingAll} className="th-btn-primary text-xs">
+                                            <Terminal className="w-3.5 h-3.5" />
+                                            <span>{isTestingAll ? 'Testing All Cases...' : 'Test All Cases'}</span>
                                         </button>
                                     )}
                                 </div>
                             </div>
 
-                            {/* Preset Test Case Selector */}
                             {testCases.length > 0 && (
                                 <div className="flex items-center gap-2 flex-wrap">
-                                    <span className="text-xs font-black text-[#000B1A] uppercase tracking-wider">Load Input:</span>
+                                    <span className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider">Load Input:</span>
                                     {testCases.map((tc, idx) => (
                                         <button
+                                            type="button"
                                             key={idx}
                                             onClick={() => {
                                                 setStdinVal(tc.input || '');
                                                 setExpectedOutputVal(tc.output || '');
                                             }}
-                                            className="px-2.5 py-1 border-2 border-[#000B1A] bg-white text-[#000B1A] text-[10px] font-black uppercase tracking-wider shadow-[2px_2px_0_0_#000B1A] hover:bg-[#000B1A]/5 transition-colors"
+                                            className="px-3 py-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-heading)] text-[11px] font-bold hover:border-[var(--border-strong)] cursor-pointer"
                                         >
-                                            Case #{idx + 1} {tc.isHidden ? '🔒 (hidden)' : '👁️'}
+                                            Case #{idx + 1} {tc.isHidden ? '(hidden)' : ''}
                                         </button>
                                     ))}
                                 </div>
                             )}
 
-                            {/* Code + Input Editor Grid */}
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                {/* Code Editor Area */}
-                                <div className="md:col-span-2 border-2 border-[#000B1A] rounded-none overflow-hidden shadow-[4px_4px_0_0_#000B1A]">
-                                    <div className="bg-[#000B1A] text-white px-4 py-2 text-xs font-black uppercase tracking-wider flex justify-between items-center">
+                                <div className="md:col-span-2 rounded-2xl border border-[var(--border-subtle)] overflow-hidden bg-[#111B24]">
+                                    <div className="bg-[#1B2A36] text-[#F7F4F3] px-4 py-2 text-xs font-bold uppercase tracking-wider flex justify-between items-center border-b border-white/10">
                                         <span>Editable Source Code (Sandbox)</span>
-                                        <span className="text-[10px] text-slate-400 font-normal">Judge0 Engine Ready</span>
+                                        <span className="text-[10px] text-[#9DB6C9] font-normal">Judge0 Engine Ready</span>
                                     </div>
                                     <textarea
                                         value={runCodeVal}
                                         onChange={(e) => setRunCodeVal(e.target.value)}
                                         rows={12}
-                                        className="w-full p-4 font-mono text-xs bg-[#1e1e1e] text-slate-200 outline-none resize-none leading-relaxed"
+                                        className="w-full p-4 font-mono text-xs bg-[#111B24] text-[#F7F4F3] outline-none resize-none leading-relaxed border-0"
                                     />
                                 </div>
 
-                                {/* Stdin Input Area */}
-                                <div className="border-2 border-[#000B1A] rounded-none overflow-hidden shadow-[4px_4px_0_0_#000B1A] flex flex-col bg-white">
-                                    <div className="bg-[#000B1A] text-white px-4 py-2 text-xs font-black uppercase tracking-wider">
+                                <div className="rounded-2xl border border-[var(--border-subtle)] overflow-hidden flex flex-col bg-[var(--bg-surface)]">
+                                    <div className="bg-[var(--bg-elevated)] text-[var(--text-heading)] px-4 py-2 text-xs font-bold uppercase tracking-wider border-b border-[var(--border-subtle)]">
                                         Input (stdin)
                                     </div>
                                     <textarea
@@ -393,103 +387,82 @@ function AnswerViewer({ answer, onClose, onGrade }) {
                                         onChange={(e) => setStdinVal(e.target.value)}
                                         placeholder="Enter input parameters..."
                                         rows={5}
-                                        className="w-full p-3 font-mono text-xs bg-white text-[#000B1A] outline-none border-b-2 border-[#000B1A] flex-1 resize-none"
+                                        className="w-full p-3 font-mono text-xs bg-[var(--bg-input)] text-[var(--text-heading)] outline-none border-0 border-b border-[var(--border-subtle)] flex-1 resize-none"
                                     />
                                     {expectedOutputVal && (
-                                        <div className="p-3 bg-slate-50 border-t border-slate-200">
-                                            <span className="text-[10px] font-black text-[#000B1A] uppercase tracking-wider block mb-1">Expected Output:</span>
-                                            <pre className="font-mono text-[11px] text-slate-700 bg-white p-2 border border-slate-300 font-bold whitespace-pre-wrap">{expectedOutputVal}</pre>
+                                        <div className="p-3 bg-[var(--bg-surface)]">
+                                            <span className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider block mb-1">Expected Output:</span>
+                                            <pre className="font-mono text-[11px] text-[var(--text-heading)] bg-[var(--bg-elevated)] p-2 rounded-lg border border-[var(--border-subtle)] font-semibold whitespace-pre-wrap m-0">{expectedOutputVal}</pre>
                                         </div>
                                     )}
                                 </div>
                             </div>
 
-                            {/* Execution Results Console */}
                             {(runOutput || allCasesOutput) && (
-                                <div className="border-2 border-[#000B1A] bg-white shadow-[4px_4px_0_0_#000B1A] p-4 space-y-3">
-                                    {/* Stats Summary Bar */}
-                                    <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#000B1A] pb-3">
+                                <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-3">
+                                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
                                         <div className="flex items-center gap-3">
-                                            <span className="text-xs font-black text-[#000B1A] uppercase tracking-widest">Execution Result:</span>
+                                            <span className="text-xs font-bold text-[var(--text-heading)] uppercase tracking-wider">Execution Result:</span>
                                             {runOutput && (
-                                                <span className={`px-2.5 py-1 text-xs font-black border-2 border-[#000B1A] shadow-[2px_2px_0_0_#000B1A] uppercase ${runOutput.status?.id === 3 ? 'bg-[#10b981] text-[#000B1A]' : 'bg-[#ef4444] text-[#000B1A]'}`}>
+                                                <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold border ${runOutput.status?.id === 3 ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30' : 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30'}`}>
                                                     {runOutput.status?.description || 'Executed'} (ID {runOutput.status?.id})
                                                 </span>
                                             )}
                                             {allCasesOutput && (
-                                                <span className={`px-2.5 py-1 text-xs font-black border-2 border-[#000B1A] shadow-[2px_2px_0_0_#000B1A] uppercase ${allCasesOutput.passedCount === allCasesOutput.totalCases ? 'bg-[#10b981] text-[#000B1A]' : 'bg-[#f97316] text-[#000B1A]'}`}>
+                                                <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold border ${allCasesOutput.passedCount === allCasesOutput.totalCases ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'}`}>
                                                     {allCasesOutput.passedCount} / {allCasesOutput.totalCases} Test Cases Passed ({allCasesOutput.scoreAwarded} / {allCasesOutput.maxMarks} pts)
                                                 </span>
                                             )}
                                         </div>
 
-                                        <div className="flex items-center gap-4 text-xs font-black text-[#000B1A]">
-                                            {runOutput?.time && <span>⏱️ Time: <b>{runOutput.time}s</b></span>}
-                                            {runOutput?.memory && <span>🧠 Memory: <b>{runOutput.memory} KB</b></span>}
+                                        <div className="flex items-center gap-4 text-xs font-semibold text-[var(--text-muted)]">
+                                            {runOutput?.time && <span>Time: <b className="text-[var(--text-heading)]">{runOutput.time}s</b></span>}
+                                            {runOutput?.memory && <span>Memory: <b className="text-[var(--text-heading)]">{runOutput.memory} KB</b></span>}
                                         </div>
                                     </div>
 
-                                    {/* Sub-Tabs: stdout | stderr | compile | cases */}
-                                    <div className="flex gap-2 border-b-2 border-[#000B1A] pb-2">
-                                        <button
-                                            onClick={() => setConsoleSubTab('stdout')}
-                                            className={`px-3 py-1 text-xs font-black uppercase border-2 border-[#000B1A] shadow-[2px_2px_0_0_#000B1A] ${consoleSubTab === 'stdout' ? 'bg-[#3b82f6] text-[#000B1A]' : 'bg-white text-[#000B1A]'}`}
-                                        >
-                                            Standard Output (stdout)
-                                        </button>
-                                        {runOutput?.stderr && (
+                                    <div className="flex flex-wrap gap-2">
+                                        {[
+                                            { id: 'stdout', label: 'Standard Output', show: true },
+                                            { id: 'stderr', label: 'Standard Error', show: !!runOutput?.stderr },
+                                            { id: 'compile', label: 'Compiler Output', show: !!runOutput?.compile_output },
+                                            { id: 'cases', label: 'Test Cases Matrix', show: !!allCasesOutput },
+                                        ].filter(t => t.show).map(tab => (
                                             <button
-                                                onClick={() => setConsoleSubTab('stderr')}
-                                                className={`px-3 py-1 text-xs font-black uppercase border-2 border-[#000B1A] shadow-[2px_2px_0_0_#000B1A] ${consoleSubTab === 'stderr' ? 'bg-[#ef4444] text-[#000B1A]' : 'bg-white text-[#000B1A]'}`}
+                                                type="button"
+                                                key={tab.id}
+                                                onClick={() => setConsoleSubTab(tab.id)}
+                                                className={`px-3 py-1 rounded-full text-xs font-bold border cursor-pointer ${
+                                                    consoleSubTab === tab.id
+                                                        ? 'bg-[var(--color-primary)] text-[var(--color-primary-text)] border-transparent'
+                                                        : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
+                                                }`}
                                             >
-                                                Standard Error (stderr)
+                                                {tab.label}
                                             </button>
-                                        )}
-                                        {runOutput?.compile_output && (
-                                            <button
-                                                onClick={() => setConsoleSubTab('compile')}
-                                                className={`px-3 py-1 text-xs font-black uppercase border-2 border-[#000B1A] shadow-[2px_2px_0_0_#000B1A] ${consoleSubTab === 'compile' ? 'bg-[#ef4444] text-[#000B1A]' : 'bg-white text-[#000B1A]'}`}
-                                            >
-                                                Compiler Output
-                                            </button>
-                                        )}
-                                        {allCasesOutput && (
-                                            <button
-                                                onClick={() => setConsoleSubTab('cases')}
-                                                className={`px-3 py-1 text-xs font-black uppercase border-2 border-[#000B1A] shadow-[2px_2px_0_0_#000B1A] ${consoleSubTab === 'cases' ? 'bg-[#10b981] text-[#000B1A]' : 'bg-white text-[#000B1A]'}`}
-                                            >
-                                                Test Cases Matrix
-                                            </button>
-                                        )}
+                                        ))}
                                     </div>
 
-                                    {/* Console Content */}
-                                    <div className="bg-[#1e1e1e] p-4 font-mono text-xs text-slate-200 rounded-none max-h-60 overflow-y-auto">
-                                        {consoleSubTab === 'stdout' && (
-                                            <pre className="whitespace-pre-wrap">{runOutput?.stdout || '(No stdout output returned)'}</pre>
-                                        )}
-                                        {consoleSubTab === 'stderr' && (
-                                            <pre className="text-red-400 whitespace-pre-wrap">{runOutput?.stderr || 'No stderr'}</pre>
-                                        )}
-                                        {consoleSubTab === 'compile' && (
-                                            <pre className="text-orange-400 whitespace-pre-wrap">{runOutput?.compile_output || 'No compilation errors'}</pre>
-                                        )}
+                                    <div className="bg-[#111B24] p-4 font-mono text-xs text-[#F7F4F3] rounded-xl max-h-60 overflow-y-auto">
+                                        {consoleSubTab === 'stdout' && <pre className="whitespace-pre-wrap m-0">{runOutput?.stdout || '(No stdout output returned)'}</pre>}
+                                        {consoleSubTab === 'stderr' && <pre className="text-rose-400 whitespace-pre-wrap m-0">{runOutput?.stderr || 'No stderr'}</pre>}
+                                        {consoleSubTab === 'compile' && <pre className="text-amber-400 whitespace-pre-wrap m-0">{runOutput?.compile_output || 'No compilation errors'}</pre>}
                                         {consoleSubTab === 'cases' && allCasesOutput && (
                                             <div className="space-y-3 font-sans">
                                                 {allCasesOutput.results?.map((res, i) => (
-                                                    <div key={i} className={`p-3 border-2 border-[#000B1A] rounded-none text-xs font-bold ${res.passed ? 'bg-emerald-950/80 text-emerald-300 border-emerald-500' : 'bg-rose-950/80 text-rose-300 border-rose-500'}`}>
+                                                    <div key={i} className={`p-3 border rounded-xl text-xs font-semibold ${res.passed ? 'bg-emerald-950/60 text-emerald-300 border-emerald-500/40' : 'bg-rose-950/60 text-rose-300 border-rose-500/40'}`}>
                                                         <div className="flex justify-between items-center mb-1">
-                                                            <span>Test Case #{i + 1} {res.isHidden ? '🔒 (hidden)' : ''}</span>
-                                                            <span className="font-black uppercase">{res.passed ? '✓ PASSED' : '✕ FAILED'} ({res.statusDescription})</span>
+                                                            <span>Test Case #{i + 1} {res.isHidden ? '(hidden)' : ''}</span>
+                                                            <span className="font-bold uppercase">{res.passed ? '✓ PASSED' : '✕ FAILED'} ({res.statusDescription})</span>
                                                         </div>
                                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] font-mono mt-2">
                                                             <div>
-                                                                <span className="text-slate-400 block">Expected:</span>
-                                                                <pre className="bg-black/50 p-1">{res.expectedOutput}</pre>
+                                                                <span className="text-[#9DB6C9] block">Expected:</span>
+                                                                <pre className="bg-black/40 p-1.5 rounded m-0">{res.expectedOutput}</pre>
                                                             </div>
                                                             <div>
-                                                                <span className="text-slate-400 block">Actual Output:</span>
-                                                                <pre className="bg-black/50 p-1">{res.actualOutput || '(none)'}</pre>
+                                                                <span className="text-[#9DB6C9] block">Actual Output:</span>
+                                                                <pre className="bg-black/40 p-1.5 rounded m-0">{res.actualOutput || '(none)'}</pre>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -504,14 +477,11 @@ function AnswerViewer({ answer, onClose, onGrade }) {
                 </div>
 
                 {/* Footer */}
-                <div className="px-6 py-4 border-t-2 border-[#000B1A] flex items-center justify-between bg-white">
-                    <span className="text-xs font-bold text-[#000B1A]/70">
+                <div className="px-5 py-3 border-t border-[var(--border-subtle)] flex items-center justify-between bg-[var(--bg-surface)]">
+                    <span className="text-xs font-medium text-[var(--text-muted)]">
                         {answer?.teacherFeedback ? `Feedback attached: "${answer.teacherFeedback.slice(0, 40)}..."` : 'No teacher feedback added yet'}
                     </span>
-                    <button
-                        onClick={onClose}
-                        className="neo-button px-6 py-2 text-xs font-black"
-                    >
+                    <button type="button" onClick={onClose} className="th-btn-outline text-xs">
                         Close
                     </button>
                 </div>
@@ -520,76 +490,63 @@ function AnswerViewer({ answer, onClose, onGrade }) {
     );
 }
 
-// ── Expandable Proctor & Student Submissions Detail Panel ───────────────────
 function ProctorDetail({ sub, onViewAnswer }) {
     const log = sub.proctorLog || {};
     const events = log.flaggedEvents || [];
     const violations = [
-        { label: 'Tab Switches', value: log.tabSwitches ?? 0, icon: '🔀' },
-        { label: 'Fullscreen Exits', value: log.fullscreenExits ?? 0, icon: '🖥️' },
-        { label: 'Copy Attempts', value: log.copyAttempts ?? 0, icon: '📋' },
-        { label: 'Paste Attempts', value: log.pasteAttempts ?? 0, icon: '📌' },
-        { label: 'DevTools Opens', value: log.devToolsDetected ?? 0, icon: '🔧' },
+        { label: 'Tab Switches', value: log.tabSwitches ?? 0 },
+        { label: 'Fullscreen Exits', value: log.fullscreenExits ?? 0 },
+        { label: 'Copy Attempts', value: log.copyAttempts ?? 0 },
+        { label: 'Paste Attempts', value: log.pasteAttempts ?? 0 },
+        { label: 'DevTools Opens', value: log.devToolsDetected ?? 0 },
     ];
     const total = violations.reduce((s, v) => s + v.value, 0);
 
     return (
         <tr>
-            <td colSpan="10" className="px-0 py-0 bg-white border-b-2 border-[#000B1A]">
-                <div className="px-6 py-5">
-                    {/* Summary row */}
-                    <div className="flex items-center gap-3 mb-4 flex-wrap">
-                        <span className="text-sm font-black text-[#000B1A] uppercase tracking-widest">🛡️ Proctoring & Solution Report</span>
-                        <span className={`text-xs px-2.5 py-1 rounded-none border-2 shadow-[2px_2px_0_0_#000B1A] font-black uppercase ${log.riskLevel === 'High' ? 'bg-[#ef4444] text-[#000B1A] border-[#000B1A]' :
-                            log.riskLevel === 'Medium' ? 'bg-[#f97316] text-[#000B1A] border-[#000B1A]' :
-                                'bg-[#10b981] text-[#000B1A] border-[#000B1A]'}`}>
+            <td colSpan="10" className="px-0 py-0 bg-[var(--bg-elevated)] border-b border-[var(--border-subtle)]">
+                <div className="px-5 py-3 space-y-4">
+                    <div className="flex items-center gap-3 flex-wrap">
+                        <span className="text-xs font-extrabold text-[var(--text-heading)] uppercase tracking-wider">Proctoring &amp; Solution Report</span>
+                        <span className={`text-xs px-2.5 py-0.5 rounded-full border font-bold ${badgeRisk(log.riskLevel || 'Low')}`}>
                             Risk: {log.riskLevel || 'Low'}
                         </span>
-                        <span className="text-xs text-[#000B1A]/80 font-bold">Total violations: <b>{total}</b></span>
-                        {sub.ipAddress && <span className="text-xs text-[#000B1A]/70 ml-auto font-bold">IP: {sub.ipAddress}</span>}
+                        <span className="text-xs text-[var(--text-muted)] font-semibold">Total violations: <b className="text-[var(--text-heading)]">{total}</b></span>
+                        {sub.ipAddress && <span className="text-xs text-[var(--text-muted)] ml-auto font-mono">IP: {sub.ipAddress}</span>}
                     </div>
 
-                    {/* Violation counters */}
-                    <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-4">
+                    <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
                         {violations.map(v => (
-                            <div key={v.label} className={`rounded-none border-2 p-3 text-center shadow-[4px_4px_0_0_#000B1A] ${v.value > 0 ? 'border-[#ef4444] bg-[#ef4444]' : 'border-[#000B1A] bg-white'}`}>
-                                <div className="text-xl mb-1">{v.icon}</div>
-                                <div className={`text-2xl font-black ${v.value > 0 ? 'text-[#000B1A]' : 'text-[#000B1A]/70'}`}>{v.value}</div>
-                                <div className={`text-xs font-bold mt-0.5 ${v.value > 0 ? 'text-[#000B1A]' : 'text-[#000B1A]/60'}`}>{v.label}</div>
+                            <div key={v.label} className={`rounded-2xl border p-3 text-center ${v.value > 0 ? 'border-rose-500/30 bg-rose-500/10' : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]'}`}>
+                                <div className={`text-xl font-extrabold ${v.value > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-[var(--text-heading)]'}`}>{v.value}</div>
+                                <div className="text-[11px] font-semibold text-[var(--text-muted)] mt-0.5">{v.label}</div>
                             </div>
                         ))}
                     </div>
 
-                    {/* Timeline */}
-                    {events.length > 0 ? (
-                        <div className="mb-4">
-                            <p className="text-xs font-black text-[#000B1A] uppercase tracking-wider mb-2">Flagged Violation Timeline</p>
-                            <div className="max-h-36 overflow-y-auto bg-white border-2 border-[#000B1A] rounded-none divide-y-2 divide-white/80 shadow-[4px_4px_0_0_#000B1A]">
+                    {events.length > 0 && (
+                        <div>
+                            <p className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider mb-2">Flagged Violation Timeline</p>
+                            <div className="max-h-36 overflow-y-auto bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl divide-y divide-[var(--border-subtle)]">
                                 {events.map((ev, i) => (
-                                    <div key={i} className="px-4 py-2 flex items-center gap-3 text-sm">
-                                        <span className="font-mono text-[#000B1A]/70 font-bold text-xs w-22 flex-shrink-0">
+                                    <div key={i} className="px-4 py-2 flex items-center gap-3 text-xs">
+                                        <span className="font-mono text-[var(--text-muted)] font-semibold w-20 shrink-0">
                                             {ev.timestamp ? new Date(ev.timestamp).toLocaleTimeString('en-IN') : `Event ${i + 1}`}
                                         </span>
-                                        <span className={`px-2 py-0.5 rounded-none border-2 border-[#000B1A] text-xs font-black shadow-[2px_2px_0_0_#000B1A] ${ev.type?.includes('TAB') ? 'bg-[#f97316] text-[#000B1A]' :
-                                            ev.type?.includes('FULL') ? 'bg-[#a855f7] text-[#000B1A]' :
-                                                ev.type?.includes('COPY') ? 'bg-[#3b82f6] text-[#000B1A]' :
-                                                    ev.type?.includes('PASTE') ? 'bg-[#22d3ee] text-[#000B1A]' :
-                                                        ev.type?.includes('DEV') ? 'bg-[#ef4444] text-[#000B1A]' :
-                                                            'bg-white text-[#000B1A]'}`}>
+                                        <span className="px-2 py-0.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--color-primary)] font-bold">
                                             {ev.type}
                                         </span>
-                                        <span className="text-[#000B1A] font-bold">{ev.message || '—'}</span>
+                                        <span className="text-[var(--text-body)] font-medium">{ev.message || '—'}</span>
                                     </div>
                                 ))}
                             </div>
                         </div>
-                    ) : null}
+                    )}
 
-                    {/* Answers List */}
                     {sub.answers?.length > 0 && (
                         <div>
-                            <p className="text-xs font-black text-[#000B1A] uppercase tracking-wider mb-2">Student Solutions ({sub.answers.length} questions)</p>
-                            <div className="grid grid-cols-1 gap-2 max-h-64 overflow-y-auto pr-2">
+                            <p className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider mb-2">Student Solutions ({sub.answers.length} questions)</p>
+                            <div className="grid grid-cols-1 gap-2 max-h-64 overflow-y-auto pr-1">
                                 {sub.answers.map((ans, i) => {
                                     const qObj = typeof ans.questionId === 'object' ? ans.questionId : null;
                                     const qTitle = qObj?.title || 'Question';
@@ -597,32 +554,33 @@ function ProctorDetail({ sub, onViewAnswer }) {
                                     const langName = isCoding ? (typeof ans.answerData === 'string' ? 'code' : (ans.answerData?.language || 'code')) : 'MCQ';
 
                                     return (
-                                        <div key={i} className="flex items-center gap-3 text-xs bg-white border-2 border-[#0d0a1c] rounded-none px-4 py-2.5 shadow-[4px_4px_0_0_#0d0a1c] text-[#000B1A]">
-                                            <div className="w-8 h-8 rounded-none bg-white flex items-center justify-center font-black text-[#000B1A] border-2 border-[#0d0a1c] flex-shrink-0">
+                                        <div key={i} className="flex items-center gap-3 text-xs bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl px-4 py-3 text-[var(--text-body)]">
+                                            <div className="w-8 h-8 rounded-xl bg-[var(--bg-elevated)] flex items-center justify-center font-bold text-[var(--color-primary)] border border-[var(--border-subtle)] shrink-0">
                                                 {i + 1}
                                             </div>
                                             <div className="flex-1 min-w-0">
                                                 <div className="flex items-center gap-2 mb-0.5">
-                                                    <span className={`text-[10px] font-black uppercase tracking-widest ${isCoding ? 'text-blue-600' : 'text-purple-600'}`}>
+                                                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-primary)]">
                                                         {ans.type} ({langName})
                                                     </span>
-                                                    {ans.status === 'Pending' && <span className="bg-[#facc15] text-[#000B1A] px-1.5 py-0.5 rounded-none border-2 border-[#0d0a1c] text-[9px] font-black">PENDING EVAL</span>}
-                                                    {ans.teacherFeedback && <span className="bg-[#10b981] text-[#000B1A] px-1.5 py-0.5 rounded-none border-2 border-[#0d0a1c] text-[9px] font-black">REVIEWED</span>}
+                                                    {ans.status === 'Pending' && <span className="bg-amber-500/15 text-amber-700 dark:text-amber-300 px-2 py-0.5 rounded-full text-[9px] font-bold">PENDING EVAL</span>}
+                                                    {ans.teacherFeedback && <span className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-full text-[9px] font-bold">REVIEWED</span>}
                                                 </div>
-                                                <div className="text-[#000B1A] truncate font-black">{qTitle}</div>
+                                                <div className="text-[var(--text-heading)] truncate font-bold">{qTitle}</div>
                                             </div>
                                             {ans.marksAwarded != null && (
-                                                <div className="text-right flex-shrink-0">
-                                                    <div className={`font-black text-sm ${ans.marksAwarded > 0 ? 'text-green-600' : 'text-slate-400'}`}>
+                                                <div className="text-right shrink-0">
+                                                    <div className={`font-extrabold text-sm ${ans.marksAwarded > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-[var(--text-muted)]'}`}>
                                                         +{ans.marksAwarded} pts
                                                     </div>
                                                 </div>
                                             )}
                                             <button
+                                                type="button"
                                                 onClick={() => onViewAnswer({ ...ans, submissionId: sub._id })}
-                                                className="neo-button !bg-[#3b82f6] px-3 py-1.5 text-[10px] font-black flex-shrink-0"
+                                                className="th-btn-primary py-1.5 px-3 text-[11px] shrink-0"
                                             >
-                                                {isCoding ? '🔍 Inspect & Grade Code' : 'View Answer'}
+                                                {isCoding ? 'Inspect & Grade' : 'View Answer'}
                                             </button>
                                         </div>
                                     );
@@ -636,7 +594,6 @@ function ProctorDetail({ sub, onViewAnswer }) {
     );
 }
 
-// ── Main Submissions Management Component ──────────────────────────────────
 const Submissions = () => {
     const [submissions, setSubmissions] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -686,7 +643,6 @@ const Submissions = () => {
         return (l.tabSwitches ?? 0) + (l.fullscreenExits ?? 0) + (l.copyAttempts ?? 0) + (l.pasteAttempts ?? 0) + (l.devToolsDetected ?? 0);
     };
 
-    // Extract unique students list for the Student Filter Dropdown
     const studentsList = [...new Map(
         submissions
             .filter(s => s.studentId && s.studentId._id)
@@ -697,7 +653,6 @@ const Submissions = () => {
         ? studentsList.find(s => s._id === selectedStudentId)
         : null;
 
-    // Filter logic
     const filtered = submissions.filter(sub => {
         const searchLower = search.toLowerCase();
         const matchSearch = !search ||
@@ -712,188 +667,200 @@ const Submissions = () => {
         return matchSearch && matchStudent && matchRisk;
     });
 
-    // Calculate student statistics if a particular user is selected
     const selectedStudentStats = selectedStudentObj ? {
         totalExams: filtered.length,
         avgScore: filtered.length > 0 ? Math.round(filtered.reduce((acc, curr) => acc + (curr.totalMarks || 0), 0) / filtered.length) : 0,
         totalViolations: filtered.reduce((acc, curr) => acc + totalViolations(curr), 0),
-        highRiskCount: filtered.filter(s => s.proctorLog?.riskLevel === 'High').length
     } : null;
 
     return (
-        <div className="neo-panel bg-white border-[#000B1A] overflow-hidden min-h-[600px] space-y-0">
+        <div className="space-y-4 pb-5">
             {/* Header */}
-            <div className="p-6 border-b-2 border-[#000B1A] flex flex-wrap justify-between items-center gap-3 bg-white">
+            <div className="rounded-2xl p-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] flex flex-wrap justify-between items-center gap-4 animate-fadeInUp">
                 <div>
-                    <h2 className="text-xl font-black uppercase tracking-widest text-[#000B1A]">Manual Code Review &amp; Grading Console</h2>
-                    <p className="text-xs text-[#000B1A]/80 font-bold mt-0.5">Inspect student code manually, add custom teacher feedback, override grades, and test solutions in Judge0 sandbox</p>
+                    <h1 className="text-2xl font-extrabold text-[var(--text-heading)] tracking-tight m-0">
+                        Manual Code Review &amp; Grading Console
+                    </h1>
+                    <p className="text-xs text-[var(--text-muted)] font-medium mt-1 m-0">
+                        Inspect student code manually, add feedback, override grades, and test solutions in Judge0 sandbox
+                    </p>
                 </div>
-                <div className="flex items-center gap-2">
-                    <span className="text-xs font-black text-[#000B1A] bg-white border-2 border-[#000B1A] px-3 py-1 shadow-[2px_2px_0_0_#000B1A]">{filtered.length} submissions shown</span>
-                </div>
+                <span className="text-xs font-bold text-[var(--color-primary)] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-3.5 py-1.5 rounded-full">
+                    {filtered.length} submissions shown
+                </span>
             </div>
 
-            {/* Filter Toolbar */}
-            <div className="p-4 border-b-2 border-[#000B1A] bg-slate-50 flex flex-wrap items-center gap-3">
-                {/* Search Bar */}
-                <input
-                    placeholder="Search by student name, email, or test title..."
-                    value={search} onChange={e => setSearch(e.target.value)}
-                    className="flex-1 min-w-[220px] border-2 border-[#000B1A] rounded-none bg-white text-[#000B1A] placeholder-gray-500 px-3 py-2 text-xs focus:outline-none shadow-[2px_2px_0_0_#000B1A] font-bold"
-                />
+            <div className="rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] overflow-hidden">
+                {/* Filter Toolbar */}
+                <div className="p-4 sm:p-5 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 flex flex-wrap items-center gap-3">
+                    <div className="relative flex-1 min-w-[220px]">
+                        <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none" />
+                        <input
+                            placeholder="Search by student name, email, or test title..."
+                            value={search} onChange={e => setSearch(e.target.value)}
+                            className="th-input pl-9 text-xs"
+                        />
+                    </div>
 
-                {/* Filter by Particular Student */}
-                <div className="flex items-center gap-2">
-                    <span className="text-xs text-[#000B1A] font-black uppercase">Filter Student:</span>
                     <select
                         value={selectedStudentId}
                         onChange={e => setSelectedStudentId(e.target.value)}
-                        className="border-2 border-[#000B1A] rounded-none bg-white text-[#000B1A] px-3 py-2 text-xs font-bold shadow-[2px_2px_0_0_#000B1A] focus:outline-none"
+                        className="th-input w-56 text-xs"
                     >
                         <option value="All">All Students ({studentsList.length})</option>
                         {studentsList.map(st => (
                             <option key={st._id} value={st._id}>{st.name} ({st.email})</option>
                         ))}
                     </select>
+
+                    <div className="flex items-center gap-1.5">
+                        <span className="text-xs text-[var(--text-muted)] font-bold uppercase mr-1">Risk:</span>
+                        {['All', 'Low', 'Medium', 'High'].map(r => (
+                            <button
+                                type="button"
+                                key={r}
+                                onClick={() => setFilterRisk(r)}
+                                className={`px-3 py-1 rounded-full text-xs font-bold border cursor-pointer ${
+                                    filterRisk === r
+                                        ? 'bg-[var(--color-primary)] text-[var(--color-primary-text)] border-transparent'
+                                        : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
+                                }`}
+                            >
+                                {r}
+                            </button>
+                        ))}
+                    </div>
                 </div>
 
-                {/* Filter by Risk Level */}
-                <div className="flex items-center gap-1.5">
-                    <span className="text-xs text-[#000B1A] font-black uppercase">Risk:</span>
-                    {['All', 'Low', 'Medium', 'High'].map(r => (
-                        <button key={r} onClick={() => setFilterRisk(r)}
-                            className={`px-2.5 py-1.5 text-xs font-black border-2 border-[#000B1A] shadow-[2px_2px_0_0_#000B1A] ${filterRisk === r
-                                ? r === 'High' ? 'bg-[#ef4444] text-[#000B1A]' : r === 'Medium' ? 'bg-[#f97316] text-[#000B1A]' : 'bg-[#3b82f6] text-[#000B1A]'
-                                : 'bg-white text-[#000B1A]'}`}>
-                            {r}
-                        </button>
-                    ))}
-                </div>
+                {selectedStudentObj && selectedStudentStats && (
+                    <div className="p-5 border-b border-[var(--border-subtle)] bg-[var(--color-accent-soft)] flex flex-wrap items-center justify-between gap-4">
+                        <div className="flex items-center gap-3">
+                            <div className="w-11 h-11 rounded-full bg-[var(--color-primary)] text-[var(--color-primary-text)] flex items-center justify-center text-base font-extrabold">
+                                {selectedStudentObj.name?.charAt(0).toUpperCase() || 'U'}
+                            </div>
+                            <div>
+                                <h3 className="text-sm font-extrabold text-[var(--text-heading)] m-0">{selectedStudentObj.name}</h3>
+                                <p className="text-xs text-[var(--text-muted)] m-0">{selectedStudentObj.email}</p>
+                            </div>
+                        </div>
+
+                        <div className="flex items-center gap-3 text-xs font-bold flex-wrap">
+                            <div className="bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-3 py-1.5 rounded-xl">
+                                Total Exams: <b className="text-[var(--text-heading)]">{selectedStudentStats.totalExams}</b>
+                            </div>
+                            <div className="bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-3 py-1.5 rounded-xl">
+                                Avg Score: <b className="text-[var(--text-heading)]">{selectedStudentStats.avgScore} pts</b>
+                            </div>
+                            <div className="bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-3 py-1.5 rounded-xl">
+                                Violations: <b className="text-rose-600 dark:text-rose-400">{selectedStudentStats.totalViolations}</b>
+                            </div>
+                            <button type="button" onClick={() => setSelectedStudentId('All')} className="th-btn-outline py-1.5 px-3 text-xs">
+                                Reset Filter ✕
+                            </button>
+                        </div>
+                    </div>
+                )}
+
+                {loading ? (
+                    <div className="flex items-center justify-center h-64">
+                        <div className="hl-spinner w-8 h-8" />
+                    </div>
+                ) : error ? (
+                    <div className="flex items-center justify-center h-64 text-rose-600 dark:text-rose-400 font-bold text-sm">{error}</div>
+                ) : (
+                    <div className="overflow-x-auto">
+                        <table className="hl-table">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th>Student</th>
+                                    <th>Test Title</th>
+                                    <th>Score</th>
+                                    <th>Status</th>
+                                    <th>Violations</th>
+                                    <th>Risk Level</th>
+                                    <th>Submitted At</th>
+                                    <th className="text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {filtered.length === 0 ? (
+                                    <tr>
+                                        <td colSpan="9" className="text-center p-6 text-[var(--text-muted)] font-medium">
+                                            No submissions found matching criteria.
+                                        </td>
+                                    </tr>
+                                ) : filtered.map(sub => {
+                                    const viols = totalViolations(sub);
+                                    const risk = sub.proctorLog?.riskLevel || 'Low';
+                                    const isOpen = expanded === sub._id;
+
+                                    return (
+                                        <React.Fragment key={sub._id}>
+                                            <tr
+                                                onClick={() => setExpanded(isOpen ? null : sub._id)}
+                                                className={`cursor-pointer ${isOpen ? 'bg-[var(--color-accent-soft)]' : ''}`}
+                                            >
+                                                <td className="w-8">
+                                                    <ChevronRight className={`w-4 h-4 text-[var(--text-muted)] transition-transform ${isOpen ? 'rotate-90 text-[var(--color-primary)]' : ''}`} />
+                                                </td>
+                                                <td>
+                                                    <div className="font-bold text-[var(--text-heading)] text-sm">{sub.studentId?.name || '—'}</div>
+                                                    <div className="text-[11px] text-[var(--text-muted)]">{sub.studentId?.email || ''}</div>
+                                                </td>
+                                                <td className="text-[var(--text-heading)] text-sm font-semibold truncate max-w-[180px]">
+                                                    {sub.testId?.title || '—'}
+                                                </td>
+                                                <td>
+                                                    <span className={`font-extrabold text-sm ${(sub.totalMarks ?? 0) > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-[var(--text-heading)]'}`}>
+                                                        {sub.totalMarks ?? 0} pts
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold border ${
+                                                        sub.status === 'Submitted'
+                                                            ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                                                            : 'bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/30'
+                                                    }`}>
+                                                        {sub.status}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <span className={`text-xs font-bold inline-flex items-center gap-1 ${
+                                                        viols > 5 ? 'text-rose-600 dark:text-rose-400' : viols > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'
+                                                    }`}>
+                                                        {viols > 0 ? <><ShieldAlert className="w-3.5 h-3.5" /> {viols}</> : <><CheckCircle2 className="w-3.5 h-3.5" /> 0</>}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <span className={`px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${badgeRisk(risk)}`}>
+                                                        {risk}
+                                                    </span>
+                                                </td>
+                                                <td className="text-[var(--text-muted)] text-xs whitespace-nowrap font-medium">
+                                                    {sub.submitTime ? new Date(sub.submitTime).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}
+                                                </td>
+                                                <td className="text-right" onClick={e => e.stopPropagation()}>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleDelete(sub._id)}
+                                                        className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 bg-transparent border-0 transition-colors cursor-pointer"
+                                                        title="Delete Submission"
+                                                    >
+                                                        <Trash2 className="w-4 h-4" />
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            {isOpen && <ProctorDetail sub={sub} onViewAnswer={setViewingAnswer} />}
+                                        </React.Fragment>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
             </div>
 
-            {/* Individual Student Selected Header Overview */}
-            {selectedStudentObj && selectedStudentStats && (
-                <div className="p-5 border-b-2 border-[#000B1A] bg-[#3b82f6]/10 text-[#000B1A] flex flex-wrap items-center justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-none bg-[#3b82f6] text-[#000B1A] border-2 border-[#000B1A] shadow-[2px_2px_0_0_#000B1A] flex items-center justify-center text-xl font-black">
-                            {selectedStudentObj.name?.charAt(0).toUpperCase() || 'U'}
-                        </div>
-                        <div>
-                            <h3 className="text-base font-black uppercase tracking-wider">{selectedStudentObj.name}</h3>
-                            <p className="text-xs font-bold text-[#000B1A]/80">{selectedStudentObj.email}</p>
-                        </div>
-                    </div>
-
-                    <div className="flex items-center gap-4 text-xs font-black">
-                        <div className="bg-white border-2 border-[#000B1A] px-3 py-1.5 shadow-[2px_2px_0_0_#000B1A]">
-                            Total Exams: <b>{selectedStudentStats.totalExams}</b>
-                        </div>
-                        <div className="bg-white border-2 border-[#000B1A] px-3 py-1.5 shadow-[2px_2px_0_0_#000B1A]">
-                            Avg Score: <b>{selectedStudentStats.avgScore} pts</b>
-                        </div>
-                        <div className="bg-white border-2 border-[#000B1A] px-3 py-1.5 shadow-[2px_2px_0_0_#000B1A]">
-                            Violations: <b className="text-red-600">{selectedStudentStats.totalViolations}</b>
-                        </div>
-                        <button
-                            onClick={() => setSelectedStudentId('All')}
-                            className="neo-button px-3 py-1 text-xs"
-                        >
-                            Reset Student Filter ✕
-                        </button>
-                    </div>
-                </div>
-            )}
-
-            {/* Table */}
-            {loading ? (
-                <div className="flex items-center justify-center h-64">
-                    <div className="animate-spin rounded-none h-8 w-8 border-b-4 border-[#000B1A]" />
-                </div>
-            ) : error ? (
-                <div className="flex items-center justify-center h-64 text-red-600 font-black">{error}</div>
-            ) : (
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse">
-                        <thead>
-                            <tr className="bg-white border-b-2 border-[#000B1A] text-[#000B1A]">
-                                {['', 'Student', 'Test Title', 'Score', 'Status', 'Violations', 'Risk Level', 'Submitted At', 'Actions'].map(h => (
-                                    <th key={h} className="px-4 py-3.5 text-[10px] font-black uppercase tracking-widest">{h}</th>
-                                ))}
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y-2 divide-white/80">
-                            {filtered.length === 0 ? (
-                                <tr>
-                                    <td colSpan="9" className="text-center p-12 text-[#000B1A]/70 font-bold">
-                                        No submissions found matching criteria.
-                                    </td>
-                                </tr>
-                            ) : filtered.map(sub => {
-                                const viols = totalViolations(sub);
-                                const risk = sub.proctorLog?.riskLevel || 'Low';
-                                const isOpen = expanded === sub._id;
-
-                                return (
-                                    <React.Fragment key={sub._id}>
-                                        <tr
-                                            onClick={() => setExpanded(isOpen ? null : sub._id)}
-                                            className={`cursor-pointer transition-colors ${isOpen ? 'bg-blue-500/20' : 'hover:bg-[#000B1A]/5'}`}
-                                        >
-                                            <td className="px-4 py-4 w-8">
-                                                <div className={`w-6 h-6 rounded-none border-2 border-[#000B1A] shadow-[2px_2px_0_0_#000B1A] flex items-center justify-center transition-all ${isOpen ? 'bg-[#3b82f6] text-[#000B1A]' : 'bg-white text-[#000B1A]'}`}>
-                                                    <svg className={`w-3 h-3 transition-transform ${isOpen ? 'rotate-90' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M9 5l7 7-7 7" />
-                                                    </svg>
-                                                </div>
-                                            </td>
-                                            <td className="px-4 py-4">
-                                                <div className="font-black text-[#000B1A] text-sm">{sub.studentId?.name || '—'}</div>
-                                                <div className="text-[10px] text-[#000B1A]/70 font-bold uppercase">{sub.studentId?.email || ''}</div>
-                                            </td>
-                                            <td className="px-4 py-4 text-[#000B1A] text-sm font-bold truncate max-w-[180px]">
-                                                {sub.testId?.title || '—'}
-                                            </td>
-                                            <td className="px-4 py-4">
-                                                <span className={`font-black text-sm ${(sub.totalMarks ?? 0) > 0 ? 'text-[#10b981]' : 'text-[#000B1A]'}`}>
-                                                    {sub.totalMarks ?? 0} pts
-                                                </span>
-                                            </td>
-                                            <td className="px-4 py-4"><span className={statusBadge(sub.status)}>{sub.status}</span></td>
-                                            <td className="px-4 py-4">
-                                                <span className={`text-sm font-black ${viols > 5 ? 'text-[#ef4444]' : viols > 0 ? 'text-[#f97316]' : 'text-[#000B1A]/70'}`}>
-                                                    {viols > 0 ? `⚠️ ${viols}` : '✓ 0'}
-                                                </span>
-                                            </td>
-                                            <td className="px-4 py-4">
-                                                <span className={`px-2 py-0.5 rounded-none border-2 text-[10px] shadow-[2px_2px_0_0_#000B1A] font-black uppercase ${risk === 'High' ? 'bg-[#ef4444] text-[#000B1A] border-[#000B1A]' :
-                                                    risk === 'Medium' ? 'bg-[#f97316] text-[#000B1A] border-[#000B1A]' :
-                                                        'bg-[#10b981] text-[#000B1A] border-[#000B1A]'}`}>
-                                                    {risk}
-                                                </span>
-                                            </td>
-                                            <td className="px-4 py-4 text-[#000B1A]/80 text-xs whitespace-nowrap font-bold">
-                                                {sub.submitTime ? new Date(sub.submitTime).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}
-                                            </td>
-                                            <td className="px-4 py-4" onClick={e => e.stopPropagation()}>
-                                                <button
-                                                    onClick={() => handleDelete(sub._id)}
-                                                    className="p-1.5 border-2 border-[#000B1A] bg-white text-red-600 font-black shadow-[2px_2px_0_0_#000B1A] hover:bg-red-50 text-xs"
-                                                    title="Delete Submission"
-                                                >
-                                                    Delete
-                                                </button>
-                                            </td>
-                                        </tr>
-                                        {isOpen && <ProctorDetail sub={sub} onViewAnswer={setViewingAnswer} />}
-                                    </React.Fragment>
-                                );
-                            })}
-                        </tbody>
-                    </table>
-                </div>
-            )}
-
-            {/* Answer Viewer + Judge0 Live Code Runner Modal */}
             <AnswerViewer
                 answer={viewingAnswer}
                 onClose={() => setViewingAnswer(null)}

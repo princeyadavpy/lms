@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import api from '../../api/axios';
 import { useNavigate } from 'react-router-dom';
+import { PlusCircle } from 'lucide-react';
 
 const LANGUAGES = ['C', 'C++', 'Python', 'Java', 'JavaScript'];
 
@@ -80,143 +81,176 @@ const CreateTest = () => {
     };
 
     return (
-        <div className="max-w-3xl mx-auto">
-            <div className="neo-panel border-[#000B1A] overflow-hidden">
-                <div className="p-6 border-b-2 border-[#000B1A] bg-white">
-                    <h2 className="text-xl font-black uppercase tracking-widest text-[#000B1A]">Create New Test</h2>
-                    <p className="text-sm text-[#000B1A]/70 font-bold mt-0.5">Configure your assessment settings below</p>
+        <div className="max-w-3xl mx-auto pb-6 animate-fadeInUp">
+            <div className="rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] overflow-hidden">
+                <div className="p-6 sm:p-5 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60">
+                    <h2 className="text-xl font-extrabold text-[var(--text-heading)] flex items-center gap-2 m-0">
+                        <PlusCircle className="w-5 h-5 text-[var(--color-primary)]" />
+                        <span>Create New Test</span>
+                    </h2>
+                    <p className="text-xs text-[var(--text-muted)] font-medium mt-1 m-0">Configure your assessment settings, schedule, and proctoring rules</p>
                 </div>
 
-                <form onSubmit={handleSubmit} className="p-8 space-y-6">
-                    {error && <div className="bg-[#ef4444] border-2 border-[#0d0a1c] text-[#000B1A] rounded-none px-4 py-3 text-sm font-black shadow-[4px_4px_0_0_#0d0a1c]">{error}</div>}
-                    {success && <div className="bg-[#10b981] border-2 border-[#0d0a1c] text-[#000B1A] rounded-none px-4 py-3 text-sm font-black shadow-[4px_4px_0_0_#0d0a1c]">{success}</div>}
+                <form onSubmit={handleSubmit} className="p-6 sm:p-5 space-y-4">
+                    {error && <div className="bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 rounded-2xl px-4 py-3 text-xs font-semibold">{error}</div>}
+                    {success && <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 rounded-2xl px-4 py-3 text-xs font-semibold">{success}</div>}
 
-                    {/* Title */}
                     <div>
-                        <label className="block text-sm font-black text-[#000B1A] uppercase tracking-wider mb-2">Test Title <span className="text-red-500">*</span></label>
-                        <input name="title" value={form.title} onChange={handleChange} placeholder="e.g. JavaScript Fundamentals Assessment" required
-                            className="w-full border-2 border-[#000B1A] rounded-none bg-white text-[#000B1A] placeholder-gray-500 px-4 py-3 text-sm shadow-[4px_4px_0_0_#000B1A] focus:outline-none focus:translate-x-[2px] focus:translate-y-[2px] transition-transform font-bold" />
+                        <label className="block text-[11px] font-bold text-[var(--text-heading)] uppercase tracking-wider mb-1.5">
+                            Test Title <span className="text-rose-500">*</span>
+                        </label>
+                        <input
+                            name="title"
+                            value={form.title}
+                            onChange={handleChange}
+                            placeholder="e.g. JavaScript Fundamentals Assessment"
+                            required
+                            className="th-input"
+                        />
                     </div>
 
-                    {/* Description */}
                     <div>
-                        <label className="block text-sm font-black text-[#000B1A] uppercase tracking-wider mb-2">Description</label>
-                        <textarea name="description" value={form.description} onChange={handleChange} rows={3} placeholder="Instructions or overview for students..."
-                            className="w-full border-2 border-[#000B1A] rounded-none bg-white text-[#000B1A] placeholder-gray-500 px-4 py-3 text-sm shadow-[4px_4px_0_0_#000B1A] focus:outline-none focus:translate-x-[2px] focus:translate-y-[2px] transition-transform font-bold resize-none" />
+                        <label className="block text-[11px] font-bold text-[var(--text-heading)] uppercase tracking-wider mb-1.5">
+                            Description
+                        </label>
+                        <textarea
+                            name="description"
+                            value={form.description}
+                            onChange={handleChange}
+                            rows={3}
+                            placeholder="Instructions or overview for students..."
+                            className="th-input resize-none"
+                        />
                     </div>
 
-                    {/* Duration & Times */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div>
-                            <label className="block text-sm font-black text-[#000B1A] uppercase tracking-wider mb-2">Duration (minutes) <span className="text-red-500">*</span></label>
-                            <input name="duration" type="number" min="1" value={form.duration} onChange={handleChange}
-                                className="w-full border-2 border-[#000B1A] rounded-none bg-white text-[#000B1A] placeholder-gray-500 px-4 py-3 text-sm shadow-[4px_4px_0_0_#000B1A] focus:outline-none focus:translate-x-[2px] focus:translate-y-[2px] transition-transform font-bold" />
+                            <label className="block text-[11px] font-bold text-[var(--text-heading)] uppercase tracking-wider mb-1.5">
+                                Duration (minutes) <span className="text-rose-500">*</span>
+                            </label>
+                            <input name="duration" type="number" min="1" value={form.duration} onChange={handleChange} className="th-input" />
                         </div>
                         <div>
-                            <label className="block text-sm font-black text-[#000B1A] uppercase tracking-wider mb-2">Start Time</label>
-                            <input name="startTime" type="datetime-local" value={form.startTime} onChange={handleChange}
-                                className="w-full border-2 border-[#000B1A] rounded-none bg-white text-[#000B1A] placeholder-gray-500 px-4 py-3 text-sm shadow-[4px_4px_0_0_#000B1A] focus:outline-none focus:translate-x-[2px] focus:translate-y-[2px] transition-transform font-bold" />
+                            <label className="block text-[11px] font-bold text-[var(--text-heading)] uppercase tracking-wider mb-1.5">Start Time</label>
+                            <input name="startTime" type="datetime-local" value={form.startTime} onChange={handleChange} className="th-input" />
                         </div>
                         <div>
-                            <label className="block text-sm font-black text-[#000B1A] uppercase tracking-wider mb-2">End Time</label>
-                            <input name="endTime" type="datetime-local" value={form.endTime} onChange={handleChange}
-                                className="w-full border-2 border-[#000B1A] rounded-none bg-white text-[#000B1A] placeholder-gray-500 px-4 py-3 text-sm shadow-[4px_4px_0_0_#000B1A] focus:outline-none focus:translate-x-[2px] focus:translate-y-[2px] transition-transform font-bold" />
+                            <label className="block text-[11px] font-bold text-[var(--text-heading)] uppercase tracking-wider mb-1.5">End Time</label>
+                            <input name="endTime" type="datetime-local" value={form.endTime} onChange={handleChange} className="th-input" />
                         </div>
                     </div>
 
-                    {/* Type, Difficulty, Proctor Level */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                         <div>
-                            <label className="block text-sm font-black text-[#000B1A] uppercase tracking-wider mb-2">Test Type</label>
-                            <select name="type" value={form.type} onChange={handleChange}
-                                className="w-full border-2 border-[#000B1A] rounded-none bg-white text-[#000B1A] placeholder-gray-500 px-4 py-3 text-sm shadow-[4px_4px_0_0_#000B1A] focus:outline-none focus:translate-x-[2px] focus:translate-y-[2px] transition-transform font-bold">
+                            <label className="block text-[11px] font-bold text-[var(--text-heading)] uppercase tracking-wider mb-1.5">Test Type</label>
+                            <select name="type" value={form.type} onChange={handleChange} className="th-input">
                                 <option>MCQ</option>
                                 <option>Coding</option>
                                 <option>Mixed</option>
                             </select>
                         </div>
                         <div>
-                            <label className="block text-sm font-black text-[#000B1A] uppercase tracking-wider mb-2">Difficulty</label>
-                            <select name="difficulty" value={form.difficulty} onChange={handleChange}
-                                className="w-full border-2 border-[#000B1A] rounded-none bg-white text-[#000B1A] placeholder-gray-500 px-4 py-3 text-sm shadow-[4px_4px_0_0_#000B1A] focus:outline-none focus:translate-x-[2px] focus:translate-y-[2px] transition-transform font-bold">
+                            <label className="block text-[11px] font-bold text-[var(--text-heading)] uppercase tracking-wider mb-1.5">Difficulty</label>
+                            <select name="difficulty" value={form.difficulty} onChange={handleChange} className="th-input">
                                 <option>Easy</option>
                                 <option>Medium</option>
                                 <option>Hard</option>
                             </select>
                         </div>
                         <div>
-                            <label className="block text-sm font-black text-[#000B1A] uppercase tracking-wider mb-2">🛡️ Proctor Level</label>
-                            <select name="proctorLevel" value={form.proctorLevel} onChange={handleChange}
-                                className="w-full border-2 border-[#000B1A] rounded-none bg-white text-[#000B1A] placeholder-gray-500 px-4 py-3 text-sm shadow-[4px_4px_0_0_#000B1A] focus:outline-none focus:translate-x-[2px] focus:translate-y-[2px] transition-transform font-bold">
+                            <label className="block text-[11px] font-bold text-[var(--text-heading)] uppercase tracking-wider mb-1.5">Proctor Level</label>
+                            <select name="proctorLevel" value={form.proctorLevel} onChange={handleChange} className="th-input">
                                 <option value={0}>L0 — None</option>
-                                <option value={1}>L1 — Tab + Fullscreen Lock</option>
-                                <option value={2}>L2 — + AI Webcam (coming soon)</option>
-                                <option value={3}>L3 — Full Proctor (enterprise)</option>
+                                <option value={1}>L1 — Tab + Fullscreen</option>
+                                <option value={2}>L2 — + Webcam</option>
+                                <option value={3}>L3 — Full Proctor</option>
                             </select>
                         </div>
                         <div>
-                            <label className="block text-sm font-black text-[#000B1A] uppercase tracking-wider mb-2">🔄 Max Attempts</label>
-                            <input name="maxAttempts" type="number" min="1" max="10" value={form.maxAttempts} onChange={handleChange}
-                                className="w-full border-2 border-[#000B1A] rounded-none bg-white text-[#000B1A] placeholder-gray-500 px-4 py-3 text-sm shadow-[4px_4px_0_0_#000B1A] focus:outline-none focus:translate-x-[2px] focus:translate-y-[2px] transition-transform font-bold" />
-                            <p className="text-[10px] text-[#000B1A]/70 mt-1 font-bold">Number of times a student can take this test.</p>
+                            <label className="block text-[11px] font-bold text-[var(--text-heading)] uppercase tracking-wider mb-1.5">Max Attempts</label>
+                            <input name="maxAttempts" type="number" min="1" max="10" value={form.maxAttempts} onChange={handleChange} className="th-input" />
                         </div>
                     </div>
 
-                    {/* Tags */}
                     <div>
-                        <label className="block text-sm font-black text-[#000B1A] uppercase tracking-wider mb-2">Tags <span className="text-[#000B1A]/60 font-bold text-xs">(comma-separated)</span></label>
-                        <input name="tags" value={form.tags} onChange={handleChange}
+                        <label className="block text-[11px] font-bold text-[var(--text-heading)] uppercase tracking-wider mb-1.5">
+                            Tags <span className="text-[var(--text-muted)] font-normal">(comma-separated)</span>
+                        </label>
+                        <input
+                            name="tags"
+                            value={form.tags}
+                            onChange={handleChange}
                             placeholder="e.g. JavaScript, Frontend, Algorithms"
-                            className="w-full border-2 border-[#000B1A] rounded-none bg-white text-[#000B1A] placeholder-gray-500 px-4 py-3 text-sm shadow-[4px_4px_0_0_#000B1A] focus:outline-none focus:translate-x-[2px] focus:translate-y-[2px] transition-transform font-bold" />
+                            className="th-input"
+                        />
                     </div>
 
                     <div>
-                        <label className="block text-sm font-black text-[#000B1A] uppercase tracking-wider mb-3">Allowed Languages</label>
+                        <label className="block text-[11px] font-bold text-[var(--text-heading)] uppercase tracking-wider mb-2">Allowed Languages</label>
                         <div className="flex flex-wrap gap-2">
-                            {LANGUAGES.map(lang => (
-                                <button key={lang} type="button" onClick={() => toggleLanguage(lang)}
-                                    className={`px-4 py-2 rounded-none text-sm font-black border-2 border-[#000B1A] shadow-[2px_2px_0_0_#000B1A] transition-transform hover:-translate-x-[2px] hover:-translate-y-[2px] ${form.allowedLanguages.includes(lang) ? 'bg-[#3b82f6] text-[#000B1A]' : 'bg-white text-[#000B1A] hover:bg-[#000B1A]/5'}`}>
-                                    {lang}
-                                </button>
-                            ))}
+                            {LANGUAGES.map(lang => {
+                                const selected = form.allowedLanguages.includes(lang);
+                                return (
+                                    <button
+                                        key={lang}
+                                        type="button"
+                                        onClick={() => toggleLanguage(lang)}
+                                        className={`px-4 py-2 rounded-full text-xs font-bold border transition-all cursor-pointer ${
+                                            selected
+                                                ? 'bg-[var(--color-primary)] text-[var(--color-primary-text)] border-transparent'
+                                                : 'bg-[var(--bg-elevated)] text-[var(--text-heading)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
+                                        }`}
+                                    >
+                                        {lang}
+                                    </button>
+                                );
+                            })}
                         </div>
-                        <p className="text-xs text-[#000B1A]/70 mt-2 font-bold">Click to toggle. None selected = all allowed.</p>
+                        <p className="text-xs text-[var(--text-muted)] mt-2 mb-0">Click to toggle. None selected = all allowed.</p>
                     </div>
 
-                    {/* Allowed Emails */}
                     <div>
-                        <label className="block text-sm font-black text-[#000B1A] uppercase tracking-wider mb-2">Restricted Access Emails <span className="text-[#000B1A]/60 font-bold text-xs">(comma or newline separated)</span></label>
-                        <textarea name="allowedEmails" value={form.allowedEmails} onChange={handleChange} rows={3}
+                        <label className="block text-[11px] font-bold text-[var(--text-heading)] uppercase tracking-wider mb-1.5">
+                            Restricted Access Emails <span className="text-[var(--text-muted)] font-normal">(comma or newline separated)</span>
+                        </label>
+                        <textarea
+                            name="allowedEmails"
+                            value={form.allowedEmails}
+                            onChange={handleChange}
+                            rows={3}
                             placeholder="student1@example.com, student2@example.com&#10;Leave empty to allow anyone with the code."
-                            className="w-full border-2 border-[#000B1A] rounded-none bg-white text-[#000B1A] placeholder-gray-500 px-4 py-3 text-sm shadow-[4px_4px_0_0_#000B1A] focus:outline-none focus:translate-x-[2px] focus:translate-y-[2px] transition-transform font-bold resize-none" />
+                            className="th-input resize-none"
+                        />
                     </div>
 
-                    {/* Options */}
-                    <div className="border-2 border-[#000B1A] rounded-none p-4 space-y-3 bg-white shadow-[4px_4px_0_0_#000B1A]">
-                        <h3 className="text-sm font-black text-[#000B1A] uppercase tracking-wider mb-2">Test Options</h3>
+                    <div className="border border-[var(--border-subtle)] rounded-2xl p-5 space-y-3.5 bg-[var(--bg-elevated)]">
+                        <h3 className="text-xs font-bold text-[var(--text-heading)] uppercase tracking-wider m-0">Test Options</h3>
                         {[
                             { name: 'negativeMarking', label: 'Enable Negative Marking', desc: 'Deduct marks for wrong MCQ answers (25% by default)' },
                             { name: 'randomizeQuestions', label: 'Randomize Question Order', desc: 'Shuffle questions uniquely for each student' },
                             { name: 'shuffleOptions', label: 'Shuffle MCQ Options', desc: 'Randomize the order of MCQ answer options' },
                         ].map(({ name, label, desc }) => (
-                            <label key={name} className="flex items-start space-x-3 cursor-pointer group">
-                                <div className="flex-shrink-0 mt-0.5">
-                                    <input type="checkbox" name={name} checked={form[name]} onChange={handleChange} className="w-4 h-4 text-[#3b82f6] border-2 border-[#000B1A] rounded-none bg-white" />
-                                </div>
+                            <label key={name} className="flex items-start space-x-3 cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    name={name}
+                                    checked={form[name]}
+                                    onChange={handleChange}
+                                    className="w-4 h-4 mt-0.5 accent-[var(--color-primary)] cursor-pointer"
+                                />
                                 <div>
-                                    <span className="text-sm font-black text-[#000B1A] group-hover:text-[#3b82f6] transition-colors">{label}</span>
-                                    <p className="text-xs text-[#000B1A]/70 font-bold">{desc}</p>
+                                    <span className="text-xs font-bold text-[var(--text-heading)] block">{label}</span>
+                                    <p className="text-[11px] text-[var(--text-muted)] m-0">{desc}</p>
                                 </div>
                             </label>
                         ))}
                     </div>
 
-                    {/* Submit */}
-                    <div className="flex justify-end space-x-3 pt-2">
-                        <button type="button" onClick={() => navigate('/teacher')} className="px-6 py-3 border-2 border-[#000B1A] rounded-none text-sm font-black text-[#000B1A] hover:bg-[#000B1A]/5 transition-transform hover:-translate-x-[2px] hover:-translate-y-[2px] shadow-[4px_4px_0_0_#000B1A]">
+                    <div className="flex justify-end gap-3 pt-2">
+                        <button type="button" onClick={() => navigate('/teacher')} className="th-btn-outline">
                             Cancel
                         </button>
-                        <button type="submit" disabled={loading} className="neo-button px-8 py-3 text-sm disabled:opacity-60 disabled:cursor-not-allowed">
+                        <button type="submit" disabled={loading} className="th-btn-primary">
                             {loading ? 'Creating...' : 'Create Test'}
                         </button>
                     </div>

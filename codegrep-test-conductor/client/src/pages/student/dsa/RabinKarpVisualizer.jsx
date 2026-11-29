@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import VisualizerSectionBar from './VisualizerSectionBar';
 import {
     Play,
     Pause,
@@ -739,40 +740,12 @@ export default function RabinKarpVisualizer({ onLog }) {
             </div>
 
             {/* Top-Level 3-Card Section Selector */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                {sections.map((sec) => {
-                    const isActive = activeSection === sec.id;
-                    return (
-                        <button
-                            key={sec.id}
-                            type="button"
-                            onClick={() => setActiveSection(sec.id)}
-                            className={`text-left p-4 rounded-2xl border transition-all bg-white ${
-                                isActive
-                                    ? 'border-[#134E4A] ring-2 ring-[#134E4A]/15 shadow-sm'
-                                    : 'border-[#E2E8F0] hover:border-[#CBD5E1]'
-                            }`}
-                        >
-                            <div className="flex items-center justify-between gap-2 mb-1.5">
-                                <span
-                                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-                                        isActive
-                                            ? 'bg-[#134E4A] text-white'
-                                            : 'bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]'
-                                    }`}
-                                >
-                                    {sec.badge}
-                                </span>
-                                {isActive && (
-                                    <span className="text-[11px] font-semibold text-[#0F766E]">Active Lab</span>
-                                )}
-                            </div>
-                            <div className="font-bold text-sm text-[#0F172A]">{sec.title}</div>
-                            <p className="text-xs text-[#475569] mt-1 leading-relaxed">{sec.subtitle}</p>
-                        </button>
-                    );
-                })}
-            </div>
+            <VisualizerSectionBar
+                moduleLabel="Module 9.2"
+                sections={sections}
+                activeSection={activeSection}
+                onSelectSection={(id) => setActiveSection(id)}
+            />
 
             {/* ══════════════════════════════════════════════════════════════════
                 SECTION 1: MAGIC NUMBER FINGERPRINT & ROLLING WINDOW

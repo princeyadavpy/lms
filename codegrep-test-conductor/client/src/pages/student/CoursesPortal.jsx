@@ -1,23 +1,24 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../api/axios';
+import ScrollReveal from '../../components/ui/ScrollReveal';
 import {
     BookOpen, Clock, Play, Sparkles, Search, GraduationCap,
-    Cpu, Bot, Binary, Terminal, Layers, Code2, Database, CheckCircle2, Lock, X
+    Cpu, Bot, Binary, Terminal, Layers, Code2, Database, CheckCircle2, Lock, ArrowUpDown
 } from 'lucide-react';
 
 const CATEGORIES = ['ALL', 'DSA', 'ML', 'DL', 'GEN AI', 'AGENTIC AI', 'PYTHON', 'C', 'C++', 'JAVA'];
 
 const CAT_CFG = {
-    DSA:        { icon: Binary,   label: 'Data Structures' },
-    ML:         { icon: Cpu,      label: 'Machine Learning' },
-    DL:         { icon: Layers,   label: 'Deep Learning' },
-    'GEN AI':   { icon: Sparkles, label: 'Generative AI' },
-    'AGENTIC AI':{ icon: Bot,     label: 'Agentic AI' },
-    PYTHON:     { icon: Code2,    label: 'Python' },
-    C:          { icon: Terminal, label: 'C Systems' },
-    'C++':      { icon: Terminal, label: 'Modern C++' },
-    JAVA:       { icon: Database, label: 'Java Backend' },
+    DSA:          { icon: Binary,   label: 'Data Structures' },
+    ML:           { icon: Cpu,      label: 'Machine Learning' },
+    DL:           { icon: Layers,   label: 'Deep Learning' },
+    'GEN AI':     { icon: Sparkles, label: 'Generative AI' },
+    'AGENTIC AI': { icon: Bot,      label: 'Agentic AI' },
+    PYTHON:       { icon: Code2,    label: 'Python' },
+    C:            { icon: Terminal, label: 'C Systems' },
+    'C++':        { icon: Terminal, label: 'Modern C++' },
+    JAVA:         { icon: Database, label: 'Java Backend' },
 };
 
 const FALLBACK_THUMBNAIL = 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600&auto=format&fit=crop&q=80';
@@ -39,6 +40,7 @@ const CoursesPortal = () => {
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState('');
     const [cat, setCat] = useState('ALL');
+    const [sortBy, setSortBy] = useState('enrolled');
     const [lockedModalCourse, setLockedModalCourse] = useState(null);
     const [localProgressMap, setLocalProgressMap] = useState(() => {
         try {
@@ -48,10 +50,19 @@ const CoursesPortal = () => {
         }
     });
 
-    const fetchCourses = () => {
-        api.get('/courses').then(res => {
-            if (res.data.success && res.data.data.length > 0) {
-                let list = res.data.data;
+    const [backendProgressMap, setBackendProgressMap] = useState({});
+
+    const fetchCourses = async () => {
+        try {
+            const [res, pRes] = await Promise.allSettled([
+                api.get('/courses'),
+                api.get('/courses/progress/my')
+            ]);
+            if (pRes.status === 'fulfilled' && pRes.value.data?.success) {
+                setBackendProgressMap(pRes.value.data.data || {});
+            }
+            if (res.status === 'fulfilled' && res.value.data.success && res.value.data.data.length > 0) {
+                let list = res.value.data.data;
                 const dsaCourses = list.filter(c => (c.category || '').toUpperCase() === 'DSA' || (c.title || '').toLowerCase().includes('data structures'));
                 if (dsaCourses.length > 1) {
                     const preferredDsa =
@@ -73,7 +84,11 @@ const CoursesPortal = () => {
             } else {
                 setCourses(DEFAULT_COURSES);
             }
-        }).catch(() => setCourses(DEFAULT_COURSES)).finally(() => setLoading(false));
+        } catch {
+            setCourses(DEFAULT_COURSES);
+        } finally {
+            setLoading(false);
+        }
     };
 
     useEffect(() => {
@@ -112,13 +127,11 @@ const CoursesPortal = () => {
     const getCourseProgress = (course) => {
         const cId = course._id ? course._id.toString() : '';
         const cCode = course.code;
-        if (cId && localProgressMap[cId]?.overallPercentage !== undefined) {
-            return localProgressMap[cId].overallPercentage;
-        }
-        if (cCode && localProgressMap[cCode]?.overallPercentage !== undefined) {
-            return localProgressMap[cCode].overallPercentage;
-        }
-        return course.overallPercentage || 0;
+        const bPct = cId && backendProgressMap[cId]?.overallPercentage ? Number(backendProgressMap[cId].overallPercentage) : 0;
+        const lPctId = cId && localProgressMap[cId]?.overallPercentage ? Number(localProgressMap[cId].overallPercentage) : 0;
+        const lPctCode = cCode && localProgressMap[cCode]?.overallPercentage ? Number(localProgressMap[cCode].overallPercentage) : 0;
+        const cPct = course.overallPercentage ? Number(course.overallPercentage) : 0;
+        return Math.min(100, Math.max(0, Math.round(Math.max(bPct, lPctId, lPctCode, cPct))));
     };
 
     const filtered = courses.filter(c => {
@@ -126,248 +139,269 @@ const CoursesPortal = () => {
         const matchCat = cat === 'ALL' || catNorm === cat || (cat === 'C' && catNorm === 'C') || (cat === 'C++' && (catNorm.includes('C++') || catNorm.includes('CPP'))) || (cat === 'GEN AI' && catNorm.includes('GEN')) || (cat === 'AGENTIC AI' && catNorm.includes('AGENTIC'));
         const matchSearch = !search || (c.title + c.code + c.description).toLowerCase().includes(search.toLowerCase());
         return matchCat && matchSearch;
-    }).sort((a, b) => Number(b.isEnrolled !== false) - Number(a.isEnrolled !== false));
+    }).sort((a, b) => {
+        if (sortBy === 'progress') return getCourseProgress(b) - getCourseProgress(a);
+        if (sortBy === 'title') return (a.title || '').localeCompare(b.title || '');
+        if (sortBy === 'hours') return (b.estimatedTotalHours || 0) - (a.estimatedTotalHours || 0);
+        return Number(b.isEnrolled !== false) - Number(a.isEnrolled !== false);
+    });
 
     return (
-        <div className="space-y-7 pb-16">
-
-            {/* ── Header ─────────────────────────────────────────── */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-                <div>
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold mb-3">
-                        <GraduationCap size={13} className="text-slate-600" />
-                        <span>Curriculum Hub</span>
+        <div className="space-y-4 pb-5">
+            {/* ── Header Banner ───────────────────────────────────── */}
+            <div className="rounded-2xl p-4 sm:p-5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] animate-fadeInUp">
+                <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+                    <div>
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--color-primary)] text-xs font-bold mb-3">
+                            <GraduationCap size={13} />
+                            <span>Curriculum Hub</span>
+                        </div>
+                        <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--text-heading)] tracking-tight m-0">
+                            Courses &amp; Learning Tracks
+                        </h1>
+                        <p className="text-sm text-[var(--text-muted)] mt-1.5 max-w-2xl leading-relaxed m-0">
+                            Browse structured engineering tracks across DSA, Machine Learning, Deep Learning, Gen AI, Python, C, C++, and Java.
+                        </p>
                     </div>
-                    <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                        Courses &amp; Learning Tracks
-                    </h1>
-                    <p className="text-sm text-slate-500 mt-1.5 max-w-2xl leading-relaxed">
-                        Browse all available courses across DSA, Machine Learning, Deep Learning, Gen AI, Python, C, C++, and Java. Access requires administrator or college allocation.
-                    </p>
+
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+                        <div className="relative w-full sm:w-64">
+                            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none" />
+                            <input
+                                type="text"
+                                placeholder="Search topic, tech, code..."
+                                value={search}
+                                onChange={e => setSearch(e.target.value)}
+                                className="th-input pl-9"
+                            />
+                        </div>
+                        <div className="relative flex items-center">
+                            <ArrowUpDown size={14} className="absolute left-3 text-[var(--text-muted)] pointer-events-none" />
+                            <select
+                                value={sortBy}
+                                onChange={e => setSortBy(e.target.value)}
+                                aria-label="Sort courses"
+                                className="th-input pl-8 pr-3 cursor-pointer"
+                            >
+                                <option value="enrolled">Allocated First</option>
+                                <option value="progress">Highest Progress</option>
+                                <option value="title">Alphabetical (A–Z)</option>
+                                <option value="hours">Duration (Hours)</option>
+                            </select>
+                        </div>
+                    </div>
                 </div>
 
-                {/* Minimal Search Bar */}
-                <div className="relative w-full md:w-64 shrink-0">
-                    <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
-                    <input
-                        type="text"
-                        placeholder="Search topic, tech, code..."
-                        value={search}
-                        onChange={e => setSearch(e.target.value)}
-                        className="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-400 transition-all shadow-2xs"
-                    />
+                {/* Filter Pills */}
+                <div className="flex gap-2 overflow-x-auto pt-5 mt-5 border-t border-[var(--border-subtle)] pb-1">
+                    {CATEGORIES.map(c => {
+                        const cfg = CAT_CFG[c];
+                        const active = cat === c;
+                        const Icon = cfg?.icon;
+                        return (
+                            <button
+                                key={c}
+                                type="button"
+                                onClick={() => setCat(c)}
+                                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide shrink-0 transition-all cursor-pointer border ${
+                                    active
+                                        ? 'bg-[var(--color-primary)] text-[var(--color-primary-text)] border-transparent shadow-xs'
+                                        : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:text-[var(--text-heading)]'
+                                }`}
+                            >
+                                {Icon && <Icon size={12} />}
+                                <span>{c}</span>
+                            </button>
+                        );
+                    })}
                 </div>
-            </div>
-
-            {/* ── Filter Pills (Minimal Monochrome) ────────────────── */}
-            <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
-                {CATEGORIES.map(c => {
-                    const cfg = CAT_CFG[c];
-                    const active = cat === c;
-                    const Icon = cfg?.icon;
-                    return (
-                        <button
-                            key={c}
-                            onClick={() => setCat(c)}
-                            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide shrink-0 transition-all cursor-pointer border ${
-                                active
-                                    ? 'bg-[#195EC8] text-white border-[#195EC8] shadow-xs'
-                                    : 'bg-white text-[#4B5563] border-slate-200 hover:border-[#195EC8]/40 hover:text-[#195EC8] hover:bg-blue-50/40'
-                            }`}
-                        >
-                            {Icon && <Icon size={12} className={active ? 'text-white' : 'text-slate-400'} />}
-                            <span>{c}</span>
-                        </button>
-                    );
-                })}
             </div>
 
             {/* ── Courses Grid ────────────────────────────────────── */}
             {loading ? (
-                <div className="flex justify-center items-center h-48">
-                    <div className="w-8 h-8 border-2 border-slate-200 border-t-slate-800 rounded-full animate-spin" />
+                <div className="flex justify-center items-center h-56 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
+                    <div className="hl-spinner w-8 h-8" />
                 </div>
             ) : filtered.length === 0 ? (
-                <div className="p-12 text-center rounded-2xl bg-white border border-slate-200">
-                    <p className="text-sm font-semibold text-slate-900 mb-2">No courses match your filter.</p>
+                <div className="p-6 text-center rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
+                    <p className="text-sm font-bold text-[var(--text-heading)] mb-2">No courses match your filter.</p>
                     <button
+                        type="button"
                         onClick={() => { setCat('ALL'); setSearch(''); }}
-                        className="text-xs font-semibold text-slate-700 hover:text-slate-900 underline cursor-pointer"
+                        className="th-btn-outline text-xs"
                     >
                         Reset filters
                     </button>
                 </div>
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {filtered.map(course => {
-                        const catKey = (course.category || '').toUpperCase();
-                        const cfg = CAT_CFG[catKey] || { icon: BookOpen, label: course.category };
-                        const Icon = cfg.icon || BookOpen;
-                        const isEnrolled = course.isEnrolled !== false;
-                        const progress = isEnrolled ? getCourseProgress(course) : 0;
+                <ScrollReveal>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {filtered.map(course => {
+                            const catKey = (course.category || '').toUpperCase();
+                            const cfg = CAT_CFG[catKey] || { icon: BookOpen, label: course.category };
+                            const Icon = cfg.icon || BookOpen;
+                            const isEnrolled = course.isEnrolled !== false;
+                            const progress = isEnrolled ? getCourseProgress(course) : 0;
 
-                        return (
-                            <div
-                                key={course._id}
-                                className={`group rounded-2xl overflow-hidden bg-white border transition-all duration-200 flex flex-col justify-between ${
-                                    isEnrolled
-                                        ? 'border-slate-200 hover:border-slate-300 hover:shadow-md hover:-translate-y-0.5'
-                                        : 'border-slate-200/80 bg-slate-50/40 opacity-90 hover:opacity-100 hover:border-slate-300'
-                                }`}
-                            >
-                                <div>
-                                    {/* Thumbnail + Overlays */}
-                                    <div className="h-40 relative overflow-hidden bg-slate-100">
-                                        <img
-                                            src={course.thumbnailUrl && !course.thumbnailUrl.includes('1516116211227') ? course.thumbnailUrl : FALLBACK_THUMBNAIL}
-                                            alt={course.title}
-                                            onError={(e) => {
-                                                if (e.currentTarget.src !== FALLBACK_THUMBNAIL) {
-                                                    e.currentTarget.src = FALLBACK_THUMBNAIL;
-                                                } else {
-                                                    e.currentTarget.style.display = 'none';
-                                                }
-                                            }}
-                                            className={`w-full h-full object-cover transition-transform duration-300 group-hover:scale-102 ${
-                                                isEnrolled ? 'opacity-90' : 'opacity-65 grayscale-25'
-                                            }`}
-                                        />
-                                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/40 via-transparent to-slate-950/20" />
+                            return (
+                                <div
+                                    key={course._id}
+                                    className={`group rounded-2xl overflow-hidden bg-[var(--bg-surface)] border transition-all duration-200 flex flex-col justify-between shadow-[var(--shadow-card)] ${
+                                        isEnrolled
+                                            ? 'border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-hover)] hover:-translate-y-0.5'
+                                            : 'border-[var(--border-subtle)] opacity-85 hover:opacity-100'
+                                    }`}
+                                >
+                                    <div>
+                                        {/* Thumbnail */}
+                                        <div className="h-44 relative overflow-hidden bg-[var(--bg-elevated)]">
+                                            <img
+                                                src={course.thumbnailUrl && !course.thumbnailUrl.includes('1516116211227') ? course.thumbnailUrl : FALLBACK_THUMBNAIL}
+                                                alt={course.title}
+                                                decoding="sync"
+                                                onError={(e) => {
+                                                    if (e.currentTarget.src !== FALLBACK_THUMBNAIL) {
+                                                        e.currentTarget.src = FALLBACK_THUMBNAIL;
+                                                    } else {
+                                                        e.currentTarget.style.display = 'none';
+                                                    }
+                                                }}
+                                                className={`w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 ${
+                                                    isEnrolled ? 'opacity-100' : 'opacity-80'
+                                                }`}
+                                            />
+                                            <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent pointer-events-none" />
 
-                                        {/* Top Category Badge */}
-                                        <div className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-xs text-slate-800 border border-slate-200/80 text-[11px] font-semibold tracking-wide shadow-2xs">
-                                            <Icon size={11} className="text-slate-600" />
-                                            <span>{course.category || 'Tech'}</span>
+                                            <div className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--bg-elevated)]/95 backdrop-blur-xs text-[var(--text-heading)] border border-[var(--border-subtle)] text-[11px] font-semibold shadow-2xs">
+                                                <Icon size={11} className="text-[var(--color-primary)]" />
+                                                <span>{course.category || 'Tech'}</span>
+                                            </div>
+
+                                            <div className="absolute top-3 right-3">
+                                                {isEnrolled ? (
+                                                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-bold tracking-wide shadow-2xs">
+                                                        <CheckCircle2 size={11} />
+                                                        Allocated
+                                                    </span>
+                                                ) : (
+                                                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--bg-elevated)]/95 text-[var(--text-muted)] border border-[var(--border-subtle)] text-[10px] font-bold tracking-wide shadow-2xs">
+                                                        <Lock size={10} />
+                                                        Locked
+                                                    </span>
+                                                )}
+                                            </div>
+
+                                            <div className="absolute bottom-2.5 left-3 text-[10px] font-mono font-semibold text-[#F7F4F3] bg-[#111B24]/75 backdrop-blur-xs px-2 py-0.5 rounded-md border border-white/15">
+                                                {course.code}
+                                            </div>
                                         </div>
 
-                                        {/* Enrolled / Locked Status Badge */}
-                                        <div className="absolute top-3 right-3">
-                                            {isEnrolled ? (
-                                                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-xs text-emerald-700 border border-emerald-200/80 text-[10px] font-bold tracking-wide shadow-2xs">
-                                                    <CheckCircle2 size={11} className="text-emerald-600" />
-                                                    Allocated
-                                                </span>
-                                            ) : (
-                                                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-xs text-slate-600 border border-slate-200 text-[10px] font-bold tracking-wide shadow-2xs">
-                                                    <Lock size={10} className="text-slate-500" />
-                                                    Locked
-                                                </span>
-                                            )}
-                                        </div>
-
-                                        {/* Course Code Monospace Tag */}
-                                        <div className="absolute bottom-2.5 left-3 text-[10px] font-mono font-medium text-white/95 bg-slate-950/60 backdrop-blur-xs px-2 py-0.5 rounded-md border border-white/10">
-                                            {course.code}
-                                        </div>
-                                    </div>
-
-                                    {/* Card Body */}
-                                    <div className="p-5 pb-3">
-                                        <div className="flex items-center justify-between gap-2 mb-1">
-                                            <h3 className="text-sm font-bold text-slate-900 tracking-tight leading-snug line-clamp-1">
+                                        {/* Card Body */}
+                                        <div className="p-5 pb-3">
+                                            <h3 className="text-base font-bold text-[var(--text-heading)] tracking-tight leading-snug line-clamp-1 mb-1.5">
                                                 {course.title}
                                             </h3>
-                                        </div>
-                                        <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed mb-4">
-                                            {course.description}
-                                        </p>
+                                            <p className="text-xs text-[var(--text-muted)] line-clamp-2 leading-relaxed mb-4">
+                                                {course.description}
+                                            </p>
 
-                                        {/* Meta row */}
-                                        <div className="flex items-center justify-between text-xs text-slate-500 pt-3 border-t border-slate-100">
-                                            <span className="inline-flex items-center gap-1.5">
-                                                <Clock size={13} className="text-slate-400" />
-                                                <span>{course.estimatedTotalHours || 35}h</span>
-                                            </span>
-                                            <span className="inline-flex items-center gap-1.5">
-                                                <Layers size={13} className="text-slate-400" />
-                                                <span>{course.totalModulesCount || 5} Modules</span>
-                                            </span>
-                                            <span className="text-[10px] font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">
-                                                {course.level || 'Intermediate'}
-                                            </span>
-                                        </div>
+                                            <div className="flex items-center justify-between text-xs text-[var(--text-secondary)] pt-3 border-t border-[var(--border-subtle)]">
+                                                <span className="inline-flex items-center gap-1.5">
+                                                    <Clock size={13} />
+                                                    <span>{course.estimatedTotalHours || 35}h</span>
+                                                </span>
+                                                <span className="inline-flex items-center gap-1.5">
+                                                    <Layers size={13} />
+                                                    <span>{course.totalModulesCount || 5} Modules</span>
+                                                </span>
+                                                <span className="text-[10px] font-semibold text-[var(--text-heading)] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] px-2 py-0.5 rounded-md">
+                                                    {course.level || 'Intermediate'}
+                                                </span>
+                                            </div>
 
-                                        {/* Progress Bar / Locked Notice */}
-                                        <div className="mt-3.5 mb-1">
-                                            {isEnrolled ? (
-                                                <div>
-                                                    <div className="flex justify-between text-[11px] mb-1.5">
-                                                        <span className="text-slate-400 font-medium">
-                                                            {progress > 0 ? 'Progress' : 'Not Started'}
+                                            <div className="mt-3.5 mb-1">
+                                                {isEnrolled ? (
+                                                    <div>
+                                                        <div className="flex justify-between text-[11px] mb-1.5">
+                                                            <span className="text-[var(--text-muted)] font-medium">
+                                                                {progress > 0 ? 'Progress' : 'Not Started'}
+                                                            </span>
+                                                            <span className="font-bold text-[var(--text-heading)]">{progress}%</span>
+                                                        </div>
+                                                        <div className="h-1.5 rounded-full bg-[var(--bg-elevated)] overflow-hidden border border-[var(--border-subtle)]">
+                                                            <div
+                                                                className="h-full rounded-full transition-all duration-500 bg-[var(--color-primary)]"
+                                                                style={{ width: `${progress}%` }}
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                ) : (
+                                                    <div className="py-1.5 px-2.5 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] flex items-center gap-2">
+                                                        <Lock size={11} className="text-[var(--text-muted)] shrink-0" />
+                                                        <span className="text-[11px] text-[var(--text-muted)] font-medium truncate">
+                                                            Requires administrator allocation
                                                         </span>
-                                                        <span className="font-bold text-slate-900">{progress}%</span>
                                                     </div>
-                                                    <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden">
-                                                        <div
-                                                            className="h-full rounded-full transition-all duration-500 bg-slate-900"
-                                                            style={{ width: `${progress}%` }}
-                                                        />
-                                                    </div>
-                                                </div>
-                                            ) : (
-                                                <div className="py-1.5 px-2.5 rounded-lg bg-slate-50 border border-slate-200/60 flex items-center gap-2">
-                                                    <Lock size={11} className="text-slate-400 shrink-0" />
-                                                    <span className="text-[11px] text-slate-500 font-medium truncate">
-                                                        Requires administrator allocation
-                                                    </span>
-                                                </div>
-                                            )}
+                                                )}
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
 
-                                {/* CTA Footer */}
-                                <div className="p-5 pt-2">
-                                    {isEnrolled ? (
-                                        <Link
-                                            to={`/student/courses/${course._id}/learn`}
-                                            className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 transition-colors shadow-2xs no-underline"
-                                        >
-                                            <Play size={11} className="fill-current" />
-                                            <span>{progress > 0 ? 'Continue Learning' : 'Start Course'}</span>
-                                        </Link>
-                                    ) : (
-                                        <button
-                                            onClick={() => setLockedModalCourse(course)}
-                                            className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200/80 border border-slate-200 transition-colors cursor-pointer"
-                                        >
-                                            <Lock size={11} className="text-slate-500" />
-                                            <span>Allocation Required</span>
-                                        </button>
-                                    )}
+                                    {/* CTA Footer */}
+                                    <div className="p-5 pt-2">
+                                        {isEnrolled ? (
+                                            <Link
+                                                to={`/student/courses/${course._id}/learn`}
+                                                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-semibold bg-[var(--color-primary)] text-[var(--color-primary-text)] hover:bg-[var(--color-primary-hover)] transition-colors shadow-2xs no-underline"
+                                            >
+                                                <Play size={11} className="fill-current" />
+                                                <span>{progress > 0 ? 'Continue Learning' : 'Start Course'}</span>
+                                            </Link>
+                                        ) : (
+                                            <button
+                                                type="button"
+                                                onClick={() => setLockedModalCourse(course)}
+                                                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-semibold text-[var(--text-heading)] bg-[var(--bg-elevated)] hover:bg-[var(--color-accent-soft)] border border-[var(--border-subtle)] transition-colors cursor-pointer"
+                                            >
+                                                <Lock size={11} className="text-[var(--text-muted)]" />
+                                                <span>Allocation Required</span>
+                                            </button>
+                                        )}
+                                    </div>
                                 </div>
-                            </div>
-                        );
-                    })}
-                </div>
+                            );
+                        })}
+                    </div>
+                </ScrollReveal>
             )}
 
             {/* ── Access Restricted Modal ──────────────────────────── */}
             {lockedModalCourse && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/40 backdrop-blur-2xs animate-fadeIn">
-                    <div className="w-full max-w-md rounded-2xl bg-white border border-slate-200 shadow-xl p-6 sm:p-7 space-y-4 animate-scaleUp text-center">
-                        <div className="w-12 h-12 rounded-xl bg-slate-100 text-slate-800 border border-slate-200 flex items-center justify-center mx-auto">
-                            <Lock className="w-5 h-5 text-slate-700" />
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs animate-fadeIn">
+                    <div className="w-full max-w-md rounded-3xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] shadow-2xl p-6 sm:p-4 space-y-4 animate-scaleUp text-center">
+                        <div className="w-12 h-12 rounded-2xl bg-[var(--color-accent-soft)] text-[var(--color-primary)] border border-[var(--border-subtle)] flex items-center justify-center mx-auto">
+                            <Lock className="w-5 h-5" />
                         </div>
                         <div>
-                            <h3 className="text-base font-bold text-slate-900">Course Allocation Required</h3>
-                            <p className="text-xs text-slate-500 font-medium mt-1">
-                                <span className="font-semibold text-slate-700">{lockedModalCourse.title}</span> ({lockedModalCourse.code})
+                            <h3 className="text-base font-bold text-[var(--text-heading)]">Course Allocation Required</h3>
+                            <p className="text-xs text-[var(--text-muted)] font-medium mt-1">
+                                <span className="font-semibold text-[var(--text-heading)]">{lockedModalCourse.title}</span> ({lockedModalCourse.code})
                             </p>
                         </div>
-                        <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-left text-xs text-slate-600 space-y-2 leading-relaxed">
-                            <p className="font-semibold text-slate-800">Why is this course locked?</p>
-                            <p>
+                        <div className="p-4 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-left text-xs text-[var(--text-body)] space-y-2 leading-relaxed">
+                            <p className="font-semibold text-[var(--text-heading)] m-0">Why is this course locked?</p>
+                            <p className="m-0">
                                 HiGen Labs enterprise tracks are curriculum-restricted. Your college or platform administrator must allocate this course to your account before you can open modules and practice labs.
                             </p>
-                            <p className="text-slate-500 pt-1 text-[11px]">
+                            <p className="text-[var(--text-muted)] pt-1 text-[11px] m-0">
                                 • Contact your university instructor or program coordinator.
                                 <br />• Alternatively, wait for your institution's batch assignment.
                             </p>
                         </div>
                         <button
+                            type="button"
                             onClick={() => setLockedModalCourse(null)}
-                            className="w-full py-2.5 rounded-xl text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 transition-colors shadow-2xs cursor-pointer"
+                            className="w-full py-2.5 rounded-xl text-xs font-semibold bg-[var(--color-primary)] text-[var(--color-primary-text)] hover:bg-[var(--color-primary-hover)] transition-colors shadow-2xs cursor-pointer border-0"
                         >
                             Understood
                         </button>
