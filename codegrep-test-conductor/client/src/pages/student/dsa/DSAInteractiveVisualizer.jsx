@@ -14,6 +14,25 @@ import QuickSortVisualizer from './QuickSortVisualizer';
 import HeapSortVisualizer from './HeapSortVisualizer';
 import CountingSortVisualizer from './CountingSortVisualizer';
 import GraphIntroVisualizer from './GraphIntroVisualizer';
+import HeapModuleVisualizer from './HeapModuleVisualizer';
+import SimpleTreesVisualizer from './SimpleTreesVisualizer';
+import PriorityQueueVisualizer from './PriorityQueueVisualizer';
+import FibonacciVisualizer from './FibonacciVisualizer';
+import BinaryNaryTreesVisualizer from './BinaryNaryTreesVisualizer';
+import BinarySearchTreeVisualizer from './BinarySearchTreeVisualizer';
+import TraversalsModuleVisualizer from './TraversalsModuleVisualizer';
+import TrieVisualizer from './TrieVisualizer';
+import KruskalMSTVisualizer from './KruskalMSTVisualizer';
+import DijkstraVisualizer from './DijkstraVisualizer';
+import DisjointSetsVisualizer from './DisjointSetsVisualizer';
+import FloydWarshallVisualizer from './FloydWarshallVisualizer';
+import BfsDfsSearchesVisualizer from './BfsDfsSearchesVisualizer';
+import AvlAndBTreeVisualizer from './AvlAndBTreeVisualizer';
+import ThreadedTreesVisualizer from './ThreadedTreesVisualizer';
+import HashingChainingVisualizer from './HashingChainingVisualizer';
+import PerfectHashingVisualizer from './PerfectHashingVisualizer';
+import StringManipulationsVisualizer from './StringManipulationsVisualizer';
+import RabinKarpVisualizer from './RabinKarpVisualizer';
 import {
     Play,
     Pause,
@@ -137,14 +156,20 @@ const MODULE_DEFINITIONS = {
         subtitle: 'Graphs, Binary Search Trees, Heapsort, Trie, Dijkstra & MST',
         topics: [
             { id: 1, order: 1, label: '7.1 Graphs', tag: 'Matrix / List' },
+            { id: 2, order: 2, label: '7.2 Simple trees', tag: 'Tree Anatomy' },
             { id: 3, order: 3, label: '7.3 Heaps, heapsort', tag: 'Binary Heap' },
+            { id: 4, order: 4, label: '7.4 Priority queues', tag: 'PQ & Heap' },
+            { id: 5, order: 5, label: '7.5 Binary & N-ary trees', tag: 'LCRS & Types' },
             { id: 6, order: 6, label: '7.6 Binary search trees', tag: 'BST Invariant' },
+            { id: 7, order: 7, label: '7.7 Traversals', tag: 'BFS & DFS' },
             { id: 8, order: 8, label: '7.8 Trie tree', tag: 'Prefix Tree' },
             { id: 9, order: 9, label: '7.9 Kruskal’s MST using disjoint sets', tag: 'Disjoint Sets' },
             { id: 10, order: 10, label: '7.10 Dijkstra\'s Algorithm', tag: 'Shortest Path' },
+            { id: 11, order: 11, label: '7.11 Disjoint sets', tag: 'Union-Find' },
             { id: 12, order: 12, label: '7.12 Floyd-Warshall\'s algorithm', tag: 'All-Pairs DP' },
             { id: 13, order: 13, label: '7.13 BFS and DFS searches', tag: 'Traversals' },
-            { id: 14, order: 14, label: '7.14 AVL trees, B-trees', tag: 'Balanced Rotations' }
+            { id: 14, order: 14, label: '7.14 AVL trees, B-trees', tag: 'Balanced Rotations' },
+            { id: 15, order: 15, label: '7.15 Threaded trees', tag: 'Stackless Inorder' }
         ]
     },
     8: {
@@ -5056,6 +5081,8 @@ void rabinKarp(char pat[], char txt[]) {
                 <CircularQueueVisualizer onLog={addLog} />
             ) : activeModuleNumber === 4 && selectedTopicId === 1 ? (
                 <SimpleRecursionVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 4 && selectedTopicId === 2 ? (
+                <FibonacciVisualizer onLog={addLog} />
             ) : activeModuleNumber === 4 && selectedTopicId === 3 ? (
                 <NQueensBacktrackingVisualizer onLog={addLog} />
             ) : activeModuleNumber === 5 && selectedTopicId === 1 ? (
@@ -5080,6 +5107,42 @@ void rabinKarp(char pat[], char txt[]) {
                 <CountingSortVisualizer onLog={addLog} />
             ) : activeModuleNumber === 7 && selectedTopicId === 1 ? (
                 <GraphIntroVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 7 && selectedTopicId === 2 ? (
+                <SimpleTreesVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 7 && selectedTopicId === 3 ? (
+                <HeapModuleVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 7 && selectedTopicId === 4 ? (
+                <PriorityQueueVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 7 && selectedTopicId === 5 ? (
+                <BinaryNaryTreesVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 7 && selectedTopicId === 6 ? (
+                <BinarySearchTreeVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 7 && selectedTopicId === 7 ? (
+                <TraversalsModuleVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 7 && selectedTopicId === 8 ? (
+                <TrieVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 7 && selectedTopicId === 9 ? (
+                <KruskalMSTVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 7 && selectedTopicId === 10 ? (
+                <DijkstraVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 7 && selectedTopicId === 11 ? (
+                <DisjointSetsVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 7 && selectedTopicId === 12 ? (
+                <FloydWarshallVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 7 && selectedTopicId === 13 ? (
+                <BfsDfsSearchesVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 7 && selectedTopicId === 14 ? (
+                <AvlAndBTreeVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 7 && selectedTopicId === 15 ? (
+                <ThreadedTreesVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 8 && selectedTopicId === 1 ? (
+                <HashingChainingVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 8 && selectedTopicId === 2 ? (
+                <PerfectHashingVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 9 && selectedTopicId === 1 ? (
+                <StringManipulationsVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 9 && selectedTopicId === 2 ? (
+                <RabinKarpVisualizer onLog={addLog} />
             ) : (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
