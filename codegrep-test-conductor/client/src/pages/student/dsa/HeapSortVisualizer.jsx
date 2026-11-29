@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { highlightCodeLine } from '../../../utils/highlightCodeLine';
 import {
     AlertTriangle,
     ArrowRight,
@@ -250,7 +251,7 @@ function ReferenceCodeCard({ title, badge, snippets, codeLang, onChangeLang, act
                             }`}
                         >
                             <span className="text-slate-600 select-none w-4 text-right shrink-0">{idx + 1}</span>
-                            <pre className="whitespace-pre">{line.text}</pre>
+                            <pre className="whitespace-pre">{highlightCodeLine(line.text, codeLang)}</pre>
                         </div>
                     );
                 })}

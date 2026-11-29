@@ -5035,53 +5035,6 @@ void rabinKarp(char pat[], char txt[]) {
 
     return (
         <div className="space-y-5">
-            {/* ── MODULE-SPECIFIC HEADER ───────────────────────────────────── */}
-            <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-xs shrink-0">
-                            <Binary size={19} className="text-blue-400" />
-                        </div>
-                        <div>
-                            <div className="flex items-center gap-2">
-                                <h2 className="text-sm font-extrabold text-slate-900 tracking-tight">
-                                    {currentModuleMeta.title} Visualizer
-                                </h2>
-                                <span className="text-[10px] uppercase font-mono font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
-                                    Module {activeModuleNumber} of {Object.keys(MODULE_DEFINITIONS).length}
-                                </span>
-                            </div>
-                            <p className="text-xs text-slate-500 line-clamp-1">
-                                {currentModuleMeta.subtitle}
-                            </p>
-                        </div>
-                    </div>
-
-                    {/* Module-Scoped Sub-Topics Selector */}
-                    <div className="flex items-center gap-1.5 overflow-x-auto py-1">
-                        {currentModuleMeta.topics.map(t => {
-                            const isSelected = selectedTopicId === t.id;
-                            return (
-                                <button
-                                    key={t.id}
-                                    onClick={() => {
-                                        setSelectedTopicId(t.id);
-                                        addLog(`Focused view on ${t.label}.`);
-                                    }}
-                                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                                        isSelected
-                                            ? 'bg-slate-900 text-white shadow-xs font-bold ring-2 ring-blue-500/20'
-                                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900'
-                                    }`}
-                                >
-                                    <span>{t.label}</span>
-                                </button>
-                            );
-                        })}
-                    </div>
-                </div>
-            </div>
-
             {/* ── MODULE 1.3–9.2 INTERACTIVE STUDIOS OR TWO-COLUMN SPLIT ──── */}
             {activeModuleNumber === 1 && selectedTopicId === 3 ? (
                 <PointersStringsArraysVisualizer onLog={addLog} />

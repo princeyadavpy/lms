@@ -235,7 +235,7 @@ const renderMarkdownContent = (raw) => {
         const codePlaceholders = [];
         t = t.replace(/`([^`]+)`/g, (_, code) => {
             const idx = codePlaceholders.length;
-            codePlaceholders.push(`<code class="px-1.5 py-0.5 rounded bg-blue-50 dark:bg-[#1C313B] text-blue-700 dark:text-[#6EE7E7] font-mono text-[0.88em] border border-blue-200/70 dark:border-[#339999]/35 font-semibold">${escapeHtml(code)}</code>`);
+            codePlaceholders.push(`<code class="px-1.5 py-0.5 rounded bg-[#EAF2F3] dark:bg-[#153139] text-[#1D4E4E] dark:text-[#5CE1D2] font-mono text-[0.88em] border border-[#CFE0E2] dark:border-[#25525C] font-semibold">${escapeHtml(code)}</code>`);
             return `@@CODE_${idx}@@`;
         });
         // Display/Inline math ($...$ or $$...$$)
@@ -254,8 +254,11 @@ const renderMarkdownContent = (raw) => {
         return t;
     };
 
-    const tokenizePythonLine = (line) => {
-        const tokenRegex = /(#.*$)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\b(def|class|return|if|elif|else|while|for|in|import|from|as|try|except|finally|raise|yield|with|assert|break|continue|pass|lambda|True|False|None)\b|\b(print|len|range|int|str|float|list|dict|set|tuple|sum|max|min|round|abs|type|id|open|zip|enumerate|input|isinstance)\b|\b(\d+(?:\.\d+)?)\b/g;
+    const tokenizePythonLine = (line, lang = 'python') => {
+        const isPy = String(lang || 'python').toLowerCase().startsWith('py');
+        const tokenRegex = isPy
+            ? /(#.*$)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\b(def|class|return|if|elif|else|while|for|in|import|from|as|try|except|finally|raise|yield|with|assert|break|continue|pass|lambda|True|False|None)\b|\b(print|len|range|int|str|float|list|dict|set|tuple|sum|max|min|round|abs|type|id|open|zip|enumerate|input|isinstance)\b|\b(\d+(?:\.\d+)?)\b/g
+            : /(\/\/.*$|\/\*[\s\S]*?\*\/|^\s*#\s*(?:include|define|ifdef|ifndef|endif|pragma).*$)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\b(int|void|char|float|double|long|short|unsigned|signed|bool|auto|const|static|struct|class|public|private|protected|virtual|override|template|typename|namespace|using|return|if|else|switch|case|default|for|while|do|break|continue|new|delete|nullptr|true|false|sizeof|typedef|enum|throw|try|catch|final|extends|implements|import|let|var|function|async|await)\b|\b(printf|scanf|malloc|calloc|realloc|free|cout|cin|endl|vector|string|stack|queue|map|set|std|System|out|println|console|log)\b|\b(\d+(?:\.\d+)?)\b/g;
 
         let lastIndex = 0;
         let out = '';
@@ -268,15 +271,15 @@ const renderMarkdownContent = (raw) => {
 
             const [full, comment, str, kw, builtin, num] = match;
             if (comment) {
-                out += `<span class="text-slate-500 italic">${escapeHtml(comment)}</span>`;
+                out += `<span class="text-slate-500 dark:text-slate-400 italic">${escapeHtml(comment)}</span>`;
             } else if (str) {
-                out += `<span class="text-emerald-300 font-medium">${escapeHtml(str)}</span>`;
+                out += `<span class="text-emerald-700 dark:text-emerald-300 font-medium">${escapeHtml(str)}</span>`;
             } else if (kw) {
-                out += `<span class="text-purple-400 font-bold">${kw}</span>`;
+                out += `<span class="text-purple-700 dark:text-purple-400 font-bold">${kw}</span>`;
             } else if (builtin) {
-                out += `<span class="text-sky-300 font-semibold">${builtin}</span>`;
+                out += `<span class="text-[#1E5E5E] dark:text-[#5CE1D2] font-semibold">${builtin}</span>`;
             } else if (num) {
-                out += `<span class="text-amber-300 font-medium">${num}</span>`;
+                out += `<span class="text-amber-700 dark:text-amber-300 font-medium">${num}</span>`;
             }
             lastIndex = tokenRegex.lastIndex;
         }
@@ -288,16 +291,16 @@ const renderMarkdownContent = (raw) => {
         return out;
     };
 
-    const highlightCodeSyntax = (rawCode) => {
+    const highlightCodeSyntax = (rawCode, lang = 'python') => {
         const codeLines = rawCode.split('\n');
         return codeLines.map((line, idx) => {
             const lineNum = idx + 1;
-            const tokenizedHtml = tokenizePythonLine(line);
+            const tokenizedHtml = tokenizePythonLine(line, lang);
 
             return `
-                <div class="lesson-code-line flex items-start hover:bg-slate-800/50 px-3 leading-[1.65]" style="font-size:var(--course-code-size)">
-                    <span class="w-8 shrink-0 text-right select-none text-slate-500 pr-3 font-mono" style="font-size:var(--course-gutter-size)">${lineNum}</span>
-                    <span class="text-[#E2E8F0] flex-1 whitespace-pre font-mono">${tokenizedHtml || '&nbsp;'}</span>
+                <div class="lesson-code-line flex items-start hover:bg-[var(--bg-surface)]/70 px-3 leading-[1.65]" style="font-size:var(--course-code-size)">
+                    <span class="w-8 shrink-0 text-right select-none text-[var(--text-muted)] opacity-70 pr-3 font-mono" style="font-size:var(--course-gutter-size)">${lineNum}</span>
+                    <span class="text-[var(--text-heading)] flex-1 whitespace-pre font-mono">${tokenizedHtml || '&nbsp;'}</span>
                 </div>
             `;
         }).join('');
@@ -366,13 +369,13 @@ const renderMarkdownContent = (raw) => {
                 continue;
             }
 
-            const highlightedHtml = highlightCodeSyntax(rawCode);
+            const highlightedHtml = highlightCodeSyntax(rawCode, lang);
             const encodedCode = encodeURIComponent(rawCode);
 
             result.push(`
-                <div class="lesson-code-block my-5 overflow-hidden border border-slate-800 bg-[#0F172A] text-[#E2E8F0] shadow-sm select-text">
+                <div class="lesson-code-block my-5 rounded-xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-heading)] shadow-[var(--shadow-card)] select-text">
                     <!-- IDE Window Header -->
-                    <div class="px-4 py-2.5 bg-[#0B1222] border-b border-slate-800/90 flex items-center justify-between text-xs font-mono">
+                    <div class="px-4 py-2.5 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] flex items-center justify-between text-xs font-mono">
                         <div class="flex items-center gap-2">
                             <!-- macOS Window Dots -->
                             <div class="flex items-center gap-1.5 mr-2">
@@ -380,13 +383,13 @@ const renderMarkdownContent = (raw) => {
                                 <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80 inline-block"></span>
                                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80 inline-block"></span>
                             </div>
-                            <span class="text-[10px] uppercase font-bold text-[#0EA5E9] bg-sky-500/10 px-2 py-0.5 rounded border border-sky-500/20 font-mono tracking-wider">${escapeHtml(lang)}</span>
+                            <span class="text-[10px] uppercase font-bold text-[#1E5E5E] dark:text-[#5CE1D2] bg-[#EAF2F3] dark:bg-[#153139] px-2 py-0.5 rounded border border-[#CFE0E2] dark:border-[#25525C] font-mono tracking-wider">${escapeHtml(lang)}</span>
                         </div>
                         <button
                             type="button"
                             data-copy-code="${encodedCode}"
-                            onclick="(function(btn){var code=decodeURIComponent(btn.getAttribute('data-copy-code')||'');if(navigator.clipboard){navigator.clipboard.writeText(code);}var orig=btn.innerText;btn.innerText='Copied';btn.style.color='#34d399';setTimeout(function(){btn.innerText=orig;btn.style.color='';},1500);})(this)"
-                            class="px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700 border border-slate-700 transition-colors cursor-pointer"
+                            onclick="(function(btn){var code=decodeURIComponent(btn.getAttribute('data-copy-code')||'');if(navigator.clipboard){navigator.clipboard.writeText(code);}var orig=btn.innerText;btn.innerText='Copied';btn.style.color='#10b981';setTimeout(function(){btn.innerText=orig;btn.style.color='';},1500);})(this)"
+                            class="px-2.5 py-1 rounded-md text-[11px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-heading)] bg-[var(--bg-elevated)] hover:bg-[var(--color-accent-soft)] border border-[var(--border-subtle)] transition-colors cursor-pointer"
                             aria-label="Copy code"
                         >Copy</button>
                     </div>
@@ -437,7 +440,7 @@ const renderMarkdownContent = (raw) => {
             }
             const quoteText = quoteLines.map(ql => formatInline(ql)).join(' ');
             result.push(`
-                <div class="my-4 p-4 rounded-xl bg-blue-50/70 dark:bg-[#1C313B]/90 border-l-4 border-blue-600 dark:border-[#339999] text-[var(--text-body)] leading-[1.7] space-y-1.5" style="font-size:var(--course-body-size)">
+                <div class="my-4 p-4 rounded-xl bg-[#EAF3F3] dark:bg-[#122D35] border-l-4 border-[#206060] dark:border-[#38A89D] text-[var(--text-body)] leading-[1.7] space-y-1.5" style="font-size:var(--course-body-size)">
                     <p class="font-normal m-0">${quoteText}</p>
                 </div>
             `);
@@ -1838,15 +1841,15 @@ const CourseLearningView = () => {
                                     <div
                                         key={mod._id}
                                         className={`rounded-xl border transition-all ${isActiveMod
-                                                ? 'bg-[var(--color-accent-soft)] border-[var(--border-strong)]'
-                                                : 'bg-[var(--bg-elevated)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
+                                                ? 'bg-[var(--bg-surface)] dark:bg-[#11222A] border-[var(--border-strong)] dark:border-[#284B57]'
+                                                : 'bg-[var(--bg-surface)] dark:bg-[#0E1C23] border-[var(--border-subtle)] dark:border-[#1B313B] hover:border-[var(--border-strong)]'
                                             }`}
                                     >
                                         {/* Clickable Module Dropdown Header */}
                                         <button
                                             type="button"
                                             onClick={() => toggleModuleExpand(mod._id)}
-                                            className="w-full flex items-center justify-between p-2.5 text-left transition-colors rounded-xl cursor-pointer hover:bg-[var(--bg-surface)]/60"
+                                            className="w-full flex items-center justify-between p-2.5 text-left transition-colors rounded-xl cursor-pointer hover:bg-[var(--bg-elevated)]/60"
                                         >
                                             <div className="flex items-start gap-2 min-w-0 pr-2">
                                                 <span className={`p-0.5 rounded-md transition-transform shrink-0 mt-0.5 ${isExpanded ? 'text-[var(--color-primary)]' : 'text-[var(--text-muted)]'}`}>
@@ -1896,8 +1899,8 @@ const CourseLearningView = () => {
 
                                         {/* Sub-topics list (collapsible) */}
                                         {isExpanded && (
-                                            <div className="px-2.5 pb-2.5 pt-0">
-                                                <div className="border-l-2 border-[var(--border-subtle)] pl-2.5 ml-2 space-y-1">
+                                            <div className="px-2.5 pb-2.5 pt-0.5">
+                                                <div className="space-y-1">
                                                     {visibleLessons.map((les, lIdx) => {
                                                         const isSelected = lessonData?._id?.toString() === les._id?.toString();
                                                         return (
@@ -1909,13 +1912,13 @@ const CourseLearningView = () => {
                                                                     loadLesson(mod._id, les._id);
                                                                     if (window.innerWidth < 1024) setSidebarOpen(false);
                                                                 }}
-                                                                className={`w-full flex items-center justify-between text-left px-2.5 py-1.5 rounded-[8px] text-xs transition-all cursor-pointer ${isSelected
-                                                                        ? 'bg-[var(--color-primary)] text-[var(--color-primary-text)] font-semibold shadow-xs'
-                                                                        : 'text-[var(--text-body)] hover:text-[var(--text-heading)] hover:bg-[var(--bg-surface)] font-medium'
+                                                                className={`w-full flex items-center justify-between text-left px-3 py-2 rounded-full text-xs transition-all cursor-pointer ${isSelected
+                                                                        ? 'bg-[#1E5E5E] text-white dark:bg-[#56C7BA] dark:text-[#0A2225] font-semibold shadow-xs'
+                                                                        : 'text-[var(--text-body)] hover:text-[var(--text-heading)] hover:bg-[var(--bg-elevated)] font-medium'
                                                                     }`}
                                                             >
                                                                 <div className="flex items-center gap-2 min-w-0 pr-2">
-                                                                    <span className={`text-[10px] font-mono shrink-0 ${isSelected ? 'opacity-80' : 'text-[var(--text-muted)]'}`}>
+                                                                    <span className={`text-[11px] font-mono shrink-0 ${isSelected ? 'opacity-90' : 'text-[var(--text-muted)]'}`}>
                                                                         {(les.orderIndex || (lIdx + 1))}.
                                                                     </span>
                                                                     <span className="truncate leading-tight">{cleanLessonTitle(les.title)}</span>
@@ -1923,9 +1926,9 @@ const CourseLearningView = () => {
 
                                                                 <div className="shrink-0">
                                                                     {les.isCompleted ? (
-                                                                        <CheckCircle2 className={`w-3.5 h-3.5 ${isSelected ? 'text-[var(--color-primary-text)]' : 'text-emerald-500'}`} />
+                                                                        <CheckCircle2 className={`w-3.5 h-3.5 ${isSelected ? 'text-current' : 'text-emerald-500'}`} />
                                                                     ) : (
-                                                                        <div className={`w-3 h-3 rounded-full border-2 ${isSelected ? 'border-[var(--color-primary-text)]/70' : 'border-[var(--border-strong)]'}`} />
+                                                                        <div className={`w-3.5 h-3.5 rounded-full border-[1.75px] ${isSelected ? 'border-current/80' : 'border-[var(--border-strong)]'}`} />
                                                                     )}
                                                                 </div>
                                                             </button>

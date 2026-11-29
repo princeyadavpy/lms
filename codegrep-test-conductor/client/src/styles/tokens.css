@@ -250,8 +250,8 @@ html.dark {
 
 /* ── Code Blocks inside Lesson Content ─────────────────────────── */
 .lesson-code-block {
-  background: #0F1D24;
-  color: #EEF5F6;
+  background: var(--bg-elevated);
+  color: var(--text-heading);
   font-family: var(--font-code);
   border-radius: var(--radius-md);
   border: 1px solid var(--border-subtle);

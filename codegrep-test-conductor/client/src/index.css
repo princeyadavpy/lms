@@ -529,6 +529,97 @@ button {
    Preserves 100% of existing interactive visualizer logic/DOM
    while cleanly adapting their surfaces & text to Dark/Light Mode.
    ============================================================ */
+/* ── Light Mode Visualizer Teal Theme Alignment ───────────────── */
+.visualizer-theme-bridge .bg-blue-50,
+.visualizer-theme-bridge .bg-blue-50\/40,
+.visualizer-theme-bridge .bg-blue-50\/70,
+.visualizer-theme-bridge .bg-blue-50\/80,
+.visualizer-theme-bridge .bg-blue-100 {
+  background-color: #EAF2F3 !important;
+}
+.visualizer-theme-bridge .bg-blue-500,
+.visualizer-theme-bridge .bg-blue-600,
+.visualizer-theme-bridge .bg-blue-700 {
+  background-color: #206060 !important;
+  color: #FFFFFF !important;
+}
+.visualizer-theme-bridge .hover\:bg-blue-600:hover,
+.visualizer-theme-bridge .hover\:bg-blue-700:hover {
+  background-color: #194D4D !important;
+}
+.visualizer-theme-bridge .border-blue-200,
+.visualizer-theme-bridge .border-blue-200\/80,
+.visualizer-theme-bridge .border-blue-300 {
+  border-color: #CFE0E2 !important;
+}
+.visualizer-theme-bridge .border-blue-400,
+.visualizer-theme-bridge .border-blue-500,
+.visualizer-theme-bridge .border-blue-600,
+.visualizer-theme-bridge .border-blue-700 {
+  border-color: #206060 !important;
+}
+.visualizer-theme-bridge .text-blue-500,
+.visualizer-theme-bridge .text-blue-600,
+.visualizer-theme-bridge .text-blue-700,
+.visualizer-theme-bridge .text-blue-800,
+.visualizer-theme-bridge .text-blue-900,
+.visualizer-theme-bridge .text-blue-950 {
+  color: #1E5E5E !important;
+}
+
+/* ── Code Blocks Across Visualizers: Light & Dark Mode Surfaces ── */
+.visualizer-theme-bridge .bg-slate-950,
+.visualizer-theme-bridge .bg-\[\#0F172A\],
+.visualizer-theme-bridge .bg-\[\#0f172a\] {
+  background-color: var(--bg-elevated) !important;
+  border-color: var(--border-subtle) !important;
+  color: var(--text-heading) !important;
+}
+.visualizer-theme-bridge .bg-slate-950 > div:first-child,
+.visualizer-theme-bridge .bg-\[\#0F172A\] > div:first-child,
+.visualizer-theme-bridge .bg-\[\#0f172a\] > div:first-child {
+  background-color: var(--bg-surface) !important;
+  border-color: var(--border-subtle) !important;
+}
+.visualizer-theme-bridge .bg-slate-950 .text-slate-200,
+.visualizer-theme-bridge .bg-slate-950 .text-slate-300,
+.visualizer-theme-bridge .bg-\[\#0F172A\] .text-slate-200,
+.visualizer-theme-bridge .bg-\[\#0F172A\] .text-slate-300,
+.visualizer-theme-bridge .bg-\[\#0f172a\] .text-slate-200,
+.visualizer-theme-bridge .bg-\[\#0f172a\] .text-slate-300 {
+  color: var(--text-heading) !important;
+}
+.visualizer-theme-bridge .bg-slate-950 .text-slate-400,
+.visualizer-theme-bridge .bg-slate-950 .text-slate-500,
+.visualizer-theme-bridge .bg-slate-950 .text-slate-600,
+.visualizer-theme-bridge .bg-\[\#0F172A\] .text-slate-400,
+.visualizer-theme-bridge .bg-\[\#0F172A\] .text-slate-500,
+.visualizer-theme-bridge .bg-\[\#0f172a\] .text-slate-400,
+.visualizer-theme-bridge .bg-\[\#0f172a\] .text-slate-500 {
+  color: var(--text-muted) !important;
+}
+.visualizer-theme-bridge .bg-slate-950 .bg-slate-800,
+.visualizer-theme-bridge .bg-\[\#0F172A\] .bg-slate-800,
+.visualizer-theme-bridge .bg-\[\#0f172a\] .bg-slate-800 {
+  background-color: var(--bg-elevated) !important;
+  border-color: var(--border-subtle) !important;
+  color: var(--text-body) !important;
+}
+.visualizer-theme-bridge .bg-slate-950 .border-slate-800,
+.visualizer-theme-bridge .bg-slate-950 .border-slate-700 {
+  border-color: var(--border-subtle) !important;
+}
+.visualizer-theme-bridge .bg-slate-950 button.bg-\[\#134E4A\],
+.visualizer-theme-bridge .bg-slate-950 button.bg-blue-600 {
+  background-color: #1E5E5E !important;
+  color: #FFFFFF !important;
+}
+html.dark .visualizer-theme-bridge .bg-slate-950 button.bg-\[\#134E4A\],
+html.dark .visualizer-theme-bridge .bg-slate-950 button.bg-blue-600 {
+  background-color: #56C7BA !important;
+  color: #0A2225 !important;
+}
+
 html.dark .visualizer-theme-bridge,
 html.dark .lesson-markdown-body {
   color: var(--text-body);
@@ -541,8 +632,15 @@ html.dark .lesson-markdown-body .bg-white\/80 {
   color: #EEF5F6 !important;
 }
 html.dark .visualizer-theme-bridge .bg-slate-50,
+html.dark .visualizer-theme-bridge .bg-slate-50\/50,
+html.dark .visualizer-theme-bridge .bg-slate-50\/60,
+html.dark .visualizer-theme-bridge .bg-slate-50\/70,
 html.dark .visualizer-theme-bridge .bg-slate-50\/80,
 html.dark .visualizer-theme-bridge .bg-slate-100,
+html.dark .visualizer-theme-bridge .bg-slate-100\/70,
+html.dark .visualizer-theme-bridge .bg-slate-100\/80,
+html.dark .visualizer-theme-bridge .bg-slate-200,
+html.dark .visualizer-theme-bridge .bg-slate-200\/80,
 html.dark .visualizer-theme-bridge .bg-gray-50,
 html.dark .visualizer-theme-bridge .bg-gray-100,
 html.dark .lesson-markdown-body .bg-slate-50,
@@ -551,31 +649,77 @@ html.dark .lesson-markdown-body .bg-slate-100 {
   color: #EEF5F6 !important;
 }
 html.dark .visualizer-theme-bridge .bg-blue-50,
+html.dark .visualizer-theme-bridge .bg-blue-50\/40,
+html.dark .visualizer-theme-bridge .bg-blue-50\/70,
+html.dark .visualizer-theme-bridge .bg-blue-50\/80,
+html.dark .visualizer-theme-bridge .bg-blue-100,
 html.dark .visualizer-theme-bridge .bg-sky-50,
+html.dark .visualizer-theme-bridge .bg-sky-100,
 html.dark .visualizer-theme-bridge .bg-indigo-50,
+html.dark .visualizer-theme-bridge .bg-indigo-100,
 html.dark .lesson-markdown-body .bg-blue-50 {
   background-color: rgba(51, 153, 153, 0.16) !important;
 }
-html.dark .visualizer-theme-bridge .bg-emerald-50 {
-  background-color: rgba(52, 211, 153, 0.12) !important;
+html.dark .visualizer-theme-bridge .bg-purple-50,
+html.dark .visualizer-theme-bridge .bg-purple-50\/40,
+html.dark .visualizer-theme-bridge .bg-purple-50\/50,
+html.dark .visualizer-theme-bridge .bg-purple-100,
+html.dark .visualizer-theme-bridge .bg-violet-50,
+html.dark .visualizer-theme-bridge .bg-violet-100,
+html.dark .visualizer-theme-bridge .bg-violet-100\/80 {
+  background-color: rgba(168, 85, 247, 0.16) !important;
+}
+html.dark .visualizer-theme-bridge .bg-emerald-50,
+html.dark .visualizer-theme-bridge .bg-emerald-50\/30,
+html.dark .visualizer-theme-bridge .bg-emerald-50\/40,
+html.dark .visualizer-theme-bridge .bg-emerald-50\/50,
+html.dark .visualizer-theme-bridge .bg-emerald-50\/60,
+html.dark .visualizer-theme-bridge .bg-emerald-50\/70,
+html.dark .visualizer-theme-bridge .bg-emerald-100,
+html.dark .visualizer-theme-bridge .bg-emerald-100\/70,
+html.dark .visualizer-theme-bridge .bg-emerald-100\/80 {
+  background-color: rgba(52, 211, 153, 0.14) !important;
 }
 html.dark .visualizer-theme-bridge .bg-amber-50,
+html.dark .visualizer-theme-bridge .bg-amber-50\/50,
+html.dark .visualizer-theme-bridge .bg-amber-50\/70,
+html.dark .visualizer-theme-bridge .bg-amber-50\/80,
+html.dark .visualizer-theme-bridge .bg-amber-100,
 html.dark .visualizer-theme-bridge .bg-yellow-50 {
-  background-color: rgba(251, 191, 36, 0.12) !important;
+  background-color: rgba(251, 191, 36, 0.14) !important;
 }
 html.dark .visualizer-theme-bridge .bg-rose-50,
+html.dark .visualizer-theme-bridge .bg-rose-50\/50,
+html.dark .visualizer-theme-bridge .bg-rose-100,
 html.dark .visualizer-theme-bridge .bg-red-50 {
-  background-color: rgba(248, 113, 113, 0.14) !important;
+  background-color: rgba(248, 113, 113, 0.15) !important;
 }
 html.dark .visualizer-theme-bridge .border-slate-100,
 html.dark .visualizer-theme-bridge .border-slate-200,
+html.dark .visualizer-theme-bridge .border-slate-200\/60,
+html.dark .visualizer-theme-bridge .border-slate-200\/80,
+html.dark .visualizer-theme-bridge .border-slate-200\/90,
 html.dark .visualizer-theme-bridge .border-slate-300,
 html.dark .visualizer-theme-bridge .border-gray-200,
 html.dark .visualizer-theme-bridge .border-blue-200,
+html.dark .visualizer-theme-bridge .border-blue-200\/80,
+html.dark .visualizer-theme-bridge .border-sky-200,
+html.dark .visualizer-theme-bridge .border-indigo-200,
+html.dark .visualizer-theme-bridge .border-indigo-300,
+html.dark .visualizer-theme-bridge .border-purple-200,
+html.dark .visualizer-theme-bridge .border-purple-300,
+html.dark .visualizer-theme-bridge .border-violet-200,
+html.dark .visualizer-theme-bridge .border-emerald-200,
+html.dark .visualizer-theme-bridge .border-emerald-300,
+html.dark .visualizer-theme-bridge .border-amber-200,
+html.dark .visualizer-theme-bridge .border-amber-300,
+html.dark .visualizer-theme-bridge .border-rose-200,
+html.dark .visualizer-theme-bridge .border-rose-300,
 html.dark .lesson-markdown-body .border-slate-200,
 html.dark .lesson-markdown-body .border-blue-200 {
-  border-color: rgba(153, 176, 181, 0.2) !important;
+  border-color: rgba(153, 176, 181, 0.22) !important;
 }
+html.dark .visualizer-theme-bridge .text-slate-950,
 html.dark .visualizer-theme-bridge .text-slate-900,
 html.dark .visualizer-theme-bridge .text-slate-800,
 html.dark .visualizer-theme-bridge .text-gray-900,
@@ -598,12 +742,73 @@ html.dark .visualizer-theme-bridge .text-gray-500,
 html.dark .lesson-markdown-body .text-slate-500 {
   color: #99B0B5 !important;
 }
+html.dark .visualizer-theme-bridge .text-blue-300,
+html.dark .visualizer-theme-bridge .text-blue-400,
+html.dark .visualizer-theme-bridge .text-blue-500,
 html.dark .visualizer-theme-bridge .text-blue-700,
+html.dark .visualizer-theme-bridge .text-blue-800,
+html.dark .visualizer-theme-bridge .text-blue-900,
+html.dark .visualizer-theme-bridge .text-blue-950,
 html.dark .visualizer-theme-bridge .text-blue-600,
+html.dark .visualizer-theme-bridge .text-sky-700,
+html.dark .visualizer-theme-bridge .text-sky-900,
+html.dark .visualizer-theme-bridge .text-sky-950,
 html.dark .visualizer-theme-bridge .text-indigo-700,
+html.dark .visualizer-theme-bridge .text-indigo-800,
+html.dark .visualizer-theme-bridge .text-indigo-900,
+html.dark .visualizer-theme-bridge .text-indigo-950,
 html.dark .lesson-markdown-body .text-blue-700,
 html.dark .lesson-markdown-body .text-blue-600 {
-  color: #5CC4C4 !important;
+  color: #5CE1D2 !important;
+}
+html.dark .visualizer-theme-bridge .bg-blue-500,
+html.dark .visualizer-theme-bridge .bg-blue-600,
+html.dark .visualizer-theme-bridge .bg-blue-700 {
+  background-color: #56C7BA !important;
+  color: #0A2225 !important;
+}
+html.dark .visualizer-theme-bridge .hover\:bg-blue-600:hover,
+html.dark .visualizer-theme-bridge .hover\:bg-blue-700:hover {
+  background-color: #68D5C8 !important;
+  color: #0A2225 !important;
+}
+html.dark .visualizer-theme-bridge .border-blue-400,
+html.dark .visualizer-theme-bridge .border-blue-500,
+html.dark .visualizer-theme-bridge .border-blue-500\/80,
+html.dark .visualizer-theme-bridge .border-blue-600,
+html.dark .visualizer-theme-bridge .border-blue-700 {
+  border-color: #38A89D !important;
+}
+html.dark .visualizer-theme-bridge .text-emerald-700,
+html.dark .visualizer-theme-bridge .text-emerald-800,
+html.dark .visualizer-theme-bridge .text-emerald-900,
+html.dark .visualizer-theme-bridge .text-emerald-950 {
+  color: #6EE7B7 !important;
+}
+html.dark .visualizer-theme-bridge .text-amber-700,
+html.dark .visualizer-theme-bridge .text-amber-800,
+html.dark .visualizer-theme-bridge .text-amber-900,
+html.dark .visualizer-theme-bridge .text-amber-950 {
+  color: #FCD34D !important;
+}
+html.dark .visualizer-theme-bridge .text-rose-700,
+html.dark .visualizer-theme-bridge .text-rose-800,
+html.dark .visualizer-theme-bridge .text-rose-900,
+html.dark .visualizer-theme-bridge .text-rose-950 {
+  color: #FDA4AF !important;
+}
+html.dark .visualizer-theme-bridge .text-purple-700,
+html.dark .visualizer-theme-bridge .text-purple-800,
+html.dark .visualizer-theme-bridge .text-purple-900,
+html.dark .visualizer-theme-bridge .text-purple-950,
+html.dark .visualizer-theme-bridge .text-violet-900,
+html.dark .visualizer-theme-bridge .text-violet-950 {
+  color: #D8B4FE !important;
+}
+html.dark .visualizer-theme-bridge button.bg-slate-900 {
+  background-color: #56C7BA !important;
+  color: #0A2225 !important;
+  border-color: #56C7BA !important;
 }
 html.dark .visualizer-theme-bridge input:not([type="range"]),
 html.dark .visualizer-theme-bridge select,

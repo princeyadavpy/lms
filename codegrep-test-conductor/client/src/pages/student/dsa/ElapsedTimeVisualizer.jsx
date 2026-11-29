@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { highlightCodeLine } from '../../../utils/highlightCodeLine';
+import VisualizerSectionBar from './VisualizerSectionBar';
 import {
     AlertTriangle,
     BarChart3,
@@ -118,7 +120,7 @@ function ReferenceCodeCard({ title, badge, snippets, codeLang, onChangeLang }) {
                     {code.split('\n').map((line, idx) => (
                         <div key={idx} className="flex items-start hover:bg-slate-900/60 px-1 rounded">
                             <span className="w-6 text-right pr-3 select-none text-slate-600 text-[11px]">{idx + 1}</span>
-                            <span className="flex-1 whitespace-pre">{line}</span>
+                            <span className="flex-1 whitespace-pre">{highlightCodeLine(line, codeLang)}</span>
                         </div>
                     ))}
                 </pre>
@@ -350,70 +352,17 @@ export default function ElapsedTimeVisualizer({ onLog }) {
     return (
         <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-6">
             {/* ── TOP-LEVEL SECTION SELECTOR ──────────────────────────────── */}
-            <div className="space-y-3 pb-5 border-b border-slate-200/80">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">
-                            Module 1.4 Interactive Visualizations
-                        </span>
-                        {!showAllSections && (
-                            <span className="text-[11px] font-mono font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full">
-                                {activeSection} of 3
-                            </span>
-                        )}
-                    </div>
-
-                    <button
-                        type="button"
-                        onClick={() => setShowAllSections(v => !v)}
-                        className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
-                            showAllSections
-                                ? 'bg-slate-900 text-white border-slate-900'
-                                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                        }`}
-                    >
-                        <Layers size={13} />
-                        <span>{showAllSections ? 'Focused View (1 at a time)' : 'Show All 3 Visualizations'}</span>
-                    </button>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    {SECTIONS.map(sec => {
-                        const Icon = sec.icon;
-                        const isCurrent = !showAllSections && activeSection === sec.id;
-                        return (
-                            <button
-                                key={sec.id}
-                                type="button"
-                                onClick={() => {
-                                    setShowAllSections(false);
-                                    setActiveSection(sec.id);
-                                }}
-                                className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex items-start gap-3 ${
-                                    isCurrent
-                                        ? 'bg-slate-900 text-white border-slate-900 shadow-md ring-4 ring-blue-500/15'
-                                        : 'bg-slate-50 text-slate-800 border-slate-200 hover:bg-slate-100'
-                                }`}
-                            >
-                                <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                                    isCurrent ? 'bg-blue-500 text-white' : 'bg-white text-slate-700 border border-slate-200'
-                                }`}>
-                                    <Icon size={17} />
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                    <span className={`text-[10px] font-mono font-bold uppercase ${isCurrent ? 'text-blue-300' : 'text-blue-600'}`}>
-                                        Section {sec.badge}
-                                    </span>
-                                    <div className="text-xs font-extrabold truncate">{sec.title}</div>
-                                    <div className={`text-[11px] truncate ${isCurrent ? 'text-slate-300' : 'text-slate-500'}`}>
-                                        {sec.subtitle}
-                                    </div>
-                                </div>
-                            </button>
-                        );
-                    })}
-                </div>
-            </div>
+            <VisualizerSectionBar
+                moduleLabel="Module 1.4"
+                sections={SECTIONS}
+                activeSection={activeSection}
+                onSelectSection={(id) => {
+                    setShowAllSections(false);
+                    setActiveSection(id);
+                }}
+                showAllSections={showAllSections}
+                onToggleShowAll={() => setShowAllSections(v => !v)}
+            />
 
             {/* ═════════════════════════════════════════════════════════════
                 SECTION 1: THE STOPWATCH RULE
