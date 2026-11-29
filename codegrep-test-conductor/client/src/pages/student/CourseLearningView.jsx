@@ -134,7 +134,9 @@ import {
     Minimize2,
     RotateCcw,
     Award,
-    Printer
+    Printer,
+    FileText,
+    Square
 } from 'lucide-react';
 
 class VisualizerErrorBoundary extends React.Component {
@@ -740,6 +742,10 @@ const CourseLearningView = () => {
 
     // Audio TTS state
     const [isSpeaking, setIsSpeaking] = useState(false);
+
+    // Personal Study Notes state (persisted in localStorage per lesson)
+    const [lessonNote, setLessonNote] = useState('');
+    const [noteSavedAt, setNoteSavedAt] = useState(null);
 
     // Interactive Code Playground State (Tab 5)
     const [playgroundCode, setPlaygroundCode] = useState('# Write Python code to experiment with this lesson\nname = "Pranshu Pathak"\nage = 20\nprint(f"Hello, {name}! Age: {age}")\n');
@@ -1489,6 +1495,41 @@ const CourseLearningView = () => {
         }
     };
 
+    // Stop speech & load persisted personal notes when switching lessons
+    useEffect(() => {
+        if (window.speechSynthesis) {
+            window.speechSynthesis.cancel();
+            setIsSpeaking(false);
+        }
+        if (!currentLessonId) {
+            setLessonNote('');
+            return;
+        }
+        try {
+            const allNotes = JSON.parse(localStorage.getItem('higen_lesson_notes') || '{}');
+            setLessonNote(allNotes[`${courseId}_${currentLessonId}`] || '');
+            setNoteSavedAt(null);
+        } catch {
+            setLessonNote('');
+        }
+        return () => {
+            if (window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+            }
+        };
+    }, [courseId, currentLessonId]);
+
+    const handleNoteChange = (value) => {
+        setLessonNote(value);
+        if (!currentLessonId) return;
+        try {
+            const allNotes = JSON.parse(localStorage.getItem('higen_lesson_notes') || '{}');
+            allNotes[`${courseId}_${currentLessonId}`] = value;
+            localStorage.setItem('higen_lesson_notes', JSON.stringify(allNotes));
+            setNoteSavedAt(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+        } catch { /* ignore storage errors */ }
+    };
+
     // Execute playground code (Tab 5)
     const handleRunPlaygroundCode = async () => {
         setExecutingCode(true);
@@ -1675,7 +1716,7 @@ const CourseLearningView = () => {
     };
 
     return (
-        <div className="flex flex-col flex-1 w-full min-h-[calc(100vh-64px)] overflow-hidden font-sans bg-[var(--bg-page)] text-[var(--text-body)]">
+        <div className="app-shell flex-col flex-1 font-sans bg-[var(--bg-page)] text-[var(--text-body)]">
 
             {/* ── Main Layout: Docked Smart Syllabus Rail + Full-Width Content ─────────────── */}
             <div className="flex-1 flex flex-row overflow-hidden relative">
@@ -1752,10 +1793,10 @@ const CourseLearningView = () => {
                     />
                 )}
 
-                {/* Docked Syllabus Sidebar (Desktop lg+) / Slide-over Drawer (Mobile) */}
+                {/* Docked Syllabus Sidebar (325px Desktop lg+ / Slide-over Drawer Mobile) */}
                 {sidebarOpen && (
                     <aside
-                        className="fixed top-16 left-0 bottom-0 z-50 w-80 max-w-[88vw] lg:static lg:z-10 lg:w-80 lg:shrink-0 lg:max-h-[calc(100vh-64px)] bg-[var(--bg-surface)] border-r border-[var(--border-subtle)] shadow-2xl lg:shadow-none flex flex-col transition-all duration-200"
+                        className="fixed top-16 left-0 bottom-0 z-50 w-[325px] max-w-[88vw] lg:static lg:z-10 lg:w-[325px] lg:shrink-0 lg:max-h-[calc(100vh-64px)] bg-[var(--bg-surface)] border-r border-[var(--border-subtle)] shadow-2xl lg:shadow-none flex flex-col transition-all duration-200"
                     >
                         {/* Header info */}
                         <div className="p-3.5 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/70">
@@ -2096,7 +2137,7 @@ const CourseLearningView = () => {
                     ) : (
                         <div className="w-full max-w-7xl mx-auto">
 
-                            {/* ── Lesson Header ── */}
+                            {/* ── Top Utility Bar (Sidebar Toggle, Breadcrumb, Theme Switch, Mark Completed CTA) ── */}
                             {examStage !== 'in_progress' && activeTab !== 'certificate' && (() => {
                                 const mods = curriculum?.modules || [];
                                 const flatLessons = [];
@@ -2107,79 +2148,151 @@ const CourseLearningView = () => {
                                 }
                                 const curIdx = flatLessons.findIndex(item => item.lessonId?.toString() === lessonData?._id?.toString());
                                 const prevLessonTarget = curIdx > 0 ? flatLessons[curIdx - 1] : null;
+                                const isCurrentLessonDone = Boolean(currentLessonDoc?.isCompleted);
+                                const cleanModName = (activeModule?.title || '').replace(/^Module\s*\d+:\s*/i, '');
 
                                 return (
-                                    <div className="mt-2 bg-[var(--bg-surface)] rounded-t-xl border border-b-0 border-[var(--border-subtle)] overflow-hidden">
-                                        <div className="px-4 sm:px-5 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
-                                            <div className="flex items-center gap-3 min-w-0">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => toggleSidebar()}
-                                                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-[10px] text-xs font-semibold text-[var(--text-heading)] bg-[var(--bg-elevated)] hover:bg-[var(--color-accent-soft)] hover:border-[var(--border-strong)] transition-all cursor-pointer border border-[var(--border-subtle)] shrink-0"
-                                                    title={sidebarOpen ? 'Collapse syllabus rail' : 'Expand syllabus'}
-                                                >
-                                                    {sidebarOpen ? (
-                                                        <PanelLeftClose className="w-4 h-4 text-[var(--color-primary)] hidden lg:block" />
-                                                    ) : (
-                                                        <PanelLeftOpen className="w-4 h-4 text-[var(--color-primary)] hidden lg:block" />
-                                                    )}
-                                                    <Menu className="w-4 h-4 text-[var(--color-primary)] lg:hidden" />
-                                                    <span className="hidden sm:inline">Modules</span>
-                                                </button>
+                                    <>
+                                        <div className="sticky top-0 z-30 pt-2.5 pb-2 bg-[var(--bg-page)]/95 backdrop-blur-xs">
+                                            <div className="px-3.5 sm:px-4 py-2 bg-[var(--bg-surface)] rounded-[14px] border border-[var(--border-subtle)] shadow-[var(--shadow-sm)] flex flex-wrap items-center justify-between gap-2.5">
+                                                {/* Left: Sidebar Toggle + Breadcrumb */}
+                                                <div className="flex items-center gap-2.5 min-w-0">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => toggleSidebar()}
+                                                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[10px] text-xs font-semibold text-[var(--text-heading)] bg-[var(--bg-elevated)] hover:bg-[var(--color-accent-soft)] hover:border-[var(--border-strong)] transition-all cursor-pointer border border-[var(--border-subtle)] shrink-0"
+                                                        title={sidebarOpen ? 'Collapse syllabus sidebar' : 'Expand syllabus sidebar'}
+                                                    >
+                                                        {sidebarOpen ? (
+                                                            <PanelLeftClose className="w-4 h-4 text-[var(--color-primary)] hidden lg:block" />
+                                                        ) : (
+                                                            <PanelLeftOpen className="w-4 h-4 text-[var(--color-primary)] hidden lg:block" />
+                                                        )}
+                                                        <Menu className="w-4 h-4 text-[var(--color-primary)] lg:hidden" />
+                                                        <span className="hidden sm:inline">{sidebarOpen ? 'Syllabus' : 'Expand Syllabus'}</span>
+                                                    </button>
 
-                                                <div className="min-w-0 space-y-0.5">
-                                                    <div className="flex flex-wrap items-center gap-2">
-                                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--color-primary)] text-[10px] font-bold uppercase tracking-wider">
-                                                            {courseDomainName} • Module {activeModule?.orderIndex || 1} • Topic {currentLessonDoc?.orderIndex || 1}
+                                                    <div className="hidden md:flex items-center gap-1.5 text-xs text-[var(--text-muted)] min-w-0">
+                                                        <span className="font-semibold text-[var(--text-heading)] truncate max-w-[140px]">{courseDomainName}</span>
+                                                        <ChevronRight className="w-3.5 h-3.5 shrink-0 opacity-60" />
+                                                        <span className="truncate max-w-[180px]">M{activeModule?.orderIndex || 1}: {cleanModName || 'Module'}</span>
+                                                        <ChevronRight className="w-3.5 h-3.5 shrink-0 opacity-60" />
+                                                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                                                            isCurrentLessonDone
+                                                                ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25'
+                                                                : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border border-[var(--border-subtle)]'
+                                                        }`}>
+                                                            {isCurrentLessonDone ? '✓ Completed' : 'In Progress'}
                                                         </span>
-                                                        {hasVisualizer && activeTab !== 'quiz' && activeTab !== 'assessment' && (
+                                                    </div>
+                                                </div>
+
+                                                {/* Right: Prev/Next + Light/Dark Theme Switch + Mark Completed CTA */}
+                                                <div className="flex items-center gap-2 shrink-0">
+                                                    {prevLessonTarget && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => loadLesson(prevLessonTarget.moduleId, prevLessonTarget.lessonId)}
+                                                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[10px] text-xs font-semibold text-[var(--text-heading)] bg-[var(--bg-elevated)] hover:bg-[var(--color-accent-soft)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-all cursor-pointer"
+                                                            title="Previous Topic"
+                                                        >
+                                                            <ChevronLeft className="w-3.5 h-3.5" />
+                                                            <span className="hidden sm:inline">Prev</span>
+                                                        </button>
+                                                    )}
+                                                    {activeLesson?.nextLesson && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => loadLesson(activeLesson.nextLesson.moduleId, activeLesson.nextLesson.lessonId)}
+                                                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[10px] text-xs font-semibold text-[var(--text-heading)] bg-[var(--bg-elevated)] hover:bg-[var(--color-accent-soft)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-all cursor-pointer"
+                                                            title="Next Topic"
+                                                        >
+                                                            <span className="hidden sm:inline">Next</span>
+                                                            <ChevronRight className="w-3.5 h-3.5" />
+                                                        </button>
+                                                    )}
+
+                                                    <ThemeToggle className="h-8 w-8" />
+
+                                                    <button
+                                                        type="button"
+                                                        onClick={handleMarkComplete}
+                                                        className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[10px] text-xs font-semibold transition-all shadow-xs cursor-pointer border ${
+                                                            isCurrentLessonDone
+                                                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/35 hover:bg-emerald-500/20'
+                                                                : 'bg-[var(--color-primary)] text-[var(--color-primary-text)] border-transparent hover:bg-[var(--color-primary-hover)]'
+                                                        }`}
+                                                    >
+                                                        {isCurrentLessonDone ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Check className="w-3.5 h-3.5" />}
+                                                        <span>{isCurrentLessonDone ? 'Completed' : 'Mark Completed'}</span>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* ── Hero Header Card (.bg-hero) ── */}
+                                        <div className="bg-hero p-5 sm:p-6 mb-3">
+                                            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                                                <div className="min-w-0 space-y-2">
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[var(--color-accent-soft)] border border-[var(--border-strong)] text-[var(--color-primary)] text-[10px] font-bold uppercase tracking-widest">
+                                                            Module {activeModule?.orderIndex || 1} • Topic {currentLessonDoc?.orderIndex || 1}
+                                                        </span>
+                                                        {hasVisualizer && (
                                                             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 text-[10px] font-semibold">
-                                                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                                                                Interactive
+                                                                <Check className="w-3 h-3" />
+                                                                Interactive Visualizer
                                                             </span>
                                                         )}
+                                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-secondary)] text-[10px] font-semibold">
+                                                            {courseDomainName}{cleanModName ? ` • ${cleanModName}` : ''}
+                                                        </span>
                                                     </div>
-                                                    <h1 className="font-heading text-lg sm:text-[22px] font-extrabold tracking-tight text-[var(--text-heading)] leading-snug truncate m-0">
+                                                    <h1 className="font-heading text-xl sm:text-[26px] font-extrabold tracking-tight text-[var(--text-heading)] leading-tight m-0">
                                                         {cleanLessonTitle(lessonData?.title) || 'Lesson Overview'}
                                                     </h1>
                                                 </div>
-                                            </div>
 
-                                            <div className="flex items-center gap-2 shrink-0 self-start md:self-center">
-                                                {prevLessonTarget && (
+                                                {/* Listen (TTS) Button */}
+                                                <div className="flex items-center gap-2 shrink-0 self-start md:self-center">
                                                     <button
                                                         type="button"
-                                                        onClick={() => loadLesson(prevLessonTarget.moduleId, prevLessonTarget.lessonId)}
-                                                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-[10px] text-xs font-semibold text-[var(--text-heading)] bg-[var(--bg-elevated)] hover:bg-[var(--color-accent-soft)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-all cursor-pointer"
+                                                        onClick={toggleSpeech}
+                                                        className={`inline-flex items-center gap-2 px-4 py-2 rounded-[10px] text-xs font-semibold transition-all cursor-pointer border ${
+                                                            isSpeaking
+                                                                ? 'bg-[var(--color-primary)] text-[var(--color-primary-text)] border-[var(--color-primary)] shadow-sm'
+                                                                : 'bg-[var(--bg-surface)] text-[var(--text-heading)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]'
+                                                        }`}
+                                                        title={isSpeaking ? 'Stop reading aloud' : 'Listen to lesson summary (Text-to-Speech)'}
                                                     >
-                                                        <ChevronLeft className="w-3.5 h-3.5" />
-                                                        <span>Prev Topic</span>
+                                                        {isSpeaking ? (
+                                                            <>
+                                                                <Square className="w-3.5 h-3.5 fill-current animate-pulse" />
+                                                                <span>Stop Audio</span>
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                <Volume2 className="w-4 h-4 text-[var(--color-primary)]" />
+                                                                <span>Listen</span>
+                                                            </>
+                                                        )}
                                                     </button>
-                                                )}
-                                                {activeLesson?.nextLesson && (
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => loadLesson(activeLesson.nextLesson.moduleId, activeLesson.nextLesson.lessonId)}
-                                                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] text-xs font-semibold bg-[var(--color-primary)] text-[var(--color-primary-text)] hover:bg-[var(--color-primary-hover)] transition-all shadow-xs cursor-pointer border-0"
-                                                    >
-                                                        <span>Next Topic</span>
-                                                        <ChevronRight className="w-3.5 h-3.5" />
-                                                    </button>
-                                                )}
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
+                                    </>
                                 );
                             })()}
 
-                            {/* ── Sticky Learning Tab Strip ── */}
+                            {/* ── 6-Tab Pill Navigation Bar ── */}
                             {examStage !== 'in_progress' && activeTab !== 'certificate' && (
-                                <div className="sticky top-0 z-30 pb-2.5 bg-[var(--bg-page)]">
-                                    <div className="px-3 sm:px-5 bg-[var(--bg-surface)] rounded-b-xl border border-[var(--border-subtle)] shadow-[var(--shadow-sm)] overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-                                        <nav className="flex items-center gap-1 min-w-max" aria-label="Lesson Tabs">
+                                <div className="pb-3.5">
+                                    <div className="p-1.5 bg-[var(--bg-surface)] rounded-[14px] border border-[var(--border-subtle)] shadow-[var(--shadow-sm)] overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+                                        <nav className="flex items-center gap-1.5 min-w-max" aria-label="Lesson Tabs">
                                             {[
                                                 { id: 'content', label: 'Lesson Content', icon: BookOpen },
-                                                ...(hasVisualizer ? [{ id: 'visualizer', label: 'Interactive Visualizer', icon: PlayCircle, badge: 'Live' }] : []),
+                                                ...(hasVisualizer ? [{ id: 'visualizer', label: 'Interactive Visualizer', icon: PlayCircle, badge: 'LIVE' }] : []),
+                                                { id: 'summary', label: 'Summary & Notes', icon: FileText },
                                                 { id: 'quiz', label: 'Knowledge Quiz', icon: HelpCircle },
                                                 { id: 'assessment', label: 'Interview Questions', icon: Briefcase },
                                                 { id: 'code', label: 'Code Playground', icon: Code2 },
@@ -2189,20 +2302,22 @@ const CourseLearningView = () => {
                                                 return (
                                                     <button
                                                         key={tab.id}
+                                                        type="button"
                                                         onClick={() => setActiveTab(tab.id)}
-                                                        className={`group relative inline-flex items-center gap-2 px-3.5 py-2.5 text-xs sm:text-[13px] font-semibold border-b-2 transition-all cursor-pointer ${
+                                                        className={`group relative inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-[13px] font-semibold transition-all cursor-pointer border ${
                                                             isCurrent
-                                                                ? 'bg-transparent text-[var(--color-primary)] border-[var(--color-primary)]'
-                                                                : 'bg-transparent text-[var(--text-muted)] border-transparent hover:text-[var(--text-heading)] hover:bg-[var(--bg-elevated)]/60'
+                                                                ? 'bg-[var(--color-primary)] text-[var(--color-primary-text)] border-[var(--color-primary)] shadow-xs'
+                                                                : 'bg-transparent text-[var(--text-secondary)] border-transparent hover:text-[var(--text-heading)] hover:bg-[var(--bg-elevated)]'
                                                         }`}
                                                     >
-                                                        <TabIcon className={`w-3.5 h-3.5 transition-colors ${isCurrent ? 'text-[var(--color-primary)]' : 'text-[var(--text-muted)] group-hover:text-[var(--text-heading)]'}`} />
+                                                        <TabIcon className={`w-3.5 h-3.5 transition-colors ${isCurrent ? 'text-current' : 'text-[var(--text-muted)] group-hover:text-[var(--text-heading)]'}`} />
                                                         <span>{tab.label}</span>
                                                         {tab.badge && (
-                                                            <span className={`text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.2 rounded-full ${isCurrent
-                                                                    ? 'bg-[var(--color-accent-soft)] text-[var(--color-primary)]'
+                                                            <span className={`text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.2 rounded-full ${
+                                                                isCurrent
+                                                                    ? 'bg-white/20 text-current'
                                                                     : 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25'
-                                                                }`}>
+                                                            }`}>
                                                                 {tab.badge}
                                                             </span>
                                                         )}
@@ -2368,7 +2483,145 @@ const CourseLearningView = () => {
                                 </VisualizerErrorBoundary>
                             )}
 
-                            {/* ── TAB 3: Proctored Examination / Module Quiz ────────────────────── */}
+                            {/* ── TAB 3: Summary & Notes (Cheat-Sheet + Personal Notes) ─────── */}
+                            {activeTab === 'summary' && (() => {
+                                const aiSum = lessonData?.aiSummary;
+                                const summaryText = typeof aiSum === 'string'
+                                    ? aiSum
+                                    : (aiSum?.summary || aiSum?.overview || '');
+                                const keyTakeaways = Array.isArray(aiSum?.keyTakeaways) ? aiSum.keyTakeaways : [];
+                                const coreConcepts = Array.isArray(aiSum?.coreConcepts) ? aiSum.coreConcepts : [];
+                                const fallbackBullets = !summaryText && keyTakeaways.length === 0 && lessonData?.content
+                                    ? lessonData.content
+                                        .split('\n')
+                                        .map(line => line.trim())
+                                        .filter(line => /^[-*]\s+/.test(line) || /^#{2,3}\s+/.test(line))
+                                        .slice(0, 10)
+                                        .map(line => line.replace(/^[-*#]+\s+/, '').replace(/\*\*/g, ''))
+                                    : [];
+
+                                return (
+                                    <div className="grid-2 animate-fadeInUp">
+                                        {/* Left Card: Cheat-Sheet Summary & Key Takeaways */}
+                                        <div className="info-card space-y-4">
+                                            <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
+                                                <div className="flex items-center gap-2">
+                                                    <Sparkles className="w-4 h-4 text-[var(--color-primary)]" />
+                                                    <h3 className="font-heading text-sm font-bold text-[var(--text-heading)] m-0">
+                                                        Lesson Cheat-Sheet &amp; Summary
+                                                    </h3>
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    onClick={toggleSpeech}
+                                                    className="btn-outline btn-sm"
+                                                >
+                                                    <Volume2 className="w-3.5 h-3.5 text-[var(--color-primary)]" />
+                                                    <span>{isSpeaking ? 'Stop Audio' : 'Listen'}</span>
+                                                </button>
+                                            </div>
+
+                                            {summaryText && (
+                                                <div className="callout text-xs sm:text-[13.5px] leading-relaxed">
+                                                    {summaryText}
+                                                </div>
+                                            )}
+
+                                            {keyTakeaways.length > 0 && (
+                                                <div className="space-y-2">
+                                                    <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] m-0">
+                                                        Key Takeaways
+                                                    </h4>
+                                                    <ul className="space-y-2 pl-0 list-none m-0">
+                                                        {keyTakeaways.map((point, idx) => (
+                                                            <li key={idx} className="flex items-start gap-2 text-xs sm:text-[13px] text-[var(--text-body)]">
+                                                                <CheckCircle2 className="w-4 h-4 text-[var(--color-primary)] shrink-0 mt-0.5" />
+                                                                <span>{point}</span>
+                                                            </li>
+                                                        ))}
+                                                    </ul>
+                                                </div>
+                                            )}
+
+                                            {coreConcepts.length > 0 && (
+                                                <div className="space-y-2">
+                                                    <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] m-0">
+                                                        Core Concepts
+                                                    </h4>
+                                                    <div className="flex flex-wrap gap-1.5">
+                                                        {coreConcepts.map((concept, idx) => (
+                                                            <span
+                                                                key={idx}
+                                                                className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[var(--color-accent-soft)] text-[var(--color-primary)] border border-[var(--border-subtle)]"
+                                                            >
+                                                                {concept}
+                                                            </span>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {fallbackBullets.length > 0 && (
+                                                <div className="space-y-2">
+                                                    <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] m-0">
+                                                        Topic Highlights
+                                                    </h4>
+                                                    <ul className="space-y-2 pl-0 list-none m-0">
+                                                        {fallbackBullets.map((item, idx) => (
+                                                            <li key={idx} className="flex items-start gap-2 text-xs sm:text-[13px] text-[var(--text-body)]">
+                                                                <CheckCircle2 className="w-4 h-4 text-[var(--color-primary)] shrink-0 mt-0.5" />
+                                                                <span>{item}</span>
+                                                            </li>
+                                                        ))}
+                                                    </ul>
+                                                </div>
+                                            )}
+
+                                            {!summaryText && keyTakeaways.length === 0 && coreConcepts.length === 0 && fallbackBullets.length === 0 && (
+                                                <p className="text-xs text-[var(--text-muted)] italic m-0">
+                                                    Review the Lesson Content tab and capture your own key takeaways in the Personal Study Notes panel.
+                                                </p>
+                                            )}
+                                        </div>
+
+                                        {/* Right Card: Personal Study Notes (localStorage persisted) */}
+                                        <div className="info-card flex flex-col gap-3">
+                                            <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
+                                                <div className="flex items-center gap-2">
+                                                    <FileText className="w-4 h-4 text-[var(--color-primary)]" />
+                                                    <h3 className="font-heading text-sm font-bold text-[var(--text-heading)] m-0">
+                                                        Personal Study Notes
+                                                    </h3>
+                                                </div>
+                                                <span className="text-[11px] font-medium text-[var(--text-muted)]">
+                                                    {noteSavedAt ? `Saved at ${noteSavedAt}` : 'Auto-saved locally'}
+                                                </span>
+                                            </div>
+                                            <textarea
+                                                value={lessonNote}
+                                                onChange={(e) => handleNoteChange(e.target.value)}
+                                                placeholder="Write your notes, formulas, edge cases, or interview reminders for this topic..."
+                                                rows={10}
+                                                className="w-full flex-1 min-h-[220px] p-3 rounded-[10px] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-xs sm:text-[13px] text-[var(--text-heading)] placeholder:text-[var(--text-muted)] leading-relaxed focus:outline-none focus:border-[var(--color-primary)] resize-y"
+                                            />
+                                            <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+                                                <span>{lessonNote.length} characters</span>
+                                                {lessonNote && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleNoteChange('')}
+                                                        className="text-rose-600 dark:text-rose-400 hover:underline bg-transparent border-0 p-0 cursor-pointer font-semibold"
+                                                    >
+                                                        Clear Notes
+                                                    </button>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </div>
+                                );
+                            })()}
+
+                            {/* ── TAB 4: Proctored Examination / Module Quiz ────────────────────── */}
                             {activeTab === 'quiz' && (() => {
                                 const activeModStatus = getModuleLessonStatus(activeModule);
                                 const questions = activeModule?.quiz?.questions || [];

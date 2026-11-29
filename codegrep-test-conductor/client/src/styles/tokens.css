@@ -4,59 +4,59 @@
    ============================================================ */
 
 :root {
-  /* Exact Trainers Hive Light Mode HSL & Hex Tokens */
-  --palette-bg: #F8FBFB;          /* hsl(190 30% 98%) */
-  --palette-surface: #FFFFFF;     /* hsl(0 0% 100%) */
-  --palette-accent: #D4ECEC;      /* hsl(180 40% 88%) */
-  --palette-secondary: #577075;   /* hsl(190 15% 40%) */
-  --palette-primary: #206060;     /* hsl(180 50% 25%) */
+  /* Exact Blueprint + Trainers Hive Light Mode Tokens */
+  --palette-bg: #f5f8f8;
+  --palette-surface: #ffffff;
+  --palette-accent: #D4ECEC;
+  --palette-secondary: #51686b;
+  --palette-primary: #1b5e57;
 
   /* Semantic Surface & Text Tokens (Light Mode) */
-  --bg-page: #F8FBFB;
-  --bg-surface: #FFFFFF;
-  --bg-elevated: #F2F8F9;         /* hsl(190 30% 96%) */
-  --bg-card: #FFFFFF;
-  --bg-card-inner: #F8FBFB;
-  --bg-card-hover: #EAF4F4;
+  --bg-page: #f5f8f8;
+  --bg-surface: #ffffff;
+  --bg-elevated: #edf4f4;
+  --bg-card: #ffffff;
+  --bg-card-inner: #f5f8f8;
+  --bg-card-hover: #e5f1f0;
   --bg-header: rgba(255, 255, 255, 0.94);
-  --bg-input: #FFFFFF;
+  --bg-input: #ffffff;
 
-  --color-primary: #206060;       /* hsl(180 50% 25%) */
-  --color-primary-hover: #194D4D; /* hsl(180 50% 20%) */
-  --color-primary-text: #FFFFFF;
-  --color-secondary: #577075;     /* hsl(190 15% 40%) */
-  --color-secondary-hover: #1F3947;
-  --color-accent: #D4ECEC;        /* hsl(180 40% 88%) */
-  --color-accent-soft: rgba(212, 236, 236, 0.58);
+  --color-primary: #1b5e57;
+  --color-primary-hover: #144943;
+  --color-primary-text: #ffffff;
+  --color-secondary: #51686b;
+  --color-secondary-hover: #102022;
+  --color-accent: #D4ECEC;
+  --color-accent-soft: rgba(27, 94, 87, 0.10);
 
-  --text-main: #172B36;           /* hsl(200 40% 15%) */
-  --text-heading: #172B36;
-  --text-body: #243E4C;
-  --text-secondary: #577075;      /* hsl(190 15% 40%) */
-  --text-muted: #577075;
+  --text-main: #102022;
+  --text-heading: #102022;
+  --text-body: #1f3336;
+  --text-secondary: #51686b;
+  --text-muted: #51686b;
 
-  --border-subtle: #DCE8EA;       /* hsl(190 20% 89%) */
-  --border-strong: #A6C8C9;       /* hsl(180 28% 72%) */
+  --border-subtle: #dbe6e7;
+  --border-strong: #9fc2bf;
 
   /* Compatibility aliases */
-  --brand-navy: #172B36;
-  --brand-blue: #206060;
-  --brand-blue-hover: #194D4D;
-  --brand-sky: #577075;
-  --brand-mint: #206060;
+  --brand-navy: #102022;
+  --brand-blue: #1b5e57;
+  --brand-blue-hover: #144943;
+  --brand-sky: #51686b;
+  --brand-mint: #1b5e57;
   --brand-orange: #B45309;
-  --page-bg: #F8FBFB;
-  --surface: #FFFFFF;
-  --border: #DCE8EA;
-  --border-accent: #A6C8C9;
+  --page-bg: #f5f8f8;
+  --surface: #ffffff;
+  --border: #dbe6e7;
+  --border-accent: #9fc2bf;
 
-  --bg-primary: #F8FBFB;
-  --bg-secondary: #F2F8F9;
-  --bg-tertiary: #FFFFFF;
-  --text-primary: #172B36;
+  --bg-primary: #f5f8f8;
+  --bg-secondary: #edf4f4;
+  --bg-tertiary: #ffffff;
+  --text-primary: #102022;
 
-  --accent-blue: #206060;
-  --accent-blue-dim: rgba(32, 96, 96, 0.10);
+  --accent-blue: #1b5e57;
+  --accent-blue-dim: rgba(27, 94, 87, 0.10);
   --accent-green: #18794E;
   --accent-green-dim: rgba(24, 121, 78, 0.11);
   --accent-purple: #206060;
@@ -66,9 +66,9 @@
   --accent-red: #B91C1C;
   --accent-red-dim: rgba(185, 28, 28, 0.11);
 
-  /* Typography — Exact Trainers Hive Font Stack */
-  --font-heading: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-primary: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  /* Typography — Blueprint Plus Jakarta Sans + JetBrains Mono */
+  --font-heading: 'Plus Jakarta Sans', 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-primary: 'Plus Jakarta Sans', 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-code: 'JetBrains Mono', Menlo, monospace;
 
   /* Unified Course Content Typography Scale (All Courses) */
@@ -82,73 +82,74 @@
   --course-code-size: clamp(13px, 12.5px + 0.12vw, 14.5px);
   --course-gutter-size: 12px;
 
-  /* Geometry & Elevation (Trainers Hive --radius: .75rem) */
+  /* Geometry & Elevation */
   --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 16px;
+  --radius-pill: 9999px;
   --radius-card: 16px;
   --radius-button: 10px;
 
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
-  --shadow-card: 0 1px 3px 0 rgba(23, 43, 54, 0.05), 0 1px 2px -1px rgba(23, 43, 54, 0.03);
-  --shadow-hover: 0 8px 20px -4px rgba(32, 96, 96, 0.12), 0 3px 8px -2px rgba(23, 43, 54, 0.05);
+  --shadow-sm: 0 1px 2px 0 rgba(16, 32, 34, 0.04);
+  --shadow-card: 0 1px 2px 0 rgba(16, 32, 34, 0.04), 0 6px 18px -4px rgba(16, 32, 34, 0.05);
+  --shadow-hover: 0 10px 24px -6px rgba(27, 94, 87, 0.14), 0 3px 8px -2px rgba(16, 32, 34, 0.05);
 
   --content-max-width: 1350px;
 }
 
-/* Exact Trainers Hive Dark Mode HSL & Hex Tokens (.dark) */
+/* Exact Blueprint Dark Mode Tokens (.dark) */
 html.dark {
-  --palette-bg: #0F1D24;          /* hsl(200 40% 10%) */
-  --palette-surface: #14262E;     /* hsl(200 40% 13%) */
-  --palette-elevated: #1C313B;    /* hsl(200 35% 17%) */
-  --palette-secondary: #99B0B5;   /* hsl(190 15% 65%) */
-  --palette-accent: #339999;      /* hsl(180 50% 40%) */
-  --palette-text: #EEF5F6;        /* hsl(190 30% 95%) */
+  --palette-bg: #08171c;
+  --palette-surface: #0d2026;
+  --palette-elevated: #142c34;
+  --palette-secondary: #94adb1;
+  --palette-accent: #44b3aa;
+  --palette-text: #eef5f6;
 
-  --bg-page: #0F1D24;
-  --bg-surface: #14262E;
-  --bg-elevated: #1C313B;
-  --bg-card: #14262E;
-  --bg-card-inner: #1C313B;
-  --bg-card-hover: #213A46;
-  --bg-header: rgba(15, 29, 36, 0.92);
-  --bg-input: #0F1D24;
+  --bg-page: #08171c;
+  --bg-surface: #0d2026;
+  --bg-elevated: #142c34;
+  --bg-card: #0d2026;
+  --bg-card-inner: #142c34;
+  --bg-card-hover: #19363f;
+  --bg-header: rgba(8, 23, 28, 0.92);
+  --bg-input: #08171c;
 
-  --color-primary: #339999;       /* hsl(180 50% 40%) */
-  --color-primary-hover: #3EB2B2;
-  --color-primary-text: #0D1D26;  /* hsl(200 50% 10%) */
-  --color-secondary: #99B0B5;     /* hsl(190 15% 65%) */
-  --color-secondary-hover: #B6C9CD;
-  --color-accent: #2D5353;        /* hsl(180 30% 25%) */
-  --color-accent-soft: rgba(51, 153, 153, 0.16);
+  --color-primary: #44b3aa;
+  --color-primary-hover: #58c7be;
+  --color-primary-text: #06181c;
+  --color-secondary: #94adb1;
+  --color-secondary-hover: #b8ccd0;
+  --color-accent: #1d4448;
+  --color-accent-soft: rgba(68, 179, 170, 0.16);
 
-  --text-main: #EEF5F6;           /* hsl(190 30% 95%) */
-  --text-heading: #EEF5F6;
-  --text-body: #D2E1E4;
-  --text-secondary: #99B0B5;      /* hsl(190 15% 65%) */
-  --text-muted: #99B0B5;
+  --text-main: #eef5f6;
+  --text-heading: #eef5f6;
+  --text-body: #d3e3e6;
+  --text-secondary: #94adb1;
+  --text-muted: #94adb1;
 
-  --border-subtle: #223842;       /* hsl(200 30% 19%) */
-  --border-strong: #376C6E;
+  --border-subtle: #1c363e;
+  --border-strong: #2d595f;
 
   /* Compatibility aliases */
-  --brand-navy: #EEF5F6;
-  --brand-blue: #339999;
-  --brand-blue-hover: #3EB2B2;
-  --brand-sky: #99B0B5;
-  --page-bg: #0F1D24;
-  --surface: #14262E;
-  --border: #223842;
-  --border-accent: #376C6E;
+  --brand-navy: #eef5f6;
+  --brand-blue: #44b3aa;
+  --brand-blue-hover: #58c7be;
+  --brand-sky: #94adb1;
+  --page-bg: #08171c;
+  --surface: #0d2026;
+  --border: #1c363e;
+  --border-accent: #2d595f;
 
-  --bg-primary: #0F1D24;
-  --bg-secondary: #14262E;
-  --bg-tertiary: #1C313B;
-  --text-primary: #EEF5F6;
+  --bg-primary: #08171c;
+  --bg-secondary: #0d2026;
+  --bg-tertiary: #142c34;
+  --text-primary: #eef5f6;
 
-  --accent-blue: #339999;
-  --accent-blue-dim: rgba(51, 153, 153, 0.16);
+  --accent-blue: #44b3aa;
+  --accent-blue-dim: rgba(68, 179, 170, 0.16);
   --accent-green: #34D399;
   --accent-green-dim: rgba(52, 211, 153, 0.14);
   --accent-purple: #339999;

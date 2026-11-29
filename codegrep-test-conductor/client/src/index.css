@@ -3,8 +3,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: "Outfit", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-heading: "Outfit", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Outfit", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "Plus Jakarta Sans", "Outfit", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", Menlo, monospace;
 }
 
@@ -1062,4 +1062,212 @@ html.dark .visualizer-theme-bridge textarea {
   background-color: #0F1D24 !important;
   color: #EEF5F6 !important;
   border-color: rgba(153, 176, 181, 0.24) !important;
+}
+
+
+/* ============================================================
+   Blueprint Learning Workspace & Reusable Component Classes
+   ============================================================ */
+.app-shell {
+  height: calc(100vh - 64px);
+  width: 100%;
+  display: flex;
+  overflow: hidden;
+}
+
+.bg-hero {
+  background: linear-gradient(135deg, #ffffff 0%, #edf6f5 100%);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl, 16px);
+  box-shadow: var(--shadow-card);
+}
+
+html.dark .bg-hero {
+  background: linear-gradient(135deg, #0d2026 0%, #112a32 60%, #0e242b 100%);
+  border-color: var(--border-subtle);
+}
+
+/* Diagram Rule: SVG/chart containers stay on a #ffffff frame with dark slate labels */
+.diagram-card {
+  background: #ffffff !important;
+  color: #102022 !important;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg, 14px);
+  padding: 1rem;
+  box-shadow: var(--shadow-sm);
+  overflow-x: auto;
+}
+
+.diagram-card svg text,
+.diagram-card figcaption {
+  fill: #1e293b;
+  color: #334155;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.info-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg, 14px);
+  padding: 1rem 1.15rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.info-card.highlight-card {
+  background: var(--color-accent-soft);
+  border-color: var(--border-strong);
+}
+
+.callout {
+  background: var(--bg-elevated);
+  border-left: 4px solid var(--color-primary);
+  border-radius: 0 var(--radius-md, 10px) var(--radius-md, 10px) 0;
+  padding: 0.9rem 1.1rem;
+  color: var(--text-body);
+}
+
+.viz-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.viz-subtab {
+  padding: 0.45rem 0.95rem;
+  border-radius: var(--radius-pill, 9999px);
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.viz-subtab:hover {
+  border-color: var(--border-strong);
+  color: var(--text-heading);
+}
+
+.viz-subtab.active {
+  background: var(--color-primary);
+  color: var(--color-primary-text);
+  border-color: var(--color-primary);
+}
+
+.viz-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl, 16px);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-card);
+}
+
+.controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-md, 10px);
+  background: var(--color-primary);
+  color: var(--color-primary-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.btn-primary:hover {
+  background: var(--color-primary-hover);
+}
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-md, 10px);
+  background: var(--bg-surface);
+  color: var(--text-heading);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-outline:hover {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+}
+
+.btn-sm {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.75rem;
+}
+
+.quiz-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl, 16px);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-card);
+}
+
+.quiz-opt {
+  width: 100%;
+  text-align: left;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md, 10px);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-body);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.quiz-opt:hover {
+  border-color: var(--color-primary);
+  background: var(--color-accent-soft);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.data-table th,
+.data-table td {
+  padding: 0.65rem 0.85rem;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+}
+
+.data-table th {
+  font-weight: 700;
+  color: var(--text-heading);
+  background: var(--bg-elevated);
 }
