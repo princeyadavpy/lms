@@ -41,6 +41,7 @@ import HashingChainingVisualizer from './HashingChainingVisualizer';
 import PerfectHashingVisualizer from './PerfectHashingVisualizer';
 import StringManipulationsVisualizer from './StringManipulationsVisualizer';
 import RabinKarpVisualizer from './RabinKarpVisualizer';
+import AlgorithmComplexityVisualizer from './AlgorithmComplexityVisualizer';
 import {
     Play,
     Pause,
@@ -5039,6 +5040,8 @@ void rabinKarp(char pat[], char txt[]) {
             {/* ── MODULE 1.1–9.2 INTERACTIVE STUDIOS OR TWO-COLUMN SPLIT ──── */}
             {activeModuleNumber === 1 && selectedTopicId === 1 ? (
                 <DataStructureIntroVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 1 && selectedTopicId === 2 ? (
+                <AlgorithmComplexityVisualizer onLog={addLog} />
             ) : activeModuleNumber === 1 && selectedTopicId === 3 ? (
                 <PointersStringsArraysVisualizer onLog={addLog} />
             ) : activeModuleNumber === 1 && selectedTopicId === 4 ? (

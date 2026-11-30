@@ -71,6 +71,11 @@ import CStructUnionVisualizer from './c/CStructUnionVisualizer';
 import CFileHandlingVisualizer from './c/CFileHandlingVisualizer';
 import CDynamicMemoryVisualizer from './c/CDynamicMemoryVisualizer';
 import CStoragePreprocessorVisualizer from './c/CStoragePreprocessorVisualizer';
+import CppIntroVisualizer from './cpp/CppIntroVisualizer';
+import CppProgramStructureVisualizer from './cpp/CppProgramStructureVisualizer';
+import CppExecutionDebugVisualizer from './cpp/CppExecutionDebugVisualizer';
+import CppOopFoundationsVisualizer from './cpp/CppOopFoundationsVisualizer';
+import CppOopFeaturesVisualizer from './cpp/CppOopFeaturesVisualizer';
 import CppIntroOOPVisualizer from './cpp/CppIntroOOPVisualizer';
 import CppControlBasicsVisualizer from './cpp/CppControlBasicsVisualizer';
 import CppTokensVisualizer from './cpp/CppTokensVisualizer';
@@ -875,6 +880,21 @@ const CourseLearningView = () => {
                 return 'c-tokens';
             }
             if (isCppCourse) {
+                if (isModule1 && (lessonOrder === 1 || /introduction of\s*['"]?c\+\+/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-intro';
+                }
+                if (isModule1 && (lessonOrder === 2 || /structure of\s*['"]?c\+\+/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-program-structure';
+                }
+                if (isModule1 && (lessonOrder === 3 || /executing\s*(and|&)\s*debugging|debugging/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-execution-debug';
+                }
+                if (isModule1 && (lessonOrder === 4 || /oop\s*architecture|oop\s*foundations|object[- ]oriented/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-oop-foundations';
+                }
+                if (isModule1 && (lessonOrder === 5 || /features\s*of\s*oop/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-oop-features';
+                }
                 const mTitle = (currentModule?.title || '').toLowerCase();
                 if (mTitle.includes('token') || mTitle.includes('data type') || mTitle.includes('variable')) return 'cpp-tokens';
                 if (mTitle.includes('control flow') || mTitle.includes('loop') || mTitle.includes('pattern')) return 'cpp-control-basics';
@@ -2462,6 +2482,11 @@ const CourseLearningView = () => {
                                         {visualizerType === 'c-storage-preprocessor' && <CStoragePreprocessorVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
 
                                         {/* Dedicated C++ Visualizers (Modules 1 - 10) */}
+                                        {visualizerType === 'cpp-intro' && <CppIntroVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-program-structure' && <CppProgramStructureVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-execution-debug' && <CppExecutionDebugVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-oop-foundations' && <CppOopFoundationsVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-oop-features' && <CppOopFeaturesVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
                                         {visualizerType === 'cpp-intro-oop' && <CppIntroOOPVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
                                         {visualizerType === 'cpp-control-basics' && <CppControlBasicsVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
                                         {visualizerType === 'cpp-tokens' && <CppTokensVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
