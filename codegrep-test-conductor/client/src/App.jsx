@@ -7,7 +7,7 @@ import Register from './pages/auth/Register';
 import OAuthCallback from './pages/auth/OAuthCallback';
 import Landing from './pages/Landing';
 import TestTaker from './pages/exam/TestTaker';
-import companyLogo from './assets/company-logo.png';
+import { COMPANY_LOGO_URL as companyLogo } from './utils/supabase/client';
 
 import StudentLayout from './pages/student/StudentLayout';
 import StudentDashboard from './pages/student/StudentDashboard';

@@ -1,7 +1,7 @@
 import React, { useContext, useState } from 'react';
 import { AuthContext } from '../../contexts/AuthContext';
 import { useNavigate, Outlet, Link, useLocation } from 'react-router-dom';
-import companyLogo from '../../assets/company-logo.png';
+import { COMPANY_LOGO_URL as companyLogo } from '../../utils/supabase/client';
 import ThemeToggle from '../../components/ui/ThemeToggle';
 import LMSFooter from '../../components/layout/LMSFooter';
 import {

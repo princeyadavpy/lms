@@ -1,8 +1,8 @@
-import React, { useContext, useState, useEffect, useRef } from 'react';
+der import React, { useContext, useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../contexts/AuthContext';
 import api from '../../api/axios';
-import companyLogo from '../../assets/company-logo.png';
+import { COMPANY_LOGO_URL as companyLogo } from '../../utils/supabase/client';
 import ThemeToggle from '../ui/ThemeToggle';
 import {
     LayoutDashboard, BookOpen, Code2, CheckSquare, HelpCircle,
@@ -53,7 +53,7 @@ const LMSNavbar = () => {
         if (!notif.isRead) {
             setNotifications(prev => prev.map(n => n._id === notif._id ? { ...n, isRead: true } : n));
             setUnreadCount(prev => Math.max(0, prev - 1));
-            api.patch(`/notifications/${notif._id}/read`).catch(() => {});
+            api.patch(`/notifications/${notif._id}/read`).catch(() => { });
         }
         setNotifOpen(false);
         if (notif.link) navigate(notif.link);
@@ -62,7 +62,7 @@ const LMSNavbar = () => {
     const handleMarkAllRead = async () => {
         setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
         setUnreadCount(0);
-        api.patch('/notifications/read-all').catch(() => {});
+        api.patch('/notifications/read-all').catch(() => { });
     };
 
     const formatNotifTime = (dateStr) => {
@@ -128,11 +128,10 @@ const LMSNavbar = () => {
                                     <Link
                                         key={link.to}
                                         to={link.to}
-                                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium whitespace-nowrap transition-all duration-150 no-underline ${
-                                            active
-                                                ? 'bg-[var(--bg-elevated)] text-[var(--color-primary)] font-semibold'
-                                                : 'text-[var(--text-secondary)] hover:text-[var(--text-heading)] hover:bg-[var(--bg-elevated)]/70'
-                                        }`}
+                                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium whitespace-nowrap transition-all duration-150 no-underline ${active
+                                            ? 'bg-[var(--bg-elevated)] text-[var(--color-primary)] font-semibold'
+                                            : 'text-[var(--text-secondary)] hover:text-[var(--text-heading)] hover:bg-[var(--bg-elevated)]/70'
+                                            }`}
                                     >
                                         <Icon className="w-4 h-4 shrink-0" />
                                         <span>{link.label}</span>
@@ -168,11 +167,10 @@ const LMSNavbar = () => {
                                 }}
                                 aria-label="Notifications"
                                 title="Notifications"
-                                className={`relative h-9 w-9 rounded-full border border-[var(--border-subtle)] flex items-center justify-center transition-all duration-150 cursor-pointer ${
-                                    notifOpen
-                                        ? 'bg-[var(--color-accent-soft)] text-[var(--text-heading)] border-[var(--color-accent)]'
-                                        : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-heading)] hover:bg-[var(--color-accent-soft)]'
-                                }`}
+                                className={`relative h-9 w-9 rounded-full border border-[var(--border-subtle)] flex items-center justify-center transition-all duration-150 cursor-pointer ${notifOpen
+                                    ? 'bg-[var(--color-accent-soft)] text-[var(--text-heading)] border-[var(--color-accent)]'
+                                    : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-heading)] hover:bg-[var(--color-accent-soft)]'
+                                    }`}
                             >
                                 <Bell className="w-[17px] h-[17px]" />
                                 {unreadCount > 0 && (
@@ -214,11 +212,10 @@ const LMSNavbar = () => {
                                                     key={n._id}
                                                     type="button"
                                                     onClick={() => handleMarkRead(n)}
-                                                    className={`w-full text-left p-3 rounded-xl border transition-colors cursor-pointer ${
-                                                        n.isRead
-                                                            ? 'bg-[var(--bg-surface)]/50 border-[var(--border-subtle)] hover:bg-[var(--bg-surface)]'
-                                                            : 'bg-[var(--color-accent-soft)] border-[var(--border-strong)] hover:bg-[var(--bg-surface)]'
-                                                    }`}
+                                                    className={`w-full text-left p-3 rounded-xl border transition-colors cursor-pointer ${n.isRead
+                                                        ? 'bg-[var(--bg-surface)]/50 border-[var(--border-subtle)] hover:bg-[var(--bg-surface)]'
+                                                        : 'bg-[var(--color-accent-soft)] border-[var(--border-strong)] hover:bg-[var(--bg-surface)]'
+                                                        }`}
                                                 >
                                                     <div className="flex items-center justify-between gap-2 mb-0.5">
                                                         <p className="font-semibold text-[var(--text-heading)] m-0 text-xs">{n.title}</p>
@@ -351,11 +348,10 @@ const LMSNavbar = () => {
                                         key={link.to}
                                         to={link.to}
                                         onClick={() => setMobileMenuOpen(false)}
-                                        className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium no-underline transition-colors ${
-                                            active
-                                                ? 'bg-[var(--bg-surface)] text-[var(--color-primary)] font-semibold border border-[var(--border-subtle)]'
-                                                : 'text-[var(--text-secondary)] hover:bg-[var(--color-accent-soft)] hover:text-[var(--text-heading)]'
-                                        }`}
+                                        className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium no-underline transition-colors ${active
+                                            ? 'bg-[var(--bg-surface)] text-[var(--color-primary)] font-semibold border border-[var(--border-subtle)]'
+                                            : 'text-[var(--text-secondary)] hover:bg-[var(--color-accent-soft)] hover:text-[var(--text-heading)]'
+                                            }`}
                                     >
                                         <Icon className="w-4 h-4 shrink-0" />
                                         <span>{link.label}</span>

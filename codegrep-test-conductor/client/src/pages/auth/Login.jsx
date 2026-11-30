@@ -1,7 +1,7 @@
 import React, { useState, useContext } from 'react';
 import { AuthContext } from '../../contexts/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
-import companyLogo from '../../assets/company-logo.png';
+import { COMPANY_LOGO_URL as companyLogo } from '../../utils/supabase/client';
 import ThemeToggle from '../../components/ui/ThemeToggle';
 import { Mail, Lock, Eye, EyeOff, ArrowRight, GraduationCap } from 'lucide-react';
 

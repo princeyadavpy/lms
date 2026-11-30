@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import companyLogo from '../assets/company-logo.png';
+import { COMPANY_LOGO_URL as companyLogo } from '../utils/supabase/client';
 import ThemeToggle from '../components/ui/ThemeToggle';
 import ScrollReveal from '../components/ui/ScrollReveal';
 import {

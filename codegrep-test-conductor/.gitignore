@@ -1,0 +1,13 @@
+# Environment files (never commit secrets)
+.env
+.env.local
+.env.*.local
+
+# Dependencies and build output
+node_modules/
+dist/
+
+# Images (served from Supabase Storage)
+client/public/images/
+client/public/company-logo.png
+client/src/assets/*.png

@@ -6,7 +6,7 @@ import CodeEditor from '../../components/CodeEditor';
 import ThemeToggle from '../../components/ui/ThemeToggle';
 import { useTheme } from '../../contexts/ThemeContext';
 import { detectVirtualMachine } from '../../utils/vmDetection';
-import companyLogo from '../../assets/company-logo.png';
+import { COMPANY_LOGO_URL as companyLogo } from '../../utils/supabase/client';
 import { Clock, Shield, AlertTriangle, ArrowLeft, ArrowRight, Play, CheckCircle2, Award, Check, Laptop } from 'lucide-react';
 
 const TestTaker = () => {

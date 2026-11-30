@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Web3Background } from "./Web3Background";
-import companyLogo from "../../assets/company-logo.png";
+import { COMPANY_LOGO_URL as companyLogo } from "../../utils/supabase/client";
 
 export function Web3Layout({ children }: { children: React.ReactNode }) {
     const [isMounted, setIsMounted] = useState(false);

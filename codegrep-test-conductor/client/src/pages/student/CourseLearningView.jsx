@@ -6,7 +6,7 @@ import { AuthContext } from '../../contexts/AuthContext';
 import CodeEditor from '../../components/CodeEditor';
 import LiveCodeDemo from '../../components/LiveCodeDemo';
 import ThemeToggle from '../../components/ui/ThemeToggle';
-import companyLogo from '../../assets/company-logo.png';
+import { COMPANY_LOGO_URL as companyLogo, getSupabaseImageUrl } from '../../utils/supabase/client';
 import DecisionVisualizer from './python/DecisionVisualizer';
 import WhileLoopVisualizer from './python/WhileLoopVisualizer';
 import ForLoopVisualizer from './python/ForLoopVisualizer';
@@ -461,8 +461,7 @@ const renderMarkdownContent = (raw) => {
         if (imgMatch) {
             const altText = imgMatch[1] || 'Diagram';
             const rawSrc = imgMatch[2].trim();
-            const base = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
-            const resolvedSrc = rawSrc.startsWith('/images/') ? `${base}${rawSrc}` : rawSrc;
+            const resolvedSrc = rawSrc.startsWith('/images/') ? getSupabaseImageUrl(rawSrc) : rawSrc;
             result.push(`
                 <div class="my-4 flex flex-col items-center justify-center">
                     <div class="inline-flex flex-col items-center max-w-full rounded-xl border border-[var(--border-subtle)] bg-white p-2 sm:p-3 shadow-[var(--shadow-card)]">
