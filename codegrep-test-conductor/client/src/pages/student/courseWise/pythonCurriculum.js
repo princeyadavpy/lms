@@ -1,4 +1,4 @@
-// Python Programming Masterclass (SHU-PY-101) — 7 Modules / 32 Topics
+// Python Programming Masterclass (SHU-PY-101) — 7 Modules / 41 Topics
 // Frontend-hosted curriculum structure & lesson content
 import { pythonEnrichedData, getPythonEnrichmentForLesson } from './pythonEnrichedData';
 
@@ -213,6 +213,16 @@ const basePythonModules = [
         "estimatedMinutes": 30,
         "isCompleted": false,
         "content": ""
+      },
+      {
+        "_id": "py-l3-5",
+        "orderIndex": 5,
+        "title": "List Copying Trap & frozenset",
+        "slug": "list-copying-and-frozenset",
+        "contentType": "article",
+        "estimatedMinutes": 25,
+        "isCompleted": false,
+        "content": ""
       }
     ]
   },
@@ -264,6 +274,36 @@ const basePythonModules = [
         "estimatedMinutes": 30,
         "isCompleted": false,
         "content": ""
+      },
+      {
+        "_id": "py-l4-5",
+        "orderIndex": 5,
+        "title": "Recursion in Python",
+        "slug": "recursion-in-python",
+        "contentType": "article",
+        "estimatedMinutes": 25,
+        "isCompleted": false,
+        "content": ""
+      },
+      {
+        "_id": "py-l4-6",
+        "orderIndex": 6,
+        "title": "Closures & Decorators",
+        "slug": "closures-and-decorators",
+        "contentType": "article",
+        "estimatedMinutes": 25,
+        "isCompleted": false,
+        "content": ""
+      },
+      {
+        "_id": "py-l4-7",
+        "orderIndex": 7,
+        "title": "Packages & pip",
+        "slug": "packages-and-pip",
+        "contentType": "article",
+        "estimatedMinutes": 25,
+        "isCompleted": false,
+        "content": ""
       }
     ]
   },
@@ -305,6 +345,26 @@ const basePythonModules = [
         "estimatedMinutes": 30,
         "isCompleted": false,
         "content": ""
+      },
+      {
+        "_id": "py-l5-4",
+        "orderIndex": 4,
+        "title": "Working with CSV & JSON Files",
+        "slug": "working-with-csv-and-json",
+        "contentType": "article",
+        "estimatedMinutes": 25,
+        "isCompleted": false,
+        "content": ""
+      },
+      {
+        "_id": "py-l5-5",
+        "orderIndex": 5,
+        "title": "Custom User-Defined Exceptions",
+        "slug": "custom-exceptions",
+        "contentType": "article",
+        "estimatedMinutes": 25,
+        "isCompleted": false,
+        "content": ""
       }
     ]
   },
@@ -342,6 +402,36 @@ const basePythonModules = [
         "orderIndex": 3,
         "title": "Static & Class Members",
         "slug": "22-static-class-members",
+        "contentType": "article",
+        "estimatedMinutes": 30,
+        "isCompleted": false,
+        "content": ""
+      },
+      {
+        "_id": "py-l6-4",
+        "orderIndex": 4,
+        "title": "Inheritance & super()",
+        "slug": "inheritance-and-super",
+        "contentType": "article",
+        "estimatedMinutes": 30,
+        "isCompleted": false,
+        "content": ""
+      },
+      {
+        "_id": "py-l6-5",
+        "orderIndex": 5,
+        "title": "Method Overriding & Polymorphism",
+        "slug": "method-overriding-polymorphism",
+        "contentType": "article",
+        "estimatedMinutes": 30,
+        "isCompleted": false,
+        "content": ""
+      },
+      {
+        "_id": "py-l6-6",
+        "orderIndex": 6,
+        "title": "Abstract Classes & Interfaces (abc)",
+        "slug": "abstract-classes-and-interfaces",
         "contentType": "article",
         "estimatedMinutes": 30,
         "isCompleted": false,
