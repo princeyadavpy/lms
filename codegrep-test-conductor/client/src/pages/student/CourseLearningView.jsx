@@ -76,6 +76,20 @@ import CppProgramStructureVisualizer from './cpp/CppProgramStructureVisualizer';
 import CppExecutionDebugVisualizer from './cpp/CppExecutionDebugVisualizer';
 import CppOopFoundationsVisualizer from './cpp/CppOopFoundationsVisualizer';
 import CppOopFeaturesVisualizer from './cpp/CppOopFeaturesVisualizer';
+import CppKeywordsIdentifiersVisualizer from './cpp/CppKeywordsIdentifiersVisualizer';
+import CppVariablesVisualizer from './cpp/CppVariablesVisualizer';
+import CppDataTypesVisualizer from './cpp/CppDataTypesVisualizer';
+import CppConstantsVisualizer from './cpp/CppConstantsVisualizer';
+import CppOperatorsVisualizer from './cpp/CppOperatorsVisualizer';
+import CppOperatorPrecedenceVisualizer from './cpp/CppOperatorPrecedenceVisualizer';
+import CppScopeLifetimeVisualizer from './cpp/CppScopeLifetimeVisualizer';
+import CppStructUnionEnumVisualizer from './cpp/CppStructUnionEnumVisualizer';
+import CppConditionalsVisualizer from './cpp/CppConditionalsVisualizer';
+import CppForLoopVisualizer from './cpp/CppForLoopVisualizer';
+import CppWhileDoWhileVisualizer from './cpp/CppWhileDoWhileVisualizer';
+import CppIncrementDecrementVisualizer from './cpp/CppIncrementDecrementVisualizer';
+import CppIoCastTernaryVisualizer from './cpp/CppIoCastTernaryVisualizer';
+import CppPatternsMathLoopsVisualizer from './cpp/CppPatternsMathLoopsVisualizer';
 import CppIntroOOPVisualizer from './cpp/CppIntroOOPVisualizer';
 import CppControlBasicsVisualizer from './cpp/CppControlBasicsVisualizer';
 import CppTokensVisualizer from './cpp/CppTokensVisualizer';
@@ -903,6 +917,48 @@ const CourseLearningView = () => {
                 }
                 if (isModule1 && (lessonOrder === 5 || /features\s*of\s*oop/i.test(currentLessonDoc?.title || ''))) {
                     return 'cpp-oop-features';
+                }
+                if (isModule2 && (lessonOrder === 7 || /scope|lifetime/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-scope-lifetime';
+                }
+                if (isModule2 && (lessonOrder === 8 || /struct|union|enum/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-struct-union-enum';
+                }
+                if (isModule2 && (lessonOrder === 1 || /keyword|identifier/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-keywords-identifiers';
+                }
+                if (isModule2 && (lessonOrder === 2 || /\bvariables?\b/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-variables';
+                }
+                if (isModule2 && (lessonOrder === 3 || /data\s*types?/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-data-types';
+                }
+                if (isModule2 && (lessonOrder === 4 || /constants?/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-constants';
+                }
+                if (isModule2 && (lessonOrder === 6 || /precedence/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-operator-precedence';
+                }
+                if (isModule2 && (lessonOrder === 5 || /operators?/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-operators';
+                }
+                if (isModule3 && (lessonOrder === 1 || /conditional|\bif\b|\bswitch\b/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-conditionals';
+                }
+                if (isModule3 && (lessonOrder === 2 || /\bfor\b.*loop|for\s+loop/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-for-loop';
+                }
+                if (isModule3 && (lessonOrder === 3 || /while/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-while-dowhile';
+                }
+                if (isModule3 && (lessonOrder === 4 || /increment|decrement/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-increment-decrement';
+                }
+                if (isModule3 && (lessonOrder === 5 || /input\/output|\bcin\b|\bcout\b|casting|ternary/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-io-cast-ternary';
+                }
+                if (isModule3 && (lessonOrder === 6 || /pattern|mathematical\s*loops?/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-patterns-math-loops';
                 }
                 const mTitle = (currentModule?.title || '').toLowerCase();
                 if (mTitle.includes('token') || mTitle.includes('data type') || mTitle.includes('variable')) return 'cpp-tokens';
@@ -2554,6 +2610,20 @@ const CourseLearningView = () => {
                                         {visualizerType === 'cpp-execution-debug' && <CppExecutionDebugVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
                                         {visualizerType === 'cpp-oop-foundations' && <CppOopFoundationsVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
                                         {visualizerType === 'cpp-oop-features' && <CppOopFeaturesVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-keywords-identifiers' && <CppKeywordsIdentifiersVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-variables' && <CppVariablesVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-data-types' && <CppDataTypesVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-constants' && <CppConstantsVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-operators' && <CppOperatorsVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-operator-precedence' && <CppOperatorPrecedenceVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-scope-lifetime' && <CppScopeLifetimeVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-struct-union-enum' && <CppStructUnionEnumVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-conditionals' && <CppConditionalsVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-for-loop' && <CppForLoopVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-while-dowhile' && <CppWhileDoWhileVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-increment-decrement' && <CppIncrementDecrementVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-io-cast-ternary' && <CppIoCastTernaryVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-patterns-math-loops' && <CppPatternsMathLoopsVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
                                         {visualizerType === 'cpp-intro-oop' && <CppIntroOOPVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
                                         {visualizerType === 'cpp-control-basics' && <CppControlBasicsVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
                                         {visualizerType === 'cpp-tokens' && <CppTokensVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
