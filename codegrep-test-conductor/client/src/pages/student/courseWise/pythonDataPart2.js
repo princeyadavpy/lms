@@ -1,771 +1,522 @@
-// Enriched Python Masterclass Curriculum Data (Part 2: Modules 4-7)
+// Python Curriculum Data (Part 2: Modules 3-4)
 export const pythonDataPart2 = {
-  "4-1": {
-    "content": "# Introduction & Python Dictionaries\n\nA **dictionary** (`dict`) stores data as **key-value pairs**—just like a real phone book where a person's name (the key) lets you look up their phone number (the value) right away.\n\n## What You Will Learn\n- What a dictionary is and why key-value lookups are fast\n- Creating dictionaries with `{}`\n- Reading values safely using `[key]` and `.get()`\n- Adding, updating, and removing key-value pairs\n\n---\n\n\n![How Python Dictionaries Work (Hash Table)](/images/python/mod4-dict-hashtable.jpg)\n\n![Dictionary Key-Value Lookup](/images/python/diag-4-1-1.jpg)\n\n## 1. Creating a Dictionary\n\nCreate a dictionary using curly braces `{}` with `key: value` pairs separated by commas. Keys must be unique and immutable (usually strings or numbers).\n\n```python\nstudent = {\n    \"name\": \"Asha\",\n    \"age\": 21,\n    \"course\": \"Python\"\n}\n\nprint(student[\"name\"])\nprint(\"Keys:\", len(student))\n```\n\n```output\nAsha\nKeys: 3\n```\n\n**Explanation:** `\"name\"` is the key and `\"Asha\"` is its value. `student[\"name\"]` looks up the value directly by its key.\n\n---\n\n## 2. Safe Lookup with `.get()`\n\nIf you access a missing key with `student[\"grade\"]`, Python raises a `KeyError`. Use `.get(key, default)` to avoid crashing when a key might be missing:\n\n```python\nstudent = {\"name\": \"Asha\", \"age\": 21}\n\nprint(student.get(\"age\"))\nprint(student.get(\"grade\", \"Not assigned\"))\n```\n\n```output\n21\nNot assigned\n```\n\n**Explanation:** `.get(\"grade\", \"Not assigned\")` returns `\"Not assigned\"` instead of raising an error.\n\n---\n\n## 3. Adding, Updating, and Removing Pairs\n\nDictionaries are **mutable**, so you can add new keys, update existing values, or remove keys:\n\n```python\nstudent = {\"name\": \"Asha\", \"age\": 21}\n\nstudent[\"age\"] = 22            # Update existing key\nstudent[\"city\"] = \"Shimla\"     # Add new key\nremoved = student.pop(\"age\")   # Remove and return value\n\nprint(student)\nprint(\"Removed age:\", removed)\n```\n\n```output\n{'name': 'Asha', 'city': 'Shimla'}\nRemoved age: 22\n```\n\n**Explanation:** Assigning to an existing key updates it; assigning to a new key adds it; `.pop(key)` removes the key and returns its value.\n\n---\n### `d[key]` vs. `d.get(key, default)`\n\n| Lookup | When Key Exists | When Key Is Missing |\n| :--- | :--- | :--- |\n| `d[key]` | Returns value | Raises `KeyError` |\n| `d.get(key, default)` | Returns value | Returns `default` (or `None`) |\n\n---\n\n## Common Mistakes\n- **Using `[]` for optional keys:** `user[\"phone\"]` crashes if `\"phone\"` is absent. Use `user.get(\"phone\")`.\n- **Duplicate keys:** Writing `{\"a\": 1, \"a\": 2}` keeps only the last value (`2`).\n- **Using a list as a key:** Keys must be immutable (strings, numbers, or tuples), not lists.\n\n---\n\n## Quick Recap\n- Dictionaries store `key: value` pairs inside `{}`.\n- Use `d[key]` for required keys and `d.get(key, default)` for safe lookups.\n- Add or update with `d[key] = value` and remove with `d.pop(key)`.\n\n---\n\n## Practice Exercises\n1. **Basic:** Create a dictionary `book` with keys `\"title\"`, `\"author\"`, and `\"pages\"`, and print the title.\n2. **Simple Implementation:** Use `.get()` to look up `\"publisher\"` in `book`, returning `\"Unknown\"` if it does not exist.\n3. **Practical Application:** Start with `prices = {\"apple\": 40, \"banana\": 20}`. Update `\"apple\"` to `45`, add `\"mango\": 60`, and print the updated dictionary.\n4. **Problem-Solving:** Remove `\"banana\"` from `prices` using `.pop()` and print both the removed price and the remaining dictionary.",
+  "3-1": {
+    "content": "# Lists\n\n## Lesson Guide\n\n> **Part 2 — Data Structures** · Estimated time: 30–40 min · Prerequisite: 07 · Loops\n\nA **list** holds many values in a single, ordered container — a shopping list, a\nset of scores, a row of names. Lists are the workhorse data structure of Python:\nyou can add to them, remove from them, sort them, and loop over them.\n\n### What you'll learn\n- Creating lists and reading items by **index** (and with `in`)\n- Measuring length with `len()`\n- Changing a list: `append`, `insert`, `extend`, `remove`, `pop`\n- Slicing, and sorting with `sort()` vs `sorted()`\n- Looping over a list to process every item\n\n---\n\n### 1. Creating and accessing\n\n```python\nfruits = [\"apple\", \"banana\", \"cherry\"]\nprint(len(fruits))         # 3\nprint(fruits[0])           # apple    (indexing starts at 0)\nprint(fruits[-1])          # cherry   (negative counts from the end)\nprint(\"banana\" in fruits)  # True     (membership test)\n```\n\nA list can mix types (`[1, \"two\", 3.0]`), though most lists hold one kind of\nthing.\n\n**Run it:** `python examples/01_creating_and_accessing.py`\n\n![List Indexing & Slicing](/images/python/mod3-list-indexing-slicing.jpg)\n---\n\n### 2. Changing a list\n\nLists are **mutable** — you can change them after creating them.\n\n```python\nnums = [1, 2, 3]\nnums.append(4)        # add one item to the end   -> [1, 2, 3, 4]\nnums.insert(0, 0)     # insert at a position       -> [0, 1, 2, 3, 4]\nnums.extend([5, 6])   # add several items          -> [0, 1, 2, 3, 4, 5, 6]\n\nnums.remove(0)        # remove the first matching value (0)\nlast = nums.pop()     # remove AND return the last item (6)\nprint(nums, \"popped\", last)\n```\n\n**Run it:** `python examples/02_modifying.py`\n\n![List Copying & Aliasing](/images/python/mod3-copy-aliasing.jpg)\n---\n\n### 3. Slicing and sorting\n\nSlicing works just like it did for strings: `list[start:stop]`.\n\n```python\nletters = [\"d\", \"a\", \"c\", \"b\"]\nprint(letters[1:3])      # ['a', 'c']\n\nprint(sorted(letters))   # ['a', 'b', 'c', 'd']  -> returns a NEW list\nprint(letters)           # unchanged\n\nletters.sort()           # sorts THIS list in place (returns None)\nprint(letters)           # ['a', 'b', 'c', 'd']\n```\n\n> Warning: `sorted(x)` gives you a new sorted list; `x.sort()` rearranges `x` itself\n> and returns `None`. Writing `x = x.sort()` is a classic bug — it sets `x` to\n> `None`.\n\n**Run it:** `python examples/03_slicing_and_sorting.py`\n\n> **Try it yourself:** reverse a list two ways — with `.reverse()` and with\n> the slice `x[::-1]`. Which one changes the original?\n\n---\n\n### 4. Looping over a list\n\n```python\nscores = [10, 20, 30]\nfor score in scores:\n    print(score)\n\ntotal = 0\nfor score in scores:\n    total += score\nprint(\"Total:\", total)   # 60\n```\n\n(Python also has `sum(scores)` and `max(scores)` built in — handy shortcuts.)\n\n**Run it:** `python examples/04_looping.py`\n\n---\n\n### Common mistakes\n\n| Mistake | What happens | Fix |\n|---|---|---|\n| `fruits[3]` on a 3-item list | `IndexError` | Valid indexes are `0`..`len-1`; last is `-1`. |\n| `x = x.sort()` | `x` becomes `None` | Use `x.sort()` alone, or `x = sorted(x)`. |\n| `nums.append([5, 6])` to add two items | nests a list inside | Use `extend([5, 6])` to add items individually. |\n| `remove(x)` when `x` isn't there | `ValueError` | Check `if x in list:` first. |\n\n---\n\n### Recap / cheat-sheet\n\n```python\nitems = [1, 2, 3]\nlen(items)            # 3\nitems[0]  items[-1]   # first / last\nx in items            # membership -> True/False\n\nitems.append(4)       # add one to the end\nitems.insert(0, 9)    # add at a position\nitems.extend([5, 6])  # add several\nitems.remove(9)       # remove by value\nitems.pop()           # remove & return the last\n\nitems[1:3]            # slice\nsorted(items)         # new sorted list\nitems.sort()          # sort in place (returns None)\nitems.reverse()       # reverse in place\n```\n\n---\n\n### Exercises\n\nRun a file with `python exercises/<file>.py`, then compare with the matching\nfile in `solutions/`.\n\n1. `exercises/01_third_item.py` — read items by index.\n2. `exercises/02_shopping_list.py` — add and remove items, then report the list.\n3. `exercises/03_total_and_max.py` — total and largest value of a number list.\n\n> Try each yourself **before** opening the solution.\n\n---\n\nNext → **10 · Tuples & Sets** _(coming soon)_\n\n---\n\n## Code Examples\n\n### `01_creating_and_accessing.py`\n\n```python\n\"\"\"Creating lists and reading items.\n\nRun me:  python 01_creating_and_accessing.py\n\"\"\"\n\nfruits = [\"apple\", \"banana\", \"cherry\"]\n\nprint(fruits)               # ['apple', 'banana', 'cherry']\nprint(len(fruits))          # 3   how many items\nprint(fruits[0])            # apple    (first item — index starts at 0)\nprint(fruits[-1])           # cherry   (last item)\n\nprint(\"banana\" in fruits)   # True\nprint(\"mango\" in fruits)    # False\n```\n### `02_modifying.py`\n\n```python\n\"\"\"Lists are mutable: add and remove items.\n\nRun me:  python 02_modifying.py\n\"\"\"\n\nnums = [1, 2, 3]\n\nnums.append(4)        # add one item to the end   -> [1, 2, 3, 4]\nnums.insert(0, 0)     # insert at index 0         -> [0, 1, 2, 3, 4]\nnums.extend([5, 6])   # add several items         -> [0, 1, 2, 3, 4, 5, 6]\nprint(nums)\n\nnums.remove(0)        # remove the first matching value (0)\nlast = nums.pop()     # remove AND return the last item (6)\nprint(nums)           # [1, 2, 3, 4, 5]\nprint(\"popped:\", last)  # popped: 6\n```\n### `03_slicing_and_sorting.py`\n\n```python\n\"\"\"Slicing, and the sort() vs sorted() difference.\n\nRun me:  python 03_slicing_and_sorting.py\n\"\"\"\n\nletters = [\"d\", \"a\", \"c\", \"b\"]\n\nprint(letters[1:3])      # ['a', 'c']   slice [start:stop]\n\n# sorted() returns a NEW list and leaves the original alone.\nprint(sorted(letters))   # ['a', 'b', 'c', 'd']\nprint(letters)           # ['d', 'a', 'c', 'b']  (unchanged)\n\n# .sort() rearranges THIS list in place and returns None.\nletters.sort()\nprint(letters)           # ['a', 'b', 'c', 'd']\n\nletters.reverse()\nprint(letters)           # ['d', 'c', 'b', 'a']\n```\n### `04_looping.py`\n\n```python\n\"\"\"Looping over a list to process every item.\n\nRun me:  python 04_looping.py\n\"\"\"\n\nscores = [10, 20, 30]\n\n# Visit each item in turn.\nfor score in scores:\n    print(score)\n\n# The accumulator pattern: build a running total.\ntotal = 0\nfor score in scores:\n    total += score\nprint(\"Total:\", total)        # 60\n\n# Python also has handy built-ins:\nprint(\"Sum:\", sum(scores))    # 60\nprint(\"Max:\", max(scores))    # 30\n```\n\n---\n\n## Exercises\n\n### Exercise 1: `01_third_item.py`\n\n```python\n\"\"\"Exercise 1 — Read items by index.\n\nTODO:\n  1. Print the THIRD fruit (remember: indexing starts at 0).\n  2. Print the LAST fruit (use a negative index).\n\nExpected output:\n  Third: cherry\n  Last: date\n\nRun:  python 01_third_item.py\nCheck yourself against ../solutions/01_third_item.py\n\"\"\"\n\nfruits = [\"apple\", \"banana\", \"cherry\", \"date\"]\n\n# TODO: write your code below\n```\n### Exercise 2: `02_shopping_list.py`\n\n```python\n\"\"\"Exercise 2 — Update a shopping cart.\n\nTODO:\n  1. Add \"bread\" and then \"butter\" to the cart (use append).\n  2. Remove \"eggs\" from the cart.\n  3. Print the final cart, then how many items it has.\n\nExpected output:\n  Cart: ['milk', 'bread', 'butter']\n  Items: 3\n\nRun:  python 02_shopping_list.py\nCheck yourself against ../solutions/02_shopping_list.py\n\"\"\"\n\ncart = [\"milk\", \"eggs\"]\n\n# TODO: write your code below\n```\n### Exercise 3: `03_total_and_max.py`\n\n```python\n\"\"\"Exercise 3 — Total and largest.\n\nTODO:\n  1. Print the total of all the numbers (a loop, or the built-in sum()).\n  2. Print the largest number (a loop, or the built-in max()).\n\nExpected output:\n  Total: 108\n  Largest: 42\n\nRun:  python 03_total_and_max.py\nCheck yourself against ../solutions/03_total_and_max.py\n\"\"\"\n\nnumbers = [4, 8, 15, 16, 23, 42]\n\n# TODO: write your code below\n```\n\n---\n\n## Solutions\n\n### Solution 1: `01_third_item.py`\n\n```python\n\"\"\"Solution — Exercise 1: Read items by index.\"\"\"\n\nfruits = [\"apple\", \"banana\", \"cherry\", \"date\"]\n\nprint(f\"Third: {fruits[2]}\")\nprint(f\"Last: {fruits[-1]}\")\n```\n### Solution 2: `02_shopping_list.py`\n\n```python\n\"\"\"Solution — Exercise 2: Update a shopping cart.\"\"\"\n\ncart = [\"milk\", \"eggs\"]\n\ncart.append(\"bread\")\ncart.append(\"butter\")\ncart.remove(\"eggs\")\n\nprint(f\"Cart: {cart}\")\nprint(f\"Items: {len(cart)}\")\n```\n### Solution 3: `03_total_and_max.py`\n\n```python\n\"\"\"Solution — Exercise 3: Total and largest.\"\"\"\n\nnumbers = [4, 8, 15, 16, 23, 42]\n\nprint(f\"Total: {sum(numbers)}\")\nprint(f\"Largest: {max(numbers)}\")\n```",
     "codeSnippets": [
       {
         "language": "python",
-        "title": "Dictionary Lookup & Updates",
-        "code": "student = {\"name\": \"Asha\", \"age\": 21}\nprint(\"Name:\", student[\"name\"])\nprint(\"Grade:\", student.get(\"grade\", \"N/A\"))\n\nstudent[\"age\"] = 22\nstudent[\"city\"] = \"Shimla\"\nprint(\"Updated:\", student)",
-        "output": "Name: Asha\nGrade: N/A\nUpdated: {'name': 'Asha', 'age': 22, 'city': 'Shimla'}"
+        "title": "Example: 01_creating_and_accessing.py",
+        "code": "\"\"\"Creating lists and reading items.\n\nRun me:  python 01_creating_and_accessing.py\n\"\"\"\n\nfruits = [\"apple\", \"banana\", \"cherry\"]\n\nprint(fruits)               # ['apple', 'banana', 'cherry']\nprint(len(fruits))          # 3   how many items\nprint(fruits[0])            # apple    (first item — index starts at 0)\nprint(fruits[-1])           # cherry   (last item)\n\nprint(\"banana\" in fruits)   # True\nprint(\"mango\" in fruits)    # False",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 02_modifying.py",
+        "code": "\"\"\"Lists are mutable: add and remove items.\n\nRun me:  python 02_modifying.py\n\"\"\"\n\nnums = [1, 2, 3]\n\nnums.append(4)        # add one item to the end   -> [1, 2, 3, 4]\nnums.insert(0, 0)     # insert at index 0         -> [0, 1, 2, 3, 4]\nnums.extend([5, 6])   # add several items         -> [0, 1, 2, 3, 4, 5, 6]\nprint(nums)\n\nnums.remove(0)        # remove the first matching value (0)\nlast = nums.pop()     # remove AND return the last item (6)\nprint(nums)           # [1, 2, 3, 4, 5]\nprint(\"popped:\", last)  # popped: 6",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 03_slicing_and_sorting.py",
+        "code": "\"\"\"Slicing, and the sort() vs sorted() difference.\n\nRun me:  python 03_slicing_and_sorting.py\n\"\"\"\n\nletters = [\"d\", \"a\", \"c\", \"b\"]\n\nprint(letters[1:3])      # ['a', 'c']   slice [start:stop]\n\n# sorted() returns a NEW list and leaves the original alone.\nprint(sorted(letters))   # ['a', 'b', 'c', 'd']\nprint(letters)           # ['d', 'a', 'c', 'b']  (unchanged)\n\n# .sort() rearranges THIS list in place and returns None.\nletters.sort()\nprint(letters)           # ['a', 'b', 'c', 'd']\n\nletters.reverse()\nprint(letters)           # ['d', 'c', 'b', 'a']",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 04_looping.py",
+        "code": "\"\"\"Looping over a list to process every item.\n\nRun me:  python 04_looping.py\n\"\"\"\n\nscores = [10, 20, 30]\n\n# Visit each item in turn.\nfor score in scores:\n    print(score)\n\n# The accumulator pattern: build a running total.\ntotal = 0\nfor score in scores:\n    total += score\nprint(\"Total:\", total)        # 60\n\n# Python also has handy built-ins:\nprint(\"Sum:\", sum(scores))    # 60\nprint(\"Max:\", max(scores))    # 30",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 01_third_item.py",
+        "code": "\"\"\"Solution — Exercise 1: Read items by index.\"\"\"\n\nfruits = [\"apple\", \"banana\", \"cherry\", \"date\"]\n\nprint(f\"Third: {fruits[2]}\")\nprint(f\"Last: {fruits[-1]}\")",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 02_shopping_list.py",
+        "code": "\"\"\"Solution — Exercise 2: Update a shopping cart.\"\"\"\n\ncart = [\"milk\", \"eggs\"]\n\ncart.append(\"bread\")\ncart.append(\"butter\")\ncart.remove(\"eggs\")\n\nprint(f\"Cart: {cart}\")\nprint(f\"Items: {len(cart)}\")",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 03_total_and_max.py",
+        "code": "\"\"\"Solution — Exercise 3: Total and largest.\"\"\"\n\nnumbers = [4, 8, 15, 16, 23, 42]\n\nprint(f\"Total: {sum(numbers)}\")\nprint(f\"Largest: {max(numbers)}\")",
+        "output": ""
       }
     ],
     "aiSummary": {
-      "summary": "Dictionaries store mutable key-value pairs in {} for fast lookups by key, with .get() providing safe access for missing keys.",
+      "summary": "Complete guide, runnable examples, exercises, and solutions for Lists.",
       "keyTakeaways": [
-        "Dictionaries map unique immutable keys to values.",
-        "Use .get(key, default) to avoid KeyError on missing keys.",
-        "Assign d[key] = val to add or update, and d.pop(key) to remove."
+        "Creating lists and reading items by **index** (and with `in`)",
+        "Measuring length with `len()`",
+        "Changing a list: `append`, `insert`, `extend`, `remove`, `pop`",
+        "Slicing, and sorting with `sort()` vs `sorted()`",
+        "Looping over a list to process every item"
       ],
       "coreConcepts": [
-        "Key-Value Pairs",
-        "Safe Lookup (.get)",
-        "Mutable Dicts",
-        "pop()"
+        "Lists"
       ],
       "keyConcepts": [
-        "Dictionaries {}",
-        ".get()",
-        "KeyError",
-        "Adding & Removing Keys"
+        "Creating lists and reading items by **index** (and with `in`)",
+        "Measuring length with `len()`",
+        "Changing a list: `append`, `insert`, `extend`, `remove`, `pop`",
+        "Slicing, and sorting with `sort()` vs `sorted()`"
       ],
-      "revisionNotes": "Prefer .get() whenever a key might not exist in the dictionary."
+      "revisionNotes": "Use the sub-topic menu to jump between Lesson Guide, Code Examples, Exercises, and Solutions."
+    }
+  },
+  "3-2": {
+    "content": "# Tuples & Sets\n\n## Lesson Guide\n\n> **Part 2 — Data Structures** · Estimated time: 25–35 min · Prerequisite: 09 · Lists\n\nLists aren't the only way to group values. A **tuple** is like a list that can't\nbe changed — perfect for fixed groups of data. A **set** is an unordered\ncollection that automatically removes duplicates — perfect for \"unique things\"\nand for comparing groups.\n\n### What you'll learn\n- Creating tuples and why they're **immutable**\n- **Unpacking** a tuple into separate variables\n- Creating sets, and how they drop duplicates\n- Set membership and the fact that sets have **no order / no index**\n- Set maths: union `|`, intersection `&`, difference `-`\n\n---\n\n### 1. Tuples\n\nA tuple uses parentheses and, once created, **cannot be changed**.\n\n```python\npoint = (3, 4)\nprint(point[0])      # 3       (index like a list)\nprint(len(point))    # 2\n# point[0] = 9       # TypeError — tuples are immutable\n\n# Unpacking: hand each item to its own variable.\nx, y = point\nprint(x, y)          # 3 4\n```\n\nUse a tuple for things that belong together and shouldn't change — coordinates,\na date as `(year, month, day)`, an RGB colour.\n\n> Note: a one-item tuple needs a trailing comma — `(5,)`, not `(5)`.\n\n**Run it:** `python examples/01_tuples.py`\n\n![Tuple Unpacking](/images/python/mod3-tuple-unpacking-range.jpg)\n---\n\n### 2. Sets\n\nA set uses curly braces and keeps only **unique** values.\n\n```python\nnums = {1, 2, 3, 2, 1}\nprint(nums)          # {1, 2, 3}  — duplicates gone (order may vary)\nprint(len(nums))     # 3\n\nnums.add(4)          # add a value\nnums.add(2)          # already present — no effect\nnums.discard(1)      # remove a value (no error if it's missing)\nprint(2 in nums)     # True\n```\n\nSets have **no order**, so there's no `nums[0]` — you can't index a set.\n\n**Run it:** `python examples/02_sets.py`\n\n![Set Operations](/images/python/mod4-set-operations.jpg)\n---\n\n### 3. Set maths\n\nSets shine when comparing groups.\n\n```python\na = {1, 2, 3, 4}\nb = {3, 4, 5}\nprint(sorted(a | b))   # [1, 2, 3, 4, 5]  union: in either\nprint(sorted(a & b))   # [3, 4]           intersection: in both\nprint(sorted(a - b))   # [1, 2]           difference: in a but not b\n```\n\n(We wrap results in `sorted()` only to print them in a predictable order.)\n\n**Run it:** `python examples/03_set_operations.py`\n\n> **Try it yourself:** given a list with repeats, how would you count how many\n> *distinct* values it has? (Hint: turn it into a set.)\n\n![Set Deduplication & Removal](/images/python/mod4-set-empty-remove-dedup.jpg)\n---\n\n### Common mistakes\n\n| Mistake | What happens | Fix |\n|---|---|---|\n| `point[0] = 9` on a tuple | `TypeError` | Tuples can't change; build a new tuple instead. |\n| `(5)` expecting a tuple | that's just the number `5` in parentheses | A single-item tuple needs a comma: `(5,)`. |\n| `my_set[0]` | `TypeError` — sets aren't indexable | Sets are unordered; loop over them or convert to a list. |\n| Relying on set print order | order isn't guaranteed | Use `sorted(my_set)` when order matters. |\n\n---\n\n### Recap / cheat-sheet\n\n```python\n# Tuple — ordered, immutable\nt = (3, 4)\nt[0]                 # 3\nx, y = t             # unpack\n\n# Set — unordered, unique\ns = {1, 2, 2, 3}     # -> {1, 2, 3}\ns.add(4)             # add\ns.discard(1)         # remove (safe if missing)\nv in s               # membership\na | b   a & b   a - b   # union / intersection / difference\n```\n\n---\n\n### Exercises\n\nRun a file with `python exercises/<file>.py`, then compare with the matching\nfile in `solutions/`.\n\n1. `exercises/01_unpack_point.py` — unpack a coordinate tuple.\n2. `exercises/02_unique_words.py` — count the distinct words with a set.\n3. `exercises/03_common_friends.py` — find friends two people share.\n\n> Try each yourself **before** opening the solution.\n\n---\n\nNext → **11 · Dictionaries** _(coming soon)_\n\n---\n\n## Code Examples\n\n### `01_tuples.py`\n\n```python\n\"\"\"Tuples: ordered and immutable.\n\nRun me:  python 01_tuples.py\n\"\"\"\n\npoint = (3, 4)\nprint(point)         # (3, 4)\nprint(point[0])      # 3   index like a list\nprint(len(point))    # 2\n\n# Tuples can't be changed:\n# point[0] = 9       # TypeError\n\n# Unpacking: give each item its own variable name.\nx, y = point\nprint(x, y)          # 3 4\n\n# A one-item tuple needs a trailing comma:\nsingle = (5,)\nprint(type(single))  # <class 'tuple'>\n\n# Two useful tuple methods:\ncolors = (\"red\", \"green\", \"red\")\nprint(colors.count(\"red\"))    # 2\nprint(colors.index(\"green\"))  # 1\n```\n### `02_sets.py`\n\n```python\n\"\"\"Sets: unordered collections of unique values.\n\nRun me:  python 02_sets.py\n\"\"\"\n\nnums = {1, 2, 3, 2, 1}\nprint(nums)          # {1, 2, 3}  — duplicates removed (order may vary)\nprint(len(nums))     # 3\n\nnums.add(4)          # add a value\nnums.add(2)          # already present — no change\nnums.discard(1)      # remove a value (no error if missing)\n\nprint(2 in nums)     # True\nprint(sorted(nums))  # [2, 3, 4]  (sorted just for a tidy printout)\n\n# Sets have no order, so there is no nums[0] — indexing a set is an error.\n```\n### `03_set_operations.py`\n\n```python\n\"\"\"Set maths: union, intersection, difference.\n\nRun me:  python 03_set_operations.py\n\"\"\"\n\na = {1, 2, 3, 4}\nb = {3, 4, 5}\n\nprint(sorted(a | b))   # [1, 2, 3, 4, 5]  union: in either set\nprint(sorted(a & b))   # [3, 4]           intersection: in both sets\nprint(sorted(a - b))   # [1, 2]           difference: in a but not b\nprint(sorted(b - a))   # [5]              in b but not a\n```\n\n---\n\n## Exercises\n\n### Exercise 1: `01_unpack_point.py`\n\n```python\n\"\"\"Exercise 1 — Unpack a coordinate.\n\nTODO:\n  1. Unpack the tuple `point` into two variables, x and y.\n  2. Print exactly:  x=3, y=4\n\nExpected output:\n  x=3, y=4\n\nRun:  python 01_unpack_point.py\nCheck yourself against ../solutions/01_unpack_point.py\n\"\"\"\n\npoint = (3, 4)\n\n# TODO: write your code below\n```\n### Exercise 2: `02_unique_words.py`\n\n```python\n\"\"\"Exercise 2 — Count the distinct words.\n\nThe list below has repeats. Count how many DIFFERENT words it contains.\n\nTODO:\n  1. Turn the list into a set to drop duplicates.\n  2. Print exactly:  Unique words: 3\n\nExpected output:\n  Unique words: 3\n\nRun:  python 02_unique_words.py\nCheck yourself against ../solutions/02_unique_words.py\n\"\"\"\n\nwords = [\"apple\", \"banana\", \"apple\", \"cherry\", \"banana\", \"apple\"]\n\n# TODO: write your code below\n```\n### Exercise 3: `03_common_friends.py`\n\n```python\n\"\"\"Exercise 3 — Friends in common.\n\nFind the friends that BOTH Alice and Bob have.\n\nTODO:\n  1. Use set intersection (&) to find the shared friends.\n  2. Print them sorted, exactly:  Common: ['jo', 'kim']\n     (Sorting makes the output predictable, since sets have no order.)\n\nExpected output:\n  Common: ['jo', 'kim']\n\nRun:  python 03_common_friends.py\nCheck yourself against ../solutions/03_common_friends.py\n\"\"\"\n\nalice = {\"sam\", \"jo\", \"kim\"}\nbob = {\"jo\", \"kim\", \"lee\"}\n\n# TODO: write your code below\n```\n\n---\n\n## Solutions\n\n### Solution 1: `01_unpack_point.py`\n\n```python\n\"\"\"Solution — Exercise 1: Unpack a coordinate.\"\"\"\n\npoint = (3, 4)\n\nx, y = point\nprint(f\"x={x}, y={y}\")\n```\n### Solution 2: `02_unique_words.py`\n\n```python\n\"\"\"Solution — Exercise 2: Count the distinct words.\"\"\"\n\nwords = [\"apple\", \"banana\", \"apple\", \"cherry\", \"banana\", \"apple\"]\n\nunique = set(words)\nprint(f\"Unique words: {len(unique)}\")\n```\n### Solution 3: `03_common_friends.py`\n\n```python\n\"\"\"Solution — Exercise 3: Friends in common.\"\"\"\n\nalice = {\"sam\", \"jo\", \"kim\"}\nbob = {\"jo\", \"kim\", \"lee\"}\n\ncommon = alice & bob\nprint(f\"Common: {sorted(common)}\")\n```",
+    "codeSnippets": [
+      {
+        "language": "python",
+        "title": "Example: 01_tuples.py",
+        "code": "\"\"\"Tuples: ordered and immutable.\n\nRun me:  python 01_tuples.py\n\"\"\"\n\npoint = (3, 4)\nprint(point)         # (3, 4)\nprint(point[0])      # 3   index like a list\nprint(len(point))    # 2\n\n# Tuples can't be changed:\n# point[0] = 9       # TypeError\n\n# Unpacking: give each item its own variable name.\nx, y = point\nprint(x, y)          # 3 4\n\n# A one-item tuple needs a trailing comma:\nsingle = (5,)\nprint(type(single))  # <class 'tuple'>\n\n# Two useful tuple methods:\ncolors = (\"red\", \"green\", \"red\")\nprint(colors.count(\"red\"))    # 2\nprint(colors.index(\"green\"))  # 1",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 02_sets.py",
+        "code": "\"\"\"Sets: unordered collections of unique values.\n\nRun me:  python 02_sets.py\n\"\"\"\n\nnums = {1, 2, 3, 2, 1}\nprint(nums)          # {1, 2, 3}  — duplicates removed (order may vary)\nprint(len(nums))     # 3\n\nnums.add(4)          # add a value\nnums.add(2)          # already present — no change\nnums.discard(1)      # remove a value (no error if missing)\n\nprint(2 in nums)     # True\nprint(sorted(nums))  # [2, 3, 4]  (sorted just for a tidy printout)\n\n# Sets have no order, so there is no nums[0] — indexing a set is an error.",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 03_set_operations.py",
+        "code": "\"\"\"Set maths: union, intersection, difference.\n\nRun me:  python 03_set_operations.py\n\"\"\"\n\na = {1, 2, 3, 4}\nb = {3, 4, 5}\n\nprint(sorted(a | b))   # [1, 2, 3, 4, 5]  union: in either set\nprint(sorted(a & b))   # [3, 4]           intersection: in both sets\nprint(sorted(a - b))   # [1, 2]           difference: in a but not b\nprint(sorted(b - a))   # [5]              in b but not a",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 01_unpack_point.py",
+        "code": "\"\"\"Solution — Exercise 1: Unpack a coordinate.\"\"\"\n\npoint = (3, 4)\n\nx, y = point\nprint(f\"x={x}, y={y}\")",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 02_unique_words.py",
+        "code": "\"\"\"Solution — Exercise 2: Count the distinct words.\"\"\"\n\nwords = [\"apple\", \"banana\", \"apple\", \"cherry\", \"banana\", \"apple\"]\n\nunique = set(words)\nprint(f\"Unique words: {len(unique)}\")",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 03_common_friends.py",
+        "code": "\"\"\"Solution — Exercise 3: Friends in common.\"\"\"\n\nalice = {\"sam\", \"jo\", \"kim\"}\nbob = {\"jo\", \"kim\", \"lee\"}\n\ncommon = alice & bob\nprint(f\"Common: {sorted(common)}\")",
+        "output": ""
+      }
+    ],
+    "aiSummary": {
+      "summary": "Complete guide, runnable examples, exercises, and solutions for Tuples & Sets.",
+      "keyTakeaways": [
+        "Creating tuples and why they're **immutable**",
+        "**Unpacking** a tuple into separate variables",
+        "Creating sets, and how they drop duplicates",
+        "Set membership and the fact that sets have **no order / no index**",
+        "Set maths: union `|`, intersection `&`, difference `-`"
+      ],
+      "coreConcepts": [
+        "Tuples & Sets"
+      ],
+      "keyConcepts": [
+        "Creating tuples and why they're **immutable**",
+        "**Unpacking** a tuple into separate variables",
+        "Creating sets, and how they drop duplicates",
+        "Set membership and the fact that sets have **no order / no index**"
+      ],
+      "revisionNotes": "Use the sub-topic menu to jump between Lesson Guide, Code Examples, Exercises, and Solutions."
+    }
+  },
+  "3-3": {
+    "content": "# Dictionaries\n\n## Lesson Guide\n\n> **Part 2 — Data Structures** · Estimated time: 30–40 min · Prerequisite: 09 · Lists\n\nA **dictionary** stores data as **key → value** pairs, like a real dictionary\nmaps a word to its definition. Where a list finds things by *position*, a\ndictionary finds them by a meaningful *name* (the key). It's the perfect tool for\n\"look something up\": a contact's phone number, a product's price, a player's\nscore.\n\n### What you'll learn\n- Creating dictionaries and reading values **by key**\n- Adding, updating, and the safe `.get()` lookup\n- Checking for keys with `in`, and removing with `.pop()`\n- Looping over keys, values, and `.items()` (both at once)\n\n---\n\n### 1. Creating and accessing\n\n```python\nperson = {\"name\": \"Ada\", \"age\": 36}\n\nprint(person[\"name\"])    # Ada    look up by key\nprint(len(person))       # 2      number of pairs\n\nperson[\"age\"] = 37       # update an existing key\nperson[\"city\"] = \"London\"  # add a new key\nprint(person)            # {'name': 'Ada', 'age': 37, 'city': 'London'}\n```\n\nLooking up a key that doesn't exist with `[]` raises a `KeyError`. Use `.get()`\nto ask safely:\n\n```python\nprint(person.get(\"email\"))         # None  (no crash)\nprint(person.get(\"email\", \"n/a\"))  # n/a   (your own default)\n```\n\n**Run it:** `python examples/01_creating_and_accessing.py`\n\n![Dictionary Hash Table](/images/python/mod4-dict-hashtable.jpg)\n---\n\n### 2. Looping over a dictionary\n\n```python\nscores = {\"math\": 90, \"art\": 75}\n\nfor subject in scores:            # loops over the KEYS by default\n    print(subject)\n\nfor score in scores.values():     # just the values\n    print(score)\n\nfor subject, score in scores.items():   # key AND value together\n    print(f\"{subject}: {score}\")\n```\n\n`.items()` is the one you'll reach for most — it hands you both pieces at once.\n\n**Run it:** `python examples/02_looping.py`\n\n> **Try it yourself:** loop over `scores.items()` and print only the subjects\n> where the score is 80 or above.\n\n![Dictionary Views & Merging](/images/python/mod4-dict-views-merge.jpg)\n---\n\n### 3. Checking and removing\n\n```python\ninv = {\"apples\": 5, \"pears\": 2}\nprint(\"apples\" in inv)   # True   (in checks the KEYS)\nprint(\"milk\" in inv)     # False\n\nremoved = inv.pop(\"pears\")   # remove a key and get its value back\nprint(removed)               # 2\nprint(inv)                   # {'apples': 5}\n\ninv.update({\"apples\": 10, \"bread\": 3})   # update existing + add new\nprint(inv)                   # {'apples': 10, 'bread': 3}\n```\n\n**Run it:** `python examples/03_methods.py`\n\n---\n\n### Common mistakes\n\n| Mistake | What happens | Fix |\n|---|---|---|\n| `person[\"email\"]` when missing | `KeyError` | Use `person.get(\"email\")` or check `\"email\" in person`. |\n| Expecting `in` to check values | `in` checks **keys** | Use `value in person.values()` for values. |\n| Using a list as a key | `TypeError` (unhashable) | Keys must be immutable — use a string, number, or tuple. |\n| Two pairs with the same key | the later one wins | Keys are unique; assigning again overwrites. |\n\n---\n\n### Recap / cheat-sheet\n\n```python\nd = {\"a\": 1, \"b\": 2}\nd[\"a\"]                 # 1   look up by key\nd[\"c\"] = 3             # add / update\nd.get(\"x\", default)    # safe lookup\n\"a\" in d               # key membership\nd.pop(\"a\")             # remove key, return value\nlen(d)                 # number of pairs\n\nfor k in d: ...            # keys\nfor v in d.values(): ...   # values\nfor k, v in d.items(): ... # both\n```\n\n---\n\n### Exercises\n\nRun a file with `python exercises/<file>.py`, then compare with the matching\nfile in `solutions/`.\n\n1. `exercises/01_lookup.py` — look up a value by its key.\n2. `exercises/02_inventory.py` — add to and update a stock dictionary.\n3. `exercises/03_total_prices.py` — total all the values in a dictionary.\n\n> Try each yourself **before** opening the solution.\n\n---\n\nNext → **12 · Comprehensions** _(coming soon)_\n\n---\n\n## Code Examples\n\n### `01_creating_and_accessing.py`\n\n```python\n\"\"\"Creating dictionaries and reading values by key.\n\nRun me:  python 01_creating_and_accessing.py\n\"\"\"\n\nperson = {\"name\": \"Ada\", \"age\": 36}\n\nprint(person[\"name\"])    # Ada    look up by key\nprint(person[\"age\"])     # 36\nprint(len(person))       # 2      number of key:value pairs\n\nperson[\"age\"] = 37            # update an existing key\nperson[\"city\"] = \"London\"     # add a brand-new key\nprint(person)            # {'name': 'Ada', 'age': 37, 'city': 'London'}\n\n# .get() looks up safely — no crash if the key is missing.\nprint(person.get(\"email\"))          # None\nprint(person.get(\"email\", \"n/a\"))   # n/a  (a default you choose)\n```\n### `02_looping.py`\n\n```python\n\"\"\"Looping over keys, values, and items.\n\nRun me:  python 02_looping.py\n\"\"\"\n\nscores = {\"math\": 90, \"art\": 75}\n\nprint(\"Keys:\")\nfor subject in scores:          # looping a dict gives you the KEYS\n    print(subject)\n\nprint(\"Values:\")\nfor score in scores.values():\n    print(score)\n\nprint(\"Both:\")\nfor subject, score in scores.items():   # key and value together\n    print(f\"{subject}: {score}\")\n```\n### `03_methods.py`\n\n```python\n\"\"\"Checking for keys, removing, and bulk-updating.\n\nRun me:  python 03_methods.py\n\"\"\"\n\ninv = {\"apples\": 5, \"pears\": 2}\n\nprint(\"apples\" in inv)   # True    (in checks the KEYS)\nprint(\"milk\" in inv)     # False\n\nremoved = inv.pop(\"pears\")   # remove a key and get its value back\nprint(removed)               # 2\nprint(inv)                   # {'apples': 5}\n\ninv.update({\"apples\": 10, \"bread\": 3})   # update existing + add new\nprint(inv)                   # {'apples': 10, 'bread': 3}\n```\n\n---\n\n## Exercises\n\n### Exercise 1: `01_lookup.py`\n\n```python\n\"\"\"Exercise 1 — Look up a capital.\n\nTODO:\n  1. Look up the capital of Japan in the `capitals` dictionary.\n  2. Print exactly:  The capital of Japan is Tokyo.\n\nExpected output:\n  The capital of Japan is Tokyo.\n\nRun:  python 01_lookup.py\nCheck yourself against ../solutions/01_lookup.py\n\"\"\"\n\ncapitals = {\"France\": \"Paris\", \"Japan\": \"Tokyo\", \"Egypt\": \"Cairo\"}\n\n# TODO: write your code below\n```\n### Exercise 2: `02_inventory.py`\n\n```python\n\"\"\"Exercise 2 — Update the stock.\n\nTODO:\n  1. Add a new item: \"cherries\" with a count of 10.\n  2. Increase the \"apples\" count by 3 (it should become 8).\n  3. Print the final dictionary.\n\nExpected output:\n  {'apples': 8, 'bananas': 2, 'cherries': 10}\n\nRun:  python 02_inventory.py\nCheck yourself against ../solutions/02_inventory.py\n\"\"\"\n\nstock = {\"apples\": 5, \"bananas\": 2}\n\n# TODO: write your code below\n```\n### Exercise 3: `03_total_prices.py`\n\n```python\n\"\"\"Exercise 3 — Total the prices.\n\nTODO:\n  1. Add up all the VALUES in the dictionary.\n     (Hint: prices.values() gives you the numbers; sum() adds them.)\n  2. Print exactly:  Total: 8\n\nExpected output:\n  Total: 8\n\nRun:  python 03_total_prices.py\nCheck yourself against ../solutions/03_total_prices.py\n\"\"\"\n\nprices = {\"pen\": 2, \"notebook\": 5, \"eraser\": 1}\n\n# TODO: write your code below\n```\n\n---\n\n## Solutions\n\n### Solution 1: `01_lookup.py`\n\n```python\n\"\"\"Solution — Exercise 1: Look up a capital.\"\"\"\n\ncapitals = {\"France\": \"Paris\", \"Japan\": \"Tokyo\", \"Egypt\": \"Cairo\"}\n\nprint(f\"The capital of Japan is {capitals['Japan']}.\")\n```\n### Solution 2: `02_inventory.py`\n\n```python\n\"\"\"Solution — Exercise 2: Update the stock.\"\"\"\n\nstock = {\"apples\": 5, \"bananas\": 2}\n\nstock[\"cherries\"] = 10\nstock[\"apples\"] += 3\n\nprint(stock)\n```\n### Solution 3: `03_total_prices.py`\n\n```python\n\"\"\"Solution — Exercise 3: Total the prices.\"\"\"\n\nprices = {\"pen\": 2, \"notebook\": 5, \"eraser\": 1}\n\ntotal = sum(prices.values())\nprint(f\"Total: {total}\")\n```",
+    "codeSnippets": [
+      {
+        "language": "python",
+        "title": "Example: 01_creating_and_accessing.py",
+        "code": "\"\"\"Creating dictionaries and reading values by key.\n\nRun me:  python 01_creating_and_accessing.py\n\"\"\"\n\nperson = {\"name\": \"Ada\", \"age\": 36}\n\nprint(person[\"name\"])    # Ada    look up by key\nprint(person[\"age\"])     # 36\nprint(len(person))       # 2      number of key:value pairs\n\nperson[\"age\"] = 37            # update an existing key\nperson[\"city\"] = \"London\"     # add a brand-new key\nprint(person)            # {'name': 'Ada', 'age': 37, 'city': 'London'}\n\n# .get() looks up safely — no crash if the key is missing.\nprint(person.get(\"email\"))          # None\nprint(person.get(\"email\", \"n/a\"))   # n/a  (a default you choose)",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 02_looping.py",
+        "code": "\"\"\"Looping over keys, values, and items.\n\nRun me:  python 02_looping.py\n\"\"\"\n\nscores = {\"math\": 90, \"art\": 75}\n\nprint(\"Keys:\")\nfor subject in scores:          # looping a dict gives you the KEYS\n    print(subject)\n\nprint(\"Values:\")\nfor score in scores.values():\n    print(score)\n\nprint(\"Both:\")\nfor subject, score in scores.items():   # key and value together\n    print(f\"{subject}: {score}\")",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 03_methods.py",
+        "code": "\"\"\"Checking for keys, removing, and bulk-updating.\n\nRun me:  python 03_methods.py\n\"\"\"\n\ninv = {\"apples\": 5, \"pears\": 2}\n\nprint(\"apples\" in inv)   # True    (in checks the KEYS)\nprint(\"milk\" in inv)     # False\n\nremoved = inv.pop(\"pears\")   # remove a key and get its value back\nprint(removed)               # 2\nprint(inv)                   # {'apples': 5}\n\ninv.update({\"apples\": 10, \"bread\": 3})   # update existing + add new\nprint(inv)                   # {'apples': 10, 'bread': 3}",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 01_lookup.py",
+        "code": "\"\"\"Solution — Exercise 1: Look up a capital.\"\"\"\n\ncapitals = {\"France\": \"Paris\", \"Japan\": \"Tokyo\", \"Egypt\": \"Cairo\"}\n\nprint(f\"The capital of Japan is {capitals['Japan']}.\")",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 02_inventory.py",
+        "code": "\"\"\"Solution — Exercise 2: Update the stock.\"\"\"\n\nstock = {\"apples\": 5, \"bananas\": 2}\n\nstock[\"cherries\"] = 10\nstock[\"apples\"] += 3\n\nprint(stock)",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 03_total_prices.py",
+        "code": "\"\"\"Solution — Exercise 3: Total the prices.\"\"\"\n\nprices = {\"pen\": 2, \"notebook\": 5, \"eraser\": 1}\n\ntotal = sum(prices.values())\nprint(f\"Total: {total}\")",
+        "output": ""
+      }
+    ],
+    "aiSummary": {
+      "summary": "Complete guide, runnable examples, exercises, and solutions for Dictionaries.",
+      "keyTakeaways": [
+        "Creating dictionaries and reading values **by key**",
+        "Adding, updating, and the safe `.get()` lookup",
+        "Checking for keys with `in`, and removing with `.pop()`",
+        "Looping over keys, values, and `.items()` (both at once)"
+      ],
+      "coreConcepts": [
+        "Dictionaries"
+      ],
+      "keyConcepts": [
+        "Creating dictionaries and reading values **by key**",
+        "Adding, updating, and the safe `.get()` lookup",
+        "Checking for keys with `in`, and removing with `.pop()`",
+        "Looping over keys, values, and `.items()` (both at once)"
+      ],
+      "revisionNotes": "Use the sub-topic menu to jump between Lesson Guide, Code Examples, Exercises, and Solutions."
+    }
+  },
+  "3-4": {
+    "content": "# Comprehensions\n\n## Lesson Guide\n\n> **Part 2 — Data Structures** · Estimated time: 25–35 min · Prerequisite: 09 · Lists\n\nA **comprehension** is a compact, readable way to build a list (or dict or set)\nfrom another collection. Anywhere you'd write a loop that creates an empty list\nand `append`s to it, a comprehension often does the same job in one clear line.\nThis is one of Python's most loved features.\n\n### What you'll learn\n- Turning a build-a-list loop into a **list comprehension**\n- **Filtering** items with an `if` inside a comprehension\n- **Dict** and **set** comprehensions\n\n---\n\n### 1. List comprehensions\n\nCompare the two ways to build a list of squares:\n\n```python\nnums = [1, 2, 3, 4, 5]\n\n# The long way:\nsquares = []\nfor n in nums:\n    squares.append(n * n)\n\n# The comprehension — same result, one line:\nsquares = [n * n for n in nums]\nprint(squares)   # [1, 4, 9, 16, 25]\n```\n\nRead it left to right: *\"`n * n` for each `n` in `nums`.\"* The pattern is\n`[expression for item in iterable]`.\n\n**Run it:** `python examples/01_list_comprehension.py`\n\n---\n\n### 2. Filtering with `if`\n\nAdd an `if` at the end to keep only the items you want.\n\n```python\nnums = [1, 2, 3, 4, 5, 6, 7, 8]\n\nevens = [n for n in nums if n % 2 == 0]\nprint(evens)        # [2, 4, 6, 8]\n\n# Transform and filter at the same time:\nbig_squares = [n * n for n in nums if n > 5]\nprint(big_squares)  # [36, 49, 64]\n```\n\nThe pattern is `[expression for item in iterable if condition]`.\n\n**Run it:** `python examples/02_filtering.py`\n\n> **Try it yourself:** from `[\"hi\", \"hello\", \"hey\", \"yo\"]`, build a list of\n> only the words longer than 2 letters.\n\n---\n\n### 3. Dict and set comprehensions\n\nThe same idea works with `{}` to build dictionaries and sets.\n\n```python\nwords = [\"apple\", \"banana\", \"cherry\"]\n\n# Dict comprehension: build key: value pairs.\nlengths = {w: len(w) for w in words}\nprint(lengths)   # {'apple': 5, 'banana': 6, 'cherry': 6}\n\n# Set comprehension: unique results.\nnums = [1, 2, 2, 3, 3, 3]\nsquares = {n * n for n in nums}\nprint(sorted(squares))   # [1, 4, 9]\n```\n\n**Run it:** `python examples/03_dict_and_set_comprehensions.py`\n\n![Python Comprehensions: List, Dict & Set](/images/python/mod12-comprehensions-flow.jpg)\n---\n\n### Common mistakes\n\n| Mistake | What happens | Fix |\n|---|---|---|\n| Cramming complex logic in | unreadable one-liner | If it needs more than a simple `if`, use a normal loop. |\n| Using `()` and expecting a tuple | you get a **generator**, not a tuple | Use `[]` for a list; `tuple(...)` if you really want a tuple. |\n| Forgetting the `if` goes at the end | `SyntaxError` | Order is `[expr for x in xs if cond]`. |\n| Putting `:` in a list comprehension | that's dict syntax | Use `key: value` only inside `{}`. |\n\n---\n\n### Recap / cheat-sheet\n\n```python\n[expr for x in xs]              # list comprehension\n[expr for x in xs if cond]     # with a filter\n{k: v for x in xs}             # dict comprehension\n{expr for x in xs}             # set comprehension (unique results)\n\n# Equivalent loop for the first line:\nout = []\nfor x in xs:\n    out.append(expr)\n```\n\n---\n\n### Exercises\n\nRun a file with `python exercises/<file>.py`, then compare with the matching\nfile in `solutions/`.\n\n1. `exercises/01_squares.py` — build a list of squares.\n2. `exercises/02_even_numbers.py` — filter out the even numbers.\n3. `exercises/03_word_lengths.py` — map each word to its length with a dict comprehension.\n\n> Try each yourself **before** opening the solution.\n\n---\n\nNext → **13 · Functions** _(coming soon)_\n\n---\n\n## Code Examples\n\n### `01_list_comprehension.py`\n\n```python\n\"\"\"From a build-a-list loop to a list comprehension.\n\nRun me:  python 01_list_comprehension.py\n\"\"\"\n\nnums = [1, 2, 3, 4, 5]\n\n# The long way: start empty and append.\nsquares = []\nfor n in nums:\n    squares.append(n * n)\nprint(squares)   # [1, 4, 9, 16, 25]\n\n# The comprehension: same result, one readable line.\nsquares = [n * n for n in nums]\nprint(squares)   # [1, 4, 9, 16, 25]\n\n# It works on any iterable, like a range:\nprint([n * 2 for n in range(5)])   # [0, 2, 4, 6, 8]\n```\n### `02_filtering.py`\n\n```python\n\"\"\"Filtering items with an if inside a comprehension.\n\nRun me:  python 02_filtering.py\n\"\"\"\n\nnums = [1, 2, 3, 4, 5, 6, 7, 8]\n\n# Keep only the items where the condition is True.\nevens = [n for n in nums if n % 2 == 0]\nprint(evens)         # [2, 4, 6, 8]\n\n# Transform AND filter at the same time.\nbig_squares = [n * n for n in nums if n > 5]\nprint(big_squares)   # [36, 49, 64]\n\nwords = [\"hi\", \"hello\", \"hey\", \"yo\"]\nshort = [w for w in words if len(w) <= 2]\nprint(short)         # ['hi', 'yo']\n```\n### `03_dict_and_set_comprehensions.py`\n\n```python\n\"\"\"Dict and set comprehensions.\n\nRun me:  python 03_dict_and_set_comprehensions.py\n\"\"\"\n\nwords = [\"apple\", \"banana\", \"cherry\"]\n\n# Dict comprehension: build key: value pairs.\nlengths = {w: len(w) for w in words}\nprint(lengths)   # {'apple': 5, 'banana': 6, 'cherry': 6}\n\n# Set comprehension: results are unique.\nnums = [1, 2, 2, 3, 3, 3]\nsquares = {n * n for n in nums}\nprint(sorted(squares))   # [1, 4, 9]  (sorted just for a tidy printout)\n```\n\n---\n\n## Exercises\n\n### Exercise 1: `01_squares.py`\n\n```python\n\"\"\"Exercise 1 — A list of squares.\n\nTODO:\n  * Use a list comprehension to build the squares of 1 through 5.\n  * Print exactly:  [1, 4, 9, 16, 25]\n    (Hint: range(1, 6) gives 1..5.)\n\nExpected output:\n  [1, 4, 9, 16, 25]\n\nRun:  python 01_squares.py\nCheck yourself against ../solutions/01_squares.py\n\"\"\"\n\n# TODO: write your comprehension below\n```\n### Exercise 2: `02_even_numbers.py`\n\n```python\n\"\"\"Exercise 2 — Keep the even numbers.\n\nTODO:\n  * Use a list comprehension with an `if` to keep only the even numbers.\n  * Print exactly:  [2, 4, 6, 8]\n\nExpected output:\n  [2, 4, 6, 8]\n\nRun:  python 02_even_numbers.py\nCheck yourself against ../solutions/02_even_numbers.py\n\"\"\"\n\nnumbers = [1, 2, 3, 4, 5, 6, 7, 8]\n\n# TODO: write your comprehension below\n```\n### Exercise 3: `03_word_lengths.py`\n\n```python\n\"\"\"Exercise 3 — Map words to their lengths.\n\nTODO:\n  * Use a DICT comprehension to map each word to its length.\n  * Print exactly:  {'hi': 2, 'hello': 5, 'hey': 3}\n\nExpected output:\n  {'hi': 2, 'hello': 5, 'hey': 3}\n\nRun:  python 03_word_lengths.py\nCheck yourself against ../solutions/03_word_lengths.py\n\"\"\"\n\nwords = [\"hi\", \"hello\", \"hey\"]\n\n# TODO: write your dict comprehension below\n```\n\n---\n\n## Solutions\n\n### Solution 1: `01_squares.py`\n\n```python\n\"\"\"Solution — Exercise 1: A list of squares.\"\"\"\n\nsquares = [n * n for n in range(1, 6)]\nprint(squares)\n```\n### Solution 2: `02_even_numbers.py`\n\n```python\n\"\"\"Solution — Exercise 2: Keep the even numbers.\"\"\"\n\nnumbers = [1, 2, 3, 4, 5, 6, 7, 8]\n\nevens = [n for n in numbers if n % 2 == 0]\nprint(evens)\n```\n### Solution 3: `03_word_lengths.py`\n\n```python\n\"\"\"Solution — Exercise 3: Map words to their lengths.\"\"\"\n\nwords = [\"hi\", \"hello\", \"hey\"]\n\nlengths = {w: len(w) for w in words}\nprint(lengths)\n```",
+    "codeSnippets": [
+      {
+        "language": "python",
+        "title": "Example: 01_list_comprehension.py",
+        "code": "\"\"\"From a build-a-list loop to a list comprehension.\n\nRun me:  python 01_list_comprehension.py\n\"\"\"\n\nnums = [1, 2, 3, 4, 5]\n\n# The long way: start empty and append.\nsquares = []\nfor n in nums:\n    squares.append(n * n)\nprint(squares)   # [1, 4, 9, 16, 25]\n\n# The comprehension: same result, one readable line.\nsquares = [n * n for n in nums]\nprint(squares)   # [1, 4, 9, 16, 25]\n\n# It works on any iterable, like a range:\nprint([n * 2 for n in range(5)])   # [0, 2, 4, 6, 8]",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 02_filtering.py",
+        "code": "\"\"\"Filtering items with an if inside a comprehension.\n\nRun me:  python 02_filtering.py\n\"\"\"\n\nnums = [1, 2, 3, 4, 5, 6, 7, 8]\n\n# Keep only the items where the condition is True.\nevens = [n for n in nums if n % 2 == 0]\nprint(evens)         # [2, 4, 6, 8]\n\n# Transform AND filter at the same time.\nbig_squares = [n * n for n in nums if n > 5]\nprint(big_squares)   # [36, 49, 64]\n\nwords = [\"hi\", \"hello\", \"hey\", \"yo\"]\nshort = [w for w in words if len(w) <= 2]\nprint(short)         # ['hi', 'yo']",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 03_dict_and_set_comprehensions.py",
+        "code": "\"\"\"Dict and set comprehensions.\n\nRun me:  python 03_dict_and_set_comprehensions.py\n\"\"\"\n\nwords = [\"apple\", \"banana\", \"cherry\"]\n\n# Dict comprehension: build key: value pairs.\nlengths = {w: len(w) for w in words}\nprint(lengths)   # {'apple': 5, 'banana': 6, 'cherry': 6}\n\n# Set comprehension: results are unique.\nnums = [1, 2, 2, 3, 3, 3]\nsquares = {n * n for n in nums}\nprint(sorted(squares))   # [1, 4, 9]  (sorted just for a tidy printout)",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 01_squares.py",
+        "code": "\"\"\"Solution — Exercise 1: A list of squares.\"\"\"\n\nsquares = [n * n for n in range(1, 6)]\nprint(squares)",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 02_even_numbers.py",
+        "code": "\"\"\"Solution — Exercise 2: Keep the even numbers.\"\"\"\n\nnumbers = [1, 2, 3, 4, 5, 6, 7, 8]\n\nevens = [n for n in numbers if n % 2 == 0]\nprint(evens)",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 03_word_lengths.py",
+        "code": "\"\"\"Solution — Exercise 3: Map words to their lengths.\"\"\"\n\nwords = [\"hi\", \"hello\", \"hey\"]\n\nlengths = {w: len(w) for w in words}\nprint(lengths)",
+        "output": ""
+      }
+    ],
+    "aiSummary": {
+      "summary": "Complete guide, runnable examples, exercises, and solutions for Comprehensions.",
+      "keyTakeaways": [
+        "Turning a build-a-list loop into a **list comprehension**",
+        "**Filtering** items with an `if` inside a comprehension",
+        "**Dict** and **set** comprehensions"
+      ],
+      "coreConcepts": [
+        "Comprehensions"
+      ],
+      "keyConcepts": [
+        "Turning a build-a-list loop into a **list comprehension**",
+        "**Filtering** items with an `if` inside a comprehension",
+        "**Dict** and **set** comprehensions"
+      ],
+      "revisionNotes": "Use the sub-topic menu to jump between Lesson Guide, Code Examples, Exercises, and Solutions."
+    }
+  },
+  "4-1": {
+    "content": "# Functions\n\n## Lesson Guide\n\n> **Part 3 — Functions & Modules** · Estimated time: 35–45 min · Prerequisite: 06 · Conditionals\n\nA **function** is a named, reusable block of code. You define it once, then\n*call* it whenever you need that job done — passing in **inputs** and getting\nback an **output**. Functions keep your code **DRY** (Don't Repeat Yourself) and\nlet you break a big problem into small, named pieces.\n\n### What you'll learn\n- Defining a function with `def` and calling it\n- **Parameters** (inputs) and `return` (output)\n- The difference between a parameter and an argument\n- **Default** values and **keyword** arguments\n- Variable **scope** (local vs global) and writing **docstrings**\n- Accepting any number of arguments with `*args`\n\n---\n\n### 1. Defining and calling\n\n```python\ndef say_hi():\n    print(\"Hi there!\")\n\nsay_hi()      # call (invoke) the function\nsay_hi()      # call it again — reuse is the whole point\n```\n\n`def` starts the definition, the body is indented, and nothing runs until you\n*call* it with `say_hi()`.\n\n**Run it:** `python examples/01_defining_calling.py`\n\n![Function Anatomy](/images/python/mod6-function-anatomy.jpg)\n---\n\n### 2. Parameters and return\n\nA function can take **inputs** (parameters) and hand back a value with `return`.\n\n```python\ndef square(num):\n    return num * num\n\nresult = square(5)\nprint(result)      # 25\nprint(square(3))   # 9\n```\n\n> **Parameter vs argument:** in `def add(a, b)`, `a` and `b` are *parameters*. In\n> `add(2, 4)`, the `2` and `4` are *arguments*. Order matters — `2` goes to `a`.\n\nA function without `return` hands back `None`.\n\n**Run it:** `python examples/02_parameters_and_return.py`\n\n![Variable Scope (LEGB)](/images/python/mod6-legb-scope.jpg)\n---\n\n### 3. Default & keyword arguments\n\nGive a parameter a **default** so callers can leave it out:\n\n```python\ndef power(base, exponent=2):\n    return base ** exponent\n\nprint(power(5))      # 25   (exponent defaults to 2)\nprint(power(5, 3))   # 125\n```\n\nPass arguments **by name** (keyword arguments) for clarity and any order:\n\n```python\nprint(power(exponent=3, base=2))   # 8\n```\n\n**Run it:** `python examples/03_default_and_keyword_arguments.py`\n\n> **Try it yourself:** write `greet(name, greeting=\"Hello\")` that returns\n> `\"Hello, Sam!\"` by default but can say `\"Hi, Sam!\"` when asked.\n\n---\n\n### 4. Scope & docstrings\n\nVariables created **inside** a function only exist there — that's its **local\nscope**. A triple-quoted string just under `def` is a **docstring** that\ndocuments the function.\n\n```python\ndef add(x, y):\n    \"\"\"Return the sum of x and y.\"\"\"\n    result = x + y      # 'result' exists only inside add()\n    return result\n\nprint(add(2, 3))     # 5\nprint(add.__doc__)   # Return the sum of x and y.\n# print(result)      # NameError — 'result' isn't visible out here\n```\n\n**Run it:** `python examples/04_scope_and_docstrings.py`\n\n---\n\n### 5. Any number of arguments: `*args`\n\nPrefix a parameter with `*` to gather *all* the extra arguments into a tuple.\n\n```python\ndef total(*numbers):\n    running = 0\n    for n in numbers:\n        running += n\n    return running\n\nprint(total(1, 2, 3))         # 6\nprint(total(10, 20, 30, 40))  # 100\n```\n\n**Run it:** `python examples/05_flexible_args.py`\n\n---\n\n### Common mistakes\n\n| Mistake | What happens | Fix |\n|---|---|---|\n| `return` indented inside the loop | exits on the first pass | Indent `return` to line up with the loop, not inside it. |\n| Forgetting to **call** with `()` | nothing happens (you referenced the function object) | Call it: `say_hi()`. |\n| Expecting a print to be a return | the caller gets `None` | Use `return` to send a value back. |\n| Reading a local variable outside | `NameError` | Return it, or define it in the outer scope. |\n\n---\n\n### Recap / cheat-sheet\n\n```python\ndef name(param1, param2=default):\n    \"\"\"Docstring describing the function.\"\"\"\n    return value\n\nname(arg1, arg2)          # call with positional args\nname(param2=x, param1=y)  # call with keyword args\n\ndef f(*args):  ...        # gather extra positional args into a tuple\ndef f(**kwargs): ...      # gather extra keyword args into a dict\n```\n\n---\n\n### Exercises\n\nRun a file with `python exercises/<file>.py`, then compare with the matching\nfile in `solutions/`.\n\n1. `exercises/01_greet.py` — write and call a `greet(name)` function.\n2. `exercises/02_rectangle_area.py` — return a computed value.\n3. `exercises/03_power_default.py` — use a default parameter.\n\n> Try each yourself **before** opening the solution.\n\n---\n\nNext → **14 · Lambdas & map/filter** _(coming soon)_\n\n---\n\n## Code Examples\n\n### `01_defining_calling.py`\n\n```python\n\"\"\"Defining a function and calling it.\n\nRun me:  python 01_defining_calling.py\n\"\"\"\n\ndef say_hi():\n    print(\"Hi there!\")\n\n# Nothing prints until we CALL the function.\nsay_hi()      # call it\nsay_hi()      # call it again — reuse is the whole point\n```\n### `02_parameters_and_return.py`\n\n```python\n\"\"\"Parameters (inputs) and return (output).\n\nRun me:  python 02_parameters_and_return.py\n\"\"\"\n\ndef square(num):\n    return num * num\n\nresult = square(5)\nprint(result)      # 25\nprint(square(3))   # 9\n\ndef add(a, b):\n    return a + b\n\nprint(add(2, 4))   # 6\n# a, b are PARAMETERS; the 2 and 4 are ARGUMENTS. Order matters.\n\n# A function with no return hands back None.\ndef shout(text):\n    print(text.upper())\n\nvalue = shout(\"hi\")   # prints HI\nprint(value)          # None\n```\n### `03_default_and_keyword_arguments.py`\n\n```python\n\"\"\"Default values and keyword arguments.\n\nRun me:  python 03_default_and_keyword_arguments.py\n\"\"\"\n\ndef power(base, exponent=2):\n    return base ** exponent\n\nprint(power(5))       # 25   exponent defaults to 2\nprint(power(5, 3))    # 125  passed positionally\n\n# Keyword arguments: pass by name, in any order.\nprint(power(exponent=3, base=2))   # 8\n```\n### `04_scope_and_docstrings.py`\n\n```python\n\"\"\"Local scope, and documenting with a docstring.\n\nRun me:  python 04_scope_and_docstrings.py\n\"\"\"\n\ndef add(x, y):\n    \"\"\"Return the sum of x and y.\"\"\"\n    result = x + y      # 'result' exists only inside add()\n    return result\n\nprint(add(2, 3))        # 5\nprint(add.__doc__)      # Return the sum of x and y.\n\n# 'result' was local to add() — it doesn't exist out here:\n# print(result)         # NameError\n```\n### `05_flexible_args.py`\n\n```python\n\"\"\"*args: accept any number of arguments.\n\nRun me:  python 05_flexible_args.py\n\"\"\"\n\ndef total(*numbers):\n    # The * gathers every argument into a tuple called 'numbers'.\n    running = 0\n    for n in numbers:\n        running += n\n    return running\n\nprint(total(1, 2, 3))          # 6\nprint(total(10, 20, 30, 40))   # 100\nprint(total())                 # 0  (no arguments is fine)\n```\n\n---\n\n## Exercises\n\n### Exercise 1: `01_greet.py`\n\n```python\n\"\"\"Exercise 1 — A greet function.\n\nTODO:\n  1. Define a function greet(name) that RETURNS the string \"Hello, <name>!\".\n  2. Call it with \"Sam\" and print the result.\n\nExpected output:\n  Hello, Sam!\n\nRun:  python 01_greet.py\nCheck yourself against ../solutions/01_greet.py\n\"\"\"\n\n# TODO: define greet(name), then print the result of calling it with \"Sam\"\n```\n### Exercise 2: `02_rectangle_area.py`\n\n```python\n\"\"\"Exercise 2 — Return a computed value.\n\nTODO:\n  1. Define a function area(width, height) that RETURNS width * height.\n  2. Print the result of area(8, 5).\n\nExpected output:\n  40\n\nRun:  python 02_rectangle_area.py\nCheck yourself against ../solutions/02_rectangle_area.py\n\"\"\"\n\n# TODO: define area(width, height), then print area(8, 5)\n```\n### Exercise 3: `03_power_default.py`\n\n```python\n\"\"\"Exercise 3 — Use a default parameter.\n\nTODO:\n  1. Define power(base, exponent=2) that RETURNS base ** exponent.\n  2. Print power(5)      -> should use the default exponent of 2.\n  3. Print power(2, 3).\n\nExpected output:\n  25\n  8\n\nRun:  python 03_power_default.py\nCheck yourself against ../solutions/03_power_default.py\n\"\"\"\n\n# TODO: define power(base, exponent=2), then print power(5) and power(2, 3)\n```\n\n---\n\n## Solutions\n\n### Solution 1: `01_greet.py`\n\n```python\n\"\"\"Solution — Exercise 1: A greet function.\"\"\"\n\ndef greet(name):\n    return f\"Hello, {name}!\"\n\nprint(greet(\"Sam\"))\n```\n### Solution 2: `02_rectangle_area.py`\n\n```python\n\"\"\"Solution — Exercise 2: Return a computed value.\"\"\"\n\ndef area(width, height):\n    return width * height\n\nprint(area(8, 5))\n```\n### Solution 3: `03_power_default.py`\n\n```python\n\"\"\"Solution — Exercise 3: Use a default parameter.\"\"\"\n\ndef power(base, exponent=2):\n    return base ** exponent\n\nprint(power(5))\nprint(power(2, 3))\n```",
+    "codeSnippets": [
+      {
+        "language": "python",
+        "title": "Example: 01_defining_calling.py",
+        "code": "\"\"\"Defining a function and calling it.\n\nRun me:  python 01_defining_calling.py\n\"\"\"\n\ndef say_hi():\n    print(\"Hi there!\")\n\n# Nothing prints until we CALL the function.\nsay_hi()      # call it\nsay_hi()      # call it again — reuse is the whole point",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 02_parameters_and_return.py",
+        "code": "\"\"\"Parameters (inputs) and return (output).\n\nRun me:  python 02_parameters_and_return.py\n\"\"\"\n\ndef square(num):\n    return num * num\n\nresult = square(5)\nprint(result)      # 25\nprint(square(3))   # 9\n\ndef add(a, b):\n    return a + b\n\nprint(add(2, 4))   # 6\n# a, b are PARAMETERS; the 2 and 4 are ARGUMENTS. Order matters.\n\n# A function with no return hands back None.\ndef shout(text):\n    print(text.upper())\n\nvalue = shout(\"hi\")   # prints HI\nprint(value)          # None",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 03_default_and_keyword_arguments.py",
+        "code": "\"\"\"Default values and keyword arguments.\n\nRun me:  python 03_default_and_keyword_arguments.py\n\"\"\"\n\ndef power(base, exponent=2):\n    return base ** exponent\n\nprint(power(5))       # 25   exponent defaults to 2\nprint(power(5, 3))    # 125  passed positionally\n\n# Keyword arguments: pass by name, in any order.\nprint(power(exponent=3, base=2))   # 8",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 04_scope_and_docstrings.py",
+        "code": "\"\"\"Local scope, and documenting with a docstring.\n\nRun me:  python 04_scope_and_docstrings.py\n\"\"\"\n\ndef add(x, y):\n    \"\"\"Return the sum of x and y.\"\"\"\n    result = x + y      # 'result' exists only inside add()\n    return result\n\nprint(add(2, 3))        # 5\nprint(add.__doc__)      # Return the sum of x and y.\n\n# 'result' was local to add() — it doesn't exist out here:\n# print(result)         # NameError",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 05_flexible_args.py",
+        "code": "\"\"\"*args: accept any number of arguments.\n\nRun me:  python 05_flexible_args.py\n\"\"\"\n\ndef total(*numbers):\n    # The * gathers every argument into a tuple called 'numbers'.\n    running = 0\n    for n in numbers:\n        running += n\n    return running\n\nprint(total(1, 2, 3))          # 6\nprint(total(10, 20, 30, 40))   # 100\nprint(total())                 # 0  (no arguments is fine)",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 01_greet.py",
+        "code": "\"\"\"Solution — Exercise 1: A greet function.\"\"\"\n\ndef greet(name):\n    return f\"Hello, {name}!\"\n\nprint(greet(\"Sam\"))",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 02_rectangle_area.py",
+        "code": "\"\"\"Solution — Exercise 2: Return a computed value.\"\"\"\n\ndef area(width, height):\n    return width * height\n\nprint(area(8, 5))",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 03_power_default.py",
+        "code": "\"\"\"Solution — Exercise 3: Use a default parameter.\"\"\"\n\ndef power(base, exponent=2):\n    return base ** exponent\n\nprint(power(5))\nprint(power(2, 3))",
+        "output": ""
+      }
+    ],
+    "aiSummary": {
+      "summary": "Complete guide, runnable examples, exercises, and solutions for Functions.",
+      "keyTakeaways": [
+        "Defining a function with `def` and calling it",
+        "**Parameters** (inputs) and `return` (output)",
+        "The difference between a parameter and an argument",
+        "**Default** values and **keyword** arguments",
+        "Variable **scope** (local vs global) and writing **docstrings**"
+      ],
+      "coreConcepts": [
+        "Functions"
+      ],
+      "keyConcepts": [
+        "Defining a function with `def` and calling it",
+        "**Parameters** (inputs) and `return` (output)",
+        "The difference between a parameter and an argument",
+        "**Default** values and **keyword** arguments"
+      ],
+      "revisionNotes": "Use the sub-topic menu to jump between Lesson Guide, Code Examples, Exercises, and Solutions."
     }
   },
   "4-2": {
-    "content": "# Dictionary Methods & Comprehensions\n\nOnce you know how to create a dictionary, you will often need to loop through its keys and values, merge two dictionaries, or build a dictionary in one line. This lesson covers the most useful dictionary methods and **dictionary comprehensions**.\n\n## What You Will Learn\n- Looping over `.keys()`, `.values()`, and `.items()`\n- Merging dictionaries with `.update()` or `|`\n- Nested dictionaries (dictionaries inside dictionaries)\n- Building dictionaries with **dictionary comprehensions**\n\n---\n\n\n![Dictionary Views & Merging](/images/python/mod4-dict-views-merge.jpg)\n\n![Dictionary Methods & Comprehensions](/images/python/diag-4-2-1.jpg)\n\n## 1. Looping with `.keys()`, `.values()`, and `.items()`\n\n- `.keys()` gives all keys.\n- `.values()` gives all values.\n- `.items()` gives `(key, value)` pairs—the most common way to loop through a dictionary.\n\n```python\nscores = {\"Asha\": 88, \"Riya\": 92, \"Kabir\": 79}\n\nfor name, score in scores.items():\n    print(f\"{name}: {score}\")\n```\n\n```output\nAsha: 88\nRiya: 92\nKabir: 79\n```\n\n**Explanation:** `.items()` unpacks each pair directly into `name` and `score` on every pass of the loop.\n\n---\n\n## 2. Merging and Nested Dictionaries\n\nUse `.update()` to merge one dictionary into another, or the `|` operator (Python 3.9+) to create a new merged dictionary:\n\n```python\ndefaults = {\"theme\": \"light\", \"font\": 14}\nuser_prefs = {\"theme\": \"dark\"}\n\nmerged = defaults | user_prefs\nprint(merged)\n```\n\n```output\n{'theme': 'dark', 'font': 14}\n```\n\n**Explanation:** When both dictionaries share a key (`\"theme\"`), the right-hand dictionary's value wins.\n\nA **nested dictionary** stores dictionaries inside another dictionary, which is great for structured records:\n\n```python\nusers = {\n    \"u1\": {\"name\": \"Asha\", \"role\": \"Student\"},\n    \"u2\": {\"name\": \"Prince\", \"role\": \"Instructor\"}\n}\n\nprint(users[\"u2\"][\"role\"])\n```\n\n```output\nInstructor\n```\n\n---\n\n## 3. Dictionary Comprehensions\n\nJust like list comprehensions, you can build a dictionary in one line:\n\n**Syntax:** `{key_expr: value_expr for item in iterable}`\n\n```python\nnums = [1, 2, 3, 4]\nsquares = {n: n * n for n in nums}\n\nprint(squares)\n```\n\n```output\n{1: 1, 2: 4, 3: 9, 4: 16}\n```\n\n**Explanation:** Each number `n` becomes a key, and `n * n` becomes its value.\n\n---\n### Essential Dictionary Methods\n\n| Method / Operator | Returns |\n| :--- | :--- |\n| `d.keys()` | View of all keys |\n| `d.values()` | View of all values |\n| `d.items()` | View of `(key, value)` pairs |\n| `d1 \\| d2` | New merged dictionary |\n\n---\n\n## Common Mistakes\n- **Looping over `scores` expecting `(key, value)`:** `for x in scores:` only gives the **keys**. Use `for k, v in scores.items():` to get both.\n- **Modifying a dictionary's size while looping:** Adding or deleting keys during a `for` loop raises a `RuntimeError`. Loop over `list(d.keys())` if you need to delete keys.\n\n---\n\n## Quick Recap\n- Use `.items()` to loop over key-value pairs.\n- Use `d1 | d2` or `.update()` to merge dictionaries.\n- Dictionary comprehensions use `{k: v for item in seq}`.\n\n---\n\n## Practice Exercises\n1. **Basic:** Given `prices = {\"pen\": 10, \"book\": 50}`, print all keys and values using `.items()`.\n2. **Simple Implementation:** Merge `a = {\"x\": 1, \"y\": 2}` and `b = {\"y\": 20, \"z\": 3}` using `|` and print the result.\n3. **Practical Application:** Use a dictionary comprehension to map each word in `[\"cat\", \"python\", \"hi\"]` to its length (`len(word)`).\n4. **Problem-Solving:** Create a nested dictionary `students` with two student IDs, each storing `\"name\"` and `\"marks\"`, then print the second student's marks.",
+    "content": "# Lambdas & map/filter\n\n## Lesson Guide\n\n> **Part 3 — Functions & Modules** · Estimated time: 25–35 min · Prerequisite: 13 · Functions\n\nA **lambda** is a tiny, one-line function with no name. You reach for one when\nyou need a quick function to hand to another function — most often `map`,\n`filter`, or `sorted`. These tools let you transform and filter whole\ncollections with very little code.\n\n### What you'll learn\n- Writing a `lambda` and how it relates to a normal `def` function\n- `map()` — apply a function to every item\n- `filter()` — keep only the items that pass a test\n- `sorted(..., key=...)` — sort by a custom rule\n\n---\n\n### 1. Lambda basics\n\n```python\ndef square(x):       # a normal function\n    return x * x\n\nsquare2 = lambda x: x * x   # the same idea, as a lambda\n\nprint(square(4))     # 16\nprint(square2(4))    # 16\n\nadd = lambda a, b: a + b    # lambdas can take several arguments\nprint(add(2, 3))     # 5\n```\n\nA lambda is just `lambda arguments: expression`. It automatically returns the\nexpression — no `return` keyword. If a function needs more than one line, use a\nnormal `def` instead.\n\n**Run it:** `python examples/01_lambda_basics.py`\n\n---\n\n### 2. `map()` — transform every item\n\n```python\nnums = [1, 2, 3, 4, 5]\n\nsquared = map(lambda x: x * x, nums)   # apply the lambda to each item\n\n# map returns an iterator — wrap it in list() to see the values.\nprint(list(squared))   # [1, 4, 9, 16, 25]\n```\n\n**Run it:** `python examples/02_map.py`\n\n---\n\n### 3. `filter()` — keep some items\n\n`filter` keeps only the items for which the function returns `True`.\n\n```python\nnums = [1, 2, 3, 4, 5, 6, 7, 8]\n\nevens = filter(lambda x: x % 2 == 0, nums)\nprint(list(evens))     # [2, 4, 6, 8]\n```\n\n**Run it:** `python examples/03_filter.py`\n\n> **Try it yourself:** use `filter` to keep only the words longer than 3\n> letters from `[\"hi\", \"hello\", \"hey\", \"yo\"]`.\n\n---\n\n### 4. `sorted(key=...)` — sort your way\n\nPass `key=` a function that returns the value to sort *by*.\n\n```python\nwords = [\"banana\", \"kiwi\", \"apple\"]\n\nprint(sorted(words))                       # ['apple', 'banana', 'kiwi'] (alphabetical)\nprint(sorted(words, key=lambda w: len(w))) # ['kiwi', 'apple', 'banana'] (by length)\nprint(sorted([3, 1, 2], reverse=True))     # [3, 2, 1] (descending)\n```\n\n**Run it:** `python examples/04_sorted_key.py`\n\n![Python Lambdas, map(), filter() & sorted()](/images/python/mod14-lambdas-map-filter.jpg)\n---\n\n### Common mistakes\n\n| Mistake | What happens | Fix |\n|---|---|---|\n| `print(map(...))` | prints `<map object ...>` | Wrap it: `print(list(map(...)))`. |\n| Putting a statement in a lambda | `SyntaxError` | Lambdas hold one *expression*; use `def` for logic. |\n| Re-using a `map`/`filter` result twice | it's empty the second time (iterators exhaust) | Save it as a list: `result = list(map(...))`. |\n| `sorted(x, key=len())` | calls `len` with no args — error | Pass the function itself: `key=len` or `key=lambda w: len(w)`. |\n\n---\n\n### Recap / cheat-sheet\n\n```python\nf = lambda x: x * 2          # one-line function\nlambda a, b: a + b           # several arguments\n\nlist(map(fn, items))         # transform every item\nlist(filter(fn, items))      # keep items where fn(item) is True\nsorted(items, key=fn)        # sort by what fn returns\nsorted(items, reverse=True)  # descending\n```\n\n---\n\n### Exercises\n\nRun a file with `python exercises/<file>.py`, then compare with the matching\nfile in `solutions/`.\n\n1. `exercises/01_double_all.py` — double every number with `map`.\n2. `exercises/02_filter_evens.py` — keep the even numbers with `filter`.\n3. `exercises/03_sort_by_length.py` — sort words by length with `sorted`.\n\n> Try each yourself **before** opening the solution.\n\n---\n\nNext → **15 · Modules & the Standard Library** _(coming soon)_\n\n---\n\n## Code Examples\n\n### `01_lambda_basics.py`\n\n```python\n\"\"\"A lambda is a tiny, unnamed function.\n\nRun me:  python 01_lambda_basics.py\n\"\"\"\n\ndef square(x):       # a normal function\n    return x * x\n\nsquare2 = lambda x: x * x   # the same idea, written as a lambda\n\nprint(square(4))     # 16\nprint(square2(4))    # 16\n\n# Lambdas can take several arguments. They return the expression automatically.\nadd = lambda a, b: a + b\nprint(add(2, 3))     # 5\n```\n### `02_map.py`\n\n```python\n\"\"\"map() applies a function to every item.\n\nRun me:  python 02_map.py\n\"\"\"\n\nnums = [1, 2, 3, 4, 5]\n\nsquared = map(lambda x: x * x, nums)\n\n# map returns an iterator, so wrap it in list() to see the values.\nprint(list(squared))   # [1, 4, 9, 16, 25]\n\n# Another example: turn numbers into strings.\nlabels = map(lambda n: f\"#{n}\", nums)\nprint(list(labels))    # ['#1', '#2', '#3', '#4', '#5']\n```\n### `03_filter.py`\n\n```python\n\"\"\"filter() keeps items where the function returns True.\n\nRun me:  python 03_filter.py\n\"\"\"\n\nnums = [1, 2, 3, 4, 5, 6, 7, 8]\n\nevens = filter(lambda x: x % 2 == 0, nums)\nprint(list(evens))     # [2, 4, 6, 8]\n\nwords = [\"hi\", \"hello\", \"hey\", \"yo\"]\nlong_words = filter(lambda w: len(w) > 3, words)\nprint(list(long_words))  # ['hello']\n```\n### `04_sorted_key.py`\n\n```python\n\"\"\"sorted() with a custom key.\n\nRun me:  python 04_sorted_key.py\n\"\"\"\n\nwords = [\"banana\", \"kiwi\", \"apple\"]\n\nprint(sorted(words))                        # ['apple', 'banana', 'kiwi']  alphabetical\nprint(sorted(words, key=lambda w: len(w)))  # ['kiwi', 'apple', 'banana']  by length\n\nprint(sorted([3, 1, 2]))                    # [1, 2, 3]\nprint(sorted([3, 1, 2], reverse=True))      # [3, 2, 1]  descending\n```\n\n---\n\n## Exercises\n\n### Exercise 1: `01_double_all.py`\n\n```python\n\"\"\"Exercise 1 — Double every number.\n\nTODO:\n  1. Use map() with a lambda to double every number in `nums`.\n  2. Print the result as a list:  [2, 4, 6]\n\nExpected output:\n  [2, 4, 6]\n\nRun:  python 01_double_all.py\nCheck yourself against ../solutions/01_double_all.py\n\"\"\"\n\nnums = [1, 2, 3]\n\n# TODO: write your code below\n```\n### Exercise 2: `02_filter_evens.py`\n\n```python\n\"\"\"Exercise 2 — Keep the even numbers (with filter).\n\nTODO:\n  1. Use filter() with a lambda to keep only the even numbers.\n  2. Print the result as a list:  [2, 4, 6, 8]\n\nExpected output:\n  [2, 4, 6, 8]\n\nRun:  python 02_filter_evens.py\nCheck yourself against ../solutions/02_filter_evens.py\n\"\"\"\n\nnumbers = [1, 2, 3, 4, 5, 6, 7, 8]\n\n# TODO: write your code below\n```\n### Exercise 3: `03_sort_by_length.py`\n\n```python\n\"\"\"Exercise 3 — Sort words by length.\n\nTODO:\n  1. Use sorted() with key=lambda to sort the words from shortest to longest.\n  2. Print the result:  ['kiwi', 'apple', 'banana']\n\nExpected output:\n  ['kiwi', 'apple', 'banana']\n\nRun:  python 03_sort_by_length.py\nCheck yourself against ../solutions/03_sort_by_length.py\n\"\"\"\n\nwords = [\"banana\", \"kiwi\", \"apple\"]\n\n# TODO: write your code below\n```\n\n---\n\n## Solutions\n\n### Solution 1: `01_double_all.py`\n\n```python\n\"\"\"Solution — Exercise 1: Double every number.\"\"\"\n\nnums = [1, 2, 3]\n\ndoubled = map(lambda x: x * 2, nums)\nprint(list(doubled))\n```\n### Solution 2: `02_filter_evens.py`\n\n```python\n\"\"\"Solution — Exercise 2: Keep the even numbers (with filter).\"\"\"\n\nnumbers = [1, 2, 3, 4, 5, 6, 7, 8]\n\nevens = filter(lambda x: x % 2 == 0, numbers)\nprint(list(evens))\n```\n### Solution 3: `03_sort_by_length.py`\n\n```python\n\"\"\"Solution — Exercise 3: Sort words by length.\"\"\"\n\nwords = [\"banana\", \"kiwi\", \"apple\"]\n\nby_length = sorted(words, key=lambda w: len(w))\nprint(by_length)\n```",
     "codeSnippets": [
       {
         "language": "python",
-        "title": "items(), Merging & Dict Comprehension",
-        "code": "scores = {\"Asha\": 88, \"Riya\": 92}\nfor name, score in scores.items():\n    print(f\"{name} -> {score}\")\n\ncubes = {n: n ** 3 for n in range(1, 5)}\nprint(\"Cubes:\", cubes)",
-        "output": "Asha -> 88\nRiya -> 92\nCubes: {1: 1, 2: 8, 3: 27, 4: 64}"
+        "title": "Example: 01_lambda_basics.py",
+        "code": "\"\"\"A lambda is a tiny, unnamed function.\n\nRun me:  python 01_lambda_basics.py\n\"\"\"\n\ndef square(x):       # a normal function\n    return x * x\n\nsquare2 = lambda x: x * x   # the same idea, written as a lambda\n\nprint(square(4))     # 16\nprint(square2(4))    # 16\n\n# Lambdas can take several arguments. They return the expression automatically.\nadd = lambda a, b: a + b\nprint(add(2, 3))     # 5",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 02_map.py",
+        "code": "\"\"\"map() applies a function to every item.\n\nRun me:  python 02_map.py\n\"\"\"\n\nnums = [1, 2, 3, 4, 5]\n\nsquared = map(lambda x: x * x, nums)\n\n# map returns an iterator, so wrap it in list() to see the values.\nprint(list(squared))   # [1, 4, 9, 16, 25]\n\n# Another example: turn numbers into strings.\nlabels = map(lambda n: f\"#{n}\", nums)\nprint(list(labels))    # ['#1', '#2', '#3', '#4', '#5']",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 03_filter.py",
+        "code": "\"\"\"filter() keeps items where the function returns True.\n\nRun me:  python 03_filter.py\n\"\"\"\n\nnums = [1, 2, 3, 4, 5, 6, 7, 8]\n\nevens = filter(lambda x: x % 2 == 0, nums)\nprint(list(evens))     # [2, 4, 6, 8]\n\nwords = [\"hi\", \"hello\", \"hey\", \"yo\"]\nlong_words = filter(lambda w: len(w) > 3, words)\nprint(list(long_words))  # ['hello']",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 04_sorted_key.py",
+        "code": "\"\"\"sorted() with a custom key.\n\nRun me:  python 04_sorted_key.py\n\"\"\"\n\nwords = [\"banana\", \"kiwi\", \"apple\"]\n\nprint(sorted(words))                        # ['apple', 'banana', 'kiwi']  alphabetical\nprint(sorted(words, key=lambda w: len(w)))  # ['kiwi', 'apple', 'banana']  by length\n\nprint(sorted([3, 1, 2]))                    # [1, 2, 3]\nprint(sorted([3, 1, 2], reverse=True))      # [3, 2, 1]  descending",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 01_double_all.py",
+        "code": "\"\"\"Solution — Exercise 1: Double every number.\"\"\"\n\nnums = [1, 2, 3]\n\ndoubled = map(lambda x: x * 2, nums)\nprint(list(doubled))",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 02_filter_evens.py",
+        "code": "\"\"\"Solution — Exercise 2: Keep the even numbers (with filter).\"\"\"\n\nnumbers = [1, 2, 3, 4, 5, 6, 7, 8]\n\nevens = filter(lambda x: x % 2 == 0, numbers)\nprint(list(evens))",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 03_sort_by_length.py",
+        "code": "\"\"\"Solution — Exercise 3: Sort words by length.\"\"\"\n\nwords = [\"banana\", \"kiwi\", \"apple\"]\n\nby_length = sorted(words, key=lambda w: len(w))\nprint(by_length)",
+        "output": ""
       }
     ],
     "aiSummary": {
-      "summary": "Dictionary methods (.keys, .values, .items, .update) and dictionary comprehensions make iterating, merging, and building dictionaries concise.",
+      "summary": "Complete guide, runnable examples, exercises, and solutions for Lambdas & map/filter.",
       "keyTakeaways": [
-        "Loop over key-value pairs with for k, v in d.items().",
-        "Merge dictionaries with d1 | d2 or d1.update(d2).",
-        "Build dictionaries in one line with {k: v for x in seq}."
+        "Writing a `lambda` and how it relates to a normal `def` function",
+        "`map()` — apply a function to every item",
+        "`filter()` — keep only the items that pass a test",
+        "`sorted(..., key=...)` — sort by a custom rule"
       ],
       "coreConcepts": [
-        ".items()",
-        "Merging (|)",
-        "Nested Dictionaries",
-        "Dict Comprehensions"
+        "Lambdas & map/filter"
       ],
       "keyConcepts": [
-        "items/keys/values",
-        "Dictionary Merging",
-        "Nested Dicts",
-        "Dict Comprehension"
+        "Writing a `lambda` and how it relates to a normal `def` function",
+        "`map()` — apply a function to every item",
+        "`filter()` — keep only the items that pass a test",
+        "`sorted(..., key=...)` — sort by a custom rule"
       ],
-      "revisionNotes": "Iterating directly over a dict yields only keys; always use .items() when you need both."
+      "revisionNotes": "Use the sub-topic menu to jump between Lesson Guide, Code Examples, Exercises, and Solutions."
     }
   },
   "4-3": {
-    "content": "# Sets in Python & Core Operations\n\nA **set** is an unordered collection of **unique** items. If you add duplicates to a set, Python automatically keeps only one copy. Sets are ideal for removing duplicates and checking membership quickly.\n\n## What You Will Learn\n- Creating sets and how they remove duplicates\n- Why sets are unordered and do not support indexing\n- Adding and removing items (`.add()`, `.remove()`, `.discard()`)\n- Checking membership with `in`\n\n---\n\n\n![Sets: Empty set(), remove() & Deduplication](/images/python/mod4-set-empty-remove-dedup.jpg)\n\n![Core Set Operations](/images/python/diag-4-3-1.jpg)\n\n## 1. Creating a Set\n\nCreate a set with curly braces `{}` (with values, not `key: value`), or use `set()` to convert a list or create an empty set.\n\n```python\ntags = {\"python\", \"coding\", \"python\", \"basics\"}\nprint(tags)\nprint(\"Count:\", len(tags))\n```\n\n```output\n{'python', 'coding', 'basics'}\nCount: 3\n```\n\n**Explanation:** Even though `\"python\"` appeared twice, the set stores it only once. (The printed order may vary because sets are unordered.)\n\n**Important:** Empty curly braces `{}` create an empty **dictionary**, not an empty set. Always use `set()` for an empty set:\n\n```python\nempty_set = set()\nprint(type(empty_set))\n```\n\n```output\n<class 'set'>\n```\n\n---\n\n## 2. Adding and Removing Items\n\nSets are mutable, so you can add and remove elements:\n\n- `.add(item)` adds one item.\n- `.remove(item)` removes an item (raises `KeyError` if missing).\n- `.discard(item)` removes an item safely (does **nothing** if missing).\n\n```python\nskills = {\"Python\", \"SQL\"}\nskills.add(\"Git\")\nskills.discard(\"Java\")  # Not in set, no error\nskills.remove(\"SQL\")\n\nprint(skills)\nprint(\"Python\" in skills)\n```\n\n```output\n{'Python', 'Git'}\nTrue\n```\n\n**Explanation:** `.discard(\"Java\")` safely ignores the missing item, whereas `.remove(\"Java\")` would raise an error.\n\n---\n\n## Practical Example: Removing Duplicates from a List\n\n```python\nemails = [\"a@x.com\", \"b@x.com\", \"a@x.com\", \"c@x.com\"]\nunique_emails = list(set(emails))\n\nprint(\"Unique count:\", len(unique_emails))\n```\n\n```output\nUnique count: 3\n```\n\n---\n### `remove()` vs. `discard()` & Empty Set\n\n| Operation | Behavior |\n| :--- | :--- |\n| `set()` | Creates an **empty set** (`{}` creates a `dict`) |\n| `s.remove(x)` | Removes `x`; raises `KeyError` if missing |\n| `s.discard(x)` | Removes `x`; does nothing if missing |\n\n---\n\n## Common Mistakes\n- **Writing `s = {}` for an empty set:** That creates a `dict`. Use `s = set()`.\n- **Trying to index a set (`s[0]`):** Sets have no fixed order, so indexing raises a `TypeError`.\n\n---\n\n## Quick Recap\n- Sets store unique, unordered items.\n- Use `set()` for an empty set or to remove duplicates from a list.\n- Use `.add()`, `.discard()` (safe), and `.remove()` to modify a set.\n\n---\n\n## Practice Exercises\n1. **Basic:** Create a set from the list `[1, 2, 2, 3, 4, 4, 4]` and print it.\n2. **Simple Implementation:** Create an empty set, add `\"apple\"` and `\"banana\"`, and check if `\"mango\"` is in the set.\n3. **Practical Application:** Given `visitors = [\"u1\", \"u2\", \"u1\", \"u3\", \"u2\"]`, find and print how many unique visitors visited.\n4. **Problem-Solving:** What happens if you call `.discard(\"x\")` vs `.remove(\"x\")` when `\"x\"` is not in the set? Write a short snippet demonstrating `.discard()`.",
+    "content": "# Modules & the Standard Library\n\n## Lesson Guide\n\n> **Part 3 — Functions & Modules** · Estimated time: 25–35 min · Prerequisite: 13 · Functions\n\nA **module** is just a Python file full of useful code you can reuse. Python\nships with a huge **standard library** of them (maths, random numbers, dates, and\nmore), and you can write your own. Importing modules means you rarely have to\nbuild things from scratch.\n\n### What you'll learn\n- Importing modules with `import`\n- The handy `import ... as` alias and `from ... import name` styles\n- A taste of the standard library: `math` and `random`\n- Writing and importing your **own** module\n- The `if __name__ == \"__main__\"` pattern\n\n---\n\n### 1. Importing from the standard library\n\n```python\nimport math\n\nprint(math.sqrt(16))   # 4.0\nprint(math.pi)         # 3.141592653589793\nprint(math.floor(3.7)) # 3\nprint(math.ceil(3.2))  # 4\n```\n\nOnce imported, you reach inside the module with a dot: `math.sqrt`.\n\n**Run it:** `python examples/01_import_stdlib.py`\n\n---\n\n### 2. Three ways to import\n\n```python\nimport random            # the whole module\nimport math as m         # give it a shorter alias\nfrom math import sqrt, pi  # pull specific names in directly\n\nprint(m.floor(2.9))   # 2\nprint(sqrt(25))       # 5.0   (no \"math.\" needed — we imported it directly)\nprint(pi)             # 3.141592653589793\n```\n\nUse an alias for long names; use `from ... import` when you only need a couple of\nthings and want to type them without the prefix.\n\n**Run it:** `python examples/02_import_styles.py`\n\n> **Try it yourself:** `import random`, then `random.seed(0)` and print\n> `random.randint(1, 6)`. (Seeding makes the \"random\" result repeat, which is\n> handy for testing.)\n\n---\n\n### 3. Writing your own module\n\nA module is *just a .py file*. The file `examples/greetings.py`\ndefines two functions:\n\n```python\n# greetings.py\ndef hello():\n    return \"Hello!\"\n\ndef hey(name):\n    return f\"Hey {name}!\"\n```\n\nAnother file imports it by filename (without the `.py`):\n\n```python\nimport greetings\n\nprint(greetings.hello())     # Hello!\nprint(greetings.hey(\"Sam\"))  # Hey Sam!\n```\n\n**Run it** (from the `examples/` folder): `python examples/03_use_custom_module.py`\n\n---\n\n### 4. `if __name__ == \"__main__\"`\n\nWhen you run a file directly, Python sets its `__name__` to `\"__main__\"`. When\nthe file is *imported*, `__name__` is the module's name instead. This lets a file\ninclude a demo that runs only when launched directly — not when imported:\n\n```python\ndef hello():\n    return \"Hello!\"\n\nif __name__ == \"__main__\":\n    print(hello())   # runs only via `python greetings.py`, not when imported\n```\n\n![Modules, Packages & sys.path](/images/python/mod6-modules-packages-syspath.jpg)\n---\n\n### Common mistakes\n\n| Mistake | What happens | Fix |\n|---|---|---|\n| `import Math` | `ModuleNotFoundError` | Module names are lowercase: `import math`. |\n| `sqrt(9)` without importing it | `NameError` | `from math import sqrt` first, or use `math.sqrt`. |\n| Naming your file `random.py` | it shadows the real module | Don't name files after standard modules. |\n| Expecting a module's demo to run on import | the `__main__` block is skipped | That's the point — guard demos with `if __name__ == \"__main__\"`. |\n\n---\n\n### Recap / cheat-sheet\n\n```python\nimport math               # math.sqrt(16)\nimport math as m          # m.sqrt(16)\nfrom math import sqrt     # sqrt(16)\nfrom math import *        # import everything (use sparingly)\n\n# your own module is just a .py file:\nimport greetings          # uses greetings.py in the same folder\ngreetings.hello()\n\nif __name__ == \"__main__\":\n    ...                   # runs only when this file is run directly\n```\n\n---\n\n### Exercises\n\nRun a file with `python exercises/<file>.py`, then compare with the matching\nfile in `solutions/`.\n\n1. `exercises/01_square_root.py` — use `math.sqrt`.\n2. `exercises/02_circle_area.py` — use `math.pi`.\n3. `exercises/03_from_import.py` — import a single name with `from`.\n\n> Try each yourself **before** opening the solution.\n\n---\n\nNext → **16 · Iterators & Generators** _(coming soon)_\n\n---\n\n## Code Examples\n\n### `01_import_stdlib.py`\n\n```python\n\"\"\"Importing from the standard library.\n\nRun me:  python 01_import_stdlib.py\n\"\"\"\n\nimport math\n\nprint(math.sqrt(16))    # 4.0\nprint(math.pi)          # 3.141592653589793\nprint(math.floor(3.7))  # 3\nprint(math.ceil(3.2))   # 4\n\nimport random\nrandom.seed(0)          # seeding makes the \"random\" result repeatable\nprint(random.randint(1, 6))   # a dice roll between 1 and 6\n```\n### `02_import_styles.py`\n\n```python\n\"\"\"Three ways to import.\n\nRun me:  python 02_import_styles.py\n\"\"\"\n\nimport random            # the whole module\nimport math as m         # give it a shorter alias\nfrom math import sqrt, pi  # pull specific names in directly\n\nprint(m.floor(2.9))   # 2\nprint(sqrt(25))       # 5.0   (no \"math.\" prefix needed)\nprint(pi)             # 3.141592653589793\n\nrandom.seed(1)\nprint(random.choice([\"heads\", \"tails\"]))   # a repeatable coin flip\n```\n### `03_use_custom_module.py`\n\n```python\n\"\"\"Import and use our custom greetings module.\n\nRun me from THIS folder so Python can find greetings.py:\n    python 03_use_custom_module.py\n\"\"\"\n\nimport greetings\n\nprint(greetings.hello())     # Hello!\nprint(greetings.hey(\"Sam\"))  # Hey Sam!\n```\n### `greetings.py`\n\n```python\n\"\"\"A tiny custom module — just a Python file with functions.\n\nImport it from another file with:  import greetings\n\nRun me directly to see the demo:  python greetings.py\n\"\"\"\n\ndef hello():\n    return \"Hello!\"\n\ndef hey(name):\n    return f\"Hey {name}!\"\n\n# This block runs ONLY when the file is launched directly (python greetings.py),\n# NOT when it is imported. That's because __name__ is \"__main__\" only for the\n# file you actually run.\nif __name__ == \"__main__\":\n    print(\"Running greetings.py directly:\")\n    print(hello())\n    print(hey(\"Ada\"))\n```\n\n---\n\n## Exercises\n\n### Exercise 1: `01_square_root.py`\n\n```python\n\"\"\"Exercise 1 — Square root with the math module.\n\nTODO:\n  1. Import the math module.\n  2. Print the square root of 144.\n\nExpected output:\n  12.0\n\nRun:  python 01_square_root.py\nCheck yourself against ../solutions/01_square_root.py\n\"\"\"\n\n# TODO: write your code below\n```\n### Exercise 2: `02_circle_area.py`\n\n```python\n\"\"\"Exercise 2 — Area of a circle.\n\nThe area of a circle is  pi * radius ** 2.\n\nTODO:\n  1. Import math and use math.pi.\n  2. Compute the area for radius = 2.\n  3. Print it rounded to 2 decimal places, exactly:  Area: 12.57\n     (Hint: f\"{area:.2f}\")\n\nExpected output:\n  Area: 12.57\n\nRun:  python 02_circle_area.py\nCheck yourself against ../solutions/02_circle_area.py\n\"\"\"\n\nradius = 2\n\n# TODO: write your code below\n```\n### Exercise 3: `03_from_import.py`\n\n```python\n\"\"\"Exercise 3 — Import a single name.\n\nTODO:\n  1. Use `from math import sqrt` to import just sqrt.\n  2. Print the square root of 49 (no \"math.\" prefix needed).\n\nExpected output:\n  7.0\n\nRun:  python 03_from_import.py\nCheck yourself against ../solutions/03_from_import.py\n\"\"\"\n\n# TODO: write your code below\n```\n\n---\n\n## Solutions\n\n### Solution 1: `01_square_root.py`\n\n```python\n\"\"\"Solution — Exercise 1: Square root with the math module.\"\"\"\n\nimport math\n\nprint(math.sqrt(144))\n```\n### Solution 2: `02_circle_area.py`\n\n```python\n\"\"\"Solution — Exercise 2: Area of a circle.\"\"\"\n\nimport math\n\nradius = 2\narea = math.pi * radius ** 2\nprint(f\"Area: {area:.2f}\")\n```\n### Solution 3: `03_from_import.py`\n\n```python\n\"\"\"Solution — Exercise 3: Import a single name.\"\"\"\n\nfrom math import sqrt\n\nprint(sqrt(49))\n```",
     "codeSnippets": [
       {
         "language": "python",
-        "title": "Unique Sets & Core Operations",
-        "code": "raw_ids = [101, 102, 101, 103, 102]\nunique_ids = set(raw_ids)\nunique_ids.add(104)\nunique_ids.discard(999)\n\nprint(\"Unique IDs:\", unique_ids)\nprint(\"102 present?\", 102 in unique_ids)",
-        "output": "Unique IDs: {101, 102, 103, 104}\n102 present? True"
+        "title": "Example: 01_import_stdlib.py",
+        "code": "\"\"\"Importing from the standard library.\n\nRun me:  python 01_import_stdlib.py\n\"\"\"\n\nimport math\n\nprint(math.sqrt(16))    # 4.0\nprint(math.pi)          # 3.141592653589793\nprint(math.floor(3.7))  # 3\nprint(math.ceil(3.2))   # 4\n\nimport random\nrandom.seed(0)          # seeding makes the \"random\" result repeatable\nprint(random.randint(1, 6))   # a dice roll between 1 and 6",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 02_import_styles.py",
+        "code": "\"\"\"Three ways to import.\n\nRun me:  python 02_import_styles.py\n\"\"\"\n\nimport random            # the whole module\nimport math as m         # give it a shorter alias\nfrom math import sqrt, pi  # pull specific names in directly\n\nprint(m.floor(2.9))   # 2\nprint(sqrt(25))       # 5.0   (no \"math.\" prefix needed)\nprint(pi)             # 3.141592653589793\n\nrandom.seed(1)\nprint(random.choice([\"heads\", \"tails\"]))   # a repeatable coin flip",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 03_use_custom_module.py",
+        "code": "\"\"\"Import and use our custom greetings module.\n\nRun me from THIS folder so Python can find greetings.py:\n    python 03_use_custom_module.py\n\"\"\"\n\nimport greetings\n\nprint(greetings.hello())     # Hello!\nprint(greetings.hey(\"Sam\"))  # Hey Sam!",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: greetings.py",
+        "code": "\"\"\"A tiny custom module — just a Python file with functions.\n\nImport it from another file with:  import greetings\n\nRun me directly to see the demo:  python greetings.py\n\"\"\"\n\ndef hello():\n    return \"Hello!\"\n\ndef hey(name):\n    return f\"Hey {name}!\"\n\n# This block runs ONLY when the file is launched directly (python greetings.py),\n# NOT when it is imported. That's because __name__ is \"__main__\" only for the\n# file you actually run.\nif __name__ == \"__main__\":\n    print(\"Running greetings.py directly:\")\n    print(hello())\n    print(hey(\"Ada\"))",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 01_square_root.py",
+        "code": "\"\"\"Solution — Exercise 1: Square root with the math module.\"\"\"\n\nimport math\n\nprint(math.sqrt(144))",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 02_circle_area.py",
+        "code": "\"\"\"Solution — Exercise 2: Area of a circle.\"\"\"\n\nimport math\n\nradius = 2\narea = math.pi * radius ** 2\nprint(f\"Area: {area:.2f}\")",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 03_from_import.py",
+        "code": "\"\"\"Solution — Exercise 3: Import a single name.\"\"\"\n\nfrom math import sqrt\n\nprint(sqrt(49))",
+        "output": ""
       }
     ],
     "aiSummary": {
-      "summary": "Sets are unordered collections of unique elements created with {a, b} or set(). They automatically remove duplicates and support fast membership checks.",
+      "summary": "Complete guide, runnable examples, exercises, and solutions for Modules & the Standard Library.",
       "keyTakeaways": [
-        "Use set() for an empty set because {} creates an empty dictionary.",
-        "Sets do not allow duplicates and do not support indexing.",
-        "Use .discard() instead of .remove() when the item might be absent."
+        "Importing modules with `import`",
+        "The handy `import ... as` alias and `from ... import name` styles",
+        "A taste of the standard library: `math` and `random`",
+        "Writing and importing your **own** module",
+        "The `if __name__ == \"__main__\"` pattern"
       ],
       "coreConcepts": [
-        "Unique Elements",
-        "set()",
-        "add / discard / remove",
-        "Membership (in)"
+        "Modules & the Standard Library"
       ],
       "keyConcepts": [
-        "Sets",
-        "Deduplication",
-        "set() vs {}",
-        "discard() vs remove()"
+        "Importing modules with `import`",
+        "The handy `import ... as` alias and `from ... import name` styles",
+        "A taste of the standard library: `math` and `random`",
+        "Writing and importing your **own** module"
       ],
-      "revisionNotes": "Convert a list to set(my_list) to remove duplicates."
+      "revisionNotes": "Use the sub-topic menu to jump between Lesson Guide, Code Examples, Exercises, and Solutions."
     }
   },
   "4-4": {
-    "content": "# Set Theory Operations & frozenset\n\nSets in Python work just like mathematical Venn diagrams. You can combine sets, find common items, and find differences in a single operation. You can also lock a set so it cannot change using **`frozenset`**.\n\n## What You Will Learn\n- Union (`|`), Intersection (`&`), Difference (`-`), and Symmetric Difference (`^`)\n- Checking subsets (`<=`)\n- Creating immutable sets with `frozenset()`\n\n---\n\n\n![Set Theory Venn Operations](/images/python/mod4-set-operations.jpg)\n\n![Set Operations & frozenset](/images/python/diag-4-4-1.jpg)\n\n## 1. Set Theory Operations\n\nSuppose two students know different programming languages:\n\n```python\nasha = {\"Python\", \"SQL\", \"Git\"}\nriya = {\"Python\", \"Java\", \"HTML\"}\n\nprint(\"Union (all):\", asha | riya)\nprint(\"Intersection (both):\", asha & riya)\nprint(\"Difference (only Asha):\", asha - riya)\nprint(\"Symmetric Diff (only one):\", asha ^ riya)\n```\n\n```output\nUnion (all): {'Python', 'SQL', 'Git', 'Java', 'HTML'}\nIntersection (both): {'Python'}\nDifference (only Asha): {'SQL', 'Git'}\nSymmetric Diff (only one): {'SQL', 'Git', 'Java', 'HTML'}\n```\n\n**Explanation:**\n- **Union (`|`):** Every item in either set.\n- **Intersection (`&`):** Only items present in **both** sets.\n- **Difference (`-`):** Items in the first set that are **not** in the second.\n- **Symmetric Difference (`^`):** Items in either set, but **not** in both.\n\n---\n\n## 2. Subsets\n\nYou can check if every item of set `a` is inside set `b` using `a <= b` (or `a.issubset(b)`):\n\n```python\nrequired = {\"Python\", \"SQL\"}\ncandidate = {\"Python\", \"SQL\", \"Docker\"}\n\nprint(\"Meets requirements?\", required <= candidate)\n```\n\n```output\nMeets requirements? True\n```\n\n---\n\n## 3. `frozenset` (Immutable Set)\n\nA regular `set` is mutable, so it cannot be used as a dictionary key or placed inside another set. A **`frozenset`** is an immutable version of a set: once created, you cannot add or remove items.\n\n```python\nroles = frozenset([\"admin\", \"editor\"])\nprint(roles)\nprint(\"admin\" in roles)\n```\n\n```output\nfrozenset({'admin', 'editor'})\nTrue\n```\n\n**Explanation:** Trying `roles.add(\"viewer\")` raises an `AttributeError` because `frozenset` cannot be modified.\n\n---\n### Set Theory Operators\n\n| Operator | Name | Meaning |\n| :--- | :--- | :--- |\n| `a \\| b` | Union | Items in `a` or `b` (or both) |\n| `a & b` | Intersection | Items in **both** `a` and `b` |\n| `a - b` | Difference | Items in `a` but not in `b` |\n| `a ^ b` | Symmetric Difference | Items in either `a` or `b`, not both |\n| `a <= b` | Subset | `True` if all of `a` is inside `b` |\n\n---\n\n## Common Mistakes\n- **Confusing `-` and `^`:** `a - b` only keeps items from `a`; `a ^ b` keeps items from *both* `a` and `b` that are not shared.\n- **Using `+` to combine sets:** `a + b` raises a `TypeError`. Use `a | b` (union) instead.\n\n---\n\n## Quick Recap\n- `|` union, `&` intersection, `-` difference, `^` symmetric difference.\n- `a <= b` checks if `a` is a subset of `b`.\n- `frozenset()` creates an immutable set.\n\n---\n\n## Practice Exercises\n1. **Basic:** Given `a = {1, 2, 3}` and `b = {3, 4, 5}`, print their union and intersection.\n2. **Simple Implementation:** Find items that are in `a` but not in `b` using `-`.\n3. **Practical Application:** Given `group_a = {\"Asha\", \"Riya\", \"Kabir\"}` and `group_b = {\"Riya\", \"Dev\"}`, print the students who belong to only one group using `^`.\n4. **Problem-Solving:** Create a `frozenset` of two permission strings and use it as a key in a dictionary.",
+    "content": "# Iterators & Generators\n\n## Lesson Guide\n\n> **Part 3 — Functions & Modules** · Estimated time: 25–35 min · Prerequisite: 12 · Comprehensions\n\nEver wondered how a `for` loop actually walks through a list? The answer is\n**iterators**. And **generators** are a wonderfully simple way to *create* your\nown sequences — even huge or never-ending ones — without storing them all in\nmemory at once. This lesson demystifies both.\n\n### What you'll learn\n- The difference between an **iterable** and an **iterator** (`iter`, `next`)\n- What a `for` loop is really doing under the hood\n- Writing a **generator** function with `yield`\n- **Generator expressions** — comprehensions that don't build a list\n- Why generators are **lazy** and memory-friendly\n\n---\n\n### 1. Iterables and iterators\n\nAn **iterable** is anything you can loop over (a list, string, range…). Calling\n`iter()` on it gives you an **iterator**, and `next()` pulls one item at a time.\n\n```python\ncolors = [\"red\", \"green\", \"blue\"]\nit = iter(colors)        # turn the iterable into an iterator\n\nprint(next(it))   # red\nprint(next(it))   # green\nprint(next(it))   # blue\n# next(it)        # StopIteration — there's nothing left\n```\n\nA `for` loop does all of this for you: it calls `iter()`, then `next()` over and\nover, and stops cleanly when `StopIteration` happens.\n\n**Run it:** `python examples/01_iter_next.py`\n\n---\n\n### 2. Generator functions (`yield`)\n\nA **generator** is a function that uses `yield` instead of `return`. Each `yield`\nhands back one value and **pauses** the function until the next value is\nrequested.\n\n```python\ndef count_up(limit):\n    n = 1\n    while n <= limit:\n        yield n        # produce n, then pause right here\n        n += 1\n\nprint(list(count_up(5)))   # [1, 2, 3, 4, 5]\n\nfor value in count_up(3):\n    print(value)           # 1, 2, 3\n```\n\n**Run it:** `python examples/02_generator_function.py`\n\n> **Try it yourself:** write a generator `evens(limit)` that yields the even\n> numbers up to `limit`.\n\n---\n\n### 3. Generator expressions\n\nThese look exactly like list comprehensions, but with **parentheses** instead of\nsquare brackets. They produce items on demand rather than building a whole list.\n\n```python\nsquares = (n * n for n in range(1, 6))\nprint(squares)         # <generator object ...>  (nothing computed yet)\nprint(list(squares))   # [1, 4, 9, 16, 25]\n\n# Perfect with sum()/max() — no intermediate list is created:\nprint(sum(n * n for n in range(1, 6)))   # 55\n```\n\n**Run it:** `python examples/03_generator_expression.py`\n\n---\n\n### 4. Lazy = memory-friendly\n\nBecause generators compute values only when asked, they can represent enormous —\neven infinite — sequences cheaply.\n\n```python\ndef naturals():\n    n = 1\n    while True:        # this would be an infinite list, but a generator is fine\n        yield n\n        n += 1\n\nfor value in naturals():\n    if value > 5:\n        break\n    print(value)       # 1, 2, 3, 4, 5\n```\n\n**Run it:** `python examples/04_why_lazy.py`\n\n![Iterators, Generators & yield](/images/python/mod3-generators-yield.jpg)\n---\n\n### Common mistakes\n\n| Mistake | What happens | Fix |\n|---|---|---|\n| Reusing an exhausted iterator/generator | it yields nothing the second time | Create a fresh one, or collect into a `list` first. |\n| `return value` inside a generator | ends the generator (doesn't yield) | Use `yield` to produce values. |\n| `print(my_generator)` | shows `<generator object …>` | Wrap it: `print(list(my_generator))`. |\n| Looping an infinite generator with no `break` | runs forever | Always have a stopping condition. |\n\n---\n\n### Recap / cheat-sheet\n\n```python\nit = iter(iterable)      # iterable -> iterator\nnext(it)                 # next item (StopIteration when done)\n\ndef gen(n):              # generator function\n    for i in range(n):\n        yield i          # produce a value, then pause\n\n(x * x for x in xs)      # generator expression (lazy)\nlist(gen(3))             # collect all values\n```\n\n---\n\n### Exercises\n\nRun a file with `python exercises/<file>.py`, then compare with the matching\nfile in `solutions/`.\n\n1. `exercises/01_manual_iteration.py` — step through with `iter`/`next`.\n2. `exercises/02_countdown_generator.py` — write a generator with `yield`.\n3. `exercises/03_squares_genexp.py` — total squares with a generator expression.\n\n> Try each yourself **before** opening the solution.\n\n---\n\nNext → **17 · Exceptions & Error Handling** _(coming soon)_\n\n---\n\n## Code Examples\n\n### `01_iter_next.py`\n\n```python\n\"\"\"Iterables, iterators, iter() and next().\n\nRun me:  python 01_iter_next.py\n\"\"\"\n\ncolors = [\"red\", \"green\", \"blue\"]\nit = iter(colors)        # turn the iterable into an iterator\n\nprint(next(it))   # red\nprint(next(it))   # green\nprint(next(it))   # blue\n# next(it)        # would raise StopIteration — nothing left\n\n# A for loop does all of the above automatically.\nfor color in colors:\n    print(color)\n```\n### `02_generator_function.py`\n\n```python\n\"\"\"Generator functions use yield to produce values one at a time.\n\nRun me:  python 02_generator_function.py\n\"\"\"\n\ndef count_up(limit):\n    n = 1\n    while n <= limit:\n        yield n        # hand back n, then PAUSE here until the next value is asked for\n        n += 1\n\n# Collect everything into a list to see all the values.\nprint(list(count_up(5)))   # [1, 2, 3, 4, 5]\n\n# Or loop over the generator directly.\nfor value in count_up(3):\n    print(value)           # 1, 2, 3\n```\n### `03_generator_expression.py`\n\n```python\n\"\"\"Generator expressions: comprehensions with () instead of [].\n\nRun me:  python 03_generator_expression.py\n\"\"\"\n\nsquares = (n * n for n in range(1, 6))\nprint(squares)         # <generator object ...>  (nothing computed yet)\nprint(list(squares))   # [1, 4, 9, 16, 25]\n\n# Great with sum()/max(): no intermediate list is built.\nprint(sum(n * n for n in range(1, 6)))   # 55\nprint(max(n * n for n in range(1, 6)))   # 25\n```\n### `04_why_lazy.py`\n\n```python\n\"\"\"Generators are lazy: values are produced only when asked for.\n\nRun me:  python 04_why_lazy.py\n\"\"\"\n\ndef naturals():\n    n = 1\n    while True:        # an infinite LIST would crash; an infinite generator is fine\n        yield n\n        n += 1\n\ngen = naturals()\nfor value in gen:\n    if value > 5:\n        break          # we decide when to stop\n    print(value)       # 1, 2, 3, 4, 5\n```\n\n---\n\n## Exercises\n\n### Exercise 1: `01_manual_iteration.py`\n\n```python\n\"\"\"Exercise 1 — Step through by hand.\n\nTODO:\n  1. Turn `colors` into an iterator with iter().\n  2. Use next() twice and print each result.\n\nExpected output:\n  red\n  green\n\nRun:  python 01_manual_iteration.py\nCheck yourself against ../solutions/01_manual_iteration.py\n\"\"\"\n\ncolors = [\"red\", \"green\", \"blue\"]\n\n# TODO: write your code below\n```\n### Exercise 2: `02_countdown_generator.py`\n\n```python\n\"\"\"Exercise 2 — A countdown generator.\n\nTODO:\n  1. Write a generator function countdown(n) that yields n, n-1, ... down to 1.\n  2. Print list(countdown(3)).\n\nExpected output:\n  [3, 2, 1]\n\nRun:  python 02_countdown_generator.py\nCheck yourself against ../solutions/02_countdown_generator.py\n\"\"\"\n\n# TODO: define countdown(n) with yield, then print list(countdown(3))\n```\n### Exercise 3: `03_squares_genexp.py`\n\n```python\n\"\"\"Exercise 3 — Total of squares with a generator expression.\n\nTODO:\n  * Use sum() with a GENERATOR EXPRESSION to total the squares of 1..5.\n  * Print the result:  55\n\nExpected output:\n  55\n\nRun:  python 03_squares_genexp.py\nCheck yourself against ../solutions/03_squares_genexp.py\n\"\"\"\n\n# TODO: write your code below\n```\n\n---\n\n## Solutions\n\n### Solution 1: `01_manual_iteration.py`\n\n```python\n\"\"\"Solution — Exercise 1: Step through by hand.\"\"\"\n\ncolors = [\"red\", \"green\", \"blue\"]\n\nit = iter(colors)\nprint(next(it))\nprint(next(it))\n```\n### Solution 2: `02_countdown_generator.py`\n\n```python\n\"\"\"Solution — Exercise 2: A countdown generator.\"\"\"\n\ndef countdown(n):\n    while n >= 1:\n        yield n\n        n -= 1\n\nprint(list(countdown(3)))\n```\n### Solution 3: `03_squares_genexp.py`\n\n```python\n\"\"\"Solution — Exercise 3: Total of squares with a generator expression.\"\"\"\n\ntotal = sum(n * n for n in range(1, 6))\nprint(total)\n```",
     "codeSnippets": [
       {
         "language": "python",
-        "title": "Venn Operations & frozenset",
-        "code": "a = {\"Python\", \"SQL\", \"Git\"}\nb = {\"Python\", \"Java\"}\n\nprint(\"Union:\", a | b)\nprint(\"Intersection:\", a & b)\nprint(\"Only in A:\", a - b)\n\nlocked = frozenset([\"read\", \"write\"])\nprint(\"Frozen:\", locked)",
-        "output": "Union: {'Python', 'SQL', 'Git', 'Java'}\nIntersection: {'Python'}\nOnly in A: {'SQL', 'Git'}\nFrozen: frozenset({'read', 'write'})"
-      }
-    ],
-    "aiSummary": {
-      "summary": "Python sets support union (|), intersection (&), difference (-), symmetric difference (^), subset checks (<=), and immutable frozenset objects.",
-      "keyTakeaways": [
-        "Use | for union, & for intersection, - for difference, and ^ for symmetric difference.",
-        "frozenset() creates an immutable set that can be a dictionary key."
-      ],
-      "coreConcepts": [
-        "Union |",
-        "Intersection &",
-        "Difference -",
-        "Symmetric Diff ^",
-        "frozenset"
-      ],
-      "keyConcepts": [
-        "Set Operations",
-        "Subsets",
-        "frozenset"
-      ],
-      "revisionNotes": "Sets use | (not +) to combine elements."
-    }
-  },
-  "5-1": {
-    "content": "# Reading Text Files with Context Managers\n\nPrograms often need to read saved data from files on disk rather than typing it in every time. In Python, the safest and cleanest way to open and read a file is with a **`with` statement** (called a **context manager**).\n\n## What You Will Learn\n- Opening files safely using `with open(...)`\n- Reading an entire file with `.read()`\n- Reading line by line with a `for` loop or `.readlines()`\n- Specifying `encoding=\"utf-8\"`\n\n---\n\n\n![Context Manager (with) Lifecycle](/images/python/mod5-context-manager.jpg)\n\n![Reading Text Files Safely](/images/python/diag-5-1-1.jpg)\n\n| Mode | Meaning | Creates File if Missing? |\n| :--- | :--- | :--- |\n| `\"r\"` | Read text (default) | No (`FileNotFoundError`) |\n| `\"w\"` | Write text (overwrites!) | Yes |\n| `\"a\"` | Append text to end | Yes |\n\n\n## 1. Opening and Reading a File Safely\n\nWhen you open a file, it must be closed afterward so system resources are freed. The `with` statement closes the file **automatically** when the indented block finishes—even if an error occurs.\n\n**Syntax:** `with open(\"filename.txt\", \"r\", encoding=\"utf-8\") as file:`\n\n- `\"r\"` stands for **read mode** (the default).\n- `encoding=\"utf-8\"` ensures text characters are read properly across all operating systems.\n\n```python\nwith open(\"notes.txt\", \"r\", encoding=\"utf-8\") as file:\n    content = file.read()\n\nprint(content)\n```\n\n*(Assuming `notes.txt` contains `Hello Python\\nLine 2`)*\n```output\nHello Python\nLine 2\n```\n\n**Explanation:** `.read()` reads the entire file into a single string. Once the `with` block ends, Python closes `file` automatically.\n\n---\n\n## 2. Reading Line by Line\n\nFor larger files, reading one line at a time in a `for` loop uses very little memory:\n\n```python\nwith open(\"notes.txt\", \"r\", encoding=\"utf-8\") as file:\n    for line in file:\n        print(line.strip())\n```\n\n```output\nHello Python\nLine 2\n```\n\n**Explanation:** Each `line` ends with a hidden newline character (`\\n`), so `.strip()` removes extra trailing whitespace before printing.\n\nYou can also use `.readlines()` to load all lines into a Python list:\n\n```python\nwith open(\"notes.txt\", \"r\", encoding=\"utf-8\") as file:\n    lines = file.readlines()\n\nprint(\"Total lines:\", len(lines))\n```\n\n```output\nTotal lines: 2\n```\n\n---\n\n## Common Mistakes\n- **Opening without `with` and forgetting `.close()`:** Always use `with open(...) as f:` so files never stay locked open.\n- **File not found:** Trying to read a file that does not exist raises `FileNotFoundError`. Check the filename and folder path carefully.\n- **Reading twice without reopening:** Once `.read()` reaches the end of the file, calling `.read()` again returns `\"\"` (empty string).\n\n---\n\n## Quick Recap\n- Always open files using `with open(path, \"r\", encoding=\"utf-8\") as f:`.\n- Use `f.read()` for the whole text, or `for line in f:` to read line by line.\n- Use `.strip()` to clean trailing `\\n` characters from lines.\n\n---\n\n## Practice Exercises\n1. **Basic:** Why is `with open(...)` preferred over calling `open()` and `close()` manually?\n2. **Simple Implementation:** Write a snippet that opens `\"story.txt\"` in read mode and prints its full contents.\n3. **Practical Application:** Write a `for` loop inside a `with` block that reads `\"names.txt\"` line by line and prints each name in uppercase using `.strip().upper()`.\n4. **Problem-Solving:** Open `\"log.txt\"` and print the total number of lines in the file.",
-    "codeSnippets": [
+        "title": "Example: 01_iter_next.py",
+        "code": "\"\"\"Iterables, iterators, iter() and next().\n\nRun me:  python 01_iter_next.py\n\"\"\"\n\ncolors = [\"red\", \"green\", \"blue\"]\nit = iter(colors)        # turn the iterable into an iterator\n\nprint(next(it))   # red\nprint(next(it))   # green\nprint(next(it))   # blue\n# next(it)        # would raise StopIteration — nothing left\n\n# A for loop does all of the above automatically.\nfor color in colors:\n    print(color)",
+        "output": ""
+      },
       {
         "language": "python",
-        "title": "Reading Text with io.StringIO (In-Memory Demo)",
-        "code": "import io\n\n# Simulating a file in memory so this runs anywhere\nsample_file = io.StringIO(\"First line\\nSecond line\\nThird line\")\n\nfor idx, line in enumerate(sample_file, start=1):\n    print(f\"Line {idx}: {line.strip()}\")",
-        "output": "Line 1: First line\nLine 2: Second line\nLine 3: Third line"
-      }
-    ],
-    "aiSummary": {
-      "summary": "Use the with open(..., 'r', encoding='utf-8') context manager to read text files safely, either all at once with .read() or line by line.",
-      "keyTakeaways": [
-        "with open(...) automatically closes the file when the block ends.",
-        "Use .read() for full text and for line in file for memory-efficient line reading.",
-        "Always pass encoding='utf-8' for text files."
-      ],
-      "coreConcepts": [
-        "with Context Manager",
-        "open(..., 'r')",
-        ".read()",
-        "Line-by-Line Iteration"
-      ],
-      "keyConcepts": [
-        "Context Manager (with)",
-        "read() vs readlines()",
-        "encoding='utf-8'",
-        "FileNotFoundError"
-      ],
-      "revisionNotes": "Use line.strip() to remove trailing newline characters when reading line by line."
-    }
-  },
-  "5-2": {
-    "content": "# Writing & Appending to Text Files\n\nJust as programs read saved files, they also write reports, logs, and user data back to disk. In Python, you choose **write mode (`\"w\"`)** to create or overwrite a file, or **append mode (`\"a\"`)** to add new lines at the end.\n\n## What You Will Learn\n- The difference between `\"w\"` (write) and `\"a\"` (append) modes\n- Writing text with `.write()` and `.writelines()`\n- Adding newline characters (`\\n`) cleanly\n\n---\n\n\n![File Write Modes & Cursor](/images/python/mod5-write-modes-cursor.jpg)\n\n![Writing & Appending Files](/images/python/diag-5-2-1.jpg)\n\n## 1. Write Mode (`\"w\"`)\n\nOpening a file with `\"w\"` creates the file if it does not exist. **Warning:** If the file already exists, `\"w\"` erases its old contents and starts fresh!\n\n```python\nwith open(\"greeting.txt\", \"w\", encoding=\"utf-8\") as file:\n    file.write(\"Hello, World!\\n\")\n    file.write(\"Welcome to file handling.\\n\")\n```\n\n**Explanation:** `.write()` does **not** add a new line automatically like `print()` does, so we include `\\n` at the end of each line.\n\n---\n\n## 2. Append Mode (`\"a\"`)\n\nUse `\"a\"` when you want to **keep** existing content and add new text to the end of the file (great for logs or scoreboards):\n\n```python\nwith open(\"greeting.txt\", \"a\", encoding=\"utf-8\") as file:\n    file.write(\"Appended third line.\\n\")\n```\n\nIf you read `greeting.txt` now, it contains all three lines:\n\n```output\nHello, World!\nWelcome to file handling.\nAppended third line.\n```\n\n---\n\n## 3. Writing Multiple Lines with `.writelines()`\n\nIf you already have a list of strings (each ending with `\\n`), `.writelines()` writes them all in one call:\n\n```python\nlines = [\"Apple\\n\", \"Banana\\n\", \"Cherry\\n\"]\n\nwith open(\"fruits.txt\", \"w\", encoding=\"utf-8\") as file:\n    file.writelines(lines)\n```\n\n**Explanation:** Each string in `lines` is written in order into `fruits.txt`.\n\n---\n### Write (`\"w\"`) vs. Append (`\"a\"`)\n\n| Mode | If File Exists | If File Does Not Exist |\n| :--- | :--- | :--- |\n| `\"w\"` | **Erases** old content and writes new | Creates new file |\n| `\"a\"` | **Keeps** old content and adds to end | Creates new file |\n\n---\n\n## Common Mistakes\n- **Accidental overwrite with `\"w\"`:** Opening an existing log file with `\"w\"` wipes it out. Use `\"a\"` to add to an existing file.\n- **Forgetting `\\n`:** Calling `file.write(\"A\"); file.write(\"B\")` produces `\"AB\"` on one line instead of two lines.\n- **Passing a number directly to `.write()`:** `file.write(100)` raises a `TypeError`. Convert to string first: `file.write(str(100))`.\n\n---\n\n## Quick Recap\n- `\"w\"` creates a new file or **overwrites** an existing file.\n- `\"a\"` creates a new file or **appends** to the end without erasing.\n- Include `\\n` at the end of lines when using `.write()` or `.writelines()`.\n\n---\n\n## Practice Exercises\n1. **Basic:** What happens if you open an existing non-empty file in `\"w\"` mode?\n2. **Simple Implementation:** Write a script that creates `\"todo.txt\"` in `\"w\"` mode and writes two tasks on separate lines.\n3. **Practical Application:** Open `\"todo.txt\"` in `\"a\"` mode and append a third task, then read and print the whole file.\n4. **Problem-Solving:** Given `scores = [90, 85, 78]`, write each score on its own line into `\"scores.txt\"` using a `for` loop.",
-    "codeSnippets": [
+        "title": "Example: 02_generator_function.py",
+        "code": "\"\"\"Generator functions use yield to produce values one at a time.\n\nRun me:  python 02_generator_function.py\n\"\"\"\n\ndef count_up(limit):\n    n = 1\n    while n <= limit:\n        yield n        # hand back n, then PAUSE here until the next value is asked for\n        n += 1\n\n# Collect everything into a list to see all the values.\nprint(list(count_up(5)))   # [1, 2, 3, 4, 5]\n\n# Or loop over the generator directly.\nfor value in count_up(3):\n    print(value)           # 1, 2, 3",
+        "output": ""
+      },
       {
         "language": "python",
-        "title": "Write vs Append Simulation",
-        "code": "import io\n\nbuf = io.StringIO()\nbuf.write(\"Line 1\\n\")\nbuf.write(\"Line 2\\n\")\nbuf.writelines([\"Line 3\\n\", \"Line 4\\n\"])\n\nprint(buf.getvalue().strip())",
-        "output": "Line 1\nLine 2\nLine 3\nLine 4"
-      }
-    ],
-    "aiSummary": {
-      "summary": "Use 'w' mode to create or overwrite a text file, 'a' mode to append to the end, and include '\\n' when calling .write() or .writelines().",
-      "keyTakeaways": [
-        "'w' overwrites existing content; 'a' preserves existing content and appends.",
-        ".write() only accepts strings and does not add '\\n' automatically."
-      ],
-      "coreConcepts": [
-        "Write Mode ('w')",
-        "Append Mode ('a')",
-        ".write()",
-        ".writelines()"
-      ],
-      "keyConcepts": [
-        "w vs a Mode",
-        "Newline \\n",
-        "write() and writelines()"
-      ],
-      "revisionNotes": "Double-check 'w' vs 'a' before opening an existing file."
-    }
-  },
-  "5-3": {
-    "content": "# Working with CSV Files\n\nA **CSV** (Comma-Separated Values) file stores table data where each line is a row and values are separated by commas. Python's built-in `csv` module makes reading and writing CSV files simple.\n\n## What You Will Learn\n- Writing rows with `csv.writer`\n- Reading rows by column name with `csv.DictReader`\n- Why `newline=\"\"` is required when opening CSV files\n\n---\n\n\n![CSV & JSON Data Mapping](/images/python/mod5-csv-json-mapping.jpg)\n\n## 1. Writing and Reading CSV Files\n\nOn Windows, always pass `newline=\"\"` when opening a CSV file so Python does not insert blank lines between rows:\n\n```python\nimport csv\n\nrows = [\n    [\"Name\", \"Score\"],\n    [\"Asha\", 92],\n    [\"Riya\", 88]\n]\n\nwith open(\"grades.csv\", \"w\", newline=\"\", encoding=\"utf-8\") as f:\n    writer = csv.writer(f)\n    writer.writerows(rows)\n\nwith open(\"grades.csv\", \"r\", encoding=\"utf-8\") as f:\n    for row in csv.DictReader(f):\n        print(row[\"Name\"], \"->\", row[\"Score\"])\n```\n\n```output\nAsha -> 92\nRiya -> 88\n```\n\n**Explanation:** `csv.DictReader` uses the first row (`Name, Score`) as dictionary keys so you can read `row[\"Name\"]` instead of guessing column numbers.\n\n---\n### `csv.reader` vs. `csv.DictReader`\n\n| Reader | Row Type | Access Column By |\n| :--- | :--- | :--- |\n| `csv.reader(f)` | `list` | Index (`row[0]`) |\n| `csv.DictReader(f)` | `dict` | Header name (`row[\"Name\"]`) |\n\n---\n\n## Common Mistakes\n- **Forgetting `newline=\"\"` with `csv.writer`:** Causes extra blank rows on Windows.\n\n---\n\n## Quick Recap\n- Use `csv.writer` with `newline=\"\"` to write CSV rows.\n- Use `csv.DictReader` to read each row as a dictionary.\n\n---\n\n## Practice Exercises\n1. **Basic:** Why do we pass `newline=\"\"` when opening a CSV file?\n2. **Simple Implementation:** Write two rows `[\"City\", \"Temp\"]` and `[\"Shimla\", 18]` to `\"weather.csv\"`.\n3. **Practical Application:** Read `\"weather.csv\"` using `csv.DictReader` and print `row[\"City\"]`.\n4. **Problem-Solving:** Explain one advantage of `csv.DictReader` over `csv.reader`.",
-    "codeSnippets": [
+        "title": "Example: 03_generator_expression.py",
+        "code": "\"\"\"Generator expressions: comprehensions with () instead of [].\n\nRun me:  python 03_generator_expression.py\n\"\"\"\n\nsquares = (n * n for n in range(1, 6))\nprint(squares)         # <generator object ...>  (nothing computed yet)\nprint(list(squares))   # [1, 4, 9, 16, 25]\n\n# Great with sum()/max(): no intermediate list is built.\nprint(sum(n * n for n in range(1, 6)))   # 55\nprint(max(n * n for n in range(1, 6)))   # 25",
+        "output": ""
+      },
       {
         "language": "python",
-        "title": "CSV DictReader Demo",
-        "code": "import csv\nimport io\n\ncsv_buf = io.StringIO(\"Name,Score\\nAsha,92\\nRiya,88\\n\")\nfor row in csv.DictReader(csv_buf):\n    print(row[\"Name\"], \"->\", row[\"Score\"])",
-        "output": "Asha -> 92\nRiya -> 88"
-      }
-    ],
-    "aiSummary": {
-      "summary": "Python's csv module reads and writes tabular CSV files using csv.writer and csv.DictReader with newline=''.",
-      "keyTakeaways": [
-        "Always pass newline='' when opening CSV files for writing.",
-        "csv.DictReader maps header names to values in each row."
-      ],
-      "coreConcepts": [
-        "csv.writer",
-        "csv.DictReader",
-        "newline=''"
-      ],
-      "keyConcepts": [
-        "CSV Files",
-        "DictReader"
-      ],
-      "revisionNotes": "Pass newline='' on Windows to avoid blank lines in CSVs."
-    }
-  },
-  "5-4": {
-    "content": "# Working with JSON Files\n\n**JSON** (JavaScript Object Notation) is the most popular format for config files and web APIs. It looks almost identical to Python dictionaries and lists, and Python handles it with the built-in `json` module.\n\n## What You Will Learn\n- Converting Python objects to JSON with `json.dumps()` and `json.dump()`\n- Parsing JSON back to Python with `json.loads()` and `json.load()`\n\n---\n\n\n![JSON Serialization & Parsing](/images/python/diag-5-3-1.jpg)\n\n## 1. Serializing and Parsing JSON\n\n- `json.dumps(obj)` / `json.loads(text)` work with **strings** (`s` = string).\n- `json.dump(obj, file)` / `json.load(file)` work directly with **open files**.\n\n```python\nimport json\n\nstudent = {\"name\": \"Asha\", \"skills\": [\"Python\", \"SQL\"], \"active\": True}\n\njson_text = json.dumps(student, indent=2)\nprint(json_text)\n\nloaded = json.loads(json_text)\nprint(\"Name:\", loaded[\"name\"])\n```\n\n```output\n{\n  \"name\": \"Asha\",\n  \"skills\": [\n    \"Python\",\n    \"SQL\"\n  ],\n  \"active\": true\n}\nName: Asha\n```\n\n**Explanation:** `indent=2` formats the JSON neatly. Python's `True` becomes JSON's `true`, and `json.loads()` turns it back into a Python `dict`.\n\n---\n### `json` Functions\n\n| Function | Works With | Purpose |\n| :--- | :--- | :--- |\n| `json.dumps(obj)` | String | Python object -> JSON string |\n| `json.loads(str)` | String | JSON string -> Python object |\n| `json.dump(obj, f)` | Open file | Write JSON directly to file |\n| `json.load(f)` | Open file | Read JSON directly from file |\n\n---\n\n## Common Mistakes\n- **Confusing `dump`/`load` with `dumps`/`loads`:** Remember `s` stands for **string**.\n\n---\n\n## Quick Recap\n- Use `json.dump()` / `json.load()` for files and `json.dumps()` / `json.loads()` for strings.\n\n---\n\n## Practice Exercises\n1. **Basic:** What does the `s` in `json.dumps()` stand for?\n2. **Simple Implementation:** Convert `{\"course\": \"Python\", \"modules\": 12}` to a JSON string with `indent=2`.\n3. **Practical Application:** Parse `'{\"city\": \"Shimla\", \"temp\": 18}'` with `json.loads()` and print `temp`.\n4. **Problem-Solving:** Save a dictionary to `\"config.json\"` using `json.dump()` and read it back with `json.load()`.",
-    "codeSnippets": [
+        "title": "Example: 04_why_lazy.py",
+        "code": "\"\"\"Generators are lazy: values are produced only when asked for.\n\nRun me:  python 04_why_lazy.py\n\"\"\"\n\ndef naturals():\n    n = 1\n    while True:        # an infinite LIST would crash; an infinite generator is fine\n        yield n\n        n += 1\n\ngen = naturals()\nfor value in gen:\n    if value > 5:\n        break          # we decide when to stop\n    print(value)       # 1, 2, 3, 4, 5",
+        "output": ""
+      },
       {
         "language": "python",
-        "title": "JSON dumps & loads",
-        "code": "import json\n\nrecord = {\"student\": \"Asha\", \"passed\": True}\ntext = json.dumps(record)\nprint(\"JSON:\", text)\nprint(\"Parsed:\", json.loads(text)[\"student\"])",
-        "output": "JSON: {\"student\": \"Asha\", \"passed\": true}\nParsed: Asha"
-      }
-    ],
-    "aiSummary": {
-      "summary": "The built-in json module converts between Python dicts/lists and JSON strings or files using dump/load and dumps/loads.",
-      "keyTakeaways": [
-        "dumps/loads work with strings; dump/load work with file objects.",
-        "Use indent=2 for readable JSON formatting."
-      ],
-      "coreConcepts": [
-        "json.dumps / loads",
-        "json.dump / load"
-      ],
-      "keyConcepts": [
-        "JSON",
-        "dump vs dumps"
-      ],
-      "revisionNotes": "JSON only supports basic types (dict, list, str, int, float, bool, None)."
-    }
-  },
-  "5-5": {
-    "content": "# Binary Files (rb & wb)\n\nNot all files contain readable text—images, audio, and compiled files store **binary** data (raw bytes). In Python, you read and write binary files using `\"rb\"` and `\"wb\"` modes.\n\n## What You Will Learn\n- Opening files in binary mode (`\"rb\"` and `\"wb\"`)\n- Working with `bytes` literals (`b\"...\"`)\n- Why `encoding` is never passed in binary mode\n\n---\n\n\n![Binary Files vs JSON](/images/python/mod5-binary-pickle-vs-json.jpg)\n\n## 1. Reading and Writing Bytes\n\nAdd `b` to the file mode (`\"wb\"` to write binary, `\"rb\"` to read binary). Do **not** pass `encoding=\"utf-8\"`:\n\n```python\nraw_data = b\"\\x48\\x69\\x21\"  # Bytes for 'Hi!'\n\nwith open(\"sample.bin\", \"wb\") as f:\n    f.write(raw_data)\n\nwith open(\"sample.bin\", \"rb\") as f:\n    loaded = f.read()\n\nprint(loaded)\n```\n\n```output\nb'Hi!'\n```\n\n**Explanation:** The `b` prefix (`b\"...\"`) creates a `bytes` object instead of a text `str`.\n\n---\n### Text Mode vs. Binary Mode\n\n| Feature | Text (`\"r\"`, `\"w\"`) | Binary (`\"rb\"`, `\"wb\"`) |\n| :--- | :--- | :--- |\n| **Data Type** | `str` (text) | `bytes` (raw bytes) |\n| **`encoding=\"utf-8\"`** | Recommended | **Not allowed** (`ValueError`) |\n\n---\n\n## Common Mistakes\n- **Passing `encoding=\"utf-8\"` in binary mode:** Raises a `ValueError` because binary mode reads raw bytes, not text.\n\n---\n\n## Quick Recap\n- Use `\"rb\"` and `\"wb\"` (without `encoding`) for binary files.\n\n---\n\n## Practice Exercises\n1. **Basic:** Why is `encoding=\"utf-8\"` not allowed in `\"rb\"` mode?\n2. **Simple Implementation:** Create a `bytes` literal `b\"Python\"` and print its length with `len()`.\n3. **Practical Application:** Write `b\"ABC\"` to `\"data.bin\"` with `\"wb\"` and read it back with `\"rb\"`.\n4. **Problem-Solving:** What error occurs if you try to write a normal string `\"ABC\"` to a file opened in `\"wb\"` mode?",
-    "codeSnippets": [
+        "title": "Solution: 01_manual_iteration.py",
+        "code": "\"\"\"Solution — Exercise 1: Step through by hand.\"\"\"\n\ncolors = [\"red\", \"green\", \"blue\"]\n\nit = iter(colors)\nprint(next(it))\nprint(next(it))",
+        "output": ""
+      },
       {
         "language": "python",
-        "title": "Working with bytes in Memory",
-        "code": "import io\n\nbuf = io.BytesIO()\nbuf.write(b\"Python3\")\nbuf.seek(0)\nprint(\"Read bytes:\", buf.read())",
-        "output": "Read bytes: b'Python3'"
-      }
-    ],
-    "aiSummary": {
-      "summary": "Binary files use 'rb' and 'wb' modes to read and write raw bytes without text encoding.",
-      "keyTakeaways": [
-        "Prefix byte literals with b'...' and use 'rb'/'wb'.",
-        "Never pass encoding= when opening a binary file."
-      ],
-      "coreConcepts": [
-        "Binary Modes (rb/wb)",
-        "bytes"
-      ],
-      "keyConcepts": [
-        "Binary I/O",
-        "bytes Literals"
-      ],
-      "revisionNotes": "Binary files write bytes, not str."
-    }
-  },
-  "5-6": {
-    "content": "# Object Serialization with Pickle\n\n**Serialization** means converting a Python object (like a dictionary, set, or tuple) into bytes so it can be saved to disk and restored later. Python's built-in `pickle` module does this automatically.\n\n## What You Will Learn\n- Saving Python objects with `pickle.dump()`\n- Restoring Python objects with `pickle.load()`\n- Important security warning for `pickle`\n\n---\n\n\n![Object Serialization with Pickle](/images/python/diag-5-4-1.jpg)\n\n## 1. Using `pickle`\n\n`pickle` requires binary file modes (`\"wb\"` and `\"rb\"`):\n\n```python\nimport pickle\n\ngame_state = {\"player\": \"Asha\", \"level\": 4, \"items\": {\"sword\", \"shield\"}}\n\nwith open(\"savegame.pkl\", \"wb\") as f:\n    pickle.dump(game_state, f)\n\nwith open(\"savegame.pkl\", \"rb\") as f:\n    restored = pickle.load(f)\n\nprint(restored)\n```\n\n```output\n{'player': 'Asha', 'level': 4, 'items': {'sword', 'shield'}}\n```\n\n**Explanation:** Notice `pickle` preserved the Python `set` (`{'sword', 'shield'}`), which JSON cannot store directly.\n\n---\n\n## Security Warning\n**Never unpickle data from an untrusted source.** Loading a malicious `.pkl` file can execute arbitrary code. Use **JSON** for public or shared data.\n\n---\n### `pickle` vs. `JSON`\n\n| Feature | `pickle` | `JSON` |\n| :--- | :--- | :--- |\n| **Format** | Binary (Python-only) | Human-readable text (universal) |\n| **Types Supported** | Almost all Python objects (`set`, `tuple`) | `dict`, `list`, `str`, `int`, `float`, `bool`, `None` |\n| **Untrusted Files?** | **Unsafe** (can run code) | Safe to parse |\n\n---\n\n## Common Mistakes\n- **Opening a pickle file in `\"w\"` or `\"r\"` mode:** `pickle` requires `\"wb\"` and `\"rb\"`.\n\n---\n\n## Quick Recap\n- `pickle.dump()` / `pickle.load()` save and restore Python objects using `\"wb\"` / `\"rb\"`.\n- Never unpickle untrusted files.\n\n---\n\n## Practice Exercises\n1. **Basic:** What file modes must be used with `pickle.dump()` and `pickle.load()`?\n2. **Simple Implementation:** Use `pickle.dumps()` and `pickle.loads()` in memory on `{\"a\": (1, 2)}`.\n3. **Practical Application:** Save a Python `set` to `\"tags.pkl\"` and load it back.\n4. **Problem-Solving:** When should you choose JSON instead of `pickle`?",
-    "codeSnippets": [
+        "title": "Solution: 02_countdown_generator.py",
+        "code": "\"\"\"Solution — Exercise 2: A countdown generator.\"\"\"\n\ndef countdown(n):\n    while n >= 1:\n        yield n\n        n -= 1\n\nprint(list(countdown(3)))",
+        "output": ""
+      },
       {
         "language": "python",
-        "title": "In-Memory Pickle Serialization",
-        "code": "import pickle\n\ndata = {\"user\": \"Asha\", \"scores\": (95, 88), \"tags\": {\"python\", \"ml\"}}\nraw_bytes = pickle.dumps(data)\nrestored = pickle.loads(raw_bytes)\nprint(\"Restored:\", restored)",
-        "output": "Restored: {'user': 'Asha', 'scores': (95, 88), 'tags': {'python', 'ml'}}"
+        "title": "Solution: 03_squares_genexp.py",
+        "code": "\"\"\"Solution — Exercise 3: Total of squares with a generator expression.\"\"\"\n\ntotal = sum(n * n for n in range(1, 6))\nprint(total)",
+        "output": ""
       }
     ],
     "aiSummary": {
-      "summary": "The pickle module serializes and deserializes Python objects in binary format, preserving Python-specific types like sets and tuples.",
+      "summary": "Complete guide, runnable examples, exercises, and solutions for Iterators & Generators.",
       "keyTakeaways": [
-        "Always use 'wb' and 'rb' with pickle.",
-        "Never unpickle untrusted data."
+        "The difference between an **iterable** and an **iterator** (`iter`, `next`)",
+        "What a `for` loop is really doing under the hood",
+        "Writing a **generator** function with `yield`",
+        "**Generator expressions** — comprehensions that don't build a list",
+        "Why generators are **lazy** and memory-friendly"
       ],
       "coreConcepts": [
-        "pickle.dump / load",
-        "Serialization Security"
+        "Iterators & Generators"
       ],
       "keyConcepts": [
-        "Pickle",
-        "Object Serialization"
+        "The difference between an **iterable** and an **iterator** (`iter`, `next`)",
+        "What a `for` loop is really doing under the hood",
+        "Writing a **generator** function with `yield`",
+        "**Generator expressions** — comprehensions that don't build a list"
       ],
-      "revisionNotes": "Use JSON for cross-language or untrusted data; use pickle only for trusted local Python objects."
-    }
-  },
-  "6-1": {
-    "content": "# Built-in Functions & Defining Functions\n\nA **function** is a named, reusable block of code that performs a specific job. Instead of copying and pasting the same lines, you define a function once with `def` and call it whenever needed.\n\n## What You Will Learn\n- Calling Python's built-in functions (`len()`, `max()`, `sum()`)\n- Defining functions with `def`\n- Passing parameters, returning values with `return`, and writing docstrings\n\n---\n\n\n![Anatomy of a Python Function](/images/python/mod6-function-anatomy.jpg)\n\n![Defining & Calling Functions](/images/python/diag-6-1-1.jpg)\n\n## 1. Built-in Functions & Defining Functions\n\nPython includes **built-in functions** (like `max()` and `len()`) ready to use anywhere, and lets you define your own reusable functions using `def` and `return`.\n\n```python\ndef add(a, b):\n    \"\"\"Return the sum of two numbers.\"\"\"\n    return a + b\n\nresult = add(10, 15)\nprint(\"Sum:\", result)\nprint(\"Max:\", max([10, 25, 15]))\n```\n\n```output\nSum: 25\nMax: 25\n```\n\n**Explanation:** `a` and `b` are **parameters**; `10` and `15` are **arguments**. `return` sends `25` back to the caller. If a function has no `return`, it returns `None`.\n\n---\n### Key Function Concepts\n\n| Term | Meaning |\n| :--- | :--- |\n| **Parameter** | Variable name in `def add(a, b):` |\n| **Argument** | Actual value passed in `add(10, 15)` |\n| **`return`** | Sends a reusable value back to the caller |\n| **`print()`** | Only displays text on screen (returns `None`) |\n\n---\n\n## Common Mistakes\n- **Forgetting parentheses when calling:** `add` refers to the function; `add(2, 3)` runs it.\n- **Printing instead of returning:** Using `print()` instead of `return` prevents you from reusing the computed value.\n\n---\n\n## Quick Recap\n- Define functions with `def name(params):`, document with `\"\"\"docstring\"\"\"`, and send back results with `return`.\n\n---\n\n## Practice Exercises\n1. **Basic:** What does a function return if it has no `return` statement?\n2. **Simple Implementation:** Write `square(n)` that returns `n * n` and print `square(6)`.\n3. **Practical Application:** Write `celsius_to_fahrenheit(c)` returning `(c * 9 / 5) + 32`.\n4. **Problem-Solving:** Write `is_even(n)` returning `True` if `n` is even and `False` otherwise.",
-    "codeSnippets": [
-      {
-        "language": "python",
-        "title": "Defining & Calling Functions",
-        "code": "def calculate_area(length, width):\n    \"\"\"Return the area of a rectangle.\"\"\"\n    return length * width\n\nprint(\"Rectangle Area:\", calculate_area(8, 5))",
-        "output": "Rectangle Area: 40"
-      }
-    ],
-    "aiSummary": {
-      "summary": "Functions are reusable blocks defined with def that accept parameters, document behavior with docstrings, and return values via return.",
-      "keyTakeaways": [
-        "Use def to define a function and name() to call it.",
-        "Prefer return over print inside calculation functions."
-      ],
-      "coreConcepts": [
-        "def Keyword",
-        "Parameters & return",
-        "Docstrings"
-      ],
-      "keyConcepts": [
-        "Functions",
-        "return Statement"
-      ],
-      "revisionNotes": "Without return, a function returns None."
-    }
-  },
-  "6-2": {
-    "content": "# Argument Types (*args, **kwargs) & Defaults\n\nPython gives you flexible ways to pass arguments to functions: default values, keyword arguments, `*args`, and `**kwargs`.\n\n## What You Will Learn\n- Positional, keyword, and default arguments\n- Variable positional arguments (`*args`)\n- Variable keyword arguments (`**kwargs`)\n\n---\n\n\n![Parameter Order & Mutable Default Trap](/images/python/mod6-parameter-order-mutable-trap.jpg)\n\n![*args and **kwargs](/images/python/diag-6-2-1.jpg)\n\n## 1. Defaults, `*args`, and `**kwargs`\n\n- **Default values** make parameters optional (must come *after* non-default parameters).\n- **`*args`** collects extra positional arguments into a **tuple**.\n- **`**kwargs`** collects extra `key=value` arguments into a **dictionary**.\n\n```python\ndef greet(name, msg=\"Hello\"):\n    print(f\"{msg}, {name}!\")\n\ndef total_sum(*numbers):\n    return sum(numbers)\n\ndef show_info(**details):\n    print(details)\n\ngreet(\"Asha\")\nprint(\"Sum:\", total_sum(5, 10, 15))\nshow_info(name=\"Asha\", course=\"Python\")\n```\n\n```output\nHello, Asha!\nSum: 30\n{'name': 'Asha', 'course': 'Python'}\n```\n\n---\n### Function Argument Types\n\n| Syntax | Collects Into | Example Call |\n| :--- | :--- | :--- |\n| `x=10` | Default value | `f()` |\n| `*args` | `tuple` | `f(1, 2, 3)` |\n| `**kwargs` | `dict` | `f(name=\"Asha\", age=21)` |\n\n---\n\n## Common Mistakes\n- **Using a mutable default like `items=[]`:** A default list is shared across every call! Use `items=None` and set `items = []` inside the function.\n\n---\n\n## Quick Recap\n- `*args` packs extra positional arguments into a **tuple**.\n- `**kwargs` packs extra keyword arguments into a **dict**.\n\n---\n\n## Practice Exercises\n1. **Basic:** What types are `args` and `kwargs` inside a function?\n2. **Simple Implementation:** Write `power(base, exp=2)` and test `power(5)` and `power(5, 3)`.\n3. **Practical Application:** Write `multiply_all(*nums)` returning the product of all passed numbers.\n4. **Problem-Solving:** Write `create_profile(**info)` that prints each key and value.",
-    "codeSnippets": [
-      {
-        "language": "python",
-        "title": "Defaults, *args & **kwargs",
-        "code": "def order_summary(customer, *items, discount=0, **meta):\n    print(\"Customer:\", customer)\n    print(\"Items:\", items)\n    print(\"Discount:\", discount)\n    print(\"Meta:\", meta)\n\norder_summary(\"Asha\", \"Book\", \"Pen\", discount=10, city=\"Shimla\")",
-        "output": "Customer: Asha\nItems: ('Book', 'Pen')\nDiscount: 10\nMeta: {'city': 'Shimla'}"
-      }
-    ],
-    "aiSummary": {
-      "summary": "Functions support default values, keyword arguments, *args (tuple), and **kwargs (dict).",
-      "keyTakeaways": [
-        "Non-default parameters must come before default parameters.",
-        "Never use a mutable list or dict as a default parameter."
-      ],
-      "coreConcepts": [
-        "Default Arguments",
-        "*args",
-        "**kwargs"
-      ],
-      "keyConcepts": [
-        "*args Tuple",
-        "**kwargs Dict"
-      ],
-      "revisionNotes": "Use items=None instead of items=[] for default parameters."
-    }
-  },
-  "6-3": {
-    "content": "# Variable Scope (LEGB)\n\nWhere a variable is created decides where it can be used—this is called **scope**. Variables inside a function are **local**, while variables at the top level of a file are **global**.\n\n## What You Will Learn\n- Local vs Global variables\n- Python's **LEGB** lookup order (Local -> Enclosing -> Global -> Built-in)\n\n---\n\n\n![Python LEGB Scope Lookup Rule](/images/python/mod6-legb-scope.jpg)\n\n![Variable Scope (LEGB)](/images/python/diag-6-3-1.jpg)\n\n## 1. The LEGB Rule\n\nWhen Python looks up a name, it searches in **LEGB** order:\n1. **L (Local):** Inside the current function.\n2. **E (Enclosing):** Inside any outer enclosing function.\n3. **G (Global):** At the top level of the file.\n4. **B (Built-in):** Python's built-in names (`len`, `print`).\n\n```python\nschool = \"Shoolini\"   # Global\n\ndef show_info():\n    student = \"Asha\"  # Local\n    print(student, \"studies at\", school)\n\nshow_info()\n```\n\n```output\nAsha studies at Shoolini\n```\n\n---\n### LEGB Lookup Order\n\n| Order | Scope | Where Python Looks |\n| :--- | :--- | :--- |\n| **1. L** | Local | Inside the current function |\n| **2. E** | Enclosing | Inside any outer wrapping function |\n| **3. G** | Global | Top level of the module/script |\n| **4. B** | Built-in | Python built-ins (`len`, `print`) |\n\n---\n\n## Common Mistakes\n- **Modifying a global variable inside a function without returning it:** Prefer passing a value as a parameter and returning the updated value.\n- **Shadowing built-in names:** Avoid naming variables `list`, `sum`, or `len`.\n\n---\n\n## Quick Recap\n- Python searches scopes in **LEGB** order: Local -> Enclosing -> Global -> Built-in.\n\n---\n\n## Practice Exercises\n1. **Basic:** What do the four letters **L, E, G, B** stand for?\n2. **Simple Implementation:** Create a global variable `rate = 5` and read it inside a function `calc(x)`.\n3. **Practical Application:** Try printing a local variable outside its function and observe the `NameError`.\n4. **Problem-Solving:** Rewrite `def inc(): x = x + 1` cleanly using a parameter and `return`.",
-    "codeSnippets": [
-      {
-        "language": "python",
-        "title": "LEGB Scope Demo",
-        "code": "tax_rate = 0.18  # Global\n\ndef final_price(amount):\n    total = amount + (amount * tax_rate)  # Local + Global\n    return total\n\nprint(\"Final Price:\", final_price(100))",
-        "output": "Final Price: 118.0"
-      }
-    ],
-    "aiSummary": {
-      "summary": "Python resolves variable names in LEGB order: Local, Enclosing, Global, and Built-in.",
-      "keyTakeaways": [
-        "Local variables exist only inside their function.",
-        "Pass parameters and return values instead of mutating globals."
-      ],
-      "coreConcepts": [
-        "LEGB Rule",
-        "Local vs Global Scope"
-      ],
-      "keyConcepts": [
-        "Variable Scope",
-        "LEGB"
-      ],
-      "revisionNotes": "Never name variables after built-ins like list or sum."
-    }
-  },
-  "6-4": {
-    "content": "# Lambda Functions\n\nA **lambda function** is a small, anonymous (unnamed) one-line function. It is handy when you need a quick rule to pass into functions like `sorted()`.\n\n## What You Will Learn\n- Writing `lambda` functions: `lambda args: expression`\n- Using `lambda` as a `key=` in `sorted()`\n\n---\n\n\n![Lambda Functions](/images/python/diag-6-3-1.jpg)\n\n## 1. Lambda Syntax & Sorting\n\nA **lambda function** is a small, unnamed one-line function written as `lambda args: expression`, commonly passed to `sorted()` as a custom `key`.\n\n```python\nsquare = lambda x: x * x\nprint(\"Square:\", square(6))\n\nstudents = [(\"Asha\", 88), (\"Riya\", 95), (\"Kabir\", 79)]\nby_score = sorted(students, key=lambda item: item[1])\nprint(\"Sorted:\", by_score)\n```\n\n```output\nSquare: 36\nSorted: [('Kabir', 79), ('Asha', 88), ('Riya', 95)]\n```\n\n**Explanation:** `key=lambda item: item[1]` tells `sorted()` to compare each tuple by its score (index `1`).\n\n---\n### `def` vs. `lambda`\n\n| Feature | `def` Function | `lambda` Function |\n| :--- | :--- | :--- |\n| **Name** | Named | Anonymous (optional to assign) |\n| **Body** | Multiple statements | Single expression only |\n| **Return** | Explicit `return` | Implicitly returns expression value |\n\n---\n\n## Common Mistakes\n- **Putting statements inside a `lambda`:** A `lambda` can only contain a single expression—no `return`, `for`, or multiple lines. Use `def` for anything longer.\n\n---\n\n## Quick Recap\n- `lambda args: expr` creates a single-expression anonymous function.\n\n---\n\n## Practice Exercises\n1. **Basic:** How many expressions can a `lambda` function contain?\n2. **Simple Implementation:** Write a `lambda` that adds `a` and `b`, and test it with `(4, 9)`.\n3. **Practical Application:** Sort `[\"banana\", \"pie\", \"apple\"]` by length using `sorted(..., key=lambda w: len(w))`.\n4. **Problem-Solving:** Use `filter()` with a `lambda` to keep numbers `> 10` from `[5, 12, 8, 20]`.",
-    "codeSnippets": [
-      {
-        "language": "python",
-        "title": "Lambda with sorted()",
-        "code": "items = [(\"Pen\", 20), (\"Book\", 150), (\"Bag\", 500)]\nprint(\"By price:\", sorted(items, key=lambda x: x[1]))",
-        "output": "By price: [('Pen', 20), ('Book', 150), ('Bag', 500)]"
-      }
-    ],
-    "aiSummary": {
-      "summary": "Lambda functions are single-expression anonymous functions written as lambda args: expr, ideal for sorting keys and short callbacks.",
-      "keyTakeaways": [
-        "lambda contains one expression and returns its value automatically.",
-        "Use def for multi-line or named reusable functions."
-      ],
-      "coreConcepts": [
-        "lambda Syntax",
-        "sorted(..., key=...)"
-      ],
-      "keyConcepts": [
-        "Lambda Functions",
-        "Anonymous Functions"
-      ],
-      "revisionNotes": "Do not write 'return' inside a lambda."
-    }
-  },
-  "6-5": {
-    "content": "# Recursion in Python\n\nA **recursive function** is a function that calls itself to solve a smaller version of the same problem.\n\n## What You Will Learn\n- How recursion works\n- Why every recursive function needs a **base case**\n- Writing a classic recursive `factorial(n)`\n\n---\n\n\n![Recursion Call Stack](/images/python/mod6-recursion-decorators.jpg)\n\n![Recursion & Base Case](/images/python/diag-6-4-1.jpg)\n\n## 1. Base Case & Recursive Step\n\nEvery recursive function must have:\n1. A **base case** that stops the recursion.\n2. A **recursive step** that moves closer to the base case.\n\n```python\ndef factorial(n):\n    if n <= 1:                      # Base case\n        return 1\n    return n * factorial(n - 1)     # Recursive step\n\nprint(\"5! =\", factorial(5))\n```\n\n```output\n5! = 120\n```\n\n**Explanation:** `factorial(5)` computes `5 * 4 * 3 * 2 * 1 = 120`, stopping when `n <= 1`.\n\n---\n### Parts of a Recursive Function\n\n| Part | Purpose | Example in `factorial(n)` |\n| :--- | :--- | :--- |\n| **Base Case** | Stops recursion | `if n <= 1: return 1` |\n| **Recursive Step** | Calls itself with smaller input | `return n * factorial(n - 1)` |\n\n---\n\n## Common Mistakes\n- **Missing a base case:** Without a stopping condition, Python raises `RecursionError: maximum recursion depth exceeded`.\n\n---\n\n## Quick Recap\n- Recursion = a function calling itself + a **base case** that stops it.\n\n---\n\n## Practice Exercises\n1. **Basic:** What error happens if a recursive function has no base case?\n2. **Simple Implementation:** Write a recursive `countdown(n)` that prints `n` down to `1`.\n3. **Practical Application:** Write a recursive `sum_to(n)` that returns `1 + 2 + ... + n`.\n4. **Problem-Solving:** Trace `factorial(4)` step by step on paper.",
-    "codeSnippets": [
-      {
-        "language": "python",
-        "title": "Recursive Factorial",
-        "code": "def factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)\n\nprint(\"Factorial(5):\", factorial(5))",
-        "output": "Factorial(5): 120"
-      }
-    ],
-    "aiSummary": {
-      "summary": "Recursion solves problems by having a function call itself on smaller inputs until reaching a base case.",
-      "keyTakeaways": [
-        "Every recursive function must have a base case.",
-        "Missing a base case causes RecursionError."
-      ],
-      "coreConcepts": [
-        "Recursion",
-        "Base Case",
-        "Recursive Step"
-      ],
-      "keyConcepts": [
-        "Recursion",
-        "Base Case"
-      ],
-      "revisionNotes": "Always verify the base case is reachable."
-    }
-  },
-  "6-6": {
-    "content": "# Closures in Python\n\nA **closure** happens when an inner function remembers variables from its outer (enclosing) function even after the outer function has finished running.\n\n## What You Will Learn\n- Nesting a function inside another function\n- Returning an inner function that remembers outer state\n\n---\n\n\n![Closures in Python](/images/python/diag-6-4-1.jpg)\n\n## 1. Building a Closure\n\nA **closure** is a nested inner function returned from an outer function that continues to remember the outer function's local variables.\n\n```python\ndef make_multiplier(factor):\n    def multiply(number):\n        return number * factor\n    return multiply\n\ndouble = make_multiplier(2)\ntriple = make_multiplier(3)\n\nprint(double(5))\nprint(triple(5))\n```\n\n```output\n10\n15\n```\n\n**Explanation:** `double` remembers `factor = 2` and `triple` remembers `factor = 3`, even though `make_multiplier` already returned.\n\n---\n### Regular Function vs. Closure\n\n| Feature | Regular Function | Closure |\n| :--- | :--- | :--- |\n| **Structure** | Single `def` | Inner `def` inside outer `def` |\n| **State** | Forgets locals on return | Remembers outer function variables |\n\n---\n\n## Common Mistakes\n- **Calling the inner function when returning it:** Write `return multiply` (without `()`), not `return multiply()`.\n\n---\n\n## Quick Recap\n- A **closure** is an inner function that retains access to variables from its enclosing function.\n\n---\n\n## Practice Exercises\n1. **Basic:** Why does `double(5)` still know `factor = 2` after `make_multiplier(2)` finishes?\n2. **Simple Implementation:** Write `make_adder(x)` returning a function that adds `x` to `y`.\n3. **Practical Application:** Use `make_adder(10)` to create `add10` and print `add10(7)`.\n4. **Problem-Solving:** Write a closure `greeter(prefix)` that returns a function formatting `f\"{prefix}, {name}!\"`.",
-    "codeSnippets": [
-      {
-        "language": "python",
-        "title": "Closure Factory Function",
-        "code": "def make_power(exp):\n    def inner(base):\n        return base ** exp\n    return inner\n\nsquare = make_power(2)\ncube = make_power(3)\nprint(\"Square of 5:\", square(5))\nprint(\"Cube of 5:\", cube(5))",
-        "output": "Square of 5: 25\nCube of 5: 125"
-      }
-    ],
-    "aiSummary": {
-      "summary": "Closures are inner functions returned from an outer function that remember the outer function's local variables.",
-      "keyTakeaways": [
-        "Return the inner function object without parentheses.",
-        "Closures form the foundation for Python decorators."
-      ],
-      "coreConcepts": [
-        "Nested Functions",
-        "Closures",
-        "Enclosing State"
-      ],
-      "keyConcepts": [
-        "Closures",
-        "Function Factories"
-      ],
-      "revisionNotes": "Return inner (not inner()) to return the closure."
-    }
-  },
-  "6-7": {
-    "content": "# Decorators in Python\n\nA **decorator** is a function that takes another function, wraps it with extra behavior (like logging or timing), and returns the wrapped function. You apply it cleanly with `@decorator_name`.\n\n## What You Will Learn\n- How decorators wrap functions using closures\n- Applying decorators with the `@` syntax\n\n---\n\n\n![Decorators (@) Wrapping Functions](/images/python/mod6-recursion-decorators.jpg)\n\n## 1. Writing and Using a Decorator\n\nA **decorator** is a wrapper function applied with `@name` above `def` that adds extra behavior before or after the original function runs.\n\n```python\ndef announce(func):\n    def wrapper():\n        print(\"Before calling function\")\n        func()\n        print(\"After calling function\")\n    return wrapper\n\n@announce\ndef say_hello():\n    print(\"Hello!\")\n\nsay_hello()\n```\n\n```output\nBefore calling function\nHello!\nAfter calling function\n```\n\n**Explanation:** `@announce` is shorthand for `say_hello = announce(say_hello)`. Calling `say_hello()` runs `wrapper()`.\n\n---\n### Applying a Decorator\n\n| Style | Code |\n| :--- | :--- |\n| **Manual wrapping** | `say_hello = announce(say_hello)` |\n| **`@` Decorator syntax** | `@announce` above `def say_hello():` |\n\n---\n\n## Common Mistakes\n- **Forgetting `return wrapper`:** A decorator must return the inner `wrapper` function.\n\n---\n\n## Quick Recap\n- `@decorator` wraps a function to extend its behavior without editing its body.\n\n---\n\n## Practice Exercises\n1. **Basic:** What is `@my_dec` above `def f():` shorthand for?\n2. **Simple Implementation:** Write a decorator `log_call` that prints `\"Running...\"` before calling a function.\n3. **Practical Application:** Apply `@log_call` to a function `welcome()` and call it.\n4. **Problem-Solving:** Write a wrapper using `*args, **kwargs` so a decorator works on functions with arguments.",
-    "codeSnippets": [
-      {
-        "language": "python",
-        "title": "Simple @decorator Example",
-        "code": "def log_call(func):\n    def wrapper(*args, **kwargs):\n        print(\"Calling:\", func.__name__)\n        return func(*args, **kwargs)\n    return wrapper\n\n@log_call\ndef add(a, b):\n    return a + b\n\nprint(\"Result:\", add(3, 4))",
-        "output": "Calling: add\nResult: 7"
-      }
-    ],
-    "aiSummary": {
-      "summary": "Decorators (@name) wrap functions to add pre/post behavior without modifying the original function's code.",
-      "keyTakeaways": [
-        "@dec above def f(): equals f = dec(f).",
-        "Use *args, **kwargs in wrapper to support any function signature."
-      ],
-      "coreConcepts": [
-        "@decorator Syntax",
-        "Wrapper Functions"
-      ],
-      "keyConcepts": [
-        "Decorators",
-        "@ Syntax"
-      ],
-      "revisionNotes": "Always return wrapper from a decorator."
-    }
-  },
-  "6-8": {
-    "content": "# Modules & __name__ == \"__main__\"\n\nA **module** is any `.py` file containing Python code. Splitting code into modules keeps large programs clean and reusable.\n\n## What You Will Learn\n- Importing modules with `import`, `from ... import ...`, and `as`\n- What `if __name__ == \"__main__\":` does\n\n---\n\n\n![Modules & sys.path Resolution](/images/python/mod6-modules-packages-syspath.jpg)\n\n## 1. Importing Modules & `__main__` Guard\n\nYou load code from other `.py` **modules** with `import` (or `from ... import ...`), and use `if __name__ == \"__main__\":` to run script code only when the file is executed directly.\n\n```python\nimport math as m\nfrom random import randint\n\nprint(\"Sqrt(25):\", m.sqrt(25))\nprint(\"Random 1-10:\", randint(1, 10))\n```\n\n```output\nSqrt(25): 5.0\nRandom 1-10: 7\n```\n\nWhen you run a file directly, Python sets `__name__` to `\"__main__\"`. When another file imports it, `__name__` is the module's name:\n\n```python\ndef greet(name):\n    return f\"Hello, {name}!\"\n\nif __name__ == \"__main__\":\n    print(greet(\"Prince\"))\n```\n\n**Explanation:** Code inside `if __name__ == \"__main__\":` only runs when you execute the file directly, not when it is imported elsewhere.\n\n---\n### Import Styles\n\n| Statement | How You Call It |\n| :--- | :--- |\n| `import math` | `math.sqrt(25)` |\n| `from math import sqrt` | `sqrt(25)` |\n| `import math as m` | `m.sqrt(25)` |\n\n---\n\n## Common Mistakes\n- **Using `from module import *`:** Clutters your namespace; import only the names you need.\n\n---\n\n## Quick Recap\n- A module is a `.py` file.\n- Guard direct-execution code with `if __name__ == \"__main__\":`.\n\n---\n\n## Practice Exercises\n1. **Basic:** What is `__name__` equal to when a script is run directly?\n2. **Simple Implementation:** Import `pi` from `math` and print `round(pi, 3)`.\n3. **Practical Application:** Write a function `add(a, b)` and test it inside `if __name__ == \"__main__\":`.\n4. **Problem-Solving:** Why is `from math import *` discouraged in real projects?",
-    "codeSnippets": [
-      {
-        "language": "python",
-        "title": "Imports & __name__ Check",
-        "code": "import math as m\nfrom random import choice\n\nprint(\"Cos(0):\", m.cos(0))\nprint(\"Pick:\", choice([\"Python\", \"SQL\"]))\nprint(\"__name__:\", __name__)",
-        "output": "Cos(0): 1.0\nPick: Python\n__name__: __main__"
-      }
-    ],
-    "aiSummary": {
-      "summary": "Modules are .py files imported via import/from/as, and if __name__ == '__main__': guards code that should only run on direct execution.",
-      "keyTakeaways": [
-        "Use import mod, from mod import x, or import mod as alias.",
-        "Wrap script test/entry code in if __name__ == '__main__':."
-      ],
-      "coreConcepts": [
-        "Modules (.py)",
-        "import / from / as",
-        "__name__ == '__main__'"
-      ],
-      "keyConcepts": [
-        "Modules",
-        "__main__ Guard"
-      ],
-      "revisionNotes": "Avoid 'from mod import *'."
-    }
-  },
-  "6-9": {
-    "content": "# Packages & pip\n\nA **package** is a folder of related Python modules (usually containing an `__init__.py` file). To install community packages from **PyPI** (the Python Package Index), Python includes **`pip`**.\n\n## What You Will Learn\n- How a Python package organizes multiple modules\n- Installing third-party packages with `pip`\n- Using virtual environments (`venv`)\n\n---\n\n\n![Packages & pip Ecosystem](/images/python/diag-6-5-1.jpg)\n\n## 1. Packages and `pip`\n\nIn the terminal, install packages from PyPI with `pip`:\n\n```bash\npip install requests\npip list\n```\n\nAlways create a **virtual environment (`venv`)** for each project so package versions do not clash:\n\n```bash\npython -m venv venv\n```\n\nYou can also inspect where Python looks for installed packages using `sys.path`:\n\n```python\nimport sys\nprint(\"Module search paths:\", len(sys.path))\n```\n\n```output\nModule search paths: 6\n```\n\n---\n### Essential `venv` & `pip` Commands\n\n| Command | Purpose |\n| :--- | :--- |\n| `python -m venv venv` | Create an isolated virtual environment |\n| `pip install <pkg>` | Install a package from PyPI |\n| `pip list` | Show installed packages |\n\n---\n\n## Common Mistakes\n- **Installing packages globally for every project:** Use `venv` so each project has its own clean dependencies.\n\n---\n\n## Quick Recap\n- A **package** is a directory of modules.\n- Use `pip install <name>` inside a `venv` to install third-party libraries.\n\n---\n\n## Practice Exercises\n1. **Basic:** What is the difference between a module and a package?\n2. **Simple Implementation:** What `pip` command lists all installed packages in your environment?\n3. **Practical Application:** What command creates a virtual environment named `venv`?\n4. **Problem-Solving:** Why should each project use its own virtual environment?",
-    "codeSnippets": [
-      {
-        "language": "python",
-        "title": "Inspecting Installed Package Location",
-        "code": "import sys\nprint(\"Python executable:\", sys.executable)\nprint(\"Module search paths count:\", len(sys.path))",
-        "output": "Python executable: /usr/bin/python3\nModule search paths count: 6"
-      }
-    ],
-    "aiSummary": {
-      "summary": "Packages group modules in folders, and pip installs third-party packages from PyPI—best managed inside isolated venv virtual environments.",
-      "keyTakeaways": [
-        "Packages are directories of Python modules.",
-        "Use python -m venv venv and pip install <package>."
-      ],
-      "coreConcepts": [
-        "Packages",
-        "pip",
-        "PyPI",
-        "Virtual Environments (venv)"
-      ],
-      "keyConcepts": [
-        "Packages",
-        "pip & venv"
-      ],
-      "revisionNotes": "Use venv to keep project dependencies isolated."
-    }
-  },
-  "7-1": {
-    "content": "# Overview of OOP & Classes\n\n**Object-Oriented Programming (OOP)** organizes code around **objects** that combine **data** (attributes) and **behavior** (methods) together.\n\n## What You Will Learn\n- What a **class** and an **object** are\n- The four pillars of OOP\n- Creating your first class and object\n\n---\n\n\n![Overview of OOP & Classes](/images/python/diag-7-1-1.jpg)\n\n## 1. Classes, Objects & Four Pillars\n\n- A **class** is a blueprint (`class Student:`, using `PascalCase`).\n- An **object** is an instance built from that blueprint (`s1 = Student()`).\n\nThe four pillars of OOP are **Encapsulation**, **Abstraction**, **Inheritance**, and **Polymorphism**.\n\n```python\nclass Student:\n    def greet(self):\n        print(\"Hello, I am a student!\")\n\ns1 = Student()\ns1.greet()\n```\n\n```output\nHello, I am a student!\n```\n\n---\n### The Four Pillars of OOP\n\n| Pillar | Meaning in Plain English |\n| :--- | :--- |\n| **Encapsulation** | Bundling data and methods inside a class |\n| **Abstraction** | Hiding complex internals behind a simple interface |\n| **Inheritance** | Child class reuses and extends a parent class |\n| **Polymorphism** | Different classes share the same method name |\n\n---\n\n## Common Mistakes\n- **Forgetting `()` when creating an object:** Write `s1 = Student()`, not `s1 = Student`.\n\n---\n\n## Quick Recap\n- A **class** is a blueprint; an **object** is an instance created by calling `ClassName()`.\n\n---\n\n## Practice Exercises\n1. **Basic:** Explain the difference between a class and an object.\n2. **Simple Implementation:** Define `class Dog:` with `bark(self)` printing `\"Woof!\"` and call it.\n3. **Practical Application:** Create two `Dog` objects and verify `d1 is d2` is `False`.\n4. **Problem-Solving:** List the four pillars of OOP.",
-    "codeSnippets": [
-      {
-        "language": "python",
-        "title": "First Class & Object",
-        "code": "class Car:\n    def start(self):\n        print(\"Engine started!\")\n\nmy_car = Car()\nmy_car.start()",
-        "output": "Engine started!"
-      }
-    ],
-    "aiSummary": {
-      "summary": "OOP models data and behavior using classes (blueprints) and objects (instances), built on encapsulation, abstraction, inheritance, and polymorphism.",
-      "keyTakeaways": [
-        "Define classes with class Name: (PascalCase) and instantiate with Name().",
-        "Instance methods take self as the first parameter."
-      ],
-      "coreConcepts": [
-        "Class vs Object",
-        "PascalCase",
-        "4 Pillars of OOP"
-      ],
-      "keyConcepts": [
-        "Classes & Objects",
-        "OOP Overview"
-      ],
-      "revisionNotes": "Always include () when instantiating a class."
-    }
-  },
-  "7-2": {
-    "content": "# self, Constructors (__init__) & __str__\n\nWhen you create an object, you usually want to give it starting data right away. Python does this automatically with `__init__`, and formats `print(obj)` with `__str__`.\n\n## What You Will Learn\n- What `self` means\n- Initializing attributes in `__init__`\n- Formatting object output with `__str__`\n\n---\n\n\n![self, __init__ & __str__](/images/python/mod7-self-dunder-str-repr.jpg)\n\n![Constructors & Object State](/images/python/diag-7-2-1.jpg)\n\n## 1. `__init__` and `__str__`\n\n**`__init__`** is the constructor method that initializes an object's attributes when it is created, while **`__str__`** returns the readable text shown by `print(obj)`.\n\n```python\nclass Student:\n    def __init__(self, name, grade):\n        self.name = name\n        self.grade = grade\n\n    def __str__(self):\n        return f\"Student(name={self.name}, grade={self.grade})\"\n\ns1 = Student(\"Asha\", \"A\")\nprint(s1)\n```\n\n```output\nStudent(name=Asha, grade=A)\n```\n\n**Explanation:** `__init__` runs automatically when `Student(\"Asha\", \"A\")` is created, attaching `name` and `grade` to `self`. `__str__` returns the string used by `print(s1)`.\n\n---\n### `__init__` vs. `__str__`\n\n| Dunder Method | When It Runs | Must Return |\n| :--- | :--- | :--- |\n| `__init__(self, ...)` | When `ClassName(...)` creates an object | `None` |\n| `__str__(self)` | When `print(obj)` or `str(obj)` is called | A `str` |\n\n---\n\n## Common Mistakes\n- **Forgetting `self.` inside `__init__`:** `name = name` creates a temporary variable instead of saving it on the object.\n- **Printing inside `__str__`:** `__str__` must **return** a string.\n\n---\n\n## Quick Recap\n- `__init__(self, ...)` sets up initial attributes.\n- `__str__(self)` returns the string displayed by `print(obj)`.\n\n---\n\n## Practice Exercises\n1. **Basic:** What does `self` refer to?\n2. **Simple Implementation:** Create `Book(title, author)` with `__init__`.\n3. **Practical Application:** Add `__str__` to `Book` returning `\"<title> by <author>\"`.\n4. **Problem-Solving:** Create `Rectangle(w, h)` with an `area()` method.",
-    "codeSnippets": [
-      {
-        "language": "python",
-        "title": "__init__, self & __str__",
-        "code": "class Product:\n    def __init__(self, name, price):\n        self.name = name\n        self.price = price\n\n    def __str__(self):\n        return f\"{self.name} (Rs. {self.price})\"\n\nprint(Product(\"Notebook\", 120))",
-        "output": "Notebook (Rs. 120)"
-      }
-    ],
-    "aiSummary": {
-      "summary": "__init__ initializes attributes on self when an object is created, and __str__ returns a readable string for print(obj).",
-      "keyTakeaways": [
-        "Attach attributes with self.attr = value inside __init__.",
-        "__str__ must return a string."
-      ],
-      "coreConcepts": [
-        "self",
-        "__init__",
-        "__str__"
-      ],
-      "keyConcepts": [
-        "Constructors",
-        "__init__ & __str__"
-      ],
-      "revisionNotes": "Never return a value from __init__."
-    }
-  },
-  "7-3": {
-    "content": "# Instance vs Class Variables & Namespaces\n\nInside a class, data can belong to **each individual object** (instance variable) or be **shared across all objects** (class variable).\n\n## What You Will Learn\n- Instance variables (`self.x`) vs Class variables\n- How Python looks up attributes in `__dict__` namespaces\n\n---\n\n\n![Namespaces & __dict__](/images/python/mod7-namespaces-property.jpg)\n\n![Instance vs Class Variables](/images/python/diag-7-3-1.jpg)\n\n## 1. Instance vs Class Variables\n\n**Instance variables** (`self.x`) store data unique to each object, while **class variables** (defined in the `class` body) are shared across all objects of that class.\n\n```python\nclass Student:\n    school = \"Shoolini University\"  # Class variable\n\n    def __init__(self, name):\n        self.name = name            # Instance variable\n\ns1 = Student(\"Asha\")\ns2 = Student(\"Riya\")\n\nprint(s1.name, \"-\", s1.school)\nprint(\"s1.__dict__:\", s1.__dict__)\n```\n\n```output\nAsha - Shoolini University\ns1.__dict__: {'name': 'Asha'}\n```\n\n**Explanation:** Python checks `s1.__dict__` first, then `Student.__dict__`.\n\n---\n### Instance vs. Class Variables\n\n| Feature | Instance Variable (`self.x`) | Class Variable |\n| :--- | :--- | :--- |\n| **Defined Where** | Inside `__init__` | Directly inside `class` body |\n| **Shared?** | Unique to each object | Shared across all instances |\n| **Namespace** | `obj.__dict__` | `Class.__dict__` |\n\n---\n\n## Common Mistakes\n- **Putting a mutable list as a class variable:** `courses = []` at class level shares one list across *all* students! Always put per-object lists inside `__init__`: `self.courses = []`.\n\n---\n\n## Quick Recap\n- Instance variables (`self.x`) belong to one object; class variables are shared by all instances.\n\n---\n\n## Practice Exercises\n1. **Basic:** Where are instance variables stored vs class variables?\n2. **Simple Implementation:** Create `Car` with class variable `wheels = 4` and instance variable `brand`.\n3. **Practical Application:** Count created `User` objects using a class variable `count = 0`.\n4. **Problem-Solving:** Why does `s1.school = \"X\"` not change `s2.school`?",
-    "codeSnippets": [
-      {
-        "language": "python",
-        "title": "Instance vs Class Variables",
-        "code": "class Employee:\n    company = \"HiGen Labs\"\n\n    def __init__(self, name):\n        self.name = name\n\ne1 = Employee(\"Asha\")\nprint(e1.name, \"at\", e1.company)\nprint(\"Instance namespace:\", e1.__dict__)",
-        "output": "Asha at HiGen Labs\nInstance namespace: {'name': 'Asha'}"
-      }
-    ],
-    "aiSummary": {
-      "summary": "Instance variables (self.x) are unique per object, while class variables are shared across instances and resolved via instance-then-class lookup.",
-      "keyTakeaways": [
-        "Initialize per-object mutable lists inside __init__.",
-        "Update class variables via ClassName.var."
-      ],
-      "coreConcepts": [
-        "Instance Variables",
-        "Class Variables",
-        "__dict__"
-      ],
-      "keyConcepts": [
-        "Instance vs Class Vars",
-        "Namespaces"
-      ],
-      "revisionNotes": "Never put mutable default lists at the class level."
-    }
-  },
-  "7-4": {
-    "content": "# Instance, Class & Static Methods\n\nClasses support three types of methods depending on whether they need an instance (`self`), the class (`cls`), or neither.\n\n## What You Will Learn\n- **Instance methods** (`self`)\n- **Class methods** (`@classmethod`, `cls`)\n- **Static methods** (`@staticmethod`)\n\n---\n\n\n![Instance, Class & Static Methods](/images/python/mod7-methods-access-control.jpg)\n\n![Method Types](/images/python/diag-7-4-1.jpg)\n\n| Method Type | Decorator | First Parameter | Accesses |\n| :--- | :--- | :--- | :--- |\n| **Instance** | *(none)* | `self` | Object & class attributes |\n| **Class** | `@classmethod` | `cls` | Class attributes only |\n| **Static** | `@staticmethod` | *(none)* | Utility logic only |\n\n\n## 1. Comparing the Three Method Types\n\nPython classes support **instance methods** (working on `self`), **class methods** (`@classmethod`, working on `cls`), and **static methods** (`@staticmethod`, independent helpers).\n\n```python\nclass MathBox:\n    pi = 3.14\n\n    def __init__(self, value):\n        self.value = value\n\n    def double(self):                  # Instance method\n        return self.value * 2\n\n    @classmethod\n    def get_pi(cls):                   # Class method\n        return cls.pi\n\n    @staticmethod\n    def is_positive(num):              # Static method\n        return num > 0\n\nbox = MathBox(10)\nprint(\"Double:\", box.double())\nprint(\"Pi:\", MathBox.get_pi())\nprint(\"Positive?\", MathBox.is_positive(5))\n```\n\n```output\nDouble: 20\nPi: 3.14\nPositive? True\n```\n\n---\n\n## Common Mistakes\n- **Forgetting `cls` in `@classmethod`:** `@classmethod` always takes `cls` as its first parameter; `@staticmethod` takes neither `self` nor `cls`.\n\n---\n\n## Quick Recap\n- Instance methods take `self`; `@classmethod` takes `cls`; `@staticmethod` takes neither.\n\n---\n\n## Practice Exercises\n1. **Basic:** When should you use `@staticmethod`?\n2. **Simple Implementation:** Add `@staticmethod` `is_adult(age)` to a `Person` class.\n3. **Practical Application:** Add `@classmethod` `from_string(cls, text)` to `User(name)`.\n4. **Problem-Solving:** Explain the difference between `self` and `cls`.",
-    "codeSnippets": [
-      {
-        "language": "python",
-        "title": "Instance, Class & Static Methods",
-        "code": "class Temperature:\n    unit = \"Celsius\"\n\n    def __init__(self, value):\n        self.value = value\n\n    def to_fahrenheit(self):\n        return (self.value * 9 / 5) + 32\n\n    @classmethod\n    def get_unit(cls):\n        return cls.unit\n\n    @staticmethod\n    def is_freezing(c):\n        return c <= 0\n\nprint(\"F:\", Temperature(25).to_fahrenheit())\nprint(\"Unit:\", Temperature.get_unit())\nprint(\"Freezing?\", Temperature.is_freezing(-2))",
-        "output": "F: 77.0\nUnit: Celsius\nFreezing? True"
-      }
-    ],
-    "aiSummary": {
-      "summary": "Python classes support instance methods (self), @classmethod (cls), and @staticmethod (utility helpers).",
-      "keyTakeaways": [
-        "Instance methods operate on an object; classmethods on the class; staticmethods are utility functions."
-      ],
-      "coreConcepts": [
-        "Instance Methods",
-        "@classmethod",
-        "@staticmethod"
-      ],
-      "keyConcepts": [
-        "self vs cls",
-        "@staticmethod"
-      ],
-      "revisionNotes": "Use @staticmethod for helper logic that needs neither self nor cls."
-    }
-  },
-  "7-5": {
-    "content": "# Access Control (_ & __)\n\nPython uses underscore naming conventions to signal which attributes are public and which are meant to stay internal inside a class.\n\n## What You Will Learn\n- Public attributes (`name`)\n- Protected convention (`_balance`)\n- Private name mangling (`__pin`)\n\n---\n\n\n![Access Control Conventions (_ & __)](/images/python/mod7-methods-access-control.jpg)\n\n## 1. Public, Protected, and Private Conventions\n\n- `name` (**Public**): Safe to read and modify from anywhere.\n- `_balance` (**Protected** — single underscore): Internal hint meaning *\"please use methods instead of touching this directly.\"*\n- `__pin` (**Private / Name-Mangled** — double underscore): Python renames it internally to `_ClassName__pin` to prevent accidental overrides.\n\n```python\nclass Account:\n    def __init__(self, balance, pin):\n        self._balance = balance\n        self.__pin = pin\n\n    def get_balance(self):\n        return self._balance\n\nacc = Account(500, 1234)\nprint(\"Balance:\", acc.get_balance())\n```\n\n```output\nBalance: 500\n```\n\n---\n### Access Control Conventions\n\n| Naming | Level | Meaning |\n| :--- | :--- | :--- |\n| `name` | Public | Accessible everywhere |\n| `_balance` | Protected | Internal hint (use methods instead) |\n| `__pin` | Private | Name-mangled to `_Class__pin` |\n\n---\n\n## Common Mistakes\n- **Expecting `__pin` to be 100% unbreakable:** Python name-mangling (`_Account__pin`) prevents accidental clashes, not strict OS-level security.\n\n---\n\n## Quick Recap\n- `_attr` = internal/protected convention; `__attr` = name-mangled private attribute.\n\n---\n\n## Practice Exercises\n1. **Basic:** What is the difference between `_x` and `__x` in a class?\n2. **Simple Implementation:** Create `BankAccount` with `_balance` and `deposit(amount)`.\n3. **Practical Application:** Add validation in `deposit(amount)` to reject negative amounts.\n4. **Problem-Solving:** What name does Python give `__secret` inside `class Vault:`?",
-    "codeSnippets": [
-      {
-        "language": "python",
-        "title": "Protected & Private Attributes",
-        "code": "class Wallet:\n    def __init__(self, amount):\n        self._balance = amount\n\n    def add(self, x):\n        if x > 0:\n            self._balance += x\n\n    def balance(self):\n        return self._balance\n\nw = Wallet(100)\nw.add(50)\nprint(\"Balance:\", w.balance())",
-        "output": "Balance: 150"
-      }
-    ],
-    "aiSummary": {
-      "summary": "Python uses _attr for protected internal attributes and __attr for name-mangled private attributes.",
-      "keyTakeaways": [
-        "_attr signals internal use by convention.",
-        "__attr triggers name mangling to _ClassName__attr."
-      ],
-      "coreConcepts": [
-        "Public vs Protected (_)",
-        "Name Mangling (__)"
-      ],
-      "keyConcepts": [
-        "Access Control",
-        "Encapsulation"
-      ],
-      "revisionNotes": "Expose controlled getter/setter methods for _balance."
-    }
-  },
-  "7-6": {
-    "content": "# Inheritance & super()\n\n**Inheritance** lets a new class (**child** / subclass) reuse attributes and methods from an existing class (**parent** / base class) without rewriting them.\n\n## What You Will Learn\n- Inheriting with `class Child(Parent):`\n- Calling the parent's constructor with `super().__init__()`\n\n---\n\n\n![Inheritance & Method Resolution Order](/images/python/mod7-oop-mro.jpg)\n\n![Inheritance & super()](/images/python/diag-7-5-1.jpg)\n\n## 1. Inheriting and Calling `super()`\n\n**Inheritance** lets a child class (`class Child(Parent):`) reuse methods from a parent class, while **`super()`** calls the parent's constructor or methods.\n\n```python\nclass Person:\n    def __init__(self, name):\n        self.name = name\n\n    def introduce(self):\n        print(f\"Hi, I am {self.name}.\")\n\nclass Student(Person):\n    def __init__(self, name, course):\n        super().__init__(name)\n        self.course = course\n\ns = Student(\"Asha\", \"Python\")\ns.introduce()\nprint(\"Course:\", s.course)\n```\n\n```output\nHi, I am Asha.\nCourse: Python\n```\n\n---\n### Parent vs. Child Class\n\n| Concept | Syntax | Purpose |\n| :--- | :--- | :--- |\n| **Inherit** | `class Student(Person):` | Reuse `Person` methods & attributes |\n| **Call Parent Init** | `super().__init__(name)` | Initialize parent attributes cleanly |\n\n---\n\n## Common Mistakes\n- **Forgetting `super().__init__()`:** Parent attributes won't be initialized.\n- **Passing `self` to `super()`:** Write `super().__init__(name)`, not `super().__init__(self, name)`.\n\n---\n\n## Quick Recap\n- `class Child(Parent):` inherits from `Parent`.\n- `super().__init__(...)` runs the parent constructor.\n\n---\n\n## Practice Exercises\n1. **Basic:** What does `super()` do inside a child class?\n2. **Simple Implementation:** Create `Animal` with `eat()` and `Bird(Animal)` with `fly()`.\n3. **Practical Application:** Create `Vehicle(brand)` and `Car(brand, seats)` using `super().__init__(brand)`.\n4. **Problem-Solving:** Check `isinstance(s, Person)` for a `Student` object `s`.",
-    "codeSnippets": [
-      {
-        "language": "python",
-        "title": "Inheritance with super()",
-        "code": "class Vehicle:\n    def __init__(self, brand):\n        self.brand = brand\n\nclass Car(Vehicle):\n    def __init__(self, brand, seats):\n        super().__init__(brand)\n        self.seats = seats\n\nc = Car(\"Tata\", 5)\nprint(c.brand, \"has\", c.seats, \"seats\")",
-        "output": "Tata has 5 seats"
-      }
-    ],
-    "aiSummary": {
-      "summary": "Inheritance reuses parent attributes and methods via class Child(Parent) and initializes parent state with super().__init__().",
-      "keyTakeaways": [
-        "Call super().__init__(...) in child __init__.",
-        "Do not pass self into super()."
-      ],
-      "coreConcepts": [
-        "Inheritance",
-        "super()"
-      ],
-      "keyConcepts": [
-        "Child(Parent)",
-        "super().__init__"
-      ],
-      "revisionNotes": "super() connects the child class cleanly to its parent."
-    }
-  },
-  "7-7": {
-    "content": "# Method Overriding & Polymorphism\n\nA child class can **override** (replace) a parent method with its own version. **Polymorphism** means different classes can share the same method name, and each object runs its own behavior.\n\n## What You Will Learn\n- Overriding a parent method in a child class\n- Writing polymorphic loops across different classes\n\n---\n\n\n![Method Overriding & Polymorphism](/images/python/diag-7-5-1.jpg)\n\n## 1. Overriding & Polymorphism in Action\n\n**Method overriding** replaces a parent method in a child class, and **polymorphism** lets different classes respond to the same method name in their own way.\n\n```python\nclass Dog:\n    def speak(self):\n        return \"Woof!\"\n\nclass Cat:\n    def speak(self):\n        return \"Meow!\"\n\nfor animal in [Dog(), Cat()]:\n    print(animal.speak())\n```\n\n```output\nWoof!\nMeow!\n```\n\n**Explanation:** Both `Dog` and `Cat` define `.speak()`, so the `for` loop works uniformly on both without checking types.\n\n---\n### Method Overriding & Polymorphism\n\n| Term | Meaning |\n| :--- | :--- |\n| **Method Overriding** | Child defines a method with the same name as parent to customize it |\n| **Polymorphism** | Different classes share the same method name (`.speak()`) in one loop |\n\n---\n\n## Common Mistakes\n- **Misspelling the overridden method name:** The child method must have the exact same name as the parent method.\n\n---\n\n## Quick Recap\n- **Method overriding** replaces a parent method in a child class.\n- **Polymorphism** lets different objects respond to the same method name.\n\n---\n\n## Practice Exercises\n1. **Basic:** What is method overriding?\n2. **Simple Implementation:** Override `speak()` in `Dog` and `Cat` classes.\n3. **Practical Application:** Create `Circle` and `Square` with an `area()` method and print both in a loop.\n4. **Problem-Solving:** Explain how polymorphism avoids long `if-elif` type checks.",
-    "codeSnippets": [
-      {
-        "language": "python",
-        "title": "Polymorphic speak() Loop",
-        "code": "class Animal:\n    def speak(self):\n        return \"...\"\n\nclass Dog(Animal):\n    def speak(self):\n        return \"Woof!\"\n\nclass Cat(Animal):\n    def speak(self):\n        return \"Meow!\"\n\nfor pet in [Dog(), Cat()]:\n    print(pet.speak())",
-        "output": "Woof!\nMeow!"
-      }
-    ],
-    "aiSummary": {
-      "summary": "Method overriding customizes inherited methods, and polymorphism lets different classes share a uniform method interface.",
-      "keyTakeaways": [
-        "Child classes override parent methods by reusing the same method name.",
-        "Polymorphism lets one loop handle many object types cleanly."
-      ],
-      "coreConcepts": [
-        "Method Overriding",
-        "Polymorphism"
-      ],
-      "keyConcepts": [
-        "Overriding",
-        "Polymorphism"
-      ],
-      "revisionNotes": "Same method name, different behavior per class."
-    }
-  },
-  "7-8": {
-    "content": "# Abstract Classes & Interfaces (abc)\n\nAn **abstract class** defines a blueprint that says *\"every subclass MUST implement these methods,\"* without allowing anyone to instantiate the blueprint directly. Python provides this via the built-in `abc` module.\n\n## What You Will Learn\n- Defining abstract classes with `ABC` and `@abstractmethod`\n- How Python enforces method implementation in subclasses\n\n---\n\n\n![Abstract Base Classes (abc)](/images/python/mod7-abc-vs-protocol.jpg)\n\n![Abstract Classes & Interfaces](/images/python/diag-7-6-1.jpg)\n\n## 1. Creating an Abstract Class\n\nAn **abstract class** inherits from `abc.ABC` and uses `@abstractmethod` to require that every concrete subclass implements those methods.\n\n```python\nfrom abc import ABC, abstractmethod\n\nclass Payment(ABC):\n    @abstractmethod\n    def pay(self, amount):\n        pass\n\nclass CardPayment(Payment):\n    def pay(self, amount):\n        print(f\"Paid Rs. {amount} by card.\")\n\np = CardPayment()\np.pay(500)\n```\n\n```output\nPaid Rs. 500 by card.\n```\n\n**Explanation:** Calling `Payment()` directly raises a `TypeError`, and any subclass that forgets `pay()` also raises a `TypeError`.\n\n---\n### Normal Class vs. Abstract Class (`ABC`)\n\n| Feature | Normal Class | Abstract Class (`ABC`) |\n| :--- | :--- | :--- |\n| **Can instantiate directly?** | Yes | **No** (`TypeError`) |\n| **Enforces subclass methods?** | No | Yes, via `@abstractmethod` |\n\n---\n\n## Common Mistakes\n- **Instantiating an abstract class directly:** Always instantiate a concrete subclass that implements all `@abstractmethod` methods.\n\n---\n\n## Quick Recap\n- Inherit from `abc.ABC` and decorate required methods with `@abstractmethod`.\n\n---\n\n## Practice Exercises\n1. **Basic:** Why can't you instantiate a class with an `@abstractmethod` directly?\n2. **Simple Implementation:** Define `Notifier(ABC)` with abstract method `send(self, msg)`.\n3. **Practical Application:** Implement `EmailNotifier(Notifier)` and call `.send(\"Hi\")`.\n4. **Problem-Solving:** What happens if `SMSNotifier(Notifier)` does not implement `send()`?",
-    "codeSnippets": [
-      {
-        "language": "python",
-        "title": "Abstract Base Class (abc)",
-        "code": "from abc import ABC, abstractmethod\n\nclass Shape(ABC):\n    @abstractmethod\n    def area(self):\n        pass\n\nclass Square(Shape):\n    def __init__(self, side):\n        self.side = side\n\n    def area(self):\n        return self.side * self.side\n\nprint(\"Square area:\", Square(6).area())",
-        "output": "Square area: 36"
-      }
-    ],
-    "aiSummary": {
-      "summary": "Abstract classes (abc.ABC + @abstractmethod) define required method contracts that subclasses must implement.",
-      "keyTakeaways": [
-        "Abstract classes cannot be instantiated directly.",
-        "Every concrete subclass must implement all @abstractmethod methods."
-      ],
-      "coreConcepts": [
-        "abc.ABC",
-        "@abstractmethod",
-        "Interfaces"
-      ],
-      "keyConcepts": [
-        "Abstract Classes",
-        "abc Module"
-      ],
-      "revisionNotes": "Use ABC when you want Python to enforce a method contract."
+      "revisionNotes": "Use the sub-topic menu to jump between Lesson Guide, Code Examples, Exercises, and Solutions."
     }
   }
 };

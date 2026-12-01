@@ -1,808 +1,588 @@
-// Enriched Python Masterclass Curriculum Data (Part 3: Modules 8-12)
+// Python Curriculum Data (Part 3: Modules 5-7)
 export const pythonDataPart3 = {
-  "8-1": {
-    "content": "# Error Classification & Exceptions\n\nEven experienced programmers run into errors. Understanding the difference between **syntax errors**, **runtime exceptions**, and **logical errors** makes debugging much faster.\n\n## What You Will Learn\n- The three main categories of programming errors\n- What an **exception** is in Python\n- How to read a Python **traceback** message\n\n---\n\n\n![Error Classification Hierarchy](/images/python/mod8-error-classes-hierarchy.jpg)\n\n![Syntax, Runtime & Logical Errors](/images/python/diag-8-1-1.jpg)\n\n## 1. Three Types of Errors\n\n1. **Syntax Errors (Compile-Time):** Python cannot understand your code because you broke a grammar rule (such as a missing colon `:` or unclosed quote). The program does not even start.\n2. **Runtime Errors (Exceptions):** The syntax is valid, but something goes wrong while the program is running (such as dividing by zero or opening a missing file).\n3. **Logical Errors:** The program runs without crashing, but produces the wrong answer because of a mistake in your formula or condition (such as writing `a + b / 2` instead of `(a + b) / 2`).\n\n```python\n# Logical error example:\ntotal = 10 + 20 / 2      # Gives 20.0 instead of 15.0!\ncorrect = (10 + 20) / 2  # Gives 15.0\n\nprint(\"Wrong average:\", total)\nprint(\"Correct average:\", correct)\n```\n\n```output\nWrong average: 20.0\nCorrect average: 15.0\n```\n\n---\n\n## 2. What is an Exception?\n\nAn **exception** is an event that interrupts the normal flow of a program when a runtime error happens. If it is not handled, Python stops and prints a **traceback** showing:\n- The file and line number where the error occurred.\n- The exception type (e.g., `ZeroDivisionError`, `ValueError`) and message.\n\n```python\n# Example that causes a runtime exception:\n# print(10 / 0)  -> ZeroDivisionError: division by zero\nprint(\"Read the traceback from bottom to top!\")\n```\n\n```output\nRead the traceback from bottom to top!\n```\n\n**Tip:** Always read a traceback from the **bottom line** upward—the last line tells you the exact error type and reason.\n\n---\n### Error Categories\n\n| Error Type | When Caught | Example |\n| :--- | :--- | :--- |\n| **Syntax Error** | Before program runs | Missing `:` or unclosed quote |\n| **Runtime Exception** | While program runs | `10 / 0` (`ZeroDivisionError`) |\n| **Logical Error** | Runs without crashing | Wrong formula `a + b / 2` |\n\n---\n\n## Common Mistakes\n- **Ignoring the bottom line of a traceback:** The bottom line names the exact exception; the lines above show the call path that led there.\n- **Assuming no crash means correct code:** Always test with sample inputs to catch logical errors.\n\n---\n\n## Quick Recap\n- **Syntax errors** break Python grammar before execution starts.\n- **Exceptions (runtime errors)** happen while code is running.\n- **Logical errors** run without crashing but give wrong results.\n\n---\n\n## Practice Exercises\n1. **Basic:** Give one example each of a syntax error, a runtime exception, and a logical error.\n2. **Simple Implementation:** Write a line that intentionally triggers a `ValueError` (for example, `int(\"abc\")`) in a test script and read the last line of its traceback.\n3. **Practical Application:** Fix the logical error in `area = 5 + 3 * 2` if the intent was to double the sum of `5` and `3`.\n4. **Problem-Solving:** Why does Python catch a `SyntaxError` on line 10 before running line 1?",
+  "5-1": {
+    "content": "# Exceptions & Error Handling\n\n## Lesson Guide\n\n> **Part 4 — Real-World Python** · Estimated time: 25–35 min · Prerequisite: 13 · Functions\n\nWhen something goes wrong at runtime — bad input, a missing file, dividing by\nzero — Python raises an **exception**. If you ignore it, your program crashes.\n**Exception handling** lets you catch the problem, respond gracefully, and keep\ngoing. This is what separates fragile scripts from robust programs.\n\n### What you'll learn\n- What an exception is and what an uncaught one does\n- `try` / `except` to catch errors\n- Catching **specific** exception types\n- `else` and `finally`\n- `raise`-ing your own exceptions\n\n---\n\n### 1. `try` / `except`\n\nWrap risky code in `try`. If it raises an exception, the matching `except` block\nruns instead of crashing.\n\n```python\ntry:\n    number = int(\"abc\")     # raises ValueError\n    print(number)\nexcept ValueError:\n    print(\"That wasn't a valid number.\")\n\nprint(\"The program keeps running.\")\n```\n\nWithout the `try`, `int(\"abc\")` would stop the whole program.\n\n**Run it:** `python examples/01_try_except.py`\n\n![Exception Handling Flow](/images/python/mod8-exception-flow.jpg)\n---\n\n### 2. Catch specific exceptions\n\nCatch the exact kind of problem you expect — it's clearer and safer than\ncatching everything. You can grab the error object with `as`.\n\n```python\ndef divide(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return \"You can't divide by zero!\"\n\nprint(divide(10, 2))   # 5.0\nprint(divide(10, 0))   # You can't divide by zero!\n\ntry:\n    value = int(\"oops\")\nexcept (ValueError, TypeError) as e:   # catch more than one type\n    print(\"Problem:\", e)\n```\n\nCommon built-in exceptions: `ValueError`, `TypeError`, `ZeroDivisionError`,\n`KeyError`, `IndexError`, `FileNotFoundError`.\n\n**Run it:** `python examples/02_specific_exceptions.py`\n\n> **Try it yourself:** what exception does `[1, 2, 3][5]` raise? Catch it and\n> print a friendly message.\n\n![Built-in Exceptions Map](/images/python/mod8-builtin-exceptions-map.jpg)\n---\n\n### 3. `else` and `finally`\n\n- `else` runs only if **no** exception happened.\n- `finally` runs **no matter what** — perfect for cleanup.\n\n```python\ntry:\n    result = 10 / 2\nexcept ZeroDivisionError:\n    print(\"Division failed\")\nelse:\n    print(\"Success:\", result)   # only when there was no error\nfinally:\n    print(\"This always runs\")   # always, error or not\n```\n\n**Run it:** `python examples/03_else_finally.py`\n\n![Raising Custom Exceptions](/images/python/mod8-raise-chaining-custom.jpg)\n---\n\n### 4. Raising your own exceptions\n\nUse `raise` to signal that something is wrong — then callers can catch it.\n\n```python\ndef set_age(age):\n    if age < 0:\n        raise ValueError(\"Age cannot be negative\")\n    return age\n\ntry:\n    set_age(-1)\nexcept ValueError as e:\n    print(\"Caught:\", e)\n```\n\n**Run it:** `python examples/04_raising.py`\n\n---\n\n### Common mistakes\n\n| Mistake | What happens | Fix |\n|---|---|---|\n| Bare `except:` catching everything | hides real bugs (even typos) | Catch specific types: `except ValueError:`. |\n| Putting too much in the `try` | unclear which line failed | Keep only the risky line(s) inside `try`. |\n| Using exceptions for normal flow | slow, confusing | Use `if` checks for expected cases. |\n| Silently `pass`-ing in `except` | errors vanish without a trace | At least log or print what happened. |\n\n---\n\n### Recap / cheat-sheet\n\n```python\ntry:\n    risky()                 # code that might fail\nexcept SomeError as e:\n    handle(e)               # runs if that error occurs\nexcept (ErrA, ErrB):\n    ...                     # catch several types\nelse:\n    ...                     # runs if NO exception\nfinally:\n    cleanup()               # always runs\n\nraise ValueError(\"message\") # signal an error yourself\n```\n\n---\n\n### Exercises\n\nRun a file with `python exercises/<file>.py`, then compare with the matching\nfile in `solutions/`.\n\n1. `exercises/01_safe_divide.py` — handle division by zero.\n2. `exercises/02_parse_int.py` — catch a `ValueError` from a bad conversion.\n3. `exercises/03_validate_age.py` — `raise` and catch your own error.\n\n> Try each yourself **before** opening the solution.\n\n---\n\nNext → **18 · File Handling** _(coming soon)_\n\n---\n\n## Code Examples\n\n### `01_try_except.py`\n\n```python\n\"\"\"Catch an error with try/except so the program doesn't crash.\n\nRun me:  python 01_try_except.py\n\"\"\"\n\ntry:\n    number = int(\"abc\")        # this raises ValueError\n    print(number)              # never reached\nexcept ValueError:\n    print(\"That wasn't a valid number.\")\n\nprint(\"The program keeps running.\")\n```\n### `02_specific_exceptions.py`\n\n```python\n\"\"\"Catch specific exception types.\n\nRun me:  python 02_specific_exceptions.py\n\"\"\"\n\ndef divide(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return \"You can't divide by zero!\"\n\nprint(divide(10, 2))   # 5.0\nprint(divide(10, 0))   # You can't divide by zero!\n\n# Catch more than one type at once, and grab the error with 'as'.\ntry:\n    value = int(\"oops\")\nexcept (ValueError, TypeError) as e:\n    print(\"Problem:\", e)\n```\n### `03_else_finally.py`\n\n```python\n\"\"\"else runs on success; finally always runs.\n\nRun me:  python 03_else_finally.py\n\"\"\"\n\ntry:\n    result = 10 / 2\nexcept ZeroDivisionError:\n    print(\"Division failed\")\nelse:\n    print(\"Success:\", result)   # runs only if there was no exception\nfinally:\n    print(\"This always runs\")   # runs no matter what — great for cleanup\n```\n### `04_raising.py`\n\n```python\n\"\"\"Raise your own exceptions to signal a problem.\n\nRun me:  python 04_raising.py\n\"\"\"\n\ndef set_age(age):\n    if age < 0:\n        raise ValueError(\"Age cannot be negative\")\n    return age\n\nprint(set_age(30))      # 30  (fine)\n\n# Catch the error we raised when the input is bad.\ntry:\n    set_age(-1)\nexcept ValueError as e:\n    print(\"Caught:\", e)\n```\n\n---\n\n## Exercises\n\n### Exercise 1: `01_safe_divide.py`\n\n```python\n\"\"\"Exercise 1 — Safe division.\n\nTODO:\n  1. Write safe_divide(a, b) that RETURNS a / b.\n  2. If b is 0, catch the ZeroDivisionError and return the string\n     \"Cannot divide by zero\".\n  3. Print safe_divide(10, 2) and safe_divide(10, 0).\n\nExpected output:\n  5.0\n  Cannot divide by zero\n\nRun:  python 01_safe_divide.py\nCheck yourself against ../solutions/01_safe_divide.py\n\"\"\"\n\n# TODO: write your code below\n```\n### Exercise 2: `02_parse_int.py`\n\n```python\n\"\"\"Exercise 2 — Parse an integer safely.\n\nTODO:\n  1. Try to convert `value` to an int.\n  2. On success, print the number.\n  3. If it raises ValueError, print exactly:  'abc' is not a whole number\n\nExpected output:\n  'abc' is not a whole number\n\nRun:  python 02_parse_int.py\nCheck yourself against ../solutions/02_parse_int.py\n\"\"\"\n\nvalue = \"abc\"\n\n# TODO: write your try/except below\n```\n### Exercise 3: `03_validate_age.py`\n\n```python\n\"\"\"Exercise 3 — Raise and catch your own error.\n\nTODO:\n  1. Write check_age(age) that raises ValueError(\"Age cannot be negative\")\n     when age is below 0, and otherwise returns age.\n  2. In a try/except, call check_age(-5) and print the caught error message.\n\nExpected output:\n  Age cannot be negative\n\nRun:  python 03_validate_age.py\nCheck yourself against ../solutions/03_validate_age.py\n\"\"\"\n\n# TODO: write your code below\n```\n\n---\n\n## Solutions\n\n### Solution 1: `01_safe_divide.py`\n\n```python\n\"\"\"Solution — Exercise 1: Safe division.\"\"\"\n\ndef safe_divide(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return \"Cannot divide by zero\"\n\nprint(safe_divide(10, 2))\nprint(safe_divide(10, 0))\n```\n### Solution 2: `02_parse_int.py`\n\n```python\n\"\"\"Solution — Exercise 2: Parse an integer safely.\"\"\"\n\nvalue = \"abc\"\n\ntry:\n    number = int(value)\n    print(number)\nexcept ValueError:\n    print(f\"'{value}' is not a whole number\")\n```\n### Solution 3: `03_validate_age.py`\n\n```python\n\"\"\"Solution — Exercise 3: Raise and catch your own error.\"\"\"\n\ndef check_age(age):\n    if age < 0:\n        raise ValueError(\"Age cannot be negative\")\n    return age\n\ntry:\n    check_age(-5)\nexcept ValueError as e:\n    print(e)\n```",
     "codeSnippets": [
       {
         "language": "python",
-        "title": "Logical Error Fix & Exception Demo",
-        "code": "# Logical error vs fixed formula\na, b = 80, 90\nwrong_avg = a + b / 2\nright_avg = (a + b) / 2\nprint(\"Wrong:\", wrong_avg, \"| Right:\", right_avg)\n\n# Catching a runtime exception safely\ntry:\n    num = int(\"hello\")\nexcept ValueError as e:\n    print(\"Caught exception:\", type(e).__name__, \"-\", e)",
-        "output": "Wrong: 125.0 | Right: 85.0\nCaught exception: ValueError - invalid literal for int() with base 10: 'hello'"
+        "title": "Example: 01_try_except.py",
+        "code": "\"\"\"Catch an error with try/except so the program doesn't crash.\n\nRun me:  python 01_try_except.py\n\"\"\"\n\ntry:\n    number = int(\"abc\")        # this raises ValueError\n    print(number)              # never reached\nexcept ValueError:\n    print(\"That wasn't a valid number.\")\n\nprint(\"The program keeps running.\")",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 02_specific_exceptions.py",
+        "code": "\"\"\"Catch specific exception types.\n\nRun me:  python 02_specific_exceptions.py\n\"\"\"\n\ndef divide(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return \"You can't divide by zero!\"\n\nprint(divide(10, 2))   # 5.0\nprint(divide(10, 0))   # You can't divide by zero!\n\n# Catch more than one type at once, and grab the error with 'as'.\ntry:\n    value = int(\"oops\")\nexcept (ValueError, TypeError) as e:\n    print(\"Problem:\", e)",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 03_else_finally.py",
+        "code": "\"\"\"else runs on success; finally always runs.\n\nRun me:  python 03_else_finally.py\n\"\"\"\n\ntry:\n    result = 10 / 2\nexcept ZeroDivisionError:\n    print(\"Division failed\")\nelse:\n    print(\"Success:\", result)   # runs only if there was no exception\nfinally:\n    print(\"This always runs\")   # runs no matter what — great for cleanup",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 04_raising.py",
+        "code": "\"\"\"Raise your own exceptions to signal a problem.\n\nRun me:  python 04_raising.py\n\"\"\"\n\ndef set_age(age):\n    if age < 0:\n        raise ValueError(\"Age cannot be negative\")\n    return age\n\nprint(set_age(30))      # 30  (fine)\n\n# Catch the error we raised when the input is bad.\ntry:\n    set_age(-1)\nexcept ValueError as e:\n    print(\"Caught:\", e)",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 01_safe_divide.py",
+        "code": "\"\"\"Solution — Exercise 1: Safe division.\"\"\"\n\ndef safe_divide(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return \"Cannot divide by zero\"\n\nprint(safe_divide(10, 2))\nprint(safe_divide(10, 0))",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 02_parse_int.py",
+        "code": "\"\"\"Solution — Exercise 2: Parse an integer safely.\"\"\"\n\nvalue = \"abc\"\n\ntry:\n    number = int(value)\n    print(number)\nexcept ValueError:\n    print(f\"'{value}' is not a whole number\")",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 03_validate_age.py",
+        "code": "\"\"\"Solution — Exercise 3: Raise and catch your own error.\"\"\"\n\ndef check_age(age):\n    if age < 0:\n        raise ValueError(\"Age cannot be negative\")\n    return age\n\ntry:\n    check_age(-5)\nexcept ValueError as e:\n    print(e)",
+        "output": ""
       }
     ],
     "aiSummary": {
-      "summary": "Errors fall into syntax errors (grammar), runtime exceptions (crashes during execution), and logical errors (wrong output without crashing).",
+      "summary": "Complete guide, runnable examples, exercises, and solutions for Exceptions & Error Handling.",
       "keyTakeaways": [
-        "Syntax errors prevent the script from starting.",
-        "Runtime exceptions interrupt execution and print a traceback.",
-        "Read Python tracebacks from the bottom line up."
+        "What an exception is and what an uncaught one does",
+        "`try` / `except` to catch errors",
+        "Catching **specific** exception types",
+        "`else` and `finally`",
+        "`raise`-ing your own exceptions"
       ],
       "coreConcepts": [
-        "Syntax Errors",
-        "Runtime Exceptions",
-        "Logical Errors",
-        "Tracebacks"
+        "Exceptions & Error Handling"
       ],
       "keyConcepts": [
-        "Error Types",
-        "Exceptions",
-        "Tracebacks"
+        "What an exception is and what an uncaught one does",
+        "`try` / `except` to catch errors",
+        "Catching **specific** exception types",
+        "`else` and `finally`"
       ],
-      "revisionNotes": "Always read the bottom line of a traceback first."
+      "revisionNotes": "Use the sub-topic menu to jump between Lesson Guide, Code Examples, Exercises, and Solutions."
     }
   },
-  "8-2": {
-    "content": "# Handling with try, except, else & finally\n\nInstead of letting a program crash when something unexpected happens (like bad user input or a missing file), Python lets you **catch and handle** exceptions gracefully using `try`, `except`, `else`, and `finally`.\n\n## What You Will Learn\n- Catching specific exceptions with `try` and `except`\n- Handling multiple exception types\n- Using `else` (runs only if no error occurred)\n- Using `finally` (always runs, error or not)\n\n---\n\n\n![try-except-else-finally Execution Flow](/images/python/mod8-exception-flow.jpg)\n\n![Exception Handling Flow](/images/python/diag-8-2-1.jpg)\n\n## 1. `try` and `except`\n\nPut risky code inside `try:`, and put the recovery code inside `except ExceptionType:`:\n\n```python\ntry:\n    num = int(\"abc\")\n    print(\"Number:\", num)\nexcept ValueError:\n    print(\"Please enter a valid whole number.\")\n```\n\n```output\nPlease enter a valid whole number.\n```\n\n**Explanation:** `int(\"abc\")` raises a `ValueError`. Instead of crashing, Python jumps to the `except ValueError:` block.\n\n---\n\n## 2. `else` and `finally`\n\n- **`else:`** runs **only if** the `try` block succeeded with no exceptions.\n- **`finally:`** **always** runs at the end, whether an exception occurred or not (ideal for cleanup).\n\n```python\ntry:\n    result = 10 / 2\nexcept ZeroDivisionError:\n    print(\"Cannot divide by zero.\")\nelse:\n    print(\"Division succeeded:\", result)\nfinally:\n    print(\"Cleanup complete.\")\n```\n\n```output\nDivision succeeded: 5.0\nCleanup complete.\n```\n\n**Explanation:** Since `10 / 2` succeeded, `else` printed `5.0`, and `finally` ran afterward.\n\n---\n\n## 3. Catching Multiple Exceptions\n\nYou can catch different errors with separate `except` blocks or group them in a tuple:\n\n```python\ntry:\n    value = int(\"0\")\n    print(10 / value)\nexcept ValueError:\n    print(\"Not a number!\")\nexcept ZeroDivisionError:\n    print(\"Cannot divide by zero!\")\n```\n\n```output\nCannot divide by zero!\n```\n\n---\n### `try-except-else-finally` Flow\n\n| Block | When It Runs |\n| :--- | :--- |\n| `try` | Always runs first |\n| `except` | Runs **only** if a matching exception occurred |\n| `else` | Runs **only** if NO exception occurred |\n| `finally` | **Always** runs at the end |\n\n---\n\n## Common Mistakes\n- **Using a bare `except:`:** Writing `except:` without an exception type catches *everything* (even `KeyboardInterrupt`) and hides real bugs. Always name the specific exception (e.g., `except ValueError:`).\n- **Putting too much code inside `try:`:** Keep `try:` small so you know exactly which line failed.\n\n---\n\n## Quick Recap\n- `try:` wraps code that might raise an exception.\n- `except SpecificError:` handles that error.\n- `else:` runs only when `try` succeeds without errors.\n- `finally:` always runs at the end.\n\n---\n\n## Practice Exercises\n1. **Basic:** When does the `else` block in `try-except-else-finally` run?\n2. **Simple Implementation:** Write a `try-except` block that safely divides `100` by `0` and prints `\"Division by zero is not allowed.\"`\n3. **Practical Application:** Write a function `safe_int(text)` that returns `int(text)`, or `None` if a `ValueError` occurs.\n4. **Problem-Solving:** Add `else` and `finally` blocks to a `try-except` that converts `\"42\"` to an integer and prints `\"Valid\"` in `else` and `\"Done\"` in `finally`.",
+  "5-2": {
+    "content": "# File Handling\n\n## Lesson Guide\n\n> **Part 4 — Real-World Python** · Estimated time: 25–35 min · Prerequisite: 07 · Loops\n\nPrograms become genuinely useful when they can **save** and **load** data —\nnotes, scores, settings, logs. Python reads and writes files with the `open()`\nfunction and the `with` statement. This lesson covers writing, reading,\nappending, and handling a missing file.\n\n> Note: Every example below cleans up after itself (it deletes the file it made), so\n> running them won't litter your folder. In the in-browser version, files live in\n> a temporary sandbox and vanish when you reload.\n\n### What you'll learn\n- Opening files with `open()` and the safe `with` statement\n- Writing (`\"w\"`), reading (`\"r\"`), and appending (`\"a\"`)\n- Reading a file line by line\n- Handling a missing file with `FileNotFoundError`\n\n---\n\n### 1. Write and read\n\nThe `with open(...)` statement opens a file and **automatically closes it** when\nthe block ends. Mode `\"w\"` writes (creating or overwriting); mode `\"r\"` reads.\n\n```python\nwith open(\"sample.txt\", \"w\") as f:\n    f.write(\"Hello, file!\\n\")\n    f.write(\"Second line.\\n\")\n\nwith open(\"sample.txt\", \"r\") as f:   # \"r\" is the default mode\n    contents = f.read()\nprint(contents)\n```\n\n**Run it:** `python examples/01_write_and_read.py`\n\n![Context Manager (with open)](/images/python/mod5-context-manager.jpg)\n---\n\n### 2. Read line by line\n\nLooping over a file gives you one line at a time — memory-friendly for big files.\nEach line keeps its trailing newline, so `.strip()` is handy.\n\n```python\nwith open(\"fruits.txt\") as f:\n    for line in f:\n        print(line.strip())\n```\n\n**Run it:** `python examples/02_reading_lines.py`\n\n> **Try it yourself:** read a file into a list of lines with `f.readlines()`\n> and print how many there are.\n\n![File Write Modes & Cursor](/images/python/mod5-write-modes-cursor.jpg)\n---\n\n### 3. Append instead of overwrite\n\nMode `\"w\"` erases the file first. Mode `\"a\"` **appends** to the end, keeping\nwhat's already there.\n\n```python\nwith open(\"log.txt\", \"w\") as f:\n    f.write(\"line 1\\n\")\nwith open(\"log.txt\", \"a\") as f:   # add without erasing\n    f.write(\"line 2\\n\")\n```\n\n**Run it:** `python examples/03_append.py`\n\n---\n\n### 4. Handling a missing file\n\nOpening a file that doesn't exist for reading raises `FileNotFoundError`. Catch\nit (you met `try`/`except` in the previous lesson):\n\n```python\ntry:\n    with open(\"missing.txt\") as f:\n        print(f.read())\nexcept FileNotFoundError:\n    print(\"That file doesn't exist yet.\")\n```\n\n**Run it:** `python examples/04_missing_file.py`\n\n---\n\n### Common mistakes\n\n| Mistake | What happens | Fix |\n|---|---|---|\n| Opening with `\"w\"` to *keep* old data | the file is wiped first | Use `\"a\"` to append. |\n| Forgetting to close the file | data may not be saved | Use `with open(...)` — it closes for you. |\n| Reading a missing file | `FileNotFoundError` | Wrap it in `try`/`except`, or check it exists. |\n| Expecting lines without `\\n` | each line keeps its newline | Use `line.strip()` when printing. |\n\n---\n\n### Recap / cheat-sheet\n\n```python\nwith open(\"f.txt\", \"w\") as f:   # write (overwrite/create)\n    f.write(\"text\\n\")\n\nwith open(\"f.txt\", \"a\") as f:   # append\n    f.write(\"more\\n\")\n\nwith open(\"f.txt\") as f:        # read (default mode \"r\")\n    all_text = f.read()         # whole file as one string\n    # or:\n    for line in f:              # one line at a time\n        print(line.strip())\n\nimport os\nos.remove(\"f.txt\")              # delete a file\n```\n\n---\n\n### Exercises\n\nRun a file with `python exercises/<file>.py`, then compare with the matching\nfile in `solutions/`. Each solution creates its file, uses it, then\ndeletes it.\n\n1. `exercises/01_save_note.py` — write a note to a file and read it back.\n2. `exercises/02_count_lines.py` — write several lines, then count them.\n3. `exercises/03_append_entries.py` — write then append, and read the result.\n\n> Try each yourself **before** opening the solution.\n\n---\n\nNext → **19 · Debugging** _(coming soon)_\n\n---\n\n## Code Examples\n\n### `01_write_and_read.py`\n\n```python\n\"\"\"Write a file, then read it back.\n\nRun me:  python 01_write_and_read.py\n\"\"\"\n\n# \"w\" creates (or overwrites) the file. 'with' closes it automatically.\nwith open(\"sample.txt\", \"w\") as f:\n    f.write(\"Hello, file!\\n\")\n    f.write(\"Second line.\\n\")\n\n# \"r\" (the default) reads the file.\nwith open(\"sample.txt\", \"r\") as f:\n    contents = f.read()\n\nprint(contents)\n\nimport os\nos.remove(\"sample.txt\")   # tidy up so we don't leave files behind\n```\n### `02_reading_lines.py`\n\n```python\n\"\"\"Read a file one line at a time.\n\nRun me:  python 02_reading_lines.py\n\"\"\"\n\n# First create a file to read from.\nwith open(\"fruits.txt\", \"w\") as f:\n    f.write(\"apple\\nbanana\\ncherry\\n\")\n\n# Looping over a file yields one line at a time (with its newline).\nwith open(\"fruits.txt\") as f:\n    for line in f:\n        print(line.strip())   # strip() removes the trailing newline\n\nimport os\nos.remove(\"fruits.txt\")\n```\n### `03_append.py`\n\n```python\n\"\"\"Append to a file instead of overwriting it.\n\nRun me:  python 03_append.py\n\"\"\"\n\nwith open(\"log.txt\", \"w\") as f:    # \"w\" starts fresh\n    f.write(\"line 1\\n\")\n\nwith open(\"log.txt\", \"a\") as f:    # \"a\" adds to the end\n    f.write(\"line 2\\n\")\n\nwith open(\"log.txt\") as f:\n    print(f.read())\n\nimport os\nos.remove(\"log.txt\")\n```\n### `04_missing_file.py`\n\n```python\n\"\"\"Handle a file that doesn't exist.\n\nRun me:  python 04_missing_file.py\n\"\"\"\n\ntry:\n    with open(\"missing.txt\") as f:\n        print(f.read())\nexcept FileNotFoundError:\n    print(\"That file doesn't exist yet.\")\n```\n\n---\n\n## Exercises\n\n### Exercise 1: `01_save_note.py`\n\n```python\n\"\"\"Exercise 1 — Save a note and read it back.\n\nTODO:\n  1. Write `message` to a file called \"note.txt\".\n  2. Open \"note.txt\" and print its contents.\n  3. (Tidy up) delete the file with os.remove(\"note.txt\").\n\nExpected output:\n  Remember to practice!\n\nRun:  python 01_save_note.py\nCheck yourself against ../solutions/01_save_note.py\n\"\"\"\n\nmessage = \"Remember to practice!\"\n\n# TODO: write your code below\n```\n### Exercise 2: `02_count_lines.py`\n\n```python\n\"\"\"Exercise 2 — Write some lines, then count them.\n\nTODO:\n  1. Write the three words below to \"data.txt\", each on its own line.\n  2. Open the file and count how many lines it has.\n  3. Print exactly:  Lines: 3\n  4. (Tidy up) delete the file afterward.\n\nExpected output:\n  Lines: 3\n\nRun:  python 02_count_lines.py\nCheck yourself against ../solutions/02_count_lines.py\n\"\"\"\n\n# The three lines to write: \"one\", \"two\", \"three\"\n\n# TODO: write your code below\n```\n### Exercise 3: `03_append_entries.py`\n\n```python\n\"\"\"Exercise 3 — Write, then append.\n\nTODO:\n  1. Write \"Day 1\" (on its own line) to \"diary.txt\" using mode \"w\".\n  2. Append \"Day 2\" (on its own line) using mode \"a\".\n  3. Read the file and print it (use .strip() to avoid a blank trailing line).\n  4. (Tidy up) delete the file afterward.\n\nExpected output:\n  Day 1\n  Day 2\n\nRun:  python 03_append_entries.py\nCheck yourself against ../solutions/03_append_entries.py\n\"\"\"\n\n# TODO: write your code below\n```\n\n---\n\n## Solutions\n\n### Solution 1: `01_save_note.py`\n\n```python\n\"\"\"Solution — Exercise 1: Save a note and read it back.\"\"\"\n\nimport os\n\nmessage = \"Remember to practice!\"\n\nwith open(\"note.txt\", \"w\") as f:\n    f.write(message)\n\nwith open(\"note.txt\") as f:\n    print(f.read())\n\nos.remove(\"note.txt\")\n```\n### Solution 2: `02_count_lines.py`\n\n```python\n\"\"\"Solution — Exercise 2: Write some lines, then count them.\"\"\"\n\nimport os\n\nwith open(\"data.txt\", \"w\") as f:\n    f.write(\"one\\ntwo\\nthree\\n\")\n\nwith open(\"data.txt\") as f:\n    lines = f.readlines()\n\nprint(f\"Lines: {len(lines)}\")\n\nos.remove(\"data.txt\")\n```\n### Solution 3: `03_append_entries.py`\n\n```python\n\"\"\"Solution — Exercise 3: Write, then append.\"\"\"\n\nimport os\n\nwith open(\"diary.txt\", \"w\") as f:\n    f.write(\"Day 1\\n\")\n\nwith open(\"diary.txt\", \"a\") as f:\n    f.write(\"Day 2\\n\")\n\nwith open(\"diary.txt\") as f:\n    print(f.read().strip())\n\nos.remove(\"diary.txt\")\n```",
     "codeSnippets": [
       {
         "language": "python",
-        "title": "try / except / else / finally Flow",
-        "code": "def safe_divide(a, b):\n    try:\n        res = a / b\n    except ZeroDivisionError:\n        print(\"Error: cannot divide by zero.\")\n    except TypeError:\n        print(\"Error: inputs must be numbers.\")\n    else:\n        print(\"Result:\", res)\n    finally:\n        print(\"Finished calculation.\")\n\nsafe_divide(20, 4)\nsafe_divide(20, 0)",
-        "output": "Result: 5.0\nFinished calculation.\nError: cannot divide by zero.\nFinished calculation."
+        "title": "Example: 01_write_and_read.py",
+        "code": "\"\"\"Write a file, then read it back.\n\nRun me:  python 01_write_and_read.py\n\"\"\"\n\n# \"w\" creates (or overwrites) the file. 'with' closes it automatically.\nwith open(\"sample.txt\", \"w\") as f:\n    f.write(\"Hello, file!\\n\")\n    f.write(\"Second line.\\n\")\n\n# \"r\" (the default) reads the file.\nwith open(\"sample.txt\", \"r\") as f:\n    contents = f.read()\n\nprint(contents)\n\nimport os\nos.remove(\"sample.txt\")   # tidy up so we don't leave files behind",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 02_reading_lines.py",
+        "code": "\"\"\"Read a file one line at a time.\n\nRun me:  python 02_reading_lines.py\n\"\"\"\n\n# First create a file to read from.\nwith open(\"fruits.txt\", \"w\") as f:\n    f.write(\"apple\\nbanana\\ncherry\\n\")\n\n# Looping over a file yields one line at a time (with its newline).\nwith open(\"fruits.txt\") as f:\n    for line in f:\n        print(line.strip())   # strip() removes the trailing newline\n\nimport os\nos.remove(\"fruits.txt\")",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 03_append.py",
+        "code": "\"\"\"Append to a file instead of overwriting it.\n\nRun me:  python 03_append.py\n\"\"\"\n\nwith open(\"log.txt\", \"w\") as f:    # \"w\" starts fresh\n    f.write(\"line 1\\n\")\n\nwith open(\"log.txt\", \"a\") as f:    # \"a\" adds to the end\n    f.write(\"line 2\\n\")\n\nwith open(\"log.txt\") as f:\n    print(f.read())\n\nimport os\nos.remove(\"log.txt\")",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 04_missing_file.py",
+        "code": "\"\"\"Handle a file that doesn't exist.\n\nRun me:  python 04_missing_file.py\n\"\"\"\n\ntry:\n    with open(\"missing.txt\") as f:\n        print(f.read())\nexcept FileNotFoundError:\n    print(\"That file doesn't exist yet.\")",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 01_save_note.py",
+        "code": "\"\"\"Solution — Exercise 1: Save a note and read it back.\"\"\"\n\nimport os\n\nmessage = \"Remember to practice!\"\n\nwith open(\"note.txt\", \"w\") as f:\n    f.write(message)\n\nwith open(\"note.txt\") as f:\n    print(f.read())\n\nos.remove(\"note.txt\")",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 02_count_lines.py",
+        "code": "\"\"\"Solution — Exercise 2: Write some lines, then count them.\"\"\"\n\nimport os\n\nwith open(\"data.txt\", \"w\") as f:\n    f.write(\"one\\ntwo\\nthree\\n\")\n\nwith open(\"data.txt\") as f:\n    lines = f.readlines()\n\nprint(f\"Lines: {len(lines)}\")\n\nos.remove(\"data.txt\")",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 03_append_entries.py",
+        "code": "\"\"\"Solution — Exercise 3: Write, then append.\"\"\"\n\nimport os\n\nwith open(\"diary.txt\", \"w\") as f:\n    f.write(\"Day 1\\n\")\n\nwith open(\"diary.txt\", \"a\") as f:\n    f.write(\"Day 2\\n\")\n\nwith open(\"diary.txt\") as f:\n    print(f.read().strip())\n\nos.remove(\"diary.txt\")",
+        "output": ""
       }
     ],
     "aiSummary": {
-      "summary": "Use try/except to catch specific runtime exceptions, else to run code only on success, and finally for cleanup that always runs.",
+      "summary": "Complete guide, runnable examples, exercises, and solutions for File Handling.",
       "keyTakeaways": [
-        "Always catch specific exception types rather than a bare except:.",
-        "else runs only if no exception occurred in try.",
-        "finally always executes regardless of whether an exception happened."
+        "Opening files with `open()` and the safe `with` statement",
+        "Writing (`\"w\"`), reading (`\"r\"`), and appending (`\"a\"`)",
+        "Reading a file line by line",
+        "Handling a missing file with `FileNotFoundError`"
       ],
       "coreConcepts": [
-        "try / except",
-        "Multiple excepts",
-        "else Clause",
-        "finally Clause"
+        "File Handling"
       ],
       "keyConcepts": [
-        "Exception Handling",
-        "try-except-else-finally",
-        "Specific Exceptions"
+        "Opening files with `open()` and the safe `with` statement",
+        "Writing (`\"w\"`), reading (`\"r\"`), and appending (`\"a\"`)",
+        "Reading a file line by line",
+        "Handling a missing file with `FileNotFoundError`"
       ],
-      "revisionNotes": "Never use a bare except: — always specify the exception class."
+      "revisionNotes": "Use the sub-topic menu to jump between Lesson Guide, Code Examples, Exercises, and Solutions."
     }
   },
-  "8-3": {
-    "content": "# Standard Built-in Exceptions\n\nPython comes with a hierarchy of built-in exception classes for common runtime problems. Recognizing these names helps you diagnose bugs immediately and write accurate `except` blocks.\n\n## What You Will Learn\n- Common built-in exceptions (`ValueError`, `TypeError`, `KeyError`, `IndexError`, `FileNotFoundError`, `ZeroDivisionError`)\n- How exceptions are organized in a hierarchy\n- Inspecting an exception message with `as e`\n\n---\n\n\n![Standard Built-in Exceptions Map](/images/python/mod8-builtin-exceptions-map.jpg)\n\n![Common Built-in Exceptions](/images/python/diag-8-3-1.jpg)\n\n## 1. Common Built-in Exceptions\n\n**Built-in exceptions** are Python's standard error classes (such as `ValueError`, `TypeError`, and `KeyError`) that describe exactly what went wrong at runtime.\n\n| Exception | When It Happens | Example |\n| :--- | :--- | :--- |\n| `ValueError` | Right type, invalid value | `int(\"hello\")` |\n| `TypeError` | Wrong type for an operation | `\"age: \" + 20` |\n| `IndexError` | List/string index out of range | `[1, 2][5]` |\n| `KeyError` | Missing dictionary key | `{\"a\": 1}[\"b\"]` |\n| `ZeroDivisionError` | Dividing by `0` | `10 / 0` |\n| `FileNotFoundError` | Opening a missing file | `open(\"missing.txt\")` |\n| `AttributeError` | Missing method/attribute | `\"hi\".append(\"!\")` |\n\n```python\nitems = [\"a\", \"b\"]\n\ntry:\n    print(items[5])\nexcept IndexError as err:\n    print(\"Caught IndexError:\", err)\n```\n\n```output\nCaught IndexError: list index out of range\n```\n\n**Explanation:** `as err` stores the exception object in `err` so you can print or log its exact message.\n\n---\n\n## 2. Exception Hierarchy (Parent vs Child)\n\nMost runtime exceptions inherit from `Exception`. For example, `FileNotFoundError` is a child of `OSError`, which is a child of `Exception`.\n\nWhen writing multiple `except` blocks, put **more specific** exceptions first and **broader** exceptions last:\n\n```python\ntry:\n    data = {\"x\": 10}\n    print(data[\"y\"])\nexcept KeyError:\n    print(\"Specific: Key not found.\")\nexcept LookupError:\n    print(\"General lookup error.\")\n```\n\n```output\nSpecific: Key not found.\n```\n\n**Explanation:** `KeyError` is a subclass of `LookupError`. Putting `KeyError` first ensures the specific message runs.\n\n---\n\n## Common Mistakes\n- **Confusing `ValueError` and `TypeError`:** `int(\"abc\")` is a `ValueError` (it *is* a string, just not numeric), while `int([1, 2])` is a `TypeError` (lists cannot be passed to `int()`).\n- **Putting `except Exception:` before specific `except` blocks:** Python checks `except` blocks top to bottom, so a broad `except Exception:` at the top would swallow specific handlers below it.\n\n---\n\n## Quick Recap\n- Know the big six: `ValueError`, `TypeError`, `IndexError`, `KeyError`, `ZeroDivisionError`, `FileNotFoundError`.\n- Capture details with `except SomeError as e:`.\n- Always order `except` blocks from most specific to most general.\n\n---\n\n## Practice Exercises\n1. **Basic:** Which exception is raised by `{\"a\": 1}[\"z\"]`? Which by `[1, 2][4]`?\n2. **Simple Implementation:** Write a `try-except` that catches `TypeError` when adding `\"5\" + 3` and prints the error message using `as e`.\n3. **Practical Application:** Write a function `get_item(lst, idx)` that safely returns `lst[idx]` or `\"Invalid index\"` if `IndexError` occurs.\n4. **Problem-Solving:** Explain the difference between `ValueError` and `TypeError` with one code example for each.",
+  "5-3": {
+    "content": "# Debugging\n\n## Lesson Guide\n\n> **Part 4 — Real-World Python** · Estimated time: 25–35 min · Prerequisite: 17 · Exceptions & Error Handling\n\nEvery programmer writes bugs — debugging is the skill of *finding and fixing*\nthem, and it's just as important as writing code. The good news: Python's error\nmessages are genuinely helpful once you know how to read them. This lesson is\nabout staying calm and systematic when something breaks.\n\n### What you'll learn\n- The most common Python errors and what each one means\n- How to read a **traceback** (hint: from the bottom up)\n- **Print debugging** — the simplest, most useful tool\n- The built-in interactive debugger (`breakpoint()`)\n- A calm, repeatable approach to fixing bugs\n\n---\n\n### 1. Common errors and what they mean\n\n| Error | Usually means | Typical fix |\n|---|---|---|\n| `SyntaxError` | Python can't parse the code | Check for a missing `:`, `)`, or quote. |\n| `NameError` | a name isn't defined (often a typo) | Check spelling / that it's defined first. |\n| `TypeError` | wrong type for an operation | e.g. don't add `str + int` — convert first. |\n| `IndexError` | list index out of range | Valid indexes are `0`..`len-1`. |\n| `KeyError` | dictionary has no such key | Use `.get()` or check `in` first. |\n| `ValueError` | right type, wrong value | e.g. `int(\"abc\")`. |\n| `AttributeError` | object has no such attribute/method | Check the object's type and method name. |\n\n```python\ntry:\n    print([1, 2, 3][10])\nexcept IndexError as e:\n    print(\"IndexError:\", e)\n```\n\n**Run it:** `python examples/01_common_errors.py`\n\n![Python Debugging & Reading Tracebacks Bottom-Up](/images/python/mod19-debugging-traceback.jpg)\n---\n\n### 2. Reading a traceback\n\nWhen code crashes, Python prints a **traceback**. Read it **bottom-up**: the last\nline is the actual error and message; the lines above show the chain of calls\nthat led there, with file names and line numbers.\n\n```python\nimport traceback\n\ndef step_three(): return 1 / 0\ndef step_two():   return step_three()\ndef step_one():   return step_two()\n\ntry:\n    step_one()\nexcept ZeroDivisionError:\n    traceback.print_exc()   # shows the same traceback you'd see on a crash\n```\n\nThe bottom line says `ZeroDivisionError: division by zero`, and just above it\nyou'll see it happened in `step_three`. That's your starting point.\n\n**Run it:** `python examples/02_reading_traceback.py`\n\n> **Try it yourself:** what's the very first thing you should look at in a\n> traceback? (The bottom line — the error type and message.)\n\n![Python Error Hierarchy](/images/python/mod8-error-classes-hierarchy.jpg)\n---\n\n### 3. Print debugging\n\nThe fastest way to understand what your code is *actually* doing is to print\nvalues as it runs. Add temporary `print()` calls, see what's happening, then\nremove them.\n\n```python\ndef double_all(numbers):\n    result = []\n    for n in numbers:\n        print(f\"DEBUG: processing {n}\")   # temporary — watch the loop\n        result.append(n * 2)\n    return result\n\nprint(double_all([1, 2, 3]))\n```\n\n**Run it:** `python examples/03_print_debugging.py`\n\n---\n\n### 4. The interactive debugger\n\nFor trickier bugs, Python's built-in debugger lets you pause and inspect. Add\n`breakpoint()` where you want to stop, then run the file normally:\n\n```python\ndef buggy(x):\n    breakpoint()    # execution pauses here and gives you a (Pdb) prompt\n    return x * 2\n```\n\nAt the `(Pdb)` prompt:\n\n| Command | Does |\n|---|---|\n| `p name` | **p**rint a variable's value |\n| `n` | run the **n**ext line |\n| `c` | **c**ontinue until the next breakpoint or the end |\n| `l` | **l**ist the code around the current line |\n| `q` | **q**uit the debugger |\n\n(The debugger is interactive, so it isn't runnable in the in-browser version —\ntry it in a terminal.)\n\n---\n\n### A calm debugging method\n\n1. **Read the error** — the bottom of the traceback tells you *what* and *where*.\n2. **Reproduce it** — make the bug happen reliably.\n3. **Inspect** — print the values right before the failing line. Are they what\n   you expected?\n4. **Form one hypothesis, test it** — change one thing at a time.\n5. **Fix, then re-run** — confirm it's gone, and that you didn't break anything else.\n\n---\n\n### Common mistakes\n\n| Mistake | What happens | Fix |\n|---|---|---|\n| Panicking at a red wall of text | you miss the useful line | Read the **bottom** line first. |\n| Changing many things at once | you can't tell what fixed it | Change one thing, re-run, repeat. |\n| Ignoring the line number | you look in the wrong place | The traceback names the exact file and line. |\n| Leaving debug prints in | noisy output | Remove them once the bug is fixed. |\n\n---\n\n### Recap / cheat-sheet\n\n```python\n# Read tracebacks bottom-up: last line = the error.\n# Common errors: SyntaxError, NameError, TypeError, IndexError, KeyError, ValueError\n\nprint(f\"DEBUG: x = {x}\")   # print-debugging\n\nbreakpoint()               # drop into the interactive debugger\n# (Pdb) p x   n   c   l   q\n```\n\n---\n\n### Exercises\n\nEach file below has a bug. Read the comment, fix the code so it produces the\nexpected output, then check against `solutions/`.\n\n1. `exercises/01_fix_the_nameerror.py` — squash a `NameError`.\n2. `exercises/02_fix_the_indexerror.py` — fix an `IndexError`.\n3. `exercises/03_fix_the_typeerror.py` — fix a `TypeError`.\n\n> Try each yourself **before** opening the solution.\n\n---\n\nNext → **20 · Classes & Objects** _(coming soon)_\n\n---\n\n## Code Examples\n\n### `01_common_errors.py`\n\n```python\n\"\"\"Trigger and read the most common errors (caught, so we can print them).\n\nRun me:  python 01_common_errors.py\n\"\"\"\n\ntry:\n    print(undefined_variable)      # not defined anywhere\nexcept NameError as e:\n    print(\"NameError:\", e)\n\ntry:\n    print(\"age: \" + 5)             # can't add str and int\nexcept TypeError as e:\n    print(\"TypeError:\", e)\n\ntry:\n    print([1, 2, 3][10])           # index out of range\nexcept IndexError as e:\n    print(\"IndexError:\", e)\n\ntry:\n    print({\"a\": 1}[\"b\"])           # no such key\nexcept KeyError as e:\n    print(\"KeyError:\", e)\n\ntry:\n    print(int(\"abc\"))              # right type (str), wrong value\nexcept ValueError as e:\n    print(\"ValueError:\", e)\n```\n### `02_reading_traceback.py`\n\n```python\n\"\"\"Read a traceback from the bottom up.\n\nRun me:  python 02_reading_traceback.py\n\"\"\"\n\nimport traceback\n\ndef step_three():\n    return 1 / 0        # the actual bug lives here\n\ndef step_two():\n    return step_three()\n\ndef step_one():\n    return step_two()\n\ntry:\n    step_one()\nexcept ZeroDivisionError:\n    # Normally Python prints this automatically when a program crashes.\n    traceback.print_exc()\n\nprint()\nprint(\"Read it bottom-up: the LAST line is the error (ZeroDivisionError),\")\nprint(\"and the lines above trace the calls that led there — step_three is the culprit.\")\n```\n### `03_print_debugging.py`\n\n```python\n\"\"\"Print-debugging: watch what your code actually does.\n\nRun me:  python 03_print_debugging.py\n\"\"\"\n\ndef double_all(numbers):\n    result = []\n    for n in numbers:\n        print(f\"DEBUG: processing {n}\")   # temporary — remove once it works\n        result.append(n * 2)\n    return result\n\nprint(double_all([1, 2, 3]))\n```\n\n---\n\n## Exercises\n\n### Exercise 1: `01_fix_the_nameerror.py`\n\n```python\n\"\"\"Exercise 1 — Fix the NameError.\n\nThe print line below uses a misspelled variable name, so it raises a NameError.\n\nTODO:\n  * Fix the typo so the program prints:  Hello, Sam!\n\nExpected output:\n  Hello, Sam!\n\nRun:  python 01_fix_the_nameerror.py\nCheck yourself against ../solutions/01_fix_the_nameerror.py\n\"\"\"\n\nname = \"Sam\"\n\n# Fix this line (it currently refers to 'nme', which doesn't exist):\n# print(f\"Hello, {nme}!\")\n```\n### Exercise 2: `02_fix_the_indexerror.py`\n\n```python\n\"\"\"Exercise 2 — Fix the IndexError.\n\nThis is meant to print the LAST item of the list, but index 3 is out of range\n(valid indexes are 0, 1, 2).\n\nTODO:\n  * Fix the index so the program prints:  c\n\nExpected output:\n  c\n\nRun:  python 02_fix_the_indexerror.py\nCheck yourself against ../solutions/02_fix_the_indexerror.py\n\"\"\"\n\nitems = [\"a\", \"b\", \"c\"]\n\n# Fix this line (index 3 doesn't exist):\n# print(items[3])\n```\n### Exercise 3: `03_fix_the_typeerror.py`\n\n```python\n\"\"\"Exercise 3 — Fix the TypeError.\n\nYou can't join text and a number with +. This line raises a TypeError.\n\nTODO:\n  * Fix it (an f-string is the cleanest way) so the program prints:\n      You have 3 apples\n\nExpected output:\n  You have 3 apples\n\nRun:  python 03_fix_the_typeerror.py\nCheck yourself against ../solutions/03_fix_the_typeerror.py\n\"\"\"\n\ncount = 3\n\n# Fix this line:\n# print(\"You have \" + count + \" apples\")\n```\n\n---\n\n## Solutions\n\n### Solution 1: `01_fix_the_nameerror.py`\n\n```python\n\"\"\"Solution — Exercise 1: Fix the NameError.\"\"\"\n\nname = \"Sam\"\n\nprint(f\"Hello, {name}!\")\n```\n### Solution 2: `02_fix_the_indexerror.py`\n\n```python\n\"\"\"Solution — Exercise 2: Fix the IndexError.\"\"\"\n\nitems = [\"a\", \"b\", \"c\"]\n\nprint(items[-1])   # -1 is always the last item\n```\n### Solution 3: `03_fix_the_typeerror.py`\n\n```python\n\"\"\"Solution — Exercise 3: Fix the TypeError.\"\"\"\n\ncount = 3\n\nprint(f\"You have {count} apples\")\n```",
     "codeSnippets": [
       {
         "language": "python",
-        "title": "Common Built-in Exceptions",
-        "code": "samples = [\n    lambda: int(\"xyz\"),\n    lambda: \"5\" + 3,\n    lambda: [1, 2][10],\n    lambda: {\"a\": 1}[\"b\"],\n]\n\nfor fn in samples:\n    try:\n        fn()\n    except Exception as e:\n        print(f\"{type(e).__name__}: {e}\")",
-        "output": "ValueError: invalid literal for int() with base 10: 'xyz'\nTypeError: can only concatenate str (not \"int\") to str\nIndexError: list index out of range\nKeyError: 'b'"
+        "title": "Example: 01_common_errors.py",
+        "code": "\"\"\"Trigger and read the most common errors (caught, so we can print them).\n\nRun me:  python 01_common_errors.py\n\"\"\"\n\ntry:\n    print(undefined_variable)      # not defined anywhere\nexcept NameError as e:\n    print(\"NameError:\", e)\n\ntry:\n    print(\"age: \" + 5)             # can't add str and int\nexcept TypeError as e:\n    print(\"TypeError:\", e)\n\ntry:\n    print([1, 2, 3][10])           # index out of range\nexcept IndexError as e:\n    print(\"IndexError:\", e)\n\ntry:\n    print({\"a\": 1}[\"b\"])           # no such key\nexcept KeyError as e:\n    print(\"KeyError:\", e)\n\ntry:\n    print(int(\"abc\"))              # right type (str), wrong value\nexcept ValueError as e:\n    print(\"ValueError:\", e)",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 02_reading_traceback.py",
+        "code": "\"\"\"Read a traceback from the bottom up.\n\nRun me:  python 02_reading_traceback.py\n\"\"\"\n\nimport traceback\n\ndef step_three():\n    return 1 / 0        # the actual bug lives here\n\ndef step_two():\n    return step_three()\n\ndef step_one():\n    return step_two()\n\ntry:\n    step_one()\nexcept ZeroDivisionError:\n    # Normally Python prints this automatically when a program crashes.\n    traceback.print_exc()\n\nprint()\nprint(\"Read it bottom-up: the LAST line is the error (ZeroDivisionError),\")\nprint(\"and the lines above trace the calls that led there — step_three is the culprit.\")",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 03_print_debugging.py",
+        "code": "\"\"\"Print-debugging: watch what your code actually does.\n\nRun me:  python 03_print_debugging.py\n\"\"\"\n\ndef double_all(numbers):\n    result = []\n    for n in numbers:\n        print(f\"DEBUG: processing {n}\")   # temporary — remove once it works\n        result.append(n * 2)\n    return result\n\nprint(double_all([1, 2, 3]))",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 01_fix_the_nameerror.py",
+        "code": "\"\"\"Solution — Exercise 1: Fix the NameError.\"\"\"\n\nname = \"Sam\"\n\nprint(f\"Hello, {name}!\")",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 02_fix_the_indexerror.py",
+        "code": "\"\"\"Solution — Exercise 2: Fix the IndexError.\"\"\"\n\nitems = [\"a\", \"b\", \"c\"]\n\nprint(items[-1])   # -1 is always the last item",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 03_fix_the_typeerror.py",
+        "code": "\"\"\"Solution — Exercise 3: Fix the TypeError.\"\"\"\n\ncount = 3\n\nprint(f\"You have {count} apples\")",
+        "output": ""
       }
     ],
     "aiSummary": {
-      "summary": "Python's standard exceptions (ValueError, TypeError, IndexError, KeyError, ZeroDivisionError, FileNotFoundError) inherit from Exception and should be caught from most specific to most general.",
+      "summary": "Complete guide, runnable examples, exercises, and solutions for Debugging.",
       "keyTakeaways": [
-        "Use as e to inspect the exception message.",
-        "ValueError means invalid value of the right type; TypeError means wrong type.",
-        "Put specific except clauses before general ones."
+        "The most common Python errors and what each one means",
+        "How to read a **traceback** (hint: from the bottom up)",
+        "**Print debugging** — the simplest, most useful tool",
+        "The built-in interactive debugger (`breakpoint()`)",
+        "A calm, repeatable approach to fixing bugs"
       ],
       "coreConcepts": [
-        "Built-in Exceptions",
-        "Exception Hierarchy",
-        "except ... as e"
+        "Debugging"
       ],
       "keyConcepts": [
-        "ValueError vs TypeError",
-        "IndexError & KeyError",
-        "Exception Ordering"
+        "The most common Python errors and what each one means",
+        "How to read a **traceback** (hint: from the bottom up)",
+        "**Print debugging** — the simplest, most useful tool",
+        "The built-in interactive debugger (`breakpoint()`)"
       ],
-      "revisionNotes": "Order except blocks from specific (e.g. KeyError) to general (e.g. Exception)."
+      "revisionNotes": "Use the sub-topic menu to jump between Lesson Guide, Code Examples, Exercises, and Solutions."
     }
   },
-  "8-4": {
-    "content": "# Raising & User-Defined Exceptions\n\nSometimes your own business rules are violated—for example, a negative age or an insufficient bank balance. Python lets you trigger exceptions intentionally with `raise` and create your own custom exception classes.\n\n## What You Will Learn\n- Triggering an exception manually with `raise`\n- Re-raising an exception inside an `except` block\n- Creating custom (user-defined) exception classes\n\n---\n\n\n![Raising & Custom Exceptions](/images/python/mod8-raise-chaining-custom.jpg)\n\n![User-Defined Exceptions](/images/python/diag-8-4-1.jpg)\n\n## 1. Raising an Exception with `raise`\n\nUse `raise ExceptionClass(\"message\")` when your function receives invalid input or hits an illegal state:\n\n```python\ndef set_age(age):\n    if age < 0:\n        raise ValueError(\"Age cannot be negative.\")\n    return age\n\ntry:\n    set_age(-5)\nexcept ValueError as e:\n    print(\"Validation failed:\", e)\n```\n\n```output\nValidation failed: Age cannot be negative.\n```\n\n**Explanation:** When `age < 0`, `raise ValueError(...)` immediately stops `set_age` and sends the error up to the caller's `try-except`.\n\n---\n\n## 2. User-Defined (Custom) Exceptions\n\nTo create your own named exception, define a class that inherits from `Exception`:\n\n```python\nclass InsufficientFundsError(Exception):\n    pass\n\ndef withdraw(balance, amount):\n    if amount > balance:\n        raise InsufficientFundsError(f\"Need {amount}, but balance is {balance}\")\n    return balance - amount\n\ntry:\n    withdraw(500, 800)\nexcept InsufficientFundsError as e:\n    print(\"Transaction blocked:\", e)\n```\n\n```output\nTransaction blocked: Need 800, but balance is 500\n```\n\n**Explanation:** Inheriting from `Exception` gives `InsufficientFundsError` all standard exception features while making your code's intent crystal clear.\n\n---\n### Built-in `raise` vs. Custom Exception\n\n| Approach | Example | When to Use |\n| :--- | :--- | :--- |\n| **Built-in `raise`** | `raise ValueError(\"Bad age\")` | Standard invalid value or type |\n| **Custom `Exception`** | `class LowBalanceError(Exception): pass` | Domain-specific business errors |\n\n---\n\n## Common Mistakes\n- **Inheriting from `BaseException` instead of `Exception`:** Always inherit custom exceptions from `Exception`, never `BaseException`.\n- **Using `raise` with a plain string:** `raise \"error\"` is invalid in Python 3; always raise an exception object.\n\n---\n\n## Quick Recap\n- Use `raise ValueError(\"msg\")` to signal invalid input or states.\n- Create custom exceptions with `class MyError(Exception): pass`.\n\n---\n\n## Practice Exercises\n1. **Basic:** What base class should every custom exception inherit from?\n2. **Simple Implementation:** Write a function `check_positive(n)` that raises a `ValueError` if `n <= 0`.\n3. **Practical Application:** Create a custom exception `InvalidMarksError(Exception)` and raise it if `marks` is outside `0..100`.\n4. **Problem-Solving:** Call your `InvalidMarksError` function inside a `try-except` block and print the caught message.",
+  "6-1": {
+    "content": "# Classes & Objects\n\n## Lesson Guide\n\n> **Part 5 — Object-Oriented Programming** · Estimated time: 35–45 min · Prerequisite: 13 · Functions\n\n**Object-Oriented Programming (OOP)** lets you model real-world things — a dog, a\nbank account, a phone — in code. A **class** is a blueprint; an **object** (or\n*instance*) is a specific thing built from that blueprint. Classes bundle\n**data** (attributes) and **behaviour** (methods) together.\n\n### What you'll learn\n- The idea of a class (blueprint) vs an object (instance)\n- Defining a class with `__init__`, and what `self` means\n- **Attributes** (data) and **methods** (behaviour)\n- Creating many independent objects from one class\n- Making objects print nicely with `__str__`\n\n---\n\n### 1. Your first class\n\n```python\nclass Dog:\n    def __init__(self, name):    # the constructor — runs when a Dog is created\n        self.name = name         # store data on THIS object via self\n\n    def bark(self):              # a method: a function that belongs to the class\n        return f\"{self.name} says Woof!\"\n\nrex = Dog(\"Rex\")        # create (instantiate) an object\nfido = Dog(\"Fido\")\n\nprint(rex.name)         # Rex\nprint(rex.bark())       # Rex says Woof!\nprint(fido.bark())      # Fido says Woof!\n```\n\n`self` is how an object refers to itself. You never pass it in by hand — Python\nfills it in. Class names use `CamelCase` by convention.\n\n**Run it:** `python examples/01_first_class.py`\n\n![Classes, Objects & OOP](/images/python/mod7-oop-mro.jpg)\n---\n\n### 2. Attributes and methods\n\n**Attributes** describe what an object *is*; **methods** describe what it *does*.\n\n```python\nclass Mobile:\n    def __init__(self, brand, price):\n        self.brand = brand        # attributes\n        self.price = price\n\n    def purchase(self):           # method\n        discount = 10 if self.brand == \"Apple\" else 5\n        final = self.price - self.price * discount / 100\n        return f\"{self.brand} costs {final} after discount\"\n\nphone = Mobile(\"Apple\", 1000)\nprint(phone.brand)        # Apple\nprint(phone.purchase())   # Apple costs 900.0 after discount\n```\n\n**Run it:** `python examples/02_attributes_and_methods.py`\n\n> **Try it yourself:** add a `describe()` method to `Mobile` that returns\n> `\"Apple phone, $1000\"`.\n\n![self, __init__ & __str__](/images/python/mod7-self-dunder-str-repr.jpg)\n---\n\n### 3. Many independent objects\n\nEach object built from a class has its **own** data. Changing one doesn't affect\nthe others.\n\n```python\nclass Counter:\n    def __init__(self):\n        self.value = 0\n    def increment(self):\n        self.value += 1\n\na = Counter()\nb = Counter()\na.increment(); a.increment()\nb.increment()\nprint(\"a:\", a.value)   # 2\nprint(\"b:\", b.value)   # 1  (completely independent)\n```\n\n**Run it:** `python examples/03_multiple_objects.py`\n\n---\n\n### 4. Printing objects with `__str__`\n\nBy default, printing an object shows something cryptic like\n`<__main__.Book object at 0x...>`. Define `__str__` to control what `print`\nshows.\n\n```python\nclass Book:\n    def __init__(self, title, author):\n        self.title = title\n        self.author = author\n    def __str__(self):\n        return f\"{self.title} by {self.author}\"\n\nprint(Book(\"Python 101\", \"Guido\"))   # Python 101 by Guido\n```\n\n**Run it:** `python examples/04_str_method.py`\n\n---\n\n### Common mistakes\n\n| Mistake | What happens | Fix |\n|---|---|---|\n| Forgetting `self` in a method's parameters | `TypeError` about arguments | Every method's first parameter is `self`. |\n| Forgetting `self.` when storing data | the value is lost after `__init__` | Save it as `self.name = name`. |\n| Calling a method without `()` | you get the method object, not its result | Call it: `rex.bark()`. |\n| Confusing the class with an instance | `Dog.bark()` needs an object | Make one first: `Dog(\"Rex\").bark()`. |\n\n---\n\n### Recap / cheat-sheet\n\n```python\nclass Thing:\n    def __init__(self, x):   # constructor\n        self.x = x           # attribute on the instance\n\n    def method(self):        # behaviour; self = this object\n        return self.x\n\n    def __str__(self):       # how print() shows it\n        return f\"Thing({self.x})\"\n\nobj = Thing(5)               # create an instance\nobj.x                        # read an attribute\nobj.method()                 # call a method\n```\n\n---\n\n### Exercises\n\nRun a file with `python exercises/<file>.py`, then compare with the matching\nfile in `solutions/`.\n\n1. `exercises/01_make_a_dog.py` — define a class with a method.\n2. `exercises/02_rectangle_class.py` — store attributes and compute from them.\n3. `exercises/03_book_str.py` — add a `__str__` method.\n\n> Try each yourself **before** opening the solution.\n\n---\n\nNext → **21 · Encapsulation** _(coming soon)_\n\n---\n\n## Code Examples\n\n### `01_first_class.py`\n\n```python\n\"\"\"Your first class, and creating objects from it.\n\nRun me:  python 01_first_class.py\n\"\"\"\n\nclass Dog:\n    def __init__(self, name):     # constructor: runs when a Dog is created\n        self.name = name          # store data on THIS object\n\n    def bark(self):               # a method belonging to the class\n        return f\"{self.name} says Woof!\"\n\nrex = Dog(\"Rex\")        # create (instantiate) objects\nfido = Dog(\"Fido\")\n\nprint(rex.name)         # Rex\nprint(rex.bark())       # Rex says Woof!\nprint(fido.bark())      # Fido says Woof!\n```\n### `02_attributes_and_methods.py`\n\n```python\n\"\"\"Attributes (data) and methods (behaviour).\n\nRun me:  python 02_attributes_and_methods.py\n\"\"\"\n\nclass Mobile:\n    def __init__(self, brand, price):\n        self.brand = brand        # attributes describe the object\n        self.price = price\n\n    def purchase(self):           # methods describe what it can do\n        discount = 10 if self.brand == \"Apple\" else 5\n        final = self.price - self.price * discount / 100\n        return f\"{self.brand} costs {final} after discount\"\n\nphone = Mobile(\"Apple\", 1000)\nprint(phone.brand)        # Apple\nprint(phone.purchase())   # Apple costs 900.0 after discount\n```\n### `03_multiple_objects.py`\n\n```python\n\"\"\"Each object has its own independent data.\n\nRun me:  python 03_multiple_objects.py\n\"\"\"\n\nclass Counter:\n    def __init__(self):\n        self.value = 0\n\n    def increment(self):\n        self.value += 1\n\na = Counter()\nb = Counter()\n\na.increment()\na.increment()\nb.increment()\n\nprint(\"a:\", a.value)   # 2\nprint(\"b:\", b.value)   # 1   (b is completely independent of a)\n```\n### `04_str_method.py`\n\n```python\n\"\"\"__str__ controls how an object looks when printed.\n\nRun me:  python 04_str_method.py\n\"\"\"\n\nclass Book:\n    def __init__(self, title, author):\n        self.title = title\n        self.author = author\n\n    def __str__(self):\n        return f\"{self.title} by {self.author}\"\n\nb = Book(\"Python 101\", \"Guido\")\nprint(b)          # Python 101 by Guido\n\n# Without __str__, print(b) would show something like:\n#   <__main__.Book object at 0x10a3f...>\n```\n\n---\n\n## Exercises\n\n### Exercise 1: `01_make_a_dog.py`\n\n```python\n\"\"\"Exercise 1 — Make a Dog class.\n\nTODO:\n  1. Define a class Dog whose __init__ takes a name and stores it.\n  2. Give it a method speak() that RETURNS \"<name> says Woof!\".\n  3. Create a Dog named \"Rex\" and print the result of speak().\n\nExpected output:\n  Rex says Woof!\n\nRun:  python 01_make_a_dog.py\nCheck yourself against ../solutions/01_make_a_dog.py\n\"\"\"\n\n# TODO: write your class and code below\n```\n### Exercise 2: `02_rectangle_class.py`\n\n```python\n\"\"\"Exercise 2 — A Rectangle class.\n\nTODO:\n  1. Define Rectangle with __init__(self, width, height) storing both.\n  2. Add a method area() that RETURNS width * height.\n  3. Create a Rectangle(8, 5) and print its area.\n\nExpected output:\n  40\n\nRun:  python 02_rectangle_class.py\nCheck yourself against ../solutions/02_rectangle_class.py\n\"\"\"\n\n# TODO: write your class and code below\n```\n### Exercise 3: `03_book_str.py`\n\n```python\n\"\"\"Exercise 3 — Make a Book print nicely.\n\nTODO:\n  1. Define Book with __init__(self, title, author).\n  2. Add a __str__ method that returns \"<title> by <author>\".\n  3. Create Book(\"Python\", \"Guido\") and print it.\n\nExpected output:\n  Python by Guido\n\nRun:  python 03_book_str.py\nCheck yourself against ../solutions/03_book_str.py\n\"\"\"\n\n# TODO: write your class and code below\n```\n\n---\n\n## Solutions\n\n### Solution 1: `01_make_a_dog.py`\n\n```python\n\"\"\"Solution — Exercise 1: Make a Dog class.\"\"\"\n\nclass Dog:\n    def __init__(self, name):\n        self.name = name\n\n    def speak(self):\n        return f\"{self.name} says Woof!\"\n\nrex = Dog(\"Rex\")\nprint(rex.speak())\n```\n### Solution 2: `02_rectangle_class.py`\n\n```python\n\"\"\"Solution — Exercise 2: A Rectangle class.\"\"\"\n\nclass Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n\n    def area(self):\n        return self.width * self.height\n\nr = Rectangle(8, 5)\nprint(r.area())\n```\n### Solution 3: `03_book_str.py`\n\n```python\n\"\"\"Solution — Exercise 3: Make a Book print nicely.\"\"\"\n\nclass Book:\n    def __init__(self, title, author):\n        self.title = title\n        self.author = author\n\n    def __str__(self):\n        return f\"{self.title} by {self.author}\"\n\nprint(Book(\"Python\", \"Guido\"))\n```",
     "codeSnippets": [
       {
         "language": "python",
-        "title": "Custom Exception & raise",
-        "code": "class InvalidMarksError(Exception):\n    pass\n\ndef record_marks(marks):\n    if not (0 <= marks <= 100):\n        raise InvalidMarksError(f\"Marks {marks} must be between 0 and 100.\")\n    return marks\n\ntry:\n    record_marks(105)\nexcept InvalidMarksError as e:\n    print(\"Caught:\", e)",
-        "output": "Caught: Marks 105 must be between 0 and 100."
+        "title": "Example: 01_first_class.py",
+        "code": "\"\"\"Your first class, and creating objects from it.\n\nRun me:  python 01_first_class.py\n\"\"\"\n\nclass Dog:\n    def __init__(self, name):     # constructor: runs when a Dog is created\n        self.name = name          # store data on THIS object\n\n    def bark(self):               # a method belonging to the class\n        return f\"{self.name} says Woof!\"\n\nrex = Dog(\"Rex\")        # create (instantiate) objects\nfido = Dog(\"Fido\")\n\nprint(rex.name)         # Rex\nprint(rex.bark())       # Rex says Woof!\nprint(fido.bark())      # Fido says Woof!",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 02_attributes_and_methods.py",
+        "code": "\"\"\"Attributes (data) and methods (behaviour).\n\nRun me:  python 02_attributes_and_methods.py\n\"\"\"\n\nclass Mobile:\n    def __init__(self, brand, price):\n        self.brand = brand        # attributes describe the object\n        self.price = price\n\n    def purchase(self):           # methods describe what it can do\n        discount = 10 if self.brand == \"Apple\" else 5\n        final = self.price - self.price * discount / 100\n        return f\"{self.brand} costs {final} after discount\"\n\nphone = Mobile(\"Apple\", 1000)\nprint(phone.brand)        # Apple\nprint(phone.purchase())   # Apple costs 900.0 after discount",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 03_multiple_objects.py",
+        "code": "\"\"\"Each object has its own independent data.\n\nRun me:  python 03_multiple_objects.py\n\"\"\"\n\nclass Counter:\n    def __init__(self):\n        self.value = 0\n\n    def increment(self):\n        self.value += 1\n\na = Counter()\nb = Counter()\n\na.increment()\na.increment()\nb.increment()\n\nprint(\"a:\", a.value)   # 2\nprint(\"b:\", b.value)   # 1   (b is completely independent of a)",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 04_str_method.py",
+        "code": "\"\"\"__str__ controls how an object looks when printed.\n\nRun me:  python 04_str_method.py\n\"\"\"\n\nclass Book:\n    def __init__(self, title, author):\n        self.title = title\n        self.author = author\n\n    def __str__(self):\n        return f\"{self.title} by {self.author}\"\n\nb = Book(\"Python 101\", \"Guido\")\nprint(b)          # Python 101 by Guido\n\n# Without __str__, print(b) would show something like:\n#   <__main__.Book object at 0x10a3f...>",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 01_make_a_dog.py",
+        "code": "\"\"\"Solution — Exercise 1: Make a Dog class.\"\"\"\n\nclass Dog:\n    def __init__(self, name):\n        self.name = name\n\n    def speak(self):\n        return f\"{self.name} says Woof!\"\n\nrex = Dog(\"Rex\")\nprint(rex.speak())",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 02_rectangle_class.py",
+        "code": "\"\"\"Solution — Exercise 2: A Rectangle class.\"\"\"\n\nclass Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n\n    def area(self):\n        return self.width * self.height\n\nr = Rectangle(8, 5)\nprint(r.area())",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 03_book_str.py",
+        "code": "\"\"\"Solution — Exercise 3: Make a Book print nicely.\"\"\"\n\nclass Book:\n    def __init__(self, title, author):\n        self.title = title\n        self.author = author\n\n    def __str__(self):\n        return f\"{self.title} by {self.author}\"\n\nprint(Book(\"Python\", \"Guido\"))",
+        "output": ""
       }
     ],
     "aiSummary": {
-      "summary": "Use raise to trigger exceptions on invalid conditions and define custom exceptions by inheriting from Exception.",
+      "summary": "Complete guide, runnable examples, exercises, and solutions for Classes & Objects.",
       "keyTakeaways": [
-        "raise ExceptionType('message') stops execution and signals an error.",
-        "Custom exceptions inherit from Exception (e.g. class MyError(Exception): pass)."
+        "The idea of a class (blueprint) vs an object (instance)",
+        "Defining a class with `__init__`, and what `self` means",
+        "**Attributes** (data) and **methods** (behaviour)",
+        "Creating many independent objects from one class",
+        "Making objects print nicely with `__str__`"
       ],
       "coreConcepts": [
-        "raise Keyword",
-        "Custom Exceptions",
-        "Input Validation"
+        "Classes & Objects"
       ],
       "keyConcepts": [
-        "raise",
-        "User-Defined Exceptions",
-        "Inheriting from Exception"
+        "The idea of a class (blueprint) vs an object (instance)",
+        "Defining a class with `__init__`, and what `self` means",
+        "**Attributes** (data) and **methods** (behaviour)",
+        "Creating many independent objects from one class"
       ],
-      "revisionNotes": "Always inherit custom exceptions from Exception, not BaseException."
+      "revisionNotes": "Use the sub-topic menu to jump between Lesson Guide, Code Examples, Exercises, and Solutions."
     }
   },
-  "9-1": {
-    "content": "# Introduction to RegEx & Pattern Symbols\n\nA **Regular Expression (RegEx)** is a mini-language for finding patterns in text—like checking if an email address looks valid, extracting all phone numbers from a document, or finding dates. Python's built-in `re` module handles RegEx.\n\n## What You Will Learn\n- Importing `re` and using **raw strings** (`r\"...\"`)\n- Basic RegEx symbols: `.`, `\\d`, `\\w`, `\\s`, `^`, `$`\n- Quantifiers: `+`, `*`, `?`, `{n}`\n- Character sets: `[a-z]`, `[0-9]`\n\n---\n\n\n![Raw Strings & RegEx Pattern Tokens](/images/python/mod9-raw-strings-regex-tokens.jpg)\n\n![RegEx Symbols & Quantifiers](/images/python/diag-9-1-1.jpg)\n\n## 1. Raw Strings (`r\"...\"`)\n\nAlways write RegEx patterns as **raw strings** (`r\"...\"`). A raw string tells Python not to treat backslashes `\\` as special escape characters.\n\n---\n\n## 2. Essential Pattern Symbols\n\n**Pattern symbols** (tokens) are special shorthand codes in RegEx—such as `\\d` for digits and `\\w` for word characters—that match categories of characters.\n\n| Symbol | Matches | Example |\n| :--- | :--- | :--- |\n| `.` | Any single character (except newline) | `a.c` matches `\"abc\"` |\n| `\\d` | Any digit (`0`–`9`) | `\\d\\d` matches `\"42\"` |\n| `\\w` | Word character (letter, digit, `_`) | `\\w+` matches `\"user_1\"` |\n| `\\s` | Whitespace (space, tab, newline) | `\\s` matches `\" \"` |\n| `^` | Start of string | `^Hi` matches `\"Hi Asha\"` |\n| `$` | End of string | `end$` matches `\"the end\"` |\n| `[abc]` | Any one of `a`, `b`, or `c` | `[aeiou]` matches vowels |\n\n---\n\n## 3. Quantifiers (How Many Times)\n\n- `+` — **1 or more** times (`\\d+` matches `\"5\"` or `\"123\"`)\n- `*` — **0 or more** times\n- `?` — **0 or 1** time (optional)\n- `{n}` — **exactly n** times (`\\d{4}` matches `\"2026\"`)\n\n```python\nimport re\n\ntext = \"Order #4821 shipped in 2026\"\nnumbers = re.findall(r\"\\d+\", text)\n\nprint(numbers)\n```\n\n```output\n['4821', '2026']\n```\n\n**Explanation:** `r\"\\d+\"` matches one or more digits in a row, so `re.findall()` extracts both `'4821'` and `'2026'`.\n\n---\n\n## Common Mistakes\n- **Forgetting `r` before the pattern:** Without `r\"\\d+\"`, Python may warn or misinterpret backslashes. Always use `r\"...\"`.\n- **Confusing `*` and `+`:** `\\d*` matches zero digits (even an empty string!), while `\\d+` requires at least one digit.\n\n---\n\n## Quick Recap\n- Import `re` and always write patterns as raw strings `r\"...\"`.\n- Use `\\d` for digits, `\\w` for word characters, `\\s` for spaces, and `^` / `$` for start/end anchors.\n- Use `+` (1+), `*` (0+), `?` (0 or 1), and `{n}` (exact count) to repeat patterns.\n\n---\n\n## Practice Exercises\n1. **Basic:** What is the difference between `\\d+` and `\\d*`?\n2. **Simple Implementation:** Use `re.findall()` with `r\"\\d{4}\"` to extract the year from `\"Born in 2004, graduated in 2025\"`.\n3. **Practical Application:** Write a pattern using `[aeiou]` to find all lowercase vowels in `\"python programming\"`.\n4. **Problem-Solving:** Why should RegEx patterns always start with `r\"...\"` in Python?",
+  "6-2": {
+    "content": "# Encapsulation\n\n## Lesson Guide\n\n> **Part 5 — Object-Oriented Programming** · Estimated time: 25–35 min · Prerequisite: 20 · Classes & Objects\n\n**Encapsulation** means bundling data with the methods that control it, and\n*hiding* the internal data so it can only change in safe, valid ways. Instead of\nletting anyone poke at an object's insides, you expose a tidy set of methods. The\nclassic example: a bank balance should only change through `deposit` and\n`withdraw`, never by someone setting it to `-9999` directly.\n\n### What you'll learn\n- Why fully-public data is risky\n- Marking attributes \"private\" with a leading `__`\n- Controlling changes with methods (validation)\n- Reading values safely with **getter** methods\n\n---\n\n### 1. The problem with public data\n\n```python\nclass Account:\n    def __init__(self):\n        self.balance = 0\n\nacc = Account()\nacc.balance = -9999     # nothing stops this nonsense\nprint(acc.balance)      # -9999  — an invalid balance!\n```\n\nAnyone can set a public attribute to anything. For important data, that's a bug\nwaiting to happen.\n\n**Run it:** `python examples/01_public_problem.py`\n\n---\n\n### 2. Private attributes with `__`\n\nPrefix an attribute with **two underscores** to make it private — usable inside\nthe class, hidden from outside. Now changes must go through your methods, where\nyou can **validate** them.\n\n```python\nclass Account:\n    def __init__(self):\n        self.__balance = 0          # private\n\n    def deposit(self, amount):\n        if amount > 0:              # we decide what's allowed\n            self.__balance += amount\n\n    def show(self):\n        print(\"Balance:\", self.__balance)\n\nacc = Account()\nacc.deposit(100)\nacc.show()                # Balance: 100\n\ntry:\n    print(acc.__balance)  # blocked from outside\nexcept AttributeError as e:\n    print(\"Can't access it directly:\", e)\n```\n\n**Run it:** `python examples/02_private_attribute.py`\n\n> **Try it yourself:** add a `deposit` call with a negative amount and confirm\n> the balance doesn't change.\n\n---\n\n### 3. Getters: safe read access\n\nA **getter** method lets the outside *read* a private value without being able to\noverwrite it. Combined with validating methods, you fully control the data.\n\n```python\nclass Account:\n    def __init__(self):\n        self.__balance = 0\n\n    def deposit(self, amount):\n        if amount > 0:\n            self.__balance += amount\n\n    def withdraw(self, amount):\n        if 0 < amount <= self.__balance:   # can't overdraw\n            self.__balance -= amount\n\n    def get_balance(self):                 # read-only access\n        return self.__balance\n\nacc = Account()\nacc.deposit(100)\nacc.withdraw(30)\nacc.withdraw(1000)        # ignored — not enough funds\nprint(acc.get_balance())  # 70\n```\n\n**Run it:** `python examples/03_getter_method.py`\n\n![Encapsulation & Access Control](/images/python/mod7-methods-access-control.jpg)\n---\n\n### Common mistakes\n\n| Mistake | What happens | Fix |\n|---|---|---|\n| `acc.__balance` from outside | `AttributeError` | Use a method like `get_balance()`. |\n| Expecting `__` to be unbreakable security | it's a strong convention, not a lock | Treat it as \"hands off\", not encryption. |\n| Validating in some methods but not others | bad data sneaks in | Funnel *all* changes through validating methods. |\n| Single underscore `_x` | only a *hint* (\"internal\"), not hidden | Use `__x` for name-mangled privacy. |\n\n---\n\n### Recap / cheat-sheet\n\n```python\nclass Account:\n    def __init__(self):\n        self.__balance = 0          # private (leading __)\n\n    def deposit(self, amount):      # change through a validating method\n        if amount > 0:\n            self.__balance += amount\n\n    def get_balance(self):          # getter: safe read access\n        return self.__balance\n\n# acc.__balance   -> AttributeError (hidden)\n# acc.get_balance()  -> ok\n```\n\n---\n\n### Exercises\n\nRun a file with `python exercises/<file>.py`, then compare with the matching\nfile in `solutions/`.\n\n1. `exercises/01_bank_account.py` — deposit into a private balance.\n2. `exercises/02_reject_negative.py` — validate deposits.\n3. `exercises/03_counter_private.py` — a counter with a hidden count.\n\n> Try each yourself **before** opening the solution.\n\n---\n\nNext → **22 · Static & Class Members** _(coming soon)_\n\n---\n\n## Code Examples\n\n### `01_public_problem.py`\n\n```python\n\"\"\"Public data can be set to anything — even invalid values.\n\nRun me:  python 01_public_problem.py\n\"\"\"\n\nclass Account:\n    def __init__(self):\n        self.balance = 0      # fully public\n\nacc = Account()\nacc.balance = -9999           # nothing stops this nonsense\nprint(acc.balance)            # -9999  (an invalid balance!)\n```\n### `02_private_attribute.py`\n\n```python\n\"\"\"A private attribute (leading __) can only change through methods.\n\nRun me:  python 02_private_attribute.py\n\"\"\"\n\nclass Account:\n    def __init__(self):\n        self.__balance = 0           # private\n\n    def deposit(self, amount):\n        if amount > 0:               # validation: only positive deposits\n            self.__balance += amount\n\n    def show(self):\n        print(\"Balance:\", self.__balance)\n\nacc = Account()\nacc.deposit(100)\nacc.deposit(-50)        # ignored — not a positive amount\nacc.show()              # Balance: 100\n\n# Trying to reach the private attribute from outside fails:\ntry:\n    print(acc.__balance)\nexcept AttributeError as e:\n    print(\"Can't access it directly:\", e)\n```\n### `03_getter_method.py`\n\n```python\n\"\"\"A getter gives safe, read-only access to private data.\n\nRun me:  python 03_getter_method.py\n\"\"\"\n\nclass Account:\n    def __init__(self):\n        self.__balance = 0\n\n    def deposit(self, amount):\n        if amount > 0:\n            self.__balance += amount\n\n    def withdraw(self, amount):\n        if 0 < amount <= self.__balance:   # can't overdraw\n            self.__balance -= amount\n\n    def get_balance(self):                 # getter: read without overwriting\n        return self.__balance\n\nacc = Account()\nacc.deposit(100)\nacc.withdraw(30)\nacc.withdraw(1000)        # ignored — not enough funds\nprint(acc.get_balance())  # 70\n```\n\n---\n\n## Exercises\n\n### Exercise 1: `01_bank_account.py`\n\n```python\n\"\"\"Exercise 1 — A bank account with a private balance.\n\nTODO:\n  1. Define BankAccount whose __init__ sets a private __balance to 0.\n  2. Add deposit(amount) that adds to the balance.\n  3. Add get_balance() that returns the balance.\n  4. Create an account, deposit 100, deposit 50, and print the balance.\n\nExpected output:\n  150\n\nRun:  python 01_bank_account.py\nCheck yourself against ../solutions/01_bank_account.py\n\"\"\"\n\n# TODO: write your class and code below\n```\n### Exercise 2: `02_reject_negative.py`\n\n```python\n\"\"\"Exercise 2 — Reject invalid deposits.\n\nTODO:\n  1. Define BankAccount with a private __balance starting at 0.\n  2. deposit(amount) should ADD only when amount is greater than 0\n     (ignore zero or negative amounts).\n  3. Add get_balance().\n  4. Deposit -20 (ignored) then 30, and print the balance.\n\nExpected output:\n  30\n\nRun:  python 02_reject_negative.py\nCheck yourself against ../solutions/02_reject_negative.py\n\"\"\"\n\n# TODO: write your class and code below\n```\n### Exercise 3: `03_counter_private.py`\n\n```python\n\"\"\"Exercise 3 — A counter with a hidden count.\n\nTODO:\n  1. Define Counter with a private __count starting at 0.\n  2. increment() adds 1 to the count.\n  3. value() returns the current count.\n  4. Increment three times, then print the value.\n\nExpected output:\n  3\n\nRun:  python 03_counter_private.py\nCheck yourself against ../solutions/03_counter_private.py\n\"\"\"\n\n# TODO: write your class and code below\n```\n\n---\n\n## Solutions\n\n### Solution 1: `01_bank_account.py`\n\n```python\n\"\"\"Solution — Exercise 1: A bank account with a private balance.\"\"\"\n\nclass BankAccount:\n    def __init__(self):\n        self.__balance = 0\n\n    def deposit(self, amount):\n        self.__balance += amount\n\n    def get_balance(self):\n        return self.__balance\n\nacc = BankAccount()\nacc.deposit(100)\nacc.deposit(50)\nprint(acc.get_balance())\n```\n### Solution 2: `02_reject_negative.py`\n\n```python\n\"\"\"Solution — Exercise 2: Reject invalid deposits.\"\"\"\n\nclass BankAccount:\n    def __init__(self):\n        self.__balance = 0\n\n    def deposit(self, amount):\n        if amount > 0:\n            self.__balance += amount\n\n    def get_balance(self):\n        return self.__balance\n\nacc = BankAccount()\nacc.deposit(-20)   # ignored\nacc.deposit(30)\nprint(acc.get_balance())\n```\n### Solution 3: `03_counter_private.py`\n\n```python\n\"\"\"Solution — Exercise 3: A counter with a hidden count.\"\"\"\n\nclass Counter:\n    def __init__(self):\n        self.__count = 0\n\n    def increment(self):\n        self.__count += 1\n\n    def value(self):\n        return self.__count\n\nc = Counter()\nc.increment()\nc.increment()\nc.increment()\nprint(c.value())\n```",
     "codeSnippets": [
       {
         "language": "python",
-        "title": "Basic RegEx Symbols & Quantifiers",
-        "code": "import re\n\nlog = \"User u_101 logged in at 09:45 on 2026-12-01\"\ndigits = re.findall(r\"\\d+\", log)\nwords = re.findall(r\"\\w+\", log)\n\nprint(\"Digits:\", digits)\nprint(\"First 4 words:\", words[:4])",
-        "output": "Digits: ['101', '09', '45', '2026', '12', '01']\nFirst 4 words: ['User', 'u_101', 'logged', 'in']"
+        "title": "Example: 01_public_problem.py",
+        "code": "\"\"\"Public data can be set to anything — even invalid values.\n\nRun me:  python 01_public_problem.py\n\"\"\"\n\nclass Account:\n    def __init__(self):\n        self.balance = 0      # fully public\n\nacc = Account()\nacc.balance = -9999           # nothing stops this nonsense\nprint(acc.balance)            # -9999  (an invalid balance!)",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 02_private_attribute.py",
+        "code": "\"\"\"A private attribute (leading __) can only change through methods.\n\nRun me:  python 02_private_attribute.py\n\"\"\"\n\nclass Account:\n    def __init__(self):\n        self.__balance = 0           # private\n\n    def deposit(self, amount):\n        if amount > 0:               # validation: only positive deposits\n            self.__balance += amount\n\n    def show(self):\n        print(\"Balance:\", self.__balance)\n\nacc = Account()\nacc.deposit(100)\nacc.deposit(-50)        # ignored — not a positive amount\nacc.show()              # Balance: 100\n\n# Trying to reach the private attribute from outside fails:\ntry:\n    print(acc.__balance)\nexcept AttributeError as e:\n    print(\"Can't access it directly:\", e)",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 03_getter_method.py",
+        "code": "\"\"\"A getter gives safe, read-only access to private data.\n\nRun me:  python 03_getter_method.py\n\"\"\"\n\nclass Account:\n    def __init__(self):\n        self.__balance = 0\n\n    def deposit(self, amount):\n        if amount > 0:\n            self.__balance += amount\n\n    def withdraw(self, amount):\n        if 0 < amount <= self.__balance:   # can't overdraw\n            self.__balance -= amount\n\n    def get_balance(self):                 # getter: read without overwriting\n        return self.__balance\n\nacc = Account()\nacc.deposit(100)\nacc.withdraw(30)\nacc.withdraw(1000)        # ignored — not enough funds\nprint(acc.get_balance())  # 70",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 01_bank_account.py",
+        "code": "\"\"\"Solution — Exercise 1: A bank account with a private balance.\"\"\"\n\nclass BankAccount:\n    def __init__(self):\n        self.__balance = 0\n\n    def deposit(self, amount):\n        self.__balance += amount\n\n    def get_balance(self):\n        return self.__balance\n\nacc = BankAccount()\nacc.deposit(100)\nacc.deposit(50)\nprint(acc.get_balance())",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 02_reject_negative.py",
+        "code": "\"\"\"Solution — Exercise 2: Reject invalid deposits.\"\"\"\n\nclass BankAccount:\n    def __init__(self):\n        self.__balance = 0\n\n    def deposit(self, amount):\n        if amount > 0:\n            self.__balance += amount\n\n    def get_balance(self):\n        return self.__balance\n\nacc = BankAccount()\nacc.deposit(-20)   # ignored\nacc.deposit(30)\nprint(acc.get_balance())",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 03_counter_private.py",
+        "code": "\"\"\"Solution — Exercise 3: A counter with a hidden count.\"\"\"\n\nclass Counter:\n    def __init__(self):\n        self.__count = 0\n\n    def increment(self):\n        self.__count += 1\n\n    def value(self):\n        return self.__count\n\nc = Counter()\nc.increment()\nc.increment()\nc.increment()\nprint(c.value())",
+        "output": ""
       }
     ],
     "aiSummary": {
-      "summary": "Regular expressions use the re module and raw strings (r'...') with symbols (\\d, \\w, \\s, ^, $) and quantifiers (+, *, ?, {n}) to match text patterns.",
+      "summary": "Complete guide, runnable examples, exercises, and solutions for Encapsulation.",
       "keyTakeaways": [
-        "Always prefix RegEx patterns with r'...' (raw string).",
-        "\\d matches digits, \\w matches word chars, \\s matches whitespace.",
-        "+ means 1 or more, * means 0 or more, {n} means exactly n."
+        "Why fully-public data is risky",
+        "Marking attributes \"private\" with a leading `__`",
+        "Controlling changes with methods (validation)",
+        "Reading values safely with **getter** methods"
       ],
       "coreConcepts": [
-        "re Module",
-        "Raw Strings (r'...')",
-        "Character Classes",
-        "Quantifiers (+, *, ?, {n})"
+        "Encapsulation"
       ],
       "keyConcepts": [
-        "RegEx Symbols",
-        "Raw Strings",
-        "Quantifiers",
-        "re.findall"
+        "Why fully-public data is risky",
+        "Marking attributes \"private\" with a leading `__`",
+        "Controlling changes with methods (validation)",
+        "Reading values safely with **getter** methods"
       ],
-      "revisionNotes": "Use r'...' for every RegEx pattern so backslashes stay intact."
+      "revisionNotes": "Use the sub-topic menu to jump between Lesson Guide, Code Examples, Exercises, and Solutions."
     }
   },
-  "9-2": {
-    "content": "# match vs search vs fullmatch\n\nPython's `re` module gives you three functions to test if a pattern matches a string: `re.match()`, `re.search()`, and `re.fullmatch()`. Each one checks a different part of the string.\n\n## What You Will Learn\n- How `re.match()` checks only the **beginning** of a string\n- How `re.search()` searches **anywhere** in a string\n- How `re.fullmatch()` requires the **entire** string to match\n- Reading the matched text using `.group()`\n\n---\n\n\n![match vs search vs fullmatch](/images/python/mod9-match-search-fullmatch.jpg)\n\n![Pattern Matching Functions](/images/python/diag-9-2-1.jpg)\n\n| Function | Where It Checks | Best Used For |\n| :--- | :--- | :--- |\n| `re.match()` | Start of string only | Checking prefixes |\n| `re.search()` | Anywhere in string | Finding first occurrence |\n| `re.fullmatch()` | Entire string | Input validation (PIN, email) |\n\n\n## 1. Comparing `match`, `search`, and `fullmatch`\n\n- **`re.match(pattern, text)`:** Checks **only at index 0** (the start of `text`).\n- **`re.search(pattern, text)`:** Scans the whole string and returns the **first** match found anywhere.\n- **`re.fullmatch(pattern, text)`:** Returns a match only if the **entire** string matches the pattern from start to finish.\n\nAll three return a **Match object** if found, or `None` if not found.\n\n```python\nimport re\n\ntext = \"ID: 420\"\n\nprint(\"match:\", re.match(r\"\\d+\", text))\nprint(\"search:\", re.search(r\"\\d+\", text).group())\nprint(\"fullmatch '420':\", bool(re.fullmatch(r\"\\d+\", \"420\")))\nprint(\"fullmatch 'ID: 420':\", bool(re.fullmatch(r\"\\d+\", text)))\n```\n\n```output\nmatch: None\nsearch: 420\nfullmatch '420': True\nfullmatch 'ID: 420': False\n```\n\n**Explanation:**\n- `re.match(r\"\\d+\", \"ID: 420\")` returned `None` because `\"ID: 420\"` does not *start* with digits.\n- `re.search()` found `\"420\"` inside the string, and `.group()` extracted the matched text.\n- `re.fullmatch()` is ideal for **validation** (like checking a 6-digit PIN) because the whole string must match.\n\n---\n\n## Common Mistakes\n- **Calling `.group()` without checking for `None`:** If a pattern does not match, `re.search()` returns `None`, and `None.group()` raises `AttributeError`. Always check `if m:` first.\n- **Using `re.match()` for input validation:** `re.match(r\"\\d{4}\", \"1234abc\")` succeeds because the start matches! Use `re.fullmatch(r\"\\d{4}\", pin)` instead.\n\n---\n\n## Quick Recap\n- `re.match()` = start of string only.\n- `re.search()` = first match anywhere in string.\n- `re.fullmatch()` = entire string must match (best for validation).\n\n---\n\n## Practice Exercises\n1. **Basic:** Why does `re.match(r\"cat\", \"my cat\")` return `None` while `re.search(r\"cat\", \"my cat\")` succeeds?\n2. **Simple Implementation:** Use `re.search()` to find the first 3-digit number in `\"Room 405 is ready\"` and print it with `.group()`.\n3. **Practical Application:** Write a function `is_valid_pin(pin)` using `re.fullmatch(r\"\\d{4}\", pin)` that returns `True` only for 4-digit strings.\n4. **Problem-Solving:** Safely check `m = re.search(r\"\\d+\", \"no numbers\")` with `if m:` so it prints `\"No match\"` instead of crashing.",
+  "6-3": {
+    "content": "# Static & Class Members\n\n## Lesson Guide\n\n> **Part 5 — Object-Oriented Programming** · Estimated time: 25–35 min · Prerequisite: 20 · Classes & Objects\n\nSome data belongs to *each object* (one name per dog); other data belongs to *the\nclass as a whole* (every dog is the same species). This lesson covers **class\nattributes** shared by all instances, plus `@staticmethod` and `@classmethod` —\nmethods that don't need a particular object.\n\n### What you'll learn\n- **Instance** attributes vs **class** attributes (per-object vs shared)\n- Using a class attribute to count instances\n- `@staticmethod` — a utility function living on the class\n- `@classmethod` — a method that receives the class (`cls`)\n\n---\n\n### 1. Instance vs class attributes\n\nAn **instance attribute** (set with `self.`) is unique to each object. A **class\nattribute** (defined directly in the class body) is **shared** by every instance.\n\n```python\nclass Dog:\n    species = \"Canis familiaris\"    # CLASS attribute — shared by all dogs\n\n    def __init__(self, name):\n        self.name = name            # INSTANCE attribute — unique per dog\n\na = Dog(\"Rex\")\nb = Dog(\"Fido\")\nprint(a.name, b.name)         # Rex Fido                          (different)\nprint(a.species, b.species)   # Canis familiaris Canis familiaris (shared)\n```\n\n**Run it:** `python examples/01_class_vs_instance.py`\n\n---\n\n### 2. Counting instances with a class attribute\n\nBecause a class attribute is shared, it's perfect for tracking something across\nall objects — like how many have been created.\n\n```python\nclass Player:\n    count = 0                 # shared across every Player\n\n    def __init__(self, name):\n        self.name = name\n        Player.count += 1     # bump the shared counter\n\nPlayer(\"Ann\")\nPlayer(\"Bo\")\nPlayer(\"Cy\")\nprint(\"Players created:\", Player.count)   # 3\n```\n\n**Run it:** `python examples/02_counting_instances.py`\n\n> **Try it yourself:** add a class attribute `wheels = 4` to a `Car` class and\n> confirm two different cars share the same value.\n\n---\n\n### 3. Static and class methods\n\n- A **`@staticmethod`** is a plain function that lives on the class — it doesn't\n  take `self` and doesn't touch any object. Good for related utilities.\n- A **`@classmethod`** receives the class itself as `cls` (instead of an\n  instance), so it can use class attributes or build new instances.\n\n```python\nclass Temperature:\n    @staticmethod\n    def c_to_f(celsius):          # no self — just a helper\n        return celsius * 9 / 5 + 32\n\n    @classmethod\n    def freezing(cls):            # cls is the class itself\n        return cls.c_to_f(0)\n\nprint(Temperature.c_to_f(100))   # 212.0\nprint(Temperature.freezing())    # 32.0\n```\n\n**Run it:** `python examples/03_static_and_classmethods.py`\n\n![Class vs Instance Namespaces](/images/python/mod7-namespaces-property.jpg)\n---\n\n### Common mistakes\n\n| Mistake | What happens | Fix |\n|---|---|---|\n| Changing a class attribute via `self.x = ...` | creates an *instance* attribute that shadows it | Update the shared one with `ClassName.x = ...`. |\n| Expecting per-object data in a class attribute | all instances share one value | Set per-object data in `__init__` with `self.`. |\n| Adding `self` to a `@staticmethod` | it doesn't get an instance | Drop `self`, or use a normal method. |\n| Calling an instance method on the class | missing `self` | Use a `@staticmethod`/`@classmethod`, or make an object. |\n\n---\n\n### Recap / cheat-sheet\n\n```python\nclass C:\n    shared = 0                 # class attribute (shared by all instances)\n\n    def __init__(self, x):\n        self.x = x             # instance attribute (per object)\n        C.shared += 1          # update the shared one via the class\n\n    @staticmethod\n    def helper(a, b):          # no self/cls — a utility\n        return a + b\n\n    @classmethod\n    def make(cls):             # receives the class as cls\n        return cls(0)\n\nC.shared          # read the class attribute\nC.helper(1, 2)    # call the static method\n```\n\n---\n\n### Exercises\n\nRun a file with `python exercises/<file>.py`, then compare with the matching\nfile in `solutions/`.\n\n1. `exercises/01_shared_attribute.py` — a class attribute shared by instances.\n2. `exercises/02_count_objects.py` — count how many objects were made.\n3. `exercises/03_static_method.py` — write a `@staticmethod`.\n\n> Try each yourself **before** opening the solution.\n\n---\n\n**That's the final lesson!** Head to the **capstone projects** to\nput everything together.\n\n---\n\n## Code Examples\n\n### `01_class_vs_instance.py`\n\n```python\n\"\"\"Instance attributes (per object) vs class attributes (shared).\n\nRun me:  python 01_class_vs_instance.py\n\"\"\"\n\nclass Dog:\n    species = \"Canis familiaris\"    # CLASS attribute — shared by every Dog\n\n    def __init__(self, name):\n        self.name = name            # INSTANCE attribute — unique per dog\n\na = Dog(\"Rex\")\nb = Dog(\"Fido\")\n\nprint(a.name, b.name)         # Rex Fido                          (different)\nprint(a.species, b.species)   # Canis familiaris Canis familiaris (shared)\n```\n### `02_counting_instances.py`\n\n```python\n\"\"\"Use a shared class attribute to count instances.\n\nRun me:  python 02_counting_instances.py\n\"\"\"\n\nclass Player:\n    count = 0                 # shared across every Player\n\n    def __init__(self, name):\n        self.name = name\n        Player.count += 1     # bump the shared counter on each new player\n\nPlayer(\"Ann\")\nPlayer(\"Bo\")\nPlayer(\"Cy\")\n\nprint(\"Players created:\", Player.count)   # 3\n```\n### `03_static_and_classmethods.py`\n\n```python\n\"\"\"@staticmethod and @classmethod.\n\nRun me:  python 03_static_and_classmethods.py\n\"\"\"\n\nclass Temperature:\n    @staticmethod\n    def c_to_f(celsius):          # no self — just a related helper\n        return celsius * 9 / 5 + 32\n\n    @classmethod\n    def freezing(cls):            # cls is the class itself\n        return cls.c_to_f(0)\n\nprint(Temperature.c_to_f(100))   # 212.0\nprint(Temperature.freezing())    # 32.0\n```\n\n---\n\n## Exercises\n\n### Exercise 1: `01_shared_attribute.py`\n\n```python\n\"\"\"Exercise 1 — A shared class attribute.\n\nTODO:\n  1. Define a class Robot with a CLASS attribute kind = \"robot\".\n  2. Create two robots and print both of their `kind` values on one line.\n\nExpected output:\n  robot robot\n\nRun:  python 01_shared_attribute.py\nCheck yourself against ../solutions/01_shared_attribute.py\n\"\"\"\n\n# TODO: write your class and code below\n```\n### Exercise 2: `02_count_objects.py`\n\n```python\n\"\"\"Exercise 2 — Count the objects created.\n\nTODO:\n  1. Define a class Player with a class attribute count = 0.\n  2. In __init__, increase Player.count by 1.\n  3. Create three players, then print Player.count.\n\nExpected output:\n  3\n\nRun:  python 02_count_objects.py\nCheck yourself against ../solutions/02_count_objects.py\n\"\"\"\n\n# TODO: write your class and code below\n```\n### Exercise 3: `03_static_method.py`\n\n```python\n\"\"\"Exercise 3 — Write a static method.\n\nTODO:\n  1. Define a class MathHelper with a @staticmethod add(a, b) that returns a + b.\n  2. Call MathHelper.add(2, 3) and print the result (no object needed).\n\nExpected output:\n  5\n\nRun:  python 03_static_method.py\nCheck yourself against ../solutions/03_static_method.py\n\"\"\"\n\n# TODO: write your class and code below\n```\n\n---\n\n## Solutions\n\n### Solution 1: `01_shared_attribute.py`\n\n```python\n\"\"\"Solution — Exercise 1: A shared class attribute.\"\"\"\n\nclass Robot:\n    kind = \"robot\"\n\nr1 = Robot()\nr2 = Robot()\nprint(r1.kind, r2.kind)\n```\n### Solution 2: `02_count_objects.py`\n\n```python\n\"\"\"Solution — Exercise 2: Count the objects created.\"\"\"\n\nclass Player:\n    count = 0\n\n    def __init__(self):\n        Player.count += 1\n\nPlayer()\nPlayer()\nPlayer()\nprint(Player.count)\n```\n### Solution 3: `03_static_method.py`\n\n```python\n\"\"\"Solution — Exercise 3: Write a static method.\"\"\"\n\nclass MathHelper:\n    @staticmethod\n    def add(a, b):\n        return a + b\n\nprint(MathHelper.add(2, 3))\n```",
     "codeSnippets": [
       {
         "language": "python",
-        "title": "match vs search vs fullmatch",
-        "code": "import re\n\ns = \"Order 905\"\nprint(\"re.match:\", re.match(r\"\\d+\", s))\n\nm = re.search(r\"\\d+\", s)\nif m:\n    print(\"re.search:\", m.group())\n\nprint(\"Valid 4-digit PIN '1234':\", bool(re.fullmatch(r\"\\d{4}\", \"1234\")))\nprint(\"Valid 4-digit PIN '1234a':\", bool(re.fullmatch(r\"\\d{4}\", \"1234a\")))",
-        "output": "re.match: None\nre.search: 905\nValid 4-digit PIN '1234': True\nValid 4-digit PIN '1234a': False"
+        "title": "Example: 01_class_vs_instance.py",
+        "code": "\"\"\"Instance attributes (per object) vs class attributes (shared).\n\nRun me:  python 01_class_vs_instance.py\n\"\"\"\n\nclass Dog:\n    species = \"Canis familiaris\"    # CLASS attribute — shared by every Dog\n\n    def __init__(self, name):\n        self.name = name            # INSTANCE attribute — unique per dog\n\na = Dog(\"Rex\")\nb = Dog(\"Fido\")\n\nprint(a.name, b.name)         # Rex Fido                          (different)\nprint(a.species, b.species)   # Canis familiaris Canis familiaris (shared)",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 02_counting_instances.py",
+        "code": "\"\"\"Use a shared class attribute to count instances.\n\nRun me:  python 02_counting_instances.py\n\"\"\"\n\nclass Player:\n    count = 0                 # shared across every Player\n\n    def __init__(self, name):\n        self.name = name\n        Player.count += 1     # bump the shared counter on each new player\n\nPlayer(\"Ann\")\nPlayer(\"Bo\")\nPlayer(\"Cy\")\n\nprint(\"Players created:\", Player.count)   # 3",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 03_static_and_classmethods.py",
+        "code": "\"\"\"@staticmethod and @classmethod.\n\nRun me:  python 03_static_and_classmethods.py\n\"\"\"\n\nclass Temperature:\n    @staticmethod\n    def c_to_f(celsius):          # no self — just a related helper\n        return celsius * 9 / 5 + 32\n\n    @classmethod\n    def freezing(cls):            # cls is the class itself\n        return cls.c_to_f(0)\n\nprint(Temperature.c_to_f(100))   # 212.0\nprint(Temperature.freezing())    # 32.0",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 01_shared_attribute.py",
+        "code": "\"\"\"Solution — Exercise 1: A shared class attribute.\"\"\"\n\nclass Robot:\n    kind = \"robot\"\n\nr1 = Robot()\nr2 = Robot()\nprint(r1.kind, r2.kind)",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 02_count_objects.py",
+        "code": "\"\"\"Solution — Exercise 2: Count the objects created.\"\"\"\n\nclass Player:\n    count = 0\n\n    def __init__(self):\n        Player.count += 1\n\nPlayer()\nPlayer()\nPlayer()\nprint(Player.count)",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 03_static_method.py",
+        "code": "\"\"\"Solution — Exercise 3: Write a static method.\"\"\"\n\nclass MathHelper:\n    @staticmethod\n    def add(a, b):\n        return a + b\n\nprint(MathHelper.add(2, 3))",
+        "output": ""
       }
     ],
     "aiSummary": {
-      "summary": "re.match checks the start of a string, re.search finds the first match anywhere, and re.fullmatch requires the entire string to match.",
+      "summary": "Complete guide, runnable examples, exercises, and solutions for Static & Class Members.",
       "keyTakeaways": [
-        "Always check if match_obj is not None before calling .group().",
-        "Use re.fullmatch() for strict validation like PINs or codes."
+        "**Instance** attributes vs **class** attributes (per-object vs shared)",
+        "Using a class attribute to count instances",
+        "`@staticmethod` — a utility function living on the class",
+        "`@classmethod` — a method that receives the class (`cls`)"
       ],
       "coreConcepts": [
-        "re.match",
-        "re.search",
-        "re.fullmatch",
-        ".group()"
+        "Static & Class Members"
       ],
       "keyConcepts": [
-        "match vs search",
-        "fullmatch Validation",
-        "Match Object"
+        "**Instance** attributes vs **class** attributes (per-object vs shared)",
+        "Using a class attribute to count instances",
+        "`@staticmethod` — a utility function living on the class",
+        "`@classmethod` — a method that receives the class (`cls`)"
       ],
-      "revisionNotes": "Use re.fullmatch() (not re.match()) when validating entire user inputs."
+      "revisionNotes": "Use the sub-topic menu to jump between Lesson Guide, Code Examples, Exercises, and Solutions."
     }
   },
-  "9-3": {
-    "content": "# findall, finditer & Substitution (sub)\n\nWhen you want **every** match in a text—or want to **find and replace** patterns—use `re.findall()`, `re.finditer()`, and `re.sub()`.\n\n## What You Will Learn\n- Extracting all matches into a list with `re.findall()`\n- Iterating over Match objects with `re.finditer()`\n- Replacing matched patterns with `re.sub()`\n\n---\n\n\n![findall, finditer & sub()](/images/python/mod9-findall-finditer-sub.jpg)\n\n![Extracting & Replacing Matches](/images/python/diag-9-3-1.jpg)\n\n## 1. `re.findall()` and `re.finditer()`\n\n- `re.findall(pattern, text)` returns a **list of all matching strings**.\n- `re.finditer(pattern, text)` yields **Match objects** one by one, giving you both `.group()` and position (`.start()`, `.end()`).\n\n```python\nimport re\n\ntext = \"Prices: Rs.120, Rs.450, Rs.99\"\nprices = re.findall(r\"\\d+\", text)\nprint(\"All prices:\", prices)\n\nfor m in re.finditer(r\"\\d+\", text):\n    print(f\"Found {m.group()} at index {m.start()}\")\n```\n\n```output\nAll prices: ['120', '450', '99']\nFound 120 at index 11\nFound 450 at index 19\nFound 99 at index 27\n```\n\n---\n\n## 2. Replacing Text with `re.sub()`\n\n`re.sub(pattern, replacement, text)` replaces every match of `pattern` with `replacement` and returns a **new string**:\n\n```python\nimport re\n\nmessy = \"Python    is   very    clean\"\ncleaned = re.sub(r\"\\s+\", \" \", messy)\n\nprint(cleaned)\n```\n\n```output\nPython is very clean\n```\n\n**Explanation:** `r\"\\s+\"` matches one or more spaces in a row and replaces each run with a single `\" \"`.\n\n---\n### `findall` vs. `finditer` vs. `sub`\n\n| Function | Returns |\n| :--- | :--- |\n| `re.findall(p, s)` | List of all matched strings |\n| `re.finditer(p, s)` | Iterator of Match objects (`.start()`, `.group()`) |\n| `re.sub(p, repl, s)` | New string with matches replaced |\n\n---\n\n## Common Mistakes\n- **Expecting `re.sub()` to modify the string in place:** Strings are immutable in Python, so `re.sub()` returns a new string—always assign it to a variable.\n\n---\n\n## Quick Recap\n- `re.findall()` returns a list of all matching strings.\n- `re.finditer()` loops over Match objects with `.group()` and `.start()`.\n- `re.sub(pattern, repl, text)` returns a new string with matches replaced.\n\n---\n\n## Practice Exercises\n1. **Basic:** Use `re.findall()` to extract all words starting with a capital letter (`r\"[A-Z][a-z]+\"`) from `\"Asha met Riya in Delhi\"`.\n2. **Simple Implementation:** Use `re.sub()` to replace all digits in `\"Pin: 4821\"` with `\"*\"`.\n3. **Practical Application:** Clean `\"a,   b,  c\"` so multiple spaces after commas become a single space.\n4. **Problem-Solving:** Use `re.finditer()` to print each word and its starting index in `\"Learn Python fast\"`.",
+  "7-1": {
+    "content": "# Number Guessing Game\n\n## Lesson Guide\nYou've learned the building blocks — now put them together! Each project is a\nsmall, complete program that combines skills from across the course. For every\nproject you get:\n\n- a **brief** (what to build and which skills you'll practise),\n- a **`starter.py`** with TODOs to fill in, and\n- a **`solution.py`** — one working version to compare against.\n\nTry to build each one yourself from the brief before peeking at the solution.\nThere's no single \"right\" answer — if it works, you did it.\n\n### The projects\n\n| # | Project | Skills practised |\n|---|---------|------------------|\n| 1 | [Number Guessing Game](01-number-guessing-game/) | `random`, `while` loops, conditionals, `input` |\n| 2 | [Mad Libs Story](02-mad-libs/) | `input`, f-strings, variables |\n| 3 | [To-Do List](03-todo-list/) | lists, loops, functions, conditionals, `input` |\n\n### How to run\n\nFrom inside a project folder:\n\n```bash\npython starter.py     # your attempt\npython solution.py    # the reference version\n```\n\n> These programs are interactive — type your answers when prompted. They also run\n> in the [browser version](../web/) of the course.\n\n> Skills: `random`, `while` loops, conditionals, `input` and `int()`\n\nThe computer picks a secret number between 1 and 10. The player keeps guessing\nuntil they get it, with a \"Too high!\" / \"Too low!\" hint after each guess.\n\n### What to build\n1. Pick a secret number with `random.randint(1, 10)`.\n2. Loop, reading a guess each time with `int(input(...))`.\n3. Print `\"Too low!\"` if the guess is below the number, `\"Too high!\"` if above.\n4. When the guess is correct, print a win message and `break`.\n\n### Starter\n\n```python\nimport random\n\nnumber = random.randint(1, 10)\nprint(\"I'm thinking of a number between 1 and 10.\")\n\n# TODO:\n#  - loop until the guess is correct\n#  - read a guess with int(input(\"Your guess: \"))\n#  - print \"Too low!\" / \"Too high!\" hints\n#  - on a correct guess, print a win message and break\n```\n\n### Run it\n\n```bash\npython starter.py     # your version\npython solution.py    # the reference version\n```\n\n### Stretch goals\n- Count how many guesses it took and report it at the end.\n- Let the range be 1–100.\n- Handle non-number input gracefully with `try` / `except` (see lesson 17).\n\n![Python Capstone Projects](/images/python/mod24-capstone-projects.jpg)\n\n---\n\n## Exercises\n\n### Starter Code (`starter.py`)\n```python\n\"\"\"Project 1 — Number Guessing Game (starter).\n\nFill in the TODOs. Run with:  python starter.py\n\"\"\"\n\nimport random\n\nnumber = random.randint(1, 10)\nprint(\"I'm thinking of a number between 1 and 10.\")\n\n# TODO:\n#  - loop until the guess is correct\n#  - read a guess with int(input(\"Your guess: \"))\n#  - print \"Too low!\" / \"Too high!\" hints\n#  - on a correct guess, print a win message and break\n```\n\n---\n\n## Solutions\n\n### Reference Solution (`solution.py`)\n```python\n\"\"\"Project 1 — Number Guessing Game (one solution).\n\nRun with:  python solution.py\n\"\"\"\n\nimport random\n\nnumber = random.randint(1, 10)\nguesses = 0\nprint(\"I'm thinking of a number between 1 and 10.\")\n\nwhile True:\n    guess = int(input(\"Your guess: \"))\n    guesses += 1\n    if guess < number:\n        print(\"Too low!\")\n    elif guess > number:\n        print(\"Too high!\")\n    else:\n        print(f\"You got it in {guesses} guesses!\")\n        break\n```",
     "codeSnippets": [
       {
         "language": "python",
-        "title": "findall, finditer & re.sub",
-        "code": "import re\n\nmsg = \"Call 98765 or 12345 today\"\nprint(\"Numbers:\", re.findall(r\"\\d+\", msg))\n\nmasked = re.sub(r\"\\d\", \"X\", msg)\nprint(\"Masked:\", masked)",
-        "output": "Numbers: ['98765', '12345']\nMasked: Call XXXXX or XXXXX today"
+        "title": "01-number-guessing-game/starter.py",
+        "code": "\"\"\"Project 1 — Number Guessing Game (starter).\n\nFill in the TODOs. Run with:  python starter.py\n\"\"\"\n\nimport random\n\nnumber = random.randint(1, 10)\nprint(\"I'm thinking of a number between 1 and 10.\")\n\n# TODO:\n#  - loop until the guess is correct\n#  - read a guess with int(input(\"Your guess: \"))\n#  - print \"Too low!\" / \"Too high!\" hints\n#  - on a correct guess, print a win message and break",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "01-number-guessing-game/solution.py",
+        "code": "\"\"\"Project 1 — Number Guessing Game (one solution).\n\nRun with:  python solution.py\n\"\"\"\n\nimport random\n\nnumber = random.randint(1, 10)\nguesses = 0\nprint(\"I'm thinking of a number between 1 and 10.\")\n\nwhile True:\n    guess = int(input(\"Your guess: \"))\n    guesses += 1\n    if guess < number:\n        print(\"Too low!\")\n    elif guess > number:\n        print(\"Too high!\")\n    else:\n        print(f\"You got it in {guesses} guesses!\")\n        break",
+        "output": ""
       }
     ],
     "aiSummary": {
-      "summary": "re.findall extracts all matches as a list, re.finditer yields Match objects with positions, and re.sub replaces matched patterns.",
+      "summary": "Capstone Project: Number Guessing Game — includes brief, starter.py, and solution.py.",
       "keyTakeaways": [
-        "re.findall() returns a list of strings; re.finditer() gives Match objects with .start()/.end().",
-        "re.sub() returns a new string with matches replaced."
+        "Build from starter.py first",
+        "Compare with solution.py",
+        "Try the stretch goals"
       ],
       "coreConcepts": [
-        "re.findall",
-        "re.finditer",
-        "re.sub"
+        "Capstone Project",
+        "Number Guessing Game"
       ],
       "keyConcepts": [
-        "findall vs finditer",
-        "re.sub Replacement",
-        "Pattern Extraction"
+        "01-number-guessing-game",
+        "starter.py",
+        "solution.py"
       ],
-      "revisionNotes": "Remember to store the return value of re.sub() since strings are immutable."
+      "revisionNotes": "Use the sub-topic menu to jump between Lesson Guide, Exercises (starter.py), and Solutions (solution.py)."
     }
   },
-  "9-4": {
-    "content": "# Extended Patterns, Greedy Matching & Validation\n\nReal-world patterns often need **capturing groups** `(...)` to pull out parts of a match, **non-greedy quantifiers** so matches do not grab too much text, and **compiled patterns** for validation.\n\n## What You Will Learn\n- Grouping and extracting parts with `(...)`\n- Greedy (`.*`) vs Non-greedy / Lazy (`.*?`) matching\n- Compiling reusable patterns with `re.compile()`\n- Practical input validation (e.g., emails)\n\n---\n\n\n![Greedy vs Lazy RegEx Matching](/images/python/mod9-regex-greedy-lazy.jpg)\n\n![Extended Patterns & Validation](/images/python/diag-9-4-1.jpg)\n\n## 1. Capturing Groups `(...)`\n\nParentheses `(...)` group part of a pattern so you can extract specific pieces with `.group(1)`, `.group(2)`, etc.:\n\n```python\nimport re\n\nm = re.search(r\"(\\w+)@(\\w+\\.\\w+)\", \"Contact: asha@example.com\")\nif m:\n    print(\"Full:\", m.group(0))\n    print(\"User:\", m.group(1))\n    print(\"Domain:\", m.group(2))\n```\n\n```output\nFull: asha@example.com\nUser: asha\nDomain: example.com\n```\n\n---\n\n## 2. Greedy vs Lazy (Non-Greedy) Matching\n\nBy default, `*` and `+` are **greedy**—they match as *much* text as possible. Adding `?` (`.*?` or `+?`) makes them **lazy**, stopping at the *first* possible match:\n\n```python\nimport re\n\nhtml = \"<b>Hello</b> and <b>World</b>\"\n\nprint(\"Greedy:\", re.findall(r\"<b>.*</b>\", html))\nprint(\"Lazy:  \", re.findall(r\"<b>.*?</b>\", html))\n```\n\n```output\nGreedy: ['<b>Hello</b> and <b>World</b>']\nLazy:   ['<b>Hello</b>', '<b>World</b>']\n```\n\n**Explanation:** Greedy `.*` stretched from the first `<b>` all the way to the very last `</b>`. Lazy `.*?` stopped at each closing `</b>`.\n\n---\n\n## 3. Compiling Patterns & Validation\n\nIf you use the same pattern many times, `re.compile()` pre-compiles it for cleaner, reusable validation:\n\n```python\nimport re\n\nEMAIL_RE = re.compile(r\"^[\\w.-]+@[\\w.-]+\\.\\w{2,}$\")\n\nfor email in [\"asha@mail.com\", \"bad-email@\"]:\n    print(email, \"->\", bool(EMAIL_RE.fullmatch(email)))\n```\n\n```output\nasha@mail.com -> True\nbad-email@ -> False\n```\n\n---\n### Greedy vs. Lazy Quantifiers\n\n| Quantifier | Mode | Behavior |\n| :--- | :--- | :--- |\n| `.*` / `.+` | Greedy | Matches as **much** text as possible |\n| `.*?` / `.+?` | Lazy | Matches as **little** text as possible |\n\n---\n\n## Common Mistakes\n- **Using greedy `.*` between delimiters:** Always use `.*?` when matching between tags or quotes so you do not swallow multiple items into one match.\n\n---\n\n## Quick Recap\n- `(...)` creates capturing groups accessed via `.group(1)`, `.group(2)`.\n- `*` and `+` are greedy; add `?` (`.*?`, `+?`) to make them lazy.\n- Use `re.compile()` + `.fullmatch()` for clean, reusable validation.\n\n---\n\n## Practice Exercises\n1. **Basic:** What is the difference between `.*` and `.*?`?\n2. **Simple Implementation:** Use capturing groups `(\\d{4})-(\\d{2})-(\\d{2})` to extract year, month, and day from `\"2026-12-01\"`.\n3. **Practical Application:** Given `text = '\"one\" and \"two\"'`, use a lazy pattern `r'\".*?\"'` with `re.findall()` to extract both quoted strings separately.\n4. **Problem-Solving:** Compile a RegEx pattern that validates a username of 3 to 12 letters/digits/underscores (`r\"\\w{3,12}\"`) and test it on `\"ab\"` and `\"asha_01\"`.",
+  "7-2": {
+    "content": "# Mad Libs Story\n\n## Lesson Guide\n> Skills: `input`, f-strings, variables\n\nAsk the player for a few words, then drop them into a silly story. A gentle, fun\nproject that's all about collecting input and formatting output.\n\n### What to build\n1. Ask for a name, an animal, and a place using `input()`.\n2. Print a short story that uses all three with f-strings.\n\n### Starter\n\n```python\nprint(\"Let's make a story! Answer a few prompts.\")\n\n# TODO:\n#  - ask for a name, an animal, and a place\n#  - print a story using f-strings that includes all three\n```\n\n### Run it\n\n```bash\npython starter.py\npython solution.py\n```\n\n### Stretch goals\n- Ask for more words (an adjective, a number, a verb) and make a longer story.\n- Print a separator line of `\"=\" * 30` above and below the story.\n\n![Project 2: Mad Libs Story — Input & F-Strings](/images/python/proj02-mad-libs.jpg)\n\n---\n\n## Exercises\n\n### Starter Code (`starter.py`)\n```python\n\"\"\"Project 2 — Mad Libs Story (starter).\n\nFill in the TODOs. Run with:  python starter.py\n\"\"\"\n\nprint(\"Let's make a story! Answer a few prompts.\")\n\n# TODO:\n#  - ask for a name, an animal, and a place using input()\n#  - print a short story using f-strings that includes all three\n```\n\n---\n\n## Solutions\n\n### Reference Solution (`solution.py`)\n```python\n\"\"\"Project 2 — Mad Libs Story (one solution).\n\nRun with:  python solution.py\n\"\"\"\n\nprint(\"Let's make a story! Answer a few prompts.\")\nname = input(\"A name: \")\nanimal = input(\"An animal: \")\nplace = input(\"A place: \")\n\nprint()\nprint(f\"One day, {name} found a {animal} at the {place}.\")\nprint(f\"The {animal} followed {name} all the way home. What a day!\")\n```",
     "codeSnippets": [
       {
         "language": "python",
-        "title": "Groups, Lazy Matching & Validation",
-        "code": "import re\n\nhtml = \"<span>A</span><span>B</span>\"\nprint(\"Lazy tags:\", re.findall(r\"<span>.*?</span>\", html))\n\ndate_match = re.search(r\"(\\d{4})-(\\d{2})-(\\d{2})\", \"Date: 2026-12-01\")\nif date_match:\n    print(\"Year:\", date_match.group(1), \"Month:\", date_match.group(2))",
-        "output": "Lazy tags: ['<span>A</span>', '<span>B</span>']\nYear: 2026 Month: 12"
+        "title": "02-mad-libs/starter.py",
+        "code": "\"\"\"Project 2 — Mad Libs Story (starter).\n\nFill in the TODOs. Run with:  python starter.py\n\"\"\"\n\nprint(\"Let's make a story! Answer a few prompts.\")\n\n# TODO:\n#  - ask for a name, an animal, and a place using input()\n#  - print a short story using f-strings that includes all three",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "02-mad-libs/solution.py",
+        "code": "\"\"\"Project 2 — Mad Libs Story (one solution).\n\nRun with:  python solution.py\n\"\"\"\n\nprint(\"Let's make a story! Answer a few prompts.\")\nname = input(\"A name: \")\nanimal = input(\"An animal: \")\nplace = input(\"A place: \")\n\nprint()\nprint(f\"One day, {name} found a {animal} at the {place}.\")\nprint(f\"The {animal} followed {name} all the way home. What a day!\")",
+        "output": ""
       }
     ],
     "aiSummary": {
-      "summary": "Parentheses (...) capture sub-matches, ? turns greedy quantifiers into lazy ones (.*?), and re.compile() prepares reusable validation patterns.",
+      "summary": "Capstone Project: Mad Libs Story — includes brief, starter.py, and solution.py.",
       "keyTakeaways": [
-        "Access capturing groups via .group(1), .group(2).",
-        "Use .*? instead of .* when matching between delimiters.",
-        "Use re.compile() with .fullmatch() for clean input validation."
+        "Build from starter.py first",
+        "Compare with solution.py",
+        "Try the stretch goals"
       ],
       "coreConcepts": [
-        "Capturing Groups",
-        "Greedy vs Lazy (.*?)",
-        "re.compile()",
-        "Validation"
+        "Capstone Project",
+        "Mad Libs Story"
       ],
       "keyConcepts": [
-        "Capturing Groups",
-        "Lazy Matching",
-        "re.compile"
+        "02-mad-libs",
+        "starter.py",
+        "solution.py"
       ],
-      "revisionNotes": "Remember .* is greedy (longest match) and .*? is lazy (shortest match)."
+      "revisionNotes": "Use the sub-topic menu to jump between Lesson Guide, Exercises (starter.py), and Solutions (solution.py)."
     }
   },
-  "10-1": {
-    "content": "# Processes vs Threads & The GIL\n\nNormally, Python runs your code one line at a time. When a program needs to handle multiple tasks around the same time—such as downloading several files or waiting on network responses—we use **concurrency** with processes or threads.\n\n## What You Will Learn\n- The difference between a **process** and a **thread**\n- What the **Global Interpreter Lock (GIL)** is\n- When to use **threading** vs **multiprocessing**\n\n---\n\n\n![Python GIL: Multithreading vs Multiprocessing](/images/python/mod10-gil-threading.jpg)\n\n![Processes vs Threads](/images/python/diag-10-1-1.jpg)\n\n## 1. Processes vs Threads\n\n- A **process** is a running program with its own separate memory space (for example, opening Python twice).\n- A **thread** is a lightweight worker *inside* a single process. Threads inside the same process share the same memory, making it easy to share data—but also requiring care so they do not overwrite each other's work.\n\n---\n\n## 2. What is the GIL (Global Interpreter Lock)?\n\nIn standard Python (**CPython**), the **GIL** is a lock that allows **only one thread** to execute Python bytecode at a time inside a single process.\n\nBecause of the GIL:\n- **I/O-bound tasks** (waiting for network requests, files, or `time.sleep()`) benefit greatly from **threading**, because a thread releases the GIL while waiting.\n- **CPU-bound tasks** (heavy math or image processing) do **not** run faster with threads in standard Python; use the `multiprocessing` module (separate processes, separate GILs) for those.\n\n```python\nimport os\nimport threading\n\nprint(\"Process ID:\", os.getpid())\nprint(\"Current Thread:\", threading.current_thread().name)\n```\n\n```output\nProcess ID: 12480\nCurrent Thread: MainThread\n```\n\n**Explanation:** Every Python program starts with at least one process (`os.getpid()`) and one main thread (`MainThread`).\n\n---\n### Process vs. Thread & Task Types\n\n| Feature | Process | Thread |\n| :--- | :--- | :--- |\n| **Memory** | Isolated per process | Shared inside one process |\n| **Best For** | CPU-bound math (`multiprocessing`) | I/O-bound waiting (`threading`) |\n\n---\n\n## Common Mistakes\n- **Using threads to speed up heavy CPU math:** Because of the GIL, pure-Python CPU loops do not run in parallel across CPU cores with `threading`. Use `multiprocessing` or NumPy instead.\n\n---\n\n## Quick Recap\n- **Processes** have separate memory; **threads** share memory inside one process.\n- The **GIL** lets only one thread run Python bytecode at a time.\n- Use `threading` for **I/O-bound** waiting tasks; use `multiprocessing` for **CPU-bound** math tasks.\n\n---\n\n## Practice Exercises\n1. **Basic:** What is the main memory difference between two processes and two threads in the same process?\n2. **Simple Implementation:** Write a script that prints the current process ID (`os.getpid()`) and active thread name (`threading.current_thread().name`).\n3. **Practical Application:** Classify each task as **I/O-bound** or **CPU-bound**: (a) downloading 20 web pages, (b) computing prime numbers up to 10 million.\n4. **Problem-Solving:** Explain in two sentences why `threading` still speeds up I/O-bound tasks despite the GIL.",
+  "7-3": {
+    "content": "# To-Do List\n\n## Lesson Guide\n> Skills: lists, loops, functions, conditionals, `input`\n\nA little command-line to-do app. The user types commands to add tasks, list\nthem, or quit. Tasks live in a list for the duration of the program.\n\n### What to build\n1. Keep tasks in a list.\n2. Loop, reading a command each time: `add`, `list`, or `done`.\n   - `add` → ask for the task text and append it.\n   - `list` → print every task, numbered (or \"No tasks yet.\").\n   - `done` → say goodbye and `break`.\n3. Anything else → \"Unknown command.\"\n\n### Starter\n\n```python\ntasks = []\n\n# TODO:\n#  - loop, reading a command with input(\"Command (add/list/done): \")\n#  - handle \"add\", \"list\", and \"done\"\n#  - print \"Unknown command.\" for anything else\n```\n\n### Run it\n\n```bash\npython starter.py\npython solution.py\n```\n\nA sample session:\n\n```\nCommand (add/list/done): add\nTask: Buy milk\nAdded: Buy milk\nCommand (add/list/done): list\n1. Buy milk\nCommand (add/list/done): done\nBye!\n```\n\n### Stretch goals\n- Add a `remove` command that deletes a task by its number.\n- Save the tasks to a file so they survive between runs (see lesson 18).\n\n![Project 3: CLI To-Do List — Loop & Commands](/images/python/proj03-todo-list.jpg)\n\n---\n\n## Exercises\n\n### Starter Code (`starter.py`)\n```python\n\"\"\"Project 3 — To-Do List (starter).\n\nFill in the TODOs. Run with:  python starter.py\n\"\"\"\n\ntasks = []\n\n# TODO:\n#  - loop, reading a command with input(\"Command (add/list/done): \")\n#  - \"add\"  -> ask for the task and append it to tasks\n#  - \"list\" -> print each task, numbered (or \"No tasks yet.\")\n#  - \"done\" -> print \"Bye!\" and break\n#  - anything else -> print \"Unknown command.\"\n```\n\n---\n\n## Solutions\n\n### Reference Solution (`solution.py`)\n```python\n\"\"\"Project 3 — To-Do List (one solution).\n\nRun with:  python solution.py\n\"\"\"\n\ntasks = []\n\nwhile True:\n    command = input(\"Command (add/list/done): \").strip()\n\n    if command == \"add\":\n        task = input(\"Task: \")\n        tasks.append(task)\n        print(f\"Added: {task}\")\n    elif command == \"list\":\n        if not tasks:\n            print(\"No tasks yet.\")\n        else:\n            # enumerate gives us a counter alongside each item.\n            for i, task in enumerate(tasks, start=1):\n                print(f\"{i}. {task}\")\n    elif command == \"done\":\n        print(\"Bye!\")\n        break\n    else:\n        print(\"Unknown command.\")\n```",
     "codeSnippets": [
       {
         "language": "python",
-        "title": "Inspecting Process & Main Thread",
-        "code": "import os\nimport threading\n\nprint(\"Process ID:\", os.getpid())\nprint(\"Thread Name:\", threading.current_thread().name)\nprint(\"Active Threads:\", threading.active_count())",
-        "output": "Process ID: 12480\nThread Name: MainThread\nActive Threads: 1"
+        "title": "03-todo-list/starter.py",
+        "code": "\"\"\"Project 3 — To-Do List (starter).\n\nFill in the TODOs. Run with:  python starter.py\n\"\"\"\n\ntasks = []\n\n# TODO:\n#  - loop, reading a command with input(\"Command (add/list/done): \")\n#  - \"add\"  -> ask for the task and append it to tasks\n#  - \"list\" -> print each task, numbered (or \"No tasks yet.\")\n#  - \"done\" -> print \"Bye!\" and break\n#  - anything else -> print \"Unknown command.\"",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "03-todo-list/solution.py",
+        "code": "\"\"\"Project 3 — To-Do List (one solution).\n\nRun with:  python solution.py\n\"\"\"\n\ntasks = []\n\nwhile True:\n    command = input(\"Command (add/list/done): \").strip()\n\n    if command == \"add\":\n        task = input(\"Task: \")\n        tasks.append(task)\n        print(f\"Added: {task}\")\n    elif command == \"list\":\n        if not tasks:\n            print(\"No tasks yet.\")\n        else:\n            # enumerate gives us a counter alongside each item.\n            for i, task in enumerate(tasks, start=1):\n                print(f\"{i}. {task}\")\n    elif command == \"done\":\n        print(\"Bye!\")\n        break\n    else:\n        print(\"Unknown command.\")",
+        "output": ""
       }
     ],
     "aiSummary": {
-      "summary": "Processes have isolated memory while threads share memory inside a process. Standard CPython's GIL restricts one thread to Python bytecode at a time, making threading ideal for I/O-bound tasks.",
+      "summary": "Capstone Project: To-Do List — includes brief, starter.py, and solution.py.",
       "keyTakeaways": [
-        "Use threading for I/O-bound tasks (network, file waiting).",
-        "Use multiprocessing for CPU-bound tasks (heavy computation)."
+        "Build from starter.py first",
+        "Compare with solution.py",
+        "Try the stretch goals"
       ],
       "coreConcepts": [
-        "Processes vs Threads",
-        "Global Interpreter Lock (GIL)",
-        "I/O vs CPU Bound"
+        "Capstone Project",
+        "To-Do List"
       ],
       "keyConcepts": [
-        "Process vs Thread",
-        "GIL",
-        "I/O-Bound vs CPU-Bound"
+        "03-todo-list",
+        "starter.py",
+        "solution.py"
       ],
-      "revisionNotes": "Threading speeds up waiting (I/O); multiprocessing speeds up computing (CPU)."
+      "revisionNotes": "Use the sub-topic menu to jump between Lesson Guide, Exercises (starter.py), and Solutions (solution.py)."
     }
   },
-  "10-2": {
-    "content": "# Starting Threads & The threading Module\n\nPython's built-in `threading` module lets you create and run worker threads in just a few lines of code.\n\n## What You Will Learn\n- Creating a thread with `threading.Thread(target=..., args=...)`\n- Starting a thread with `.start()`\n- Waiting for a thread to finish with `.join()`\n\n---\n\n\n![Thread Lifecycle & Pool](/images/python/mod10-thread-lifecycle-pool.jpg)\n\n![Starting & Joining Threads](/images/python/diag-10-2-1.jpg)\n\n## 1. Creating, Starting, and Joining a Thread\n\n1. **Create** a thread: `t = threading.Thread(target=my_func, args=(arg1,))`\n2. **Start** it: `t.start()` (runs `my_func` in the background thread).\n3. **Wait** for it to finish: `t.join()` (pauses the main thread until `t` completes).\n\n```python\nimport threading\nimport time\n\ndef worker(name):\n    print(f\"Start {name}\")\n    time.sleep(0.1)\n    print(f\"Done {name}\")\n\nt1 = threading.Thread(target=worker, args=(\"Task-1\",))\nt2 = threading.Thread(target=worker, args=(\"Task-2\",))\n\nt1.start()\nt2.start()\n\nt1.join()\nt2.join()\nprint(\"All tasks finished.\")\n```\n\n```output\nStart Task-1\nStart Task-2\nDone Task-1\nDone Task-2\nAll tasks finished.\n```\n\n**Explanation:** Notice `Task-1` and `Task-2` both start before either finishes, and `All tasks finished.` prints only after both `.join()` calls complete.\n\n---\n### Key `threading.Thread` Methods\n\n| Method | What It Does |\n| :--- | :--- |\n| `t.start()` | Launches `target` in a **new** thread |\n| `t.join()` | Waits until thread `t` finishes |\n| `t.run()` | Runs on the *current* thread (do not call directly) |\n\n---\n\n## Common Mistakes\n- **Calling `target=worker()` with parentheses:** That runs `worker()` immediately on the main thread instead of passing the function to `Thread`. Pass `target=worker` without `()`.\n- **Forgetting the comma in `args=(\"Task-1\",)`:** `args` must be a tuple; without the trailing comma, `(\"Task-1\")` is just a string!\n- **Calling `.run()` instead of `.start()`:** `.run()` runs on the current thread; `.start()` launches a new thread.\n\n---\n\n## Quick Recap\n- Pass the function name (no `()`) to `target=` and a tuple to `args=`.\n- Call `.start()` to launch the thread and `.join()` to wait for it to finish.\n\n---\n\n## Practice Exercises\n1. **Basic:** What is the difference between `t.start()` and `t.run()`?\n2. **Simple Implementation:** Create a thread that calls `print_msg(\"Hello from thread\")` and wait for it with `.join()`.\n3. **Practical Application:** Launch 3 threads that each sleep `0.1` seconds and print their number, then print `\"All done\"` after all 3 finish.\n4. **Problem-Solving:** Fix the bug in `t = threading.Thread(target=greet(\"Asha\"))`.",
+  "7-4": {
+    "content": "# Bonus Practice Exercises (12 Scripts)\n\n## Lesson Guide\n\nA collection of **12 standalone Python practice scripts** covering conditionals, loops, mini-games, lists, dictionary data modelling, functions, and calculators.\n\n![Python Practice Exercises Hub](/images/python/mod23-practice-exercises.jpg)\n\n---\n\n## Code Examples\n\n### `bouncer.py`\n\n```python\n# A Simple Bouncer Program\nage = input('What is your age ')\nx = int(age)\nif x < 18:\n\tprint('Sorry You are too young')\nelif x >= 18 and x <= 21:\n\tprint('You are allowed to go')\nelse:\n\tprint('You are old enough for this')\n```\n### `data_modelling.py`\n\n```python\n#In this file I am going to model a Spotify playlist\nplaylist ={\n\t'name':'hip-hop',\n\t'author':'John',\n\t'songs' : [\n\t{\n\t\t'title':'Walk it Talk it',\n\t\t'artist': 'Migos',\n\t},\n\t{\n\t\t'title':'New Freezer',\n\t\t'artist' : 'Rich Kid',\n\t},\n\t{\n\t'title':'New Freezer',\n\t'artist':'Chris Brown',\n\t}\n\t],\n}\n\nfor song in playlist['songs']:\n\tprint(song['title'])\n```\n### `elo.py`\n\n```python\ndef elo(player_rating, opponent_rating, won, k=32):\n    q1 = 10**(player_rating / 400)\n    q2 = 10**(opponent_rating / 400)\n\n    expected_score = q1 / (q1 + q2)\n    true_score = int(won)\n\n    final_score = player_rating + k * (true_score - expected_score)\n    return int(final_score)\n\n\nrating1 = int(input('First player score: '))\nrating2 = int(input('Second player score: '))\nplayer1_won = int(input('Which player won? [1/2]: ')) == 1\n\nnew_rating1 = elo(rating1, rating2, player1_won)\nnew_rating2 = elo(rating2, rating1, not player1_won)\n\nprint('Player 1 new score: {}. Change: {}'.format(new_rating1, new_rating1 - rating1))\nprint('Player 2 new score: {}. Change: {}'.format(new_rating2, new_rating2 - rating2))\n```\n### `functions.py`\n\n```python\n# #Heads & Tail\n# from random import random\n\n# def heads_tails():\n# \tr = random()\n# \tif r > 0.5:\n# \t\treturn \"HEADS\"\n# \telse:\n# \t\treturn \"TAILS\"\n\n# print(heads_tails())\n\n# This function generates even numbers\n# def generate_evens():\n# \teven = [x for x in range(1,50) if x % 2==0]\n# \treturn even\n\n# print(generate_evens())\n\n# def add(a,b):\n# \treturn a+b\n# def math(a,b,fn=add):\n# \treturn add(a,b)\n# print(math(10,10))\n```\n### `game.py`\n\n```python\n#Its a simple Rock paper scissor game\nprint('...Rock...')\nprint('...Paper...')\nprint('...Scissor...')\nx = input('Enter Player 1 Choice ')\nprint('No Cheating\\n\\n' * 20)\ny = input('Enter Play 2 Choice ')\nif x == 'paper' and y == 'rock':\n\tprint('Player 1 won')\nelif x == 'rock' and y == 'paper':\n\tprint('Player 2 wins')\nelif x == 'scissor' and y == 'paper':\n\tprint('Player 1 wins')\nelif x == 'paper' and y == 'scissor':\n\tprint('Player 2 wins ')\nelif x == 'rock' and y == 'scissor':\n\tprint('Player 1 wins')\nelif x == 'scissor' and y == 'rock':\n\tprint('Player 2 wins ')\nelse:\n\tprint('Something else went wrong')\n```\n### `game_2.py`\n\n```python\n# Its a simple rock paper scissor game that uses the random module to play instead of a human\nfrom random import *\nx = randint(1,3)\nif x == 1:\n\tcomputer = 'rock'\nelif x == 2:\n\tcomputer = 'scissor'\nelse:\n\tcomputer = 'paper'\nplayer_1 = input('What is your pick ')\nif player_1 == computer:\n\tprint('Its a tie')\nelif player_1 == 'scissor':\n\tif computer == 'rock':\n\t\tprint('Computer won')\nelif player_1 == 'rock':\n\tif computer == 'scissor':\n\t\tprint('You won')\nelif player_1 == 'scissor':\n\tif computer == 'paper':\n\t\tprint('You won')\nelif player_1 == 'paper':\n\tif computer == 'scissor':\n\t\tprint('Computer Won')\nelif player_1 == 'paper':\n\tif computer == 'rock':\n\t\tprint('You Won')\nelif player_1 == 'rock':\n\tif computer == 'paper':\n\t\tprint('Computer Won')\n```\n### `game_5.py`\n\n```python\nfrom __future__ import print_function\nimport random\n\ntry:\n    input = raw_input  # Python 2\nexcept NameError:\n    pass               # Python 3\n\nmin = 1\nmax = 6\n\nroll_again = \"yes\"\n\nwhile roll_again in (\"yes\", \"y\"):\n    print(\"Rolling the dices...\")\n    print(\"The values are....\")\n    print(random.randint(min, max))\n    print(random.randint(min, max))\n\n    roll_again = input(\"Roll the dices again?\").strip().lower()\n```\n### `guessing.py`\n\n```python\n# #This is a simple guessing game in Python.\nfrom random import *\nnumber = randint(1,10)\nwhile True:\n\tguess = input('Pick a number from 1 to 10: ')\n\tguess = int(guess)\n\tif guess < number:\n\t\tprint('Its too low')\n\telif guess > number:\n\t\tprint('its to high')\n\telse:\n\t\tprint('You Won')\n\t\tbreak\n```\n### `lists.py`\n\n```python\n# A simple shopping list program that uses python lists\nshopping_list = []\nprint('Hi Welcome to Personalized Shopping List ')\nuser_input = input('What items would you like to add ')\nwhile True:\n\tshopping_list.append(user_input)\n\tuser_input = input('Would you like to add more or list ')\n\tif user_input == 'list':\n\t\tfor item in shopping_list:\n\t\t\tprint(item)\n\t\telse:\n\t\t\tbreak\n```\n### `loops.py`\n\n```python\nif x == 4:\n\t\tprint('{} is unlucky').format(x)\n\telif x == 13:\n\t\tprint('{} is unlucky').format(x)\n\telif x % 2 == 0:\n\t\tprint('{} is an even number').format(x)\n\telif x%2 != 0:\n\t\tprint('{} is an odd number').format(x)\n\telse:\n\t\tprint(x)\n```\n### `mileage.py`\n\n```python\n#This is simple excercise part of the course. In this exercise I will build a conversion calculator\nuser_input = input(\"How many km did you run today \")\nmiles = int(user_input)/1.6\nprint(f\"Today you ran {miles} miles. Good Job\")\n```\n### `while_loop.py`\n\n```python\n# A simple while loop example\nuser_input = input('Hey how are you ') \nwhile user_input != 'stop copying me':\n\tprint(user_input)\n\tuser_input = input()\nelse:\n\tprint('UGHH Fine')\n```",
     "codeSnippets": [
       {
         "language": "python",
-        "title": "Starting & Joining Threads",
-        "code": "import threading\n\ndef download(file_name):\n    print(f\"Downloading {file_name}...\")\n\nthreads = [\n    threading.Thread(target=download, args=(f\"file_{i}.txt\",))\n    for i in range(1, 4)\n]\n\nfor t in threads:\n    t.start()\nfor t in threads:\n    t.join()\n\nprint(\"All downloads complete.\")",
-        "output": "Downloading file_1.txt...\nDownloading file_2.txt...\nDownloading file_3.txt...\nAll downloads complete."
-      }
-    ],
-    "aiSummary": {
-      "summary": "Use threading.Thread(target=fn, args=(...)) with .start() to launch background threads and .join() to wait for completion.",
-      "keyTakeaways": [
-        "Pass target=func (without parentheses) and args=(item,) as a tuple.",
-        "Always call .start() (not .run()) and .join() before using thread results."
-      ],
-      "coreConcepts": [
-        "threading.Thread",
-        ".start()",
-        ".join()",
-        "args Tuple"
-      ],
-      "keyConcepts": [
-        "Thread Creation",
-        "start() vs run()",
-        "join()"
-      ],
-      "revisionNotes": "A single-element args tuple needs a trailing comma: args=(x,)."
-    }
-  },
-  "10-3": {
-    "content": "# Thread Synchronization & Race Conditions\n\nBecause threads in the same process share memory, two threads updating the same variable at the same time can overwrite each other's changes. This bug is called a **race condition**. You prevent it using a **Lock**.\n\n## What You Will Learn\n- What a **race condition** is\n- Protecting shared data with `threading.Lock()`\n- Using `with lock:` to acquire and release locks safely\n\n---\n\n\n![Race Conditions & Lock Synchronization](/images/python/mod10-race-condition-locks.jpg)\n\n![Thread Synchronization](/images/python/diag-10-3-1.jpg)\n\n## 1. The Race Condition Problem\n\nEven a simple line like `counter += 1` takes multiple steps internally (read `counter`, add `1`, write back). If two threads read `0` at the same time, both write `1`, and one increment is lost!\n\n---\n\n## 2. Fixing Race Conditions with `threading.Lock()`\n\nA **Lock** ensures that only **one thread at a time** can enter a critical section of code. Using `with lock:` automatically acquires the lock before the block and releases it afterward:\n\n```python\nimport threading\n\ncounter = 0\nlock = threading.Lock()\n\ndef increment():\n    global counter\n    for _ in range(1000):\n        with lock:\n            counter += 1\n\nt1 = threading.Thread(target=increment)\nt2 = threading.Thread(target=increment)\nt1.start(); t2.start()\nt1.join(); t2.join()\n\nprint(\"Final counter:\", counter)\n```\n\n```output\nFinal counter: 2000\n```\n\n**Explanation:** `with lock:` guarantees that `t1` and `t2` never run `counter += 1` at the exact same moment, so the final total is always `2000`.\n\n---\n### Unsynchronized vs. Locked Updates\n\n| Approach | Thread-Safe? | Result |\n| :--- | :--- | :--- |\n| Shared write without lock | No (race condition) | Lost updates / wrong total |\n| `with lock:` around write | Yes | Exact, predictable result |\n\n---\n\n## Common Mistakes\n- **Calling `lock.acquire()` without `lock.release()`:** If an error occurs before `release()`, the lock stays stuck forever. Always use `with lock:` so Python releases it automatically.\n\n---\n\n## Quick Recap\n- A **race condition** happens when threads modify shared data without coordination.\n- Use `lock = threading.Lock()` and `with lock:` around shared updates.\n\n---\n\n## Practice Exercises\n1. **Basic:** Why is `counter += 1` not automatically thread-safe?\n2. **Simple Implementation:** Create a `threading.Lock()` and protect a shared list `items.append(x)` inside a `with lock:` block.\n3. **Practical Application:** Write two threads that each add `500` to a shared `balance = 0` variable using a `Lock` and verify the final balance is `1000`.\n4. **Problem-Solving:** Why is `with lock:` safer than calling `lock.acquire()` and `lock.release()` manually?",
-    "codeSnippets": [
+        "title": "bouncer.py",
+        "code": "# A Simple Bouncer Program\nage = input('What is your age ')\nx = int(age)\nif x < 18:\n\tprint('Sorry You are too young')\nelif x >= 18 and x <= 21:\n\tprint('You are allowed to go')\nelse:\n\tprint('You are old enough for this')",
+        "output": ""
+      },
       {
         "language": "python",
-        "title": "Thread-Safe Counter with Lock",
-        "code": "import threading\n\ntotal = 0\nlock = threading.Lock()\n\ndef add_points():\n    global total\n    for _ in range(500):\n        with lock:\n            total += 1\n\nthreads = [threading.Thread(target=add_points) for _ in range(4)]\nfor t in threads: t.start()\nfor t in threads: t.join()\n\nprint(\"Total:\", total)",
-        "output": "Total: 2000"
-      }
-    ],
-    "aiSummary": {
-      "summary": "Race conditions occur when multiple threads update shared state concurrently; threading.Lock() with a 'with lock:' block ensures mutual exclusion.",
-      "keyTakeaways": [
-        "Protect shared writes with threading.Lock().",
-        "Always use 'with lock:' so the lock is released even if an exception occurs."
-      ],
-      "coreConcepts": [
-        "Race Conditions",
-        "threading.Lock",
-        "with lock:"
-      ],
-      "keyConcepts": [
-        "Race Condition",
-        "Mutual Exclusion",
-        "Lock Context Manager"
-      ],
-      "revisionNotes": "Prefer 'with lock:' over manual acquire/release."
-    }
-  },
-  "10-4": {
-    "content": "# Semaphores, Queues & Producer-Consumer\n\nWhile a `Lock` allows only **one** thread at a time, sometimes you want to allow up to **N** threads at once, or pass data safely between threads. Python provides **`Semaphore`** and **`queue.Queue`** for this.\n\n## What You Will Learn\n- Limiting concurrent access with `threading.Semaphore(n)`\n- Passing data safely between threads with `queue.Queue`\n- The **Producer-Consumer** pattern\n\n---\n\n\n![Producer-Consumer Queue Model](/images/python/mod10-queue-deadlock.jpg)\n\n![Semaphores & Queues](/images/python/diag-10-4-1.jpg)\n\n## 1. Semaphores (`threading.Semaphore`)\n\nA **Semaphore** acts like a parking lot with `N` spaces: up to `N` threads can enter at the same time, and any extra threads wait until a space opens.\n\n```python\nimport threading\n\npool = threading.Semaphore(2)  # Allow 2 threads at a time\n\ndef access_resource(worker_id):\n    with pool:\n        print(f\"Worker {worker_id} entered\")\n\nthreads = [threading.Thread(target=access_resource, args=(i,)) for i in range(1, 4)]\nfor t in threads: t.start()\nfor t in threads: t.join()\n```\n\n```output\nWorker 1 entered\nWorker 2 entered\nWorker 3 entered\n```\n\n---\n\n## 2. Thread-Safe `queue.Queue` (Producer-Consumer)\n\nIn a **Producer-Consumer** pattern, one thread (**producer**) puts tasks into a queue, and another thread (**consumer**) takes tasks out and processes them.\n\n`queue.Queue` is already thread-safe—you do not even need a `Lock`!\n\n```python\nimport queue\nimport threading\n\nq = queue.Queue()\n\ndef producer():\n    for item in [\"job1\", \"job2\"]:\n        q.put(item)\n    q.put(None)  # Sentinel signal to stop\n\ndef consumer():\n    while True:\n        item = q.get()\n        if item is None:\n            q.task_done()\n            break\n        print(\"Processed:\", item)\n        q.task_done()\n\nt1 = threading.Thread(target=producer)\nt2 = threading.Thread(target=consumer)\nt1.start(); t2.start()\nt1.join(); t2.join()\n```\n\n```output\nProcessed: job1\nProcessed: job2\n```\n\n**Explanation:** The producer pushes `\"job1\"`, `\"job2\"`, and `None` (a stop signal). The consumer reads each item with `q.get()` and marks it done with `q.task_done()`.\n\n---\n### Synchronization Tools\n\n| Tool | Allows At Once | Best For |\n| :--- | :--- | :--- |\n| `threading.Lock()` | 1 thread | Protecting a shared variable |\n| `threading.Semaphore(n)` | `n` threads | Limiting pool/connection count |\n| `queue.Queue()` | Thread-safe FIFO | Producer-Consumer pipelines |\n\n---\n\n## Common Mistakes\n- **Using a plain Python `list` as a shared queue across threads:** Use `queue.Queue`, which has built-in locking and blocking `get()`.\n\n---\n\n## Quick Recap\n- `threading.Semaphore(n)` limits how many threads can access a resource at once.\n- `queue.Queue` is a thread-safe FIFO queue ideal for Producer-Consumer workflows.\n\n---\n\n## Practice Exercises\n1. **Basic:** How does a `Semaphore(3)` differ from a `Lock()`?\n2. **Simple Implementation:** Put three numbers into a `queue.Queue()` and retrieve them in order using `.get()`.\n3. **Practical Application:** Write a producer-consumer script using `queue.Queue` that processes 3 order IDs and stops on `None`.\n4. **Problem-Solving:** Why do we send a `None` sentinel value into the queue at the end of the producer?",
-    "codeSnippets": [
+        "title": "data_modelling.py",
+        "code": "#In this file I am going to model a Spotify playlist\nplaylist ={\n\t'name':'hip-hop',\n\t'author':'John',\n\t'songs' : [\n\t{\n\t\t'title':'Walk it Talk it',\n\t\t'artist': 'Migos',\n\t},\n\t{\n\t\t'title':'New Freezer',\n\t\t'artist' : 'Rich Kid',\n\t},\n\t{\n\t'title':'New Freezer',\n\t'artist':'Chris Brown',\n\t}\n\t],\n}\n\nfor song in playlist['songs']:\n\tprint(song['title'])",
+        "output": ""
+      },
       {
         "language": "python",
-        "title": "Producer-Consumer with queue.Queue",
-        "code": "import queue\nimport threading\n\nq = queue.Queue()\n\ndef produce():\n    for x in [10, 20, 30]:\n        q.put(x)\n    q.put(None)\n\ndef consume():\n    while True:\n        val = q.get()\n        if val is None:\n            break\n        print(\"Consumed:\", val)\n\nt1 = threading.Thread(target=produce)\nt2 = threading.Thread(target=consume)\nt1.start(); t2.start()\nt1.join(); t2.join()",
-        "output": "Consumed: 10\nConsumed: 20\nConsumed: 30"
-      }
-    ],
-    "aiSummary": {
-      "summary": "Semaphore(n) caps concurrent thread access to n workers, and queue.Queue provides a thread-safe FIFO channel for Producer-Consumer patterns.",
-      "keyTakeaways": [
-        "Semaphore(n) allows up to n threads concurrently.",
-        "queue.Queue handles thread synchronization internally via put(), get(), and task_done()."
-      ],
-      "coreConcepts": [
-        "Semaphore",
-        "queue.Queue",
-        "Producer-Consumer"
-      ],
-      "keyConcepts": [
-        "Semaphore(n)",
-        "Thread-Safe Queue",
-        "Sentinel Value"
-      ],
-      "revisionNotes": "Use queue.Queue instead of a plain list for cross-thread communication."
-    }
-  },
-  "10-5": {
-    "content": "# Deadlocks & Daemon Threads\n\nWhen working with multiple locks or background threads, two important concepts keep your program from hanging: avoiding **deadlocks** and understanding **daemon threads**.\n\n## What You Will Learn\n- What a **deadlock** is and how to prevent it\n- What a **daemon thread** is (`daemon=True`)\n- When to use normal (non-daemon) vs daemon threads\n\n---\n\n\n![Deadlocks & Daemon Threads](/images/python/diag-10-5-1.jpg)\n\n## 1. Deadlocks\n\nA **deadlock** happens when two threads get stuck waiting for each other forever:\n- Thread A holds **Lock 1** and waits for **Lock 2**.\n- Thread B holds **Lock 2** and waits for **Lock 1**.\n\nNeither thread can move forward, so the program freezes.\n\n**How to prevent deadlocks:** Always acquire multiple locks in the **exact same order** across every thread (for example, always acquire `lock_a` before `lock_b`).\n\n```python\nimport threading\n\nlock_a = threading.Lock()\nlock_b = threading.Lock()\n\ndef safe_task(name):\n    with lock_a:\n        with lock_b:\n            print(f\"{name} acquired both locks safely.\")\n\nt1 = threading.Thread(target=safe_task, args=(\"T1\",))\nt2 = threading.Thread(target=safe_task, args=(\"T2\",))\nt1.start(); t2.start()\nt1.join(); t2.join()\n```\n\n```output\nT1 acquired both locks safely.\nT2 acquired both locks safely.\n```\n\n---\n\n## 2. Daemon Threads\n\nBy default, a Python program waits for all normal threads to finish before exiting. A **daemon thread** (`daemon=True`) is a background helper thread that **automatically stops** as soon as the main program exits.\n\n```python\nimport threading\nimport time\n\ndef heartbeat():\n    while True:\n        print(\"Background heartbeat...\")\n        time.sleep(1)\n\nt = threading.Thread(target=heartbeat, daemon=True)\nt.start()\nprint(\"Main program finished; daemon thread exits automatically.\")\n```\n\n```output\nBackground heartbeat...\nMain program finished; daemon thread exits automatically.\n```\n\n**Explanation:** Because `daemon=True`, Python does not hang waiting for the `while True` loop after the main program ends.\n\n---\n### Normal Thread vs. Daemon Thread\n\n| Setting | When Main Program Ends | Best For |\n| :--- | :--- | :--- |\n| `daemon=False` (default) | Program waits for thread to finish | Saving files, finishing tasks |\n| `daemon=True` | Thread stops automatically | Background heartbeats/monitors |\n\n---\n\n## Common Mistakes\n- **Using `daemon=True` for threads that write files:** Because daemon threads are killed abruptly when the main program exits, never use them for saving important data!\n\n---\n\n## Quick Recap\n- **Deadlock:** two threads waiting on each other's locks forever; prevent it by acquiring locks in a consistent order.\n- **Daemon thread (`daemon=True`):** background thread that exits automatically when the main program finishes.\n\n---\n\n## Practice Exercises\n1. **Basic:** Describe in one sentence how a deadlock happens between two threads.\n2. **Simple Implementation:** How do you create a daemon thread using `threading.Thread`?\n3. **Practical Application:** Write two functions that both acquire `lock1` then `lock2` in the same order and run them in two threads.\n4. **Problem-Solving:** Why should you avoid `daemon=True` for a thread that saves user data to a file?",
-    "codeSnippets": [
+        "title": "elo.py",
+        "code": "def elo(player_rating, opponent_rating, won, k=32):\n    q1 = 10**(player_rating / 400)\n    q2 = 10**(opponent_rating / 400)\n\n    expected_score = q1 / (q1 + q2)\n    true_score = int(won)\n\n    final_score = player_rating + k * (true_score - expected_score)\n    return int(final_score)\n\n\nrating1 = int(input('First player score: '))\nrating2 = int(input('Second player score: '))\nplayer1_won = int(input('Which player won? [1/2]: ')) == 1\n\nnew_rating1 = elo(rating1, rating2, player1_won)\nnew_rating2 = elo(rating2, rating1, not player1_won)\n\nprint('Player 1 new score: {}. Change: {}'.format(new_rating1, new_rating1 - rating1))\nprint('Player 2 new score: {}. Change: {}'.format(new_rating2, new_rating2 - rating2))",
+        "output": ""
+      },
       {
         "language": "python",
-        "title": "Ordered Locking & Daemon Thread",
-        "code": "import threading\n\nlock1 = threading.Lock()\nlock2 = threading.Lock()\n\ndef safe_worker(label):\n    with lock1:\n        with lock2:\n            print(label, \"completed without deadlock.\")\n\nt = threading.Thread(target=safe_worker, args=(\"Worker-1\",), daemon=True)\nt.start()\nt.join()",
-        "output": "Worker-1 completed without deadlock."
-      }
-    ],
-    "aiSummary": {
-      "summary": "Deadlocks occur when threads wait on locks held by each other (prevented by consistent lock ordering), while daemon=True creates background threads that exit with the main program.",
-      "keyTakeaways": [
-        "Always acquire multiple locks in the same global order to prevent deadlocks.",
-        "Daemon threads stop automatically when the main program exits."
-      ],
-      "coreConcepts": [
-        "Deadlocks",
-        "Lock Ordering",
-        "Daemon Threads"
-      ],
-      "keyConcepts": [
-        "Deadlock Prevention",
-        "Consistent Lock Order",
-        "daemon=True"
-      ],
-      "revisionNotes": "Never use daemon=True for tasks that must finish writing data."
-    }
-  },
-  "11-1": {
-    "content": "# Database Basics & Driver Installation\n\nPrograms often need to store large amounts of structured data—like thousands of students or orders—and search them quickly. A **database** solves this much better than plain text files.\n\n## What You Will Learn\n- What a **relational database** (tables, rows, columns) is\n- What **SQL** is\n- How Python connects to databases using **drivers** (`sqlite3` vs MySQL/PostgreSQL)\n\n---\n\n\n![Database Basics & Drivers](/images/python/diag-11-1-1.jpg)\n\n## 1. Relational Databases & SQL\n\nA **relational database** organizes data into **tables** (similar to spreadsheets):\n- **Columns** define the fields (e.g., `id`, `name`, `marks`).\n- **Rows** represent individual records (e.g., `1, \"Asha\", 92`).\n- **SQL (Structured Query Language)** is the standard language used to create tables, insert rows, and query data.\n\n---\n\n## 2. Database Drivers in Python\n\nTo talk to a database from Python, you use a **database driver** (a library that follows Python's DB-API 2.0 standard):\n\n- **`sqlite3` (Built-in!):** Ships inside Python's standard library. Stores the entire database in a single local file (or `:memory:`). Needs zero installation.\n- **`mysql-connector-python` / `pymysql`:** Drivers for connecting to a MySQL server (installed via `pip install mysql-connector-python`).\n- **`psycopg2`:** Driver for PostgreSQL servers.\n\n```python\nimport sqlite3\n\nprint(\"Built-in sqlite3 version:\", sqlite3.sqlite_version)\n```\n\n```output\nBuilt-in sqlite3 version: 3.45.1\n```\n\n**Explanation:** `sqlite3` works immediately out of the box, making it ideal for learning SQL and building local apps.\n\n---\n### Common Python Database Drivers\n\n| Database | Python Driver | Install Command |\n| :--- | :--- | :--- |\n| **SQLite** | `sqlite3` | Built into Python (no install) |\n| **MySQL** | `mysql-connector-python` | `pip install mysql-connector-python` |\n| **PostgreSQL** | `psycopg2` | `pip install psycopg2-binary` |\n\n---\n\n## Common Mistakes\n- **Trying to `pip install sqlite3`:** `sqlite3` is already built into Python—you do not install it with `pip`.\n\n---\n\n## Quick Recap\n- Relational databases store data in **tables** of **rows** and **columns**, queried with **SQL**.\n- Python includes `sqlite3` out of the box; external servers like MySQL use `pip`-installed drivers.\n\n---\n\n## Practice Exercises\n1. **Basic:** What are rows and columns in a relational database table?\n2. **Simple Implementation:** Import `sqlite3` and print `sqlite3.sqlite_version`.\n3. **Practical Application:** Name the Python driver you would install with `pip` to connect to a MySQL database.\n4. **Problem-Solving:** Why is `sqlite3` great for learning and small apps compared to a separate database server?",
-    "codeSnippets": [
+        "title": "functions.py",
+        "code": "# #Heads & Tail\n# from random import random\n\n# def heads_tails():\n# \tr = random()\n# \tif r > 0.5:\n# \t\treturn \"HEADS\"\n# \telse:\n# \t\treturn \"TAILS\"\n\n# print(heads_tails())\n\n# This function generates even numbers\n# def generate_evens():\n# \teven = [x for x in range(1,50) if x % 2==0]\n# \treturn even\n\n# print(generate_evens())\n\n# def add(a,b):\n# \treturn a+b\n# def math(a,b,fn=add):\n# \treturn add(a,b)\n# print(math(10,10))",
+        "output": ""
+      },
       {
         "language": "python",
-        "title": "Checking Built-in sqlite3 Driver",
-        "code": "import sqlite3\n\nprint(\"SQLite Library Version:\", sqlite3.sqlite_version)",
-        "output": "SQLite Library Version: 3.45.1"
-      }
-    ],
-    "aiSummary": {
-      "summary": "Relational databases store records in tables of rows and columns queried with SQL, and Python includes sqlite3 built in alongside pip-installable drivers for MySQL/PostgreSQL.",
-      "keyTakeaways": [
-        "SQL is the standard language for relational databases.",
-        "sqlite3 is built into Python; MySQL requires pip install mysql-connector-python."
-      ],
-      "coreConcepts": [
-        "Relational Tables",
-        "SQL",
-        "DB Drivers",
-        "Built-in sqlite3"
-      ],
-      "keyConcepts": [
-        "Tables/Rows/Columns",
-        "SQL",
-        "Database Drivers"
-      ],
-      "revisionNotes": "Do not run pip install sqlite3; it is already in Python's standard library."
-    }
-  },
-  "11-2": {
-    "content": "# Creating Database Connections\n\nBefore you can run any SQL command from Python, you must open a **connection** to the database and create a **cursor** object to execute queries.\n\n## What You Will Learn\n- Opening a connection with `sqlite3.connect()`\n- Creating a **cursor** with `conn.cursor()`\n- Closing connections cleanly using `with` or `.close()`\n\n---\n\n\n![DB-API Connection & Transactions](/images/python/mod11-dbapi-connection-tx.jpg)\n\n![Creating Database Connections](/images/python/diag-11-2-1.jpg)\n\n## 1. Connection and Cursor\n\n- **Connection (`conn`):** Represents the link to your database file (or server).\n- **Cursor (`cur`):** The helper object that sends SQL commands and fetches results.\n\n```python\nimport sqlite3\n\nconn = sqlite3.connect(\":memory:\")  # Or a file like \"school.db\"\ncur = conn.cursor()\n\ncur.execute(\"SELECT 1 + 1\")\nprint(\"Result:\", cur.fetchone()[0])\n\nconn.close()\n```\n\n```output\nResult: 2\n```\n\n**Explanation:**\n- `sqlite3.connect(\":memory:\")` opens a fast temporary database in RAM (passing `\"school.db\"` saves it to a file on disk).\n- `cur.execute(...)` runs a SQL query.\n- `conn.close()` closes the database connection when finished.\n\n---\n\n## 2. Connecting to MySQL (Pattern Comparison)\n\nConnecting to an external MySQL server follows the exact same pattern, just passing host, user, password, and database name:\n\n```python\n# Example pattern using mysql-connector-python:\n# conn = mysql.connector.connect(\n#     host=\"localhost\",\n#     user=\"root\",\n#     password=\"your_password\",\n#     database=\"school\"\n# )\n```\n\n---\n### Connection vs. Cursor\n\n| Object | Created With | Purpose |\n| :--- | :--- | :--- |\n| **Connection (`conn`)** | `sqlite3.connect(\"app.db\")` | Opens link to the database & commits/closes |\n| **Cursor (`cur`)** | `conn.cursor()` | Executes SQL queries & fetches rows |\n\n---\n\n## Common Mistakes\n- **Forgetting `conn.close()`:** Leaving connections open can lock SQLite database files. Always close the connection when done.\n\n---\n\n## Quick Recap\n- `conn = sqlite3.connect(\"app.db\")` opens a connection.\n- `cur = conn.cursor()` creates a cursor to run SQL.\n- Always call `conn.close()` when finished.\n\n---\n\n## Practice Exercises\n1. **Basic:** What is the role of a **cursor** object in Python database programming?\n2. **Simple Implementation:** Open an in-memory SQLite connection (`\":memory:\"`), create a cursor, run `SELECT 10 * 5`, print the result, and close the connection.\n3. **Practical Application:** Write a function `get_connection(db_name)` that returns an `sqlite3` connection.\n4. **Problem-Solving:** What is the difference between `sqlite3.connect(\":memory:\")` and `sqlite3.connect(\"students.db\")`?",
-    "codeSnippets": [
+        "title": "game.py",
+        "code": "#Its a simple Rock paper scissor game\nprint('...Rock...')\nprint('...Paper...')\nprint('...Scissor...')\nx = input('Enter Player 1 Choice ')\nprint('No Cheating\\n\\n' * 20)\ny = input('Enter Play 2 Choice ')\nif x == 'paper' and y == 'rock':\n\tprint('Player 1 won')\nelif x == 'rock' and y == 'paper':\n\tprint('Player 2 wins')\nelif x == 'scissor' and y == 'paper':\n\tprint('Player 1 wins')\nelif x == 'paper' and y == 'scissor':\n\tprint('Player 2 wins ')\nelif x == 'rock' and y == 'scissor':\n\tprint('Player 1 wins')\nelif x == 'scissor' and y == 'rock':\n\tprint('Player 2 wins ')\nelse:\n\tprint('Something else went wrong')",
+        "output": ""
+      },
       {
         "language": "python",
-        "title": "SQLite Connection & Cursor",
-        "code": "import sqlite3\n\nconn = sqlite3.connect(\":memory:\")\ncur = conn.cursor()\n\ncur.execute(\"SELECT 'Connected to SQLite!'\")\nprint(cur.fetchone()[0])\n\nconn.close()",
-        "output": "Connected to SQLite!"
-      }
-    ],
-    "aiSummary": {
-      "summary": "Database access in Python starts by opening a connection (connect()) and creating a cursor (conn.cursor()) to execute SQL queries.",
-      "keyTakeaways": [
-        "connect() establishes the database link; cursor() executes SQL statements.",
-        "Always close connections with conn.close() when done."
-      ],
-      "coreConcepts": [
-        "Connection",
-        "Cursor",
-        "sqlite3.connect()",
-        "conn.close()"
-      ],
-      "keyConcepts": [
-        "Database Connection",
-        "Cursor Object",
-        ":memory: vs File DB"
-      ],
-      "revisionNotes": "Use ':memory:' for quick in-memory tests and a .db filename for persistent storage."
-    }
-  },
-  "11-3": {
-    "content": "# DDL Operations: CREATE Databases & Tables\n\n**DDL (Data Definition Language)** commands define the structure of your database—such as creating tables, columns, and data types.\n\n## What You Will Learn\n- Creating tables with `CREATE TABLE IF NOT EXISTS`\n- Common SQL column types (`INTEGER`, `TEXT`, `REAL`)\n- Setting a `PRIMARY KEY` and `NOT NULL` constraints\n\n---\n\n\n![DDL Constraints & Primary Keys](/images/python/mod11-ddl-constraints-fk.jpg)\n\n![CREATE TABLE Operations](/images/python/diag-11-3-1.jpg)\n\n## 1. Creating a Table\n\nUse `cur.execute()` to run a `CREATE TABLE` statement. Adding `IF NOT EXISTS` prevents an error if the table already exists:\n\n```python\nimport sqlite3\n\nconn = sqlite3.connect(\":memory:\")\ncur = conn.cursor()\n\ncur.execute(\"\"\"\n    CREATE TABLE IF NOT EXISTS students (\n        id INTEGER PRIMARY KEY AUTOINCREMENT,\n        name TEXT NOT NULL,\n        marks REAL\n    )\n\"\"\")\nconn.commit()\nprint(\"Table 'students' created successfully.\")\nconn.close()\n```\n\n```output\nTable 'students' created successfully.\n```\n\n**Explanation:**\n- `id INTEGER PRIMARY KEY AUTOINCREMENT` automatically gives each row a unique ID (`1, 2, 3, ...`).\n- `name TEXT NOT NULL` requires every row to have a text name.\n- `marks REAL` stores decimal numbers.\n- `conn.commit()` saves the structural change to the database.\n\n---\n### Common SQLite Column Types\n\n| SQL Type | Python Equivalent | Example |\n| :--- | :--- | :--- |\n| `INTEGER` | `int` | `id INTEGER PRIMARY KEY` |\n| `TEXT` | `str` | `name TEXT NOT NULL` |\n| `REAL` | `float` | `marks REAL` |\n\n---\n\n## Common Mistakes\n- **Running `CREATE TABLE` twice without `IF NOT EXISTS`:** Raises `OperationalError: table already exists`.\n\n---\n\n## Quick Recap\n- **DDL** defines database structure (`CREATE`, `ALTER`, `DROP`).\n- Always use `CREATE TABLE IF NOT EXISTS` and `PRIMARY KEY` for unique row IDs.\n\n---\n\n## Practice Exercises\n1. **Basic:** What does `IF NOT EXISTS` do in a `CREATE TABLE` query?\n2. **Simple Implementation:** Write a `CREATE TABLE IF NOT EXISTS books` query with `id` (primary key), `title` (TEXT NOT NULL), and `price` (REAL).\n3. **Practical Application:** Execute that `CREATE TABLE` in an in-memory `sqlite3` database and print `\"Books table ready\"`.\n4. **Problem-Solving:** Why is having an `INTEGER PRIMARY KEY` column important in a table?",
-    "codeSnippets": [
+        "title": "game_2.py",
+        "code": "# Its a simple rock paper scissor game that uses the random module to play instead of a human\nfrom random import *\nx = randint(1,3)\nif x == 1:\n\tcomputer = 'rock'\nelif x == 2:\n\tcomputer = 'scissor'\nelse:\n\tcomputer = 'paper'\nplayer_1 = input('What is your pick ')\nif player_1 == computer:\n\tprint('Its a tie')\nelif player_1 == 'scissor':\n\tif computer == 'rock':\n\t\tprint('Computer won')\nelif player_1 == 'rock':\n\tif computer == 'scissor':\n\t\tprint('You won')\nelif player_1 == 'scissor':\n\tif computer == 'paper':\n\t\tprint('You won')\nelif player_1 == 'paper':\n\tif computer == 'scissor':\n\t\tprint('Computer Won')\nelif player_1 == 'paper':\n\tif computer == 'rock':\n\t\tprint('You Won')\nelif player_1 == 'rock':\n\tif computer == 'paper':\n\t\tprint('Computer Won')",
+        "output": ""
+      },
       {
         "language": "python",
-        "title": "Creating a Table with DDL",
-        "code": "import sqlite3\n\nconn = sqlite3.connect(\":memory:\")\ncur = conn.cursor()\n\ncur.execute(\"\"\"\n    CREATE TABLE IF NOT EXISTS courses (\n        id INTEGER PRIMARY KEY AUTOINCREMENT,\n        code TEXT NOT NULL,\n        title TEXT NOT NULL\n    )\n\"\"\")\nconn.commit()\nprint(\"Courses table created.\")\nconn.close()",
-        "output": "Courses table created."
-      }
-    ],
-    "aiSummary": {
-      "summary": "DDL commands like CREATE TABLE IF NOT EXISTS define table schemas, column types (INTEGER, TEXT, REAL), and constraints (PRIMARY KEY, NOT NULL).",
-      "keyTakeaways": [
-        "Use CREATE TABLE IF NOT EXISTS to avoid duplicate-table errors.",
-        "PRIMARY KEY uniquely identifies every row."
-      ],
-      "coreConcepts": [
-        "DDL",
-        "CREATE TABLE",
-        "PRIMARY KEY",
-        "SQL Column Types"
-      ],
-      "keyConcepts": [
-        "CREATE TABLE IF NOT EXISTS",
-        "PRIMARY KEY",
-        "conn.commit()"
-      ],
-      "revisionNotes": "Always call conn.commit() after schema or data changes."
-    }
-  },
-  "11-4": {
-    "content": "# DML INSERT & SQL Injection Defense\n\n**DML (Data Manipulation Language)** commands work with the data *inside* tables—such as `INSERT`, `UPDATE`, and `DELETE`. When inserting user-provided values, you must always use **parameterized queries** to stay safe from **SQL injection**.\n\n## What You Will Learn\n- Inserting rows with `INSERT INTO`\n- Saving changes with `conn.commit()`\n- Preventing **SQL injection** using placeholders (`?`)\n- Inserting multiple rows with `executemany()`\n\n---\n\n\n![SQL Injection vs Parameterized Query](/images/python/mod11-sql-injection.jpg)\n\n![Safe DML INSERT](/images/python/diag-11-4-1.jpg)\n\n## 1. Inserting Rows Safely with Placeholders (`?`)\n\n**Never** build SQL strings using `+` or f-strings! An attacker could type SQL code into a name field and damage your database (**SQL injection**).\n\nInstead, pass `?` placeholders in the SQL string and a **tuple** of values as the second argument to `cur.execute()`:\n\n```python\nimport sqlite3\n\nconn = sqlite3.connect(\":memory:\")\ncur = conn.cursor()\ncur.execute(\"CREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT, marks REAL)\")\n\n# Safe parameterized INSERT\ncur.execute(\"INSERT INTO students (name, marks) VALUES (?, ?)\", (\"Asha\", 92.5))\nconn.commit()\nprint(\"Inserted 1 row safely.\")\nconn.close()\n```\n\n```output\nInserted 1 row safely.\n```\n\n**Explanation:** SQLite safely escapes `(\"Asha\", 92.5)` into the `?` slots so user text can never be executed as SQL commands.\n\n---\n\n## 2. Inserting Multiple Rows with `executemany()`\n\n**`cur.executemany()`** inserts a list of row tuples in a single efficient call while still protecting against SQL injection with `?` placeholders.\n\n```python\nrows = [(\"Riya\", 88.0), (\"Kabir\", 79.5)]\ncur.executemany(\"INSERT INTO students (name, marks) VALUES (?, ?)\", rows)\nconn.commit()\n```\n\n---\n### Unsafe SQL vs. Parameterized SQL\n\n| Style | Example | Safe from SQL Injection? |\n| :--- | :--- | :--- |\n| **f-string (BAD)** | `f\"VALUES ('{name}')\"` | **No** (vulnerable!) |\n| **Parameterized (GOOD)** | `\"VALUES (?)\", (name,)` | **Yes** |\n\n---\n\n## Common Mistakes\n- **Forgetting `conn.commit()`:** Without `conn.commit()`, inserted rows are not saved when the connection closes!\n- **Using f-strings in SQL:** `cur.execute(f\"INSERT ... VALUES ('{name}')\")` is vulnerable to SQL injection and breaks on names with apostrophes (like `O'Connor`). Always use `?` placeholders.\n\n---\n\n## Quick Recap\n- **DML** modifies table data (`INSERT`, `UPDATE`, `DELETE`).\n- Always use parameterized queries (`?` in SQLite, `%s` in MySQL) to prevent SQL injection.\n- Always call `conn.commit()` to save writes.\n\n---\n\n## Practice Exercises\n1. **Basic:** Why is using an f-string inside `cur.execute()` dangerous?\n2. **Simple Implementation:** Write a safe parameterized `INSERT` statement for a `users(username, age)` table.\n3. **Practical Application:** Use `cur.executemany()` to insert 3 student records into an in-memory SQLite table and call `conn.commit()`.\n4. **Problem-Solving:** What happens if you insert a row into a file-based SQLite database and close the connection without calling `conn.commit()`?",
-    "codeSnippets": [
+        "title": "game_5.py",
+        "code": "from __future__ import print_function\nimport random\n\ntry:\n    input = raw_input  # Python 2\nexcept NameError:\n    pass               # Python 3\n\nmin = 1\nmax = 6\n\nroll_again = \"yes\"\n\nwhile roll_again in (\"yes\", \"y\"):\n    print(\"Rolling the dices...\")\n    print(\"The values are....\")\n    print(random.randint(min, max))\n    print(random.randint(min, max))\n\n    roll_again = input(\"Roll the dices again?\").strip().lower()",
+        "output": ""
+      },
       {
         "language": "python",
-        "title": "Parameterized INSERT & executemany",
-        "code": "import sqlite3\n\nconn = sqlite3.connect(\":memory:\")\ncur = conn.cursor()\ncur.execute(\"CREATE TABLE items (id INTEGER PRIMARY KEY, name TEXT, price REAL)\")\n\ncur.execute(\"INSERT INTO items (name, price) VALUES (?, ?)\", (\"Notebook\", 120.0))\ncur.executemany(\n    \"INSERT INTO items (name, price) VALUES (?, ?)\",\n    [(\"Pen\", 20.0), (\"Bag\", 550.0)]\n)\nconn.commit()\n\ncur.execute(\"SELECT COUNT(*) FROM items\")\nprint(\"Total rows inserted:\", cur.fetchone()[0])\nconn.close()",
-        "output": "Total rows inserted: 3"
-      }
-    ],
-    "aiSummary": {
-      "summary": "Use DML INSERT statements with parameterized ? placeholders (and executemany for batches) followed by conn.commit() to prevent SQL injection and persist data.",
-      "keyTakeaways": [
-        "Always use ? placeholders (never f-strings or +) for SQL values.",
-        "Call conn.commit() to save INSERT, UPDATE, and DELETE changes."
-      ],
-      "coreConcepts": [
-        "DML INSERT",
-        "SQL Injection Defense",
-        "Parameterized Queries",
-        "executemany()"
-      ],
-      "keyConcepts": [
-        "Parameterized SQL (?)",
-        "SQL Injection",
-        "conn.commit()",
-        "executemany"
-      ],
-      "revisionNotes": "Never format user input directly into a SQL string."
-    }
-  },
-  "11-5": {
-    "content": "# READ Queries (SELECT, fetchall, fetchone)\n\nOnce data is stored in a table, you retrieve it using SQL `SELECT` queries and fetch the results in Python with `.fetchone()` or `.fetchall()`.\n\n## What You Will Learn\n- Querying data with `SELECT ... FROM ... WHERE ...`\n- Reading one row with `.fetchone()`\n- Reading all rows with `.fetchall()`\n- Filtering safely with `?` parameters\n\n---\n\n\n![SELECT & Row Fetching](/images/python/mod11-select-row-factory.jpg)\n\n![READ Queries (fetchall & fetchone)](/images/python/diag-11-5-1.jpg)\n\n## 1. `fetchone()` vs `fetchall()`\n\n- **`.fetchone()`:** Returns the **next single row** as a tuple (or `None` if no rows remain).\n- **`.fetchall()`:** Returns a **list of all matching rows**.\n\n```python\nimport sqlite3\n\nconn = sqlite3.connect(\":memory:\")\ncur = conn.cursor()\ncur.execute(\"CREATE TABLE students (name TEXT, marks INTEGER)\")\ncur.executemany(\"INSERT INTO students VALUES (?, ?)\", [(\"Asha\", 92), (\"Riya\", 85), (\"Kabir\", 74)])\n\ncur.execute(\"SELECT name, marks FROM students WHERE marks >= ?\", (80,))\nrows = cur.fetchall()\n\nfor name, marks in rows:\n    print(f\"{name}: {marks}\")\n\nconn.close()\n```\n\n```output\nAsha: 92\nRiya: 85\n```\n\n**Explanation:** Notice `(80,)` has a trailing comma because parameters must be passed as a tuple. `fetchall()` returns `[('Asha', 92), ('Riya', 85)]`.\n\n---\n### `fetchone()` vs. `fetchall()`\n\n| Method | Returns | When Empty |\n| :--- | :--- | :--- |\n| `cur.fetchone()` | Single row tuple | `None` |\n| `cur.fetchall()` | List of all row tuples | `[]` (empty list) |\n\n---\n\n## Common Mistakes\n- **Forgetting the trailing comma in a 1-value parameter tuple:** Write `(80,)`, not `(80)`.\n- **Using `SELECT *` when you only need two columns:** Naming columns explicitly (`SELECT name, marks`) keeps your code clear even if the table adds columns later.\n\n---\n\n## Quick Recap\n- `SELECT cols FROM table WHERE cond` retrieves matching rows.\n- Use `.fetchone()` for a single row and `.fetchall()` for all rows.\n- Pass filter values safely with `?` and a tuple.\n\n---\n\n## Practice Exercises\n1. **Basic:** What does `.fetchone()` return when there are no matching rows?\n2. **Simple Implementation:** Run `SELECT name FROM students` and print all rows using `.fetchall()`.\n3. **Practical Application:** Query all students with `marks > 80` using a parameterized `WHERE` clause.\n4. **Problem-Solving:** Use `SELECT COUNT(*) FROM students` with `.fetchone()[0]` to print the total number of students.",
-    "codeSnippets": [
+        "title": "guessing.py",
+        "code": "# #This is a simple guessing game in Python.\nfrom random import *\nnumber = randint(1,10)\nwhile True:\n\tguess = input('Pick a number from 1 to 10: ')\n\tguess = int(guess)\n\tif guess < number:\n\t\tprint('Its too low')\n\telif guess > number:\n\t\tprint('its to high')\n\telse:\n\t\tprint('You Won')\n\t\tbreak",
+        "output": ""
+      },
       {
         "language": "python",
-        "title": "SELECT with fetchone & fetchall",
-        "code": "import sqlite3\n\nconn = sqlite3.connect(\":memory:\")\ncur = conn.cursor()\ncur.execute(\"CREATE TABLE scores (name TEXT, score INTEGER)\")\ncur.executemany(\"INSERT INTO scores VALUES (?, ?)\", [(\"Asha\", 95), (\"Riya\", 88)])\n\ncur.execute(\"SELECT name, score FROM scores ORDER BY score DESC\")\nprint(\"Top student:\", cur.fetchone())\n\ncur.execute(\"SELECT name, score FROM scores\")\nprint(\"All students:\", cur.fetchall())\nconn.close()",
-        "output": "Top student: ('Asha', 95)\nAll students: [('Asha', 95), ('Riya', 88)]"
-      }
-    ],
-    "aiSummary": {
-      "summary": "Use SQL SELECT queries with parameterized WHERE clauses and .fetchone() or .fetchall() to retrieve rows from Python.",
-      "keyTakeaways": [
-        ".fetchone() returns one tuple (or None); .fetchall() returns a list of tuples.",
-        "Always pass single-value SQL parameters as a 1-element tuple: (val,)."
-      ],
-      "coreConcepts": [
-        "SELECT Queries",
-        "WHERE Filtering",
-        "fetchone()",
-        "fetchall()"
-      ],
-      "keyConcepts": [
-        "SELECT",
-        "fetchone vs fetchall",
-        "Parameterized WHERE"
-      ],
-      "revisionNotes": "Do not forget the trailing comma in (value,) for single-parameter queries."
-    }
-  },
-  "11-6": {
-    "content": "# DDL vs DML & Built-in sqlite3 Practice\n\nNow that you have seen both structure and data commands, let's compare **DDL** vs **DML** side by side and practice a complete **CRUD** (Create, Read, Update, Delete) workflow using Python's built-in `sqlite3`.\n\n## What You Will Learn\n- Clear comparison between **DDL** and **DML**\n- Updating and deleting rows with `UPDATE` and `DELETE`\n- Complete end-to-end `sqlite3` CRUD workflow\n\n---\n\n\n![DDL vs DML & sqlite3 CRUD](/images/python/diag-11-6-1.jpg)\n\n## 1. DDL vs DML\n\n**DDL (Data Definition Language)** commands define table structure (`CREATE`, `ALTER`, `DROP`), whereas **DML (Data Manipulation Language)** commands read and modify row data (`INSERT`, `SELECT`, `UPDATE`, `DELETE`).\n\n| Feature | DDL (Data Definition Language) | DML (Data Manipulation Language) |\n| :--- | :--- | :--- |\n| **Purpose** | Defines table structure | Works with row data inside tables |\n| **Commands** | `CREATE`, `ALTER`, `DROP` | `INSERT`, `SELECT`, `UPDATE`, `DELETE` |\n| **Target** | Tables, columns, schemas | Individual records (rows) |\n\n---\n\n## 2. Complete `sqlite3` CRUD Practice\n\n**CRUD** stands for **Create, Read, Update, and Delete**—the four fundamental operations used to manage records in any database.\n\n```python\nimport sqlite3\n\nwith sqlite3.connect(\":memory:\") as conn:\n    cur = conn.cursor()\n\n    # 1. CREATE (DDL)\n    cur.execute(\"CREATE TABLE tasks (id INTEGER PRIMARY KEY, title TEXT, done INTEGER)\")\n\n    # 2. INSERT (DML)\n    cur.execute(\"INSERT INTO tasks (title, done) VALUES (?, ?)\", (\"Learn SQLite\", 0))\n    cur.execute(\"INSERT INTO tasks (title, done) VALUES (?, ?)\", (\"Build Project\", 0))\n\n    # 3. UPDATE (DML)\n    cur.execute(\"UPDATE tasks SET done = ? WHERE title = ?\", (1, \"Learn SQLite\"))\n\n    # 4. DELETE (DML)\n    cur.execute(\"DELETE FROM tasks WHERE title = ?\", (\"Build Project\",))\n\n    # 5. READ (DML)\n    cur.execute(\"SELECT id, title, done FROM tasks\")\n    print(\"Remaining tasks:\", cur.fetchall())\n```\n\n```output\nRemaining tasks: [(1, 'Learn SQLite', 1)]\n```\n\n**Explanation:** Using `with sqlite3.connect(...) as conn:` automatically commits changes if no error occurs. Notice that `UPDATE` and `DELETE` always use a `WHERE` clause so they only affect the intended row!\n\n---\n\n## Common Mistakes\n- **Running `UPDATE` or `DELETE` without a `WHERE` clause:** That updates or deletes **every single row** in the table! Always double-check your `WHERE` condition.\n\n---\n\n## Quick Recap\n- **DDL** (`CREATE`, `ALTER`, `DROP`) manages structure; **DML** (`INSERT`, `SELECT`, `UPDATE`, `DELETE`) manages data.\n- Always include a `WHERE` clause in `UPDATE` and `DELETE`.\n\n---\n\n## Practice Exercises\n1. **Basic:** Classify each command as DDL or DML: `CREATE TABLE`, `INSERT`, `UPDATE`, `DROP TABLE`.\n2. **Simple Implementation:** Write an `UPDATE` statement that changes a student's `marks` to `95` where `name = \"Asha\"`.\n3. **Practical Application:** Write a `DELETE` statement that removes a task with `id = 2`.\n4. **Problem-Solving:** Build a complete in-memory `sqlite3` script for an `inventory(name, qty)` table: create it, insert 2 items, update 1 item's quantity, and print all rows.",
-    "codeSnippets": [
+        "title": "lists.py",
+        "code": "# A simple shopping list program that uses python lists\nshopping_list = []\nprint('Hi Welcome to Personalized Shopping List ')\nuser_input = input('What items would you like to add ')\nwhile True:\n\tshopping_list.append(user_input)\n\tuser_input = input('Would you like to add more or list ')\n\tif user_input == 'list':\n\t\tfor item in shopping_list:\n\t\t\tprint(item)\n\t\telse:\n\t\t\tbreak",
+        "output": ""
+      },
       {
         "language": "python",
-        "title": "End-to-End sqlite3 CRUD",
-        "code": "import sqlite3\n\nwith sqlite3.connect(\":memory:\") as conn:\n    cur = conn.cursor()\n    cur.execute(\"CREATE TABLE notes (id INTEGER PRIMARY KEY, text TEXT)\")\n    cur.execute(\"INSERT INTO notes (text) VALUES (?)\", (\"First note\",))\n    cur.execute(\"UPDATE notes SET text = ? WHERE id = ?\", (\"Updated note\", 1))\n    cur.execute(\"SELECT id, text FROM notes\")\n    print(cur.fetchall())",
-        "output": "[(1, 'Updated note')]"
-      }
-    ],
-    "aiSummary": {
-      "summary": "DDL defines schema (CREATE, ALTER, DROP) while DML manipulates rows (INSERT, SELECT, UPDATE, DELETE), all runnable end-to-end with Python's built-in sqlite3.",
-      "keyTakeaways": [
-        "DDL changes table structure; DML reads/writes row data.",
-        "Always include a WHERE clause in UPDATE and DELETE statements."
-      ],
-      "coreConcepts": [
-        "DDL vs DML",
-        "UPDATE & DELETE",
-        "sqlite3 CRUD"
-      ],
-      "keyConcepts": [
-        "DDL vs DML",
-        "CRUD Operations",
-        "WHERE Safety"
-      ],
-      "revisionNotes": "Never run UPDATE or DELETE without a WHERE clause unless you mean to modify all rows."
-    }
-  },
-  "12-1": {
-    "content": "# Part A: NumPy - Introduction & Creating Arrays\n\n**NumPy** (Numerical Python) is the foundation library for scientific computing and data science in Python. It introduces the **`ndarray`** (N-dimensional array), which stores numbers compactly and runs math operations much faster than standard Python lists.\n\n## What You Will Learn\n- Why NumPy arrays are faster than Python lists\n- Creating arrays with `np.array()`, `np.zeros()`, `np.ones()`, and `np.arange()`\n- Inspecting array properties: `.shape`, `.ndim`, and `.dtype`\n\n---\n\n\n![Python List vs NumPy ndarray Memory Layout](/images/python/mod12-numpy-axes.jpg)\n\n![Creating NumPy Arrays](/images/python/diag-12-1-1.jpg)\n\n## 1. Creating NumPy Arrays\n\nBy convention, NumPy is imported as `np`. All elements in a NumPy array share the same data type (such as `int64` or `float64`).\n\n```python\nimport numpy as np\n\narr = np.array([10, 20, 30, 40])\nprint(\"Array:\", arr)\nprint(\"Shape:\", arr.shape)\nprint(\"Dimensions:\", arr.ndim)\nprint(\"Data type:\", arr.dtype)\n```\n\n```output\nArray: [10 20 30 40]\nShape: (4,)\nDimensions: 1\nData type: int64\n```\n\n**Explanation:** `arr.shape` is `(4,)` (a 1D array with 4 items), `arr.ndim` is `1`, and `arr.dtype` shows all items are 64-bit integers.\n\n---\n\n## 2. Helper Array Builders\n\nNumPy provides quick functions to build arrays without typing every number:\n\n```python\nimport numpy as np\n\nzeros = np.zeros((2, 3))       # 2 rows, 3 columns of 0.0\nones = np.ones(4)              # 4 ones\nseq = np.arange(0, 10, 2)      # Even numbers 0..8\n\nprint(\"Zeros:\\n\", zeros)\nprint(\"Sequence:\", seq)\n```\n\n```output\nZeros:\n [[0. 0. 0.]\n  [0. 0. 0.]]\nSequence: [0 2 4 6 8]\n```\n\n---\n### Python `list` vs. NumPy `ndarray`\n\n| Feature | Python `list` | NumPy `ndarray` |\n| :--- | :--- | :--- |\n| **Types** | Can mix types | All elements share one `dtype` |\n| **Math** | Needs loops | Fast vectorized operations |\n\n---\n\n## Common Mistakes\n- **Forgetting that NumPy arrays hold one type:** Mixing a string into a numeric array (`np.array([1, 2, \"3\"])`) converts **all** elements into strings!\n\n---\n\n## Quick Recap\n- Import NumPy with `import numpy as np`.\n- Create arrays with `np.array()`, `np.zeros()`, `np.ones()`, and `np.arange()`.\n- Check `.shape`, `.ndim`, and `.dtype` to understand an array's structure.\n\n---\n\n## Practice Exercises\n1. **Basic:** What is the difference between a Python `list` and a NumPy `ndarray`?\n2. **Simple Implementation:** Create a 1D NumPy array of `[5, 10, 15, 20]` and print its `.shape` and `.dtype`.\n3. **Practical Application:** Create a 2x3 matrix of ones using `np.ones((2, 3))` and print it.\n4. **Problem-Solving:** Use `np.arange()` to create an array of multiples of `5` from `5` to `25`.",
-    "codeSnippets": [
+        "title": "loops.py",
+        "code": "if x == 4:\n\t\tprint('{} is unlucky').format(x)\n\telif x == 13:\n\t\tprint('{} is unlucky').format(x)\n\telif x % 2 == 0:\n\t\tprint('{} is an even number').format(x)\n\telif x%2 != 0:\n\t\tprint('{} is an odd number').format(x)\n\telse:\n\t\tprint(x)",
+        "output": ""
+      },
       {
         "language": "python",
-        "title": "Creating & Inspecting NumPy Arrays",
-        "code": "import numpy as np\n\na = np.array([[1, 2, 3], [4, 5, 6]])\nprint(\"2D Array:\\n\", a)\nprint(\"Shape:\", a.shape, \"| Dims:\", a.ndim)\nprint(\"Range:\", np.arange(1, 6))",
-        "output": "2D Array:\n [[1 2 3]\n  [4 5 6]]\nShape: (2, 3) | Dims: 2\nRange: [1 2 3 4 5]"
-      }
-    ],
-    "aiSummary": {
-      "summary": "NumPy provides fast, homogeneous ndarray objects created via np.array(), np.zeros(), np.ones(), and np.arange(), inspected with .shape, .ndim, and .dtype.",
-      "keyTakeaways": [
-        "All elements in a NumPy array share a single dtype.",
-        "Use .shape, .ndim, and .dtype to inspect array dimensions and types."
-      ],
-      "coreConcepts": [
-        "np.array()",
-        "np.zeros / ones / arange",
-        ".shape / .ndim / .dtype"
-      ],
-      "keyConcepts": [
-        "NumPy ndarray",
-        "Array Builders",
-        "Shape & Dtype"
-      ],
-      "revisionNotes": "Install NumPy with pip install numpy if not already present."
-    }
-  },
-  "12-2": {
-    "content": "# NumPy Indexing, Transposition & Ufuncs\n\nNumPy lets you select slices of 2D tables, flip rows and columns, and apply math across an entire array in one step without writing a `for` loop.\n\n## What You Will Learn\n- Indexing and slicing 1D and 2D NumPy arrays\n- Transposing rows and columns with `.T`\n- **Vectorized operations** and **ufuncs** (universal functions)\n\n---\n\n\n![NumPy Indexing, Views & Broadcasting](/images/python/mod12-numpy-view-broadcast.jpg)\n\n![NumPy Slicing & Ufuncs](/images/python/diag-12-2-1.jpg)\n\n## 1. 2D Indexing and Transposition (`.T`)\n\nIn a 2D array, index with `arr[row, col]`. To swap rows and columns (**transpose**), use `.T`:\n\n```python\nimport numpy as np\n\nmatrix = np.array([\n    [10, 20, 30],\n    [40, 50, 60]\n])\n\nprint(\"Row 1, Col 2:\", matrix[1, 2])\nprint(\"First column:\", matrix[:, 0])\nprint(\"Transposed:\\n\", matrix.T)\n```\n\n```output\nRow 1, Col 2: 60\nFirst column: [10 40]\nTransposed:\n [[10 40]\n  [20 50]\n  [30 60]]\n```\n\n**Explanation:** `matrix[:, 0]` selects all rows (`:`) of column `0`. `matrix.T` turns a `(2, 3)` matrix into a `(3, 2)` matrix.\n\n---\n\n## 2. Vectorized Operations & Ufuncs\n\nWith NumPy, arithmetic operators and math functions (**ufuncs** like `np.sqrt()`, `np.exp()`) apply to **every element automatically**:\n\n```python\nimport numpy as np\n\nprices = np.array([100, 200, 300])\ndiscounted = prices * 0.9\n\nprint(\"Discounted:\", discounted)\nprint(\"Square roots:\", np.sqrt(np.array([4, 9, 16])))\n```\n\n```output\nDiscounted: [ 90. 180. 270.]\nSquare roots: [2. 3. 4.]\n```\n\n---\n### 2D NumPy Slicing & Ufuncs\n\n| Expression | Meaning |\n| :--- | :--- |\n| `arr[r, c]` | Element at row `r`, column `c` |\n| `arr[:, c]` | All rows in column `c` |\n| `arr.T` | Transpose (swap rows and columns) |\n| `np.sqrt(arr)` | Element-wise square root (ufunc) |\n\n---\n\n## Common Mistakes\n- **Using `arr[row][col]` instead of `arr[row, col]`:** `arr[row, col]` is faster and supports clean column slicing like `arr[:, 1]`.\n\n---\n\n## Quick Recap\n- Access 2D elements with `arr[row, col]` and transpose with `arr.T`.\n- Arithmetic and ufuncs (`np.sqrt()`, `np.sum()`) operate element-wise without `for` loops.\n\n---\n\n## Practice Exercises\n1. **Basic:** Given `m = np.array([[1, 2], [3, 4]])`, print the element at row `0`, column `1`.\n2. **Simple Implementation:** Print the transpose (`.T`) of `m`.\n3. **Practical Application:** Given `scores = np.array([60, 70, 80])`, add `5` bonus marks to every score in one expression.\n4. **Problem-Solving:** Extract the second column of `np.array([[1, 2, 3], [4, 5, 6]])` using slicing.",
-    "codeSnippets": [
+        "title": "mileage.py",
+        "code": "#This is simple excercise part of the course. In this exercise I will build a conversion calculator\nuser_input = input(\"How many km did you run today \")\nmiles = int(user_input)/1.6\nprint(f\"Today you ran {miles} miles. Good Job\")",
+        "output": ""
+      },
       {
         "language": "python",
-        "title": "2D Slicing, Transpose & Vectorized Math",
-        "code": "import numpy as np\n\ngrid = np.array([[1, 2, 3], [4, 5, 6]])\nprint(\"Element [0, 2]:\", grid[0, 2])\nprint(\"Transposed:\\n\", grid.T)\nprint(\"Doubled:\\n\", grid * 2)",
-        "output": "Element [0, 2]: 3\nTransposed:\n [[1 4]\n  [2 5]\n  [3 6]]\nDoubled:\n [[ 2  4  6]\n  [ 8 10 12]]"
+        "title": "while_loop.py",
+        "code": "# A simple while loop example\nuser_input = input('Hey how are you ') \nwhile user_input != 'stop copying me':\n\tprint(user_input)\n\tuser_input = input()\nelse:\n\tprint('UGHH Fine')",
+        "output": ""
       }
     ],
     "aiSummary": {
-      "summary": "NumPy supports 2D [row, col] slicing, matrix transposition with .T, and vectorized element-wise arithmetic and ufuncs without Python loops.",
+      "summary": "12 standalone Python practice scripts from python-exercises/.",
       "keyTakeaways": [
-        "Use arr[row, col] for 2D indexing and arr[:, col] for columns.",
-        ".T swaps rows and columns; ufuncs like np.sqrt() apply element-wise."
+        "Study and run bouncer.py",
+        "Study and run data_modelling.py",
+        "Study and run elo.py",
+        "Study and run functions.py",
+        "Study and run game.py"
       ],
       "coreConcepts": [
-        "2D Indexing",
-        "Transposition (.T)",
-        "Vectorization & Ufuncs"
+        "Practice Exercises"
       ],
       "keyConcepts": [
-        "2D Slicing",
-        "Transpose .T",
-        "Vectorized Math"
+        "bouncer.py",
+        "data_modelling.py",
+        "elo.py",
+        "functions.py",
+        "game.py",
+        "game_2.py"
       ],
-      "revisionNotes": "Prefer vectorized array math over for-loops whenever using NumPy."
-    }
-  },
-  "12-3": {
-    "content": "# NumPy Array Processing & File I/O\n\nNumPy makes summarizing data—finding averages, totals, filtering values—and saving arrays to files quick and concise.\n\n## What You Will Learn\n- Aggregations: `.sum()`, `.mean()`, `.min()`, `.max()` (and `axis`)\n- Filtering arrays with boolean masks\n- Saving and loading arrays with `np.save()` / `np.load()` and `np.savetxt()`\n\n---\n\n\n![NumPy 2D Axes: axis=0 vs axis=1](/images/python/mod12-numpy-axes.jpg)\n\n![NumPy Array Processing & File I/O](/images/python/diag-12-3-1.jpg)\n\n## 1. Aggregations & Axis\n\n- `axis=0` computes down each **column**.\n- `axis=1` computes across each **row**.\n\n```python\nimport numpy as np\n\nmarks = np.array([\n    [80, 90],\n    [70, 85]\n])\n\nprint(\"Overall mean:\", marks.mean())\nprint(\"Column means:\", marks.mean(axis=0))\nprint(\"Row totals:  \", marks.sum(axis=1))\n```\n\n```output\nOverall mean: 81.25\nColumn means: [75.  87.5]\nRow totals:   [170 155]\n```\n\n---\n\n## 2. Boolean Filtering (Masking)\n\nYou can filter an array by placing a condition inside `[]`:\n\n```python\nimport numpy as np\n\nscores = np.array([45, 82, 91, 38, 76])\npassed = scores[scores >= 50]\n\nprint(\"Passed scores:\", passed)\n```\n\n```output\nPassed scores: [82 91 76]\n```\n\n---\n\n## 3. Saving and Loading Arrays\n\n- `np.save(\"data.npy\", arr)` and `np.load(\"data.npy\")` save/load fast binary `.npy` files.\n- `np.savetxt(\"data.csv\", arr, delimiter=\",\")` and `np.loadtxt(...)` work with plain CSV text files.\n\n---\n### NumPy Axes & File I/O\n\n| Operation | Meaning |\n| :--- | :--- |\n| `axis=0` | Aggregate **down columns** |\n| `axis=1` | Aggregate **across rows** |\n| `np.save` / `np.load` | Fast binary `.npy` format |\n| `np.savetxt` / `np.loadtxt` | Plain text / CSV format |\n\n---\n\n## Common Mistakes\n- **Mixing up `axis=0` and `axis=1`:** Think of `axis=0` as collapsing rows (giving one value per column) and `axis=1` as collapsing columns (giving one value per row).\n\n---\n\n## Quick Recap\n- Use `.mean()`, `.sum()`, `.min()`, `.max()` with optional `axis=0` or `axis=1`.\n- Filter arrays cleanly with boolean masks: `arr[arr > 50]`.\n- Save/load arrays with `np.save` / `np.load` or `np.savetxt` / `np.loadtxt`.\n\n---\n\n## Practice Exercises\n1. **Basic:** What does `arr[arr > 10]` return?\n2. **Simple Implementation:** Given `temps = np.array([22, 35, 19, 40])`, print the minimum, maximum, and mean temperature.\n3. **Practical Application:** Filter `temps` to keep only temperatures above `30`.\n4. **Problem-Solving:** Compute the sum of each row (`axis=1`) in `np.array([[10, 20], [30, 40]])`.",
-    "codeSnippets": [
-      {
-        "language": "python",
-        "title": "Aggregations & Boolean Masking",
-        "code": "import numpy as np\n\nscores = np.array([55, 92, 40, 88, 73])\nprint(\"Mean:\", scores.mean())\nprint(\"Max:\", scores.max())\nprint(\"Above 70:\", scores[scores > 70])",
-        "output": "Mean: 69.6\nMax: 92\nAbove 70: [92 88 73]"
-      }
-    ],
-    "aiSummary": {
-      "summary": "NumPy supports axis-aware aggregations (.sum, .mean), boolean mask filtering (arr[cond]), and binary/text file I/O (np.save/load, np.savetxt/loadtxt).",
-      "keyTakeaways": [
-        "axis=0 aggregates down columns; axis=1 aggregates across rows.",
-        "Boolean masks filter elements in one expression: arr[arr >= 50]."
-      ],
-      "coreConcepts": [
-        "Aggregations & Axis",
-        "Boolean Masking",
-        "np.save / np.load"
-      ],
-      "keyConcepts": [
-        "axis=0 vs axis=1",
-        "Boolean Filtering",
-        "Array File I/O"
-      ],
-      "revisionNotes": "axis=0 produces column summaries; axis=1 produces row summaries."
-    }
-  },
-  "12-4": {
-    "content": "# Part B: Pandas - Series & DataFrames\n\nWhile NumPy is great for pure numbers, real-world datasets have column names and mixed types (names, ages, scores). **Pandas** gives you two labeled data structures for tabular data: **`Series`** and **`DataFrame`**.\n\n## What You Will Learn\n- Creating a 1D labeled **`Series`**\n- Creating a 2D labeled **`DataFrame`** (like an Excel sheet)\n- Inspecting a DataFrame with `.head()`, `.shape`, and `.info()`\n\n---\n\n\n![Pandas Series & DataFrames](/images/python/mod12-pandas-series-df-loc.jpg)\n\n![DataFrame Structure](/images/python/diag-12-4-1.jpg)\n\n## 1. Pandas `Series`\n\nA **Series** is a single labeled column of data (1D). By convention, Pandas is imported as `pd`.\n\n```python\nimport pandas as pd\n\nmarks = pd.Series([88, 92, 79], index=[\"Asha\", \"Riya\", \"Kabir\"])\nprint(marks)\nprint(\"Asha's marks:\", marks[\"Asha\"])\n```\n\n```output\nAsha     88\nRiya     92\nKabir    79\ndtype: int64\nAsha's marks: 88\n```\n\n---\n\n## 2. Pandas `DataFrame`\n\nA **DataFrame** is a 2D table with labeled rows and columns—the most used structure in data science. You can create one from a dictionary of lists or load one from CSV with `pd.read_csv(\"file.csv\")`:\n\n```python\nimport pandas as pd\n\ndf = pd.DataFrame({\n    \"Name\": [\"Asha\", \"Riya\", \"Kabir\"],\n    \"Marks\": [88, 92, 79],\n    \"Passed\": [True, True, True]\n})\n\nprint(df)\nprint(\"Shape:\", df.shape)\n```\n\n```output\n    Name  Marks  Passed\n0   Asha     88    True\n1   Riya     92    True\n2  Kabir     79    True\nShape: (3, 3)\n```\n\n**Explanation:** Each dictionary key becomes a column name, and each row gets an automatic index (`0, 1, 2`). Use `df.head(2)` to preview the first 2 rows.\n\n---\n### Pandas `Series` vs. `DataFrame`\n\n| Structure | Dimensions | Analogy |\n| :--- | :--- | :--- |\n| `pd.Series` | 1D labeled array | Single column in Excel |\n| `pd.DataFrame` | 2D labeled table | Full Excel spreadsheet |\n\n---\n\n## Common Mistakes\n- **Mismatched column lengths:** Every list in `pd.DataFrame({...})` must have the exact same length, otherwise Pandas raises a `ValueError`.\n\n---\n\n## Quick Recap\n- Import Pandas with `import pandas as pd`.\n- A **Series** is a 1D labeled column; a **DataFrame** is a 2D labeled table.\n- Inspect DataFrames with `.head()`, `.shape`, and `.columns`.\n\n---\n\n## Practice Exercises\n1. **Basic:** What is the difference between a Pandas `Series` and a `DataFrame`?\n2. **Simple Implementation:** Create a `Series` of 3 city temperatures with city names as the index.\n3. **Practical Application:** Create a `DataFrame` with columns `\"Product\"` and `\"Price\"` for 3 items and print it.\n4. **Problem-Solving:** Print the `.shape` and `.columns` of your `DataFrame`.",
-    "codeSnippets": [
-      {
-        "language": "python",
-        "title": "Pandas Series & DataFrame",
-        "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"Student\": [\"Asha\", \"Riya\", \"Kabir\"],\n    \"Score\": [92, 85, 78]\n})\nprint(df)\nprint(\"Columns:\", list(df.columns))",
-        "output": "  Student  Score\n0    Asha     92\n1    Riya     85\n2   Kabir     78\nColumns: ['Student', 'Score']"
-      }
-    ],
-    "aiSummary": {
-      "summary": "Pandas provides Series (1D labeled column) and DataFrame (2D labeled table) for working with structured datasets.",
-      "keyTakeaways": [
-        "Use pd.Series for 1D labeled data and pd.DataFrame for 2D tables.",
-        "Inspect DataFrames with .head(), .shape, and .columns."
-      ],
-      "coreConcepts": [
-        "pd.Series",
-        "pd.DataFrame",
-        "head() & shape"
-      ],
-      "keyConcepts": [
-        "Pandas Series",
-        "Pandas DataFrame",
-        "DataFrame Inspection"
-      ],
-      "revisionNotes": "All columns in a DataFrame dictionary must have equal length."
-    }
-  },
-  "12-5": {
-    "content": "# Pandas Selecting (loc vs iloc) & Alignment\n\nTo analyze data in a DataFrame, you need to select specific columns, rows, or filtered subsets. Pandas provides **`.loc[]`** (label-based) and **`.iloc[]`** (integer-position-based) for this.\n\n## What You Will Learn\n- Selecting columns with `df[\"col\"]`\n- Selecting by **label** with `.loc[row_label, col_label]`\n- Selecting by **position** with `.iloc[row_idx, col_idx]`\n- Filtering rows with boolean conditions\n- How Pandas aligns data by index\n\n---\n\n\n![Pandas loc vs iloc Selection](/images/python/diag-12-5-1.jpg)\n\n| Selector | Lookup By | Slice End Included? |\n| :--- | :--- | :--- |\n| `.loc[]` | Row & column **labels** | Yes (inclusive) |\n| `.iloc[]` | **Integer positions** (0-based) | No (excludes stop) |\n\n\n## 1. `.loc` vs `.iloc`\n\n- **`.loc[]`** uses **labels** (and slices include the end label!).\n- **`.iloc[]`** uses **integer positions** starting at `0` (and slices exclude the stop index, like normal Python lists).\n\n```python\nimport pandas as pd\n\ndf = pd.DataFrame(\n    {\"Marks\": [88, 92, 79], \"City\": [\"Shimla\", \"Delhi\", \"Pune\"]},\n    index=[\"s1\", \"s2\", \"s3\"]\n)\n\nprint(\"By label (loc):\", df.loc[\"s2\", \"Marks\"])\nprint(\"By position (iloc):\", df.iloc[1, 0])\nprint(\"\\nMarks >= 85:\\n\", df[df[\"Marks\"] >= 85])\n```\n\n```output\nBy label (loc): 92\nBy position (iloc): 92\n\nMarks >= 85:\n     Marks    City\ns1     88  Shimla\ns2     92   Delhi\n```\n\n---\n\n## 2. Index Alignment\n\nWhen you add two Pandas `Series`, Pandas matches values by their **index labels**—not just by position. If a label exists in only one Series, the result for that label is `NaN` (missing):\n\n```python\nimport pandas as pd\n\na = pd.Series([10, 20], index=[\"x\", \"y\"])\nb = pd.Series([5, 15], index=[\"y\", \"z\"])\n\nprint(a + b)\n```\n\n```output\nx     NaN\ny    25.0\nz     NaN\ndtype: float64\n```\n\n---\n\n## Common Mistakes\n- **Confusing `.loc` and `.iloc`:** Passing a string label to `.iloc` or an integer position to `.loc` when the index uses strings raises an error.\n\n---\n\n## Quick Recap\n- `df[\"col\"]` selects a column; `df[df[\"col\"] > x]` filters rows.\n- `.loc[]` selects by **labels**; `.iloc[]` selects by **integer positions**.\n- Pandas arithmetic aligns automatically by index labels.\n\n---\n\n## Practice Exercises\n1. **Basic:** What is the difference between `.loc[]` and `.iloc[]`?\n2. **Simple Implementation:** Given `df` with index `[\"a\", \"b\", \"c\"]`, select row `\"b\"` using `.loc[]` and row `1` using `.iloc[]`.\n3. **Practical Application:** Filter a DataFrame of students to show only rows where `df[\"Marks\"] > 80`.\n4. **Problem-Solving:** Add two `Series` with overlapping and non-overlapping indexes and observe where `NaN` appears.",
-    "codeSnippets": [
-      {
-        "language": "python",
-        "title": "loc, iloc & Boolean Filtering",
-        "code": "import pandas as pd\n\ndf = pd.DataFrame(\n    {\"Name\": [\"Asha\", \"Riya\", \"Kabir\"], \"Marks\": [88, 92, 74]},\n    index=[\"id1\", \"id2\", \"id3\"]\n)\n\nprint(\"loc id2 Name:\", df.loc[\"id2\", \"Name\"])\nprint(\"iloc 0, 1:\", df.iloc[0, 1])\nprint(\"Top scorers:\\n\", df[df[\"Marks\"] >= 85])",
-        "output": "loc id2 Name: Riya\niloc 0, 1: 88\nTop scorers:\n     Name  Marks\nid1  Asha     88\nid2  Riya     92"
-      }
-    ],
-    "aiSummary": {
-      "summary": "Pandas selects subsets by label with .loc[] and by integer position with .iloc[], filters rows with boolean masks, and aligns arithmetic operations by index.",
-      "keyTakeaways": [
-        ".loc[] uses labels (inclusive slicing); .iloc[] uses 0-based positions.",
-        "Index alignment produces NaN for non-matching labels."
-      ],
-      "coreConcepts": [
-        ".loc[]",
-        ".iloc[]",
-        "Boolean Filtering",
-        "Index Alignment"
-      ],
-      "keyConcepts": [
-        "loc vs iloc",
-        "Row Filtering",
-        "Index Alignment"
-      ],
-      "revisionNotes": "Use .loc for label names and .iloc for numeric positions."
-    }
-  },
-  "12-6": {
-    "content": "# Pandas Statistics, Groupby & Missing Data\n\nReal datasets often have missing values and need grouped summaries (like average score per class). Pandas handles summary statistics, `groupby()`, and missing values (`NaN`) cleanly.\n\n## What You Will Learn\n- Summary statistics with `.describe()`, `.mean()`, `.sum()`\n- Grouping data with `.groupby()`\n- Detecting, dropping (`.dropna()`), and filling (`.fillna()`) missing values\n\n---\n\n\n![Pandas Groupby & Aggregation Pipeline](/images/python/mod12-pandas-groupby-pipeline.jpg)\n\n![Statistics & Missing Data](/images/python/diag-12-6-1.jpg)\n\n## 1. Statistics & `groupby()`\n\nPandas calculates column **statistics** (like `.mean()` and `.describe()`) and uses **`.groupby()`** to split data into groups and summarize each category separately.\n\n```python\nimport pandas as pd\n\ndf = pd.DataFrame({\n    \"Dept\": [\"CS\", \"CS\", \"IT\", \"IT\"],\n    \"Marks\": [90, 80, 85, 95]\n})\n\nprint(\"Overall mean:\", df[\"Marks\"].mean())\nprint(\"\\nMean by Dept:\\n\", df.groupby(\"Dept\")[\"Marks\"].mean())\n```\n\n```output\nOverall mean: 87.5\n\nMean by Dept:\n Dept\nCS    85.0\nIT    90.0\nName: Marks, dtype: float64\n```\n\n---\n\n## 2. Handling Missing Data (`NaN`)\n\nMissing entries in Pandas appear as `NaN` (Not a Number). You can either remove them with `.dropna()` or replace them with `.fillna(value)`:\n\n```python\nimport pandas as pd\n\ns = pd.Series([80.0, None, 90.0])\n\nprint(\"Missing count:\", s.isna().sum())\nprint(\"Filled with 0:\\n\", s.fillna(0))\n```\n\n```output\nMissing count: 1\nFilled with 0:\n 0    80.0\n1     0.0\n2    90.0\ndtype: float64\n```\n\n---\n### Missing Data Methods in Pandas\n\n| Method | Purpose |\n| :--- | :--- |\n| `df.isna().sum()` | Count missing `NaN` values per column |\n| `df.dropna()` | Return DataFrame with missing rows removed |\n| `df.fillna(val)` | Return DataFrame with `NaN` replaced by `val` |\n\n---\n\n## Common Mistakes\n- **Forgetting that `.fillna()` and `.dropna()` return a new object:** Always assign the result (e.g., `df = df.fillna(0)`).\n\n---\n\n## Quick Recap\n- `.describe()` gives count, mean, min, max, and quartiles at once.\n- `.groupby(\"col\")[\"target\"].mean()` summarizes by category.\n- Use `.isna()`, `.dropna()`, and `.fillna()` for missing values.\n\n---\n\n## Practice Exercises\n1. **Basic:** What does `df.isna().sum()` show?\n2. **Simple Implementation:** Given `s = pd.Series([10, None, 30])`, fill the missing value with `20` using `.fillna(20)`.\n3. **Practical Application:** Use `.groupby(\"Category\")[\"Price\"].sum()` on a small sales DataFrame.\n4. **Problem-Solving:** Call `.describe()` on a numeric column and print the output.",
-    "codeSnippets": [
-      {
-        "language": "python",
-        "title": "Groupby & Missing Data Handling",
-        "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"Team\": [\"A\", \"A\", \"B\", \"B\"],\n    \"Score\": [80, None, 90, 70]\n})\n\ndf[\"Score\"] = df[\"Score\"].fillna(df[\"Score\"].mean())\nprint(df.groupby(\"Team\")[\"Score\"].mean())",
-        "output": "Team\nA    80.0\nB    80.0\nName: Score, dtype: float64"
-      }
-    ],
-    "aiSummary": {
-      "summary": "Pandas summarizes numeric columns with .describe()/.mean(), aggregates categories with .groupby(), and handles NaN values via .isna(), .dropna(), and .fillna().",
-      "keyTakeaways": [
-        ".groupby(col)[target].mean() computes per-group statistics.",
-        "Assign the result of .fillna() or .dropna() since they return a new object."
-      ],
-      "coreConcepts": [
-        ".describe()",
-        ".groupby()",
-        "Missing Data (.fillna / .dropna)"
-      ],
-      "keyConcepts": [
-        "Summary Statistics",
-        "groupby()",
-        "NaN Handling"
-      ],
-      "revisionNotes": "Fill missing numeric data with a constant or column mean using .fillna()."
-    }
-  },
-  "12-7": {
-    "content": "# Part C: Matplotlib - Visual Analytics\n\nNumbers in a table are easier to understand when you turn them into charts. **Matplotlib** is Python's classic plotting library for creating line charts, bar charts, and scatter plots.\n\n## What You Will Learn\n- Importing `matplotlib.pyplot as plt`\n- Creating **line**, **bar**, and **scatter** plots\n- Adding a title, axis labels, and saving a chart with `plt.savefig()`\n\n---\n\n\n![Anatomy of a Matplotlib Figure](/images/python/mod12-matplotlib-anatomy.jpg)\n\n![Matplotlib Visual Analytics](/images/python/diag-12-7-1.jpg)\n\n## 1. Line Chart & Bar Chart\n\n**`matplotlib.pyplot`** provides simple functions—`plt.plot()` for line charts, `plt.bar()` for bar charts, and `plt.scatter()` for scatter plots—to turn data into visuals.\n\n```python\nimport matplotlib.pyplot as plt\n\nmonths = [\"Jan\", \"Feb\", \"Mar\", \"Apr\"]\nsales = [120, 150, 140, 180]\n\nplt.plot(months, sales, marker=\"o\")\nplt.title(\"Monthly Sales\")\nplt.xlabel(\"Month\")\nplt.ylabel(\"Units Sold\")\nplt.grid(True)\nplt.savefig(\"sales_chart.png\")\n# plt.show()  # Displays window interactively\nprint(\"Chart saved to sales_chart.png\")\n```\n\n```output\nChart saved to sales_chart.png\n```\n\nTo draw a **bar chart**, replace `plt.plot(...)` with `plt.bar(months, sales)`. To draw a **scatter plot**, use `plt.scatter(x, y)`.\n\n---\n### Core Matplotlib Chart Functions\n\n| Function | Chart Type | Best For |\n| :--- | :--- | :--- |\n| `plt.plot(x, y)` | Line chart | Trends over time |\n| `plt.bar(x, y)` | Bar chart | Comparing categories |\n| `plt.scatter(x, y)` | Scatter plot | Relationship between two numbers |\n\n---\n\n## Common Mistakes\n- **Calling `plt.savefig()` after `plt.show()`:** `plt.show()` clears the current figure, so saving afterward produces a blank image! Always call `plt.savefig()` *before* `plt.show()`.\n\n---\n\n## Quick Recap\n- Import with `import matplotlib.pyplot as plt`.\n- Use `plt.plot()` (line), `plt.bar()` (bar), and `plt.scatter()` (scatter).\n- Always label charts with `plt.title()`, `plt.xlabel()`, and `plt.ylabel()`.\n\n---\n\n## Practice Exercises\n1. **Basic:** Which Matplotlib function draws a bar chart? Which draws a scatter plot?\n2. **Simple Implementation:** Write a script that plots `x = [1, 2, 3, 4]` and `y = [10, 20, 25, 30]` with a title and axis labels.\n3. **Practical Application:** Create a bar chart of 3 subjects and your marks, and save it to `\"marks.png\"`.\n4. **Problem-Solving:** Why should `plt.savefig()` be called before `plt.show()`?",
-    "codeSnippets": [
-      {
-        "language": "python",
-        "title": "Creating a Labeled Bar Chart",
-        "code": "import matplotlib\nmatplotlib.use(\"Agg\")  # Non-interactive backend for scripts\nimport matplotlib.pyplot as plt\n\nsubjects = [\"Python\", \"SQL\", \"Math\"]\nscores = [92, 85, 88]\n\nplt.bar(subjects, scores)\nplt.title(\"Student Scores\")\nplt.xlabel(\"Subject\")\nplt.ylabel(\"Marks\")\nprint(\"Chart built successfully.\")",
-        "output": "Chart built successfully."
-      }
-    ],
-    "aiSummary": {
-      "summary": "Matplotlib (matplotlib.pyplot) creates line, bar, and scatter plots with titles, labels, and file export via plt.savefig().",
-      "keyTakeaways": [
-        "Use plt.plot(), plt.bar(), and plt.scatter() for core chart types.",
-        "Always call plt.savefig() before plt.show()."
-      ],
-      "coreConcepts": [
-        "matplotlib.pyplot",
-        "Line / Bar / Scatter",
-        "Labels & savefig()"
-      ],
-      "keyConcepts": [
-        "Line & Bar Plots",
-        "Chart Labels",
-        "plt.savefig()"
-      ],
-      "revisionNotes": "Call plt.savefig() before plt.show() so the saved image is not blank."
-    }
-  },
-  "12-8": {
-    "content": "# Mini-Project: Student Results Analysis\n\nIn this capstone mini-project, you will combine **NumPy**, **Pandas**, and **Matplotlib** to analyze a student marks dataset from start to finish: clean missing scores, compute totals and averages, rank students, and prepare a summary chart.\n\n## What You Will Learn\n- Combining NumPy, Pandas, and Matplotlib in one pipeline\n- Cleaning missing values and adding calculated columns\n- Summarizing and visualizing student results\n\n---\n\n\n![Student Results Analysis Pipeline](/images/python/diag-12-8-1.jpg)\n\n## 1. Project Pipeline\n\nLet's build the complete analysis step by step:\n1. Create the student marks **DataFrame** (with one missing score).\n2. Fill the missing score using the column average.\n3. Compute each student's **Average** and **Grade** (`A` for `>= 85`, `B` for `>= 70`, else `C`).\n4. Print the class summary and rank students from highest to lowest.\n\n```python\nimport numpy as np\nimport pandas as pd\n\n# 1. Raw dataset\ndf = pd.DataFrame({\n    \"Name\": [\"Asha\", \"Riya\", \"Kabir\", \"Dev\"],\n    \"Python\": [92, 85, None, 78],\n    \"SQL\": [88, 90, 74, 82]\n})\n\n# 2. Clean missing value with column mean\ndf[\"Python\"] = df[\"Python\"].fillna(df[\"Python\"].mean())\n\n# 3. Compute Average using NumPy/Pandas\ndf[\"Average\"] = df[[\"Python\", \"SQL\"]].mean(axis=1)\ndf[\"Grade\"] = np.where(df[\"Average\"] >= 85, \"A\",\n              np.where(df[\"Average\"] >= 70, \"B\", \"C\"))\n\n# 4. Sort by Average (highest first)\nranked = df.sort_values(by=\"Average\", ascending=False)\nprint(ranked)\nprint(\"\\nClass Average:\", round(df[\"Average\"].mean(), 2))\n```\n\n```output\n    Name  Python  SQL  Average Grade\n0   Asha    92.0   88     90.0     A\n1   Riya    85.0   90     87.5     A\n3    Dev    78.0   82     80.0     B\n2  Kabir    85.0   74     79.5     B\n\nClass Average: 84.25\n```\n\n**Explanation:**\n- `df[\"Python\"].fillna(df[\"Python\"].mean())` replaced Kabir's missing Python score with the average of the other three students (`85.0`).\n- `df[[\"Python\", \"SQL\"]].mean(axis=1)` computed each student's average across both subjects.\n- `np.where()` assigned letter grades vectorized without a `for` loop.\n\n---\n\n## 2. Adding the Summary Chart\n\nWith Matplotlib, you can plot the ranked averages in 4 lines:\n\n```python\nimport matplotlib\nmatplotlib.use(\"Agg\")\nimport matplotlib.pyplot as plt\n\nplt.bar(ranked[\"Name\"], ranked[\"Average\"])\nplt.title(\"Student Average Scores\")\nplt.xlabel(\"Student\")\nplt.ylabel(\"Average Marks\")\nplt.savefig(\"student_results.png\")\n```\n\n---\n\n## Try It Yourself\n- Add a third subject column `\"Math\"` to the DataFrame and re-run the pipeline.\n- Filter `ranked` to display only students who earned Grade `\"A\"`.\n\n---\n### Capstone Analysis Pipeline\n\n| Step | Library | Key Operation |\n| :--- | :--- | :--- |\n| **1. Load** | Pandas | `pd.DataFrame(...)` / `pd.read_csv(...)` |\n| **2. Clean** | Pandas | `.fillna(mean)` |\n| **3. Compute** | Pandas + NumPy | `.mean(axis=1)`, `np.where(...)` |\n| **4. Visualize** | Matplotlib | `plt.bar(...)` |\n\n---\n\n## Common Mistakes\n- **Using `axis=0` instead of `axis=1` for student averages:** `axis=0` averages down each subject column, while `axis=1` averages across each student row.\n- **Forgetting to clean `NaN` values before sorting:** Missing values can skew rankings or appear at the end unexpectedly.\n\n---\n\n## Quick Recap\n- Real data analysis follows a clean pipeline: **Load -> Clean -> Compute -> Summarize -> Visualize**.\n- **NumPy** handles fast vectorized conditions (`np.where`), **Pandas** manages tables and missing data, and **Matplotlib** turns results into charts.\n\n---\n\n## Practice Exercises\n1. **Basic:** What does `axis=1` do in `df[[\"Python\", \"SQL\"]].mean(axis=1)`?\n2. **Simple Implementation:** Add a `\"Total\"` column to `df` equal to `df[\"Python\"] + df[\"SQL\"]`.\n3. **Practical Application:** Print only the rows from `ranked` where `Average >= 85`.\n4. **Problem-Solving:** Add a 5th student with a missing `SQL` score, clean it with `.fillna()`, and print the updated class average.",
-    "codeSnippets": [
-      {
-        "language": "python",
-        "title": "Student Results Analysis Pipeline",
-        "code": "import numpy as np\nimport pandas as pd\n\ndf = pd.DataFrame({\n    \"Name\": [\"Asha\", \"Riya\", \"Kabir\", \"Dev\"],\n    \"Python\": [92, 85, None, 78],\n    \"SQL\": [88, 90, 74, 82]\n})\n\ndf[\"Python\"] = df[\"Python\"].fillna(df[\"Python\"].mean())\ndf[\"Average\"] = df[[\"Python\", \"SQL\"]].mean(axis=1)\ndf[\"Grade\"] = np.where(df[\"Average\"] >= 85, \"A\", \"B\")\n\nranked = df.sort_values(by=\"Average\", ascending=False)\nprint(ranked)\nprint(\"Class Average:\", round(df[\"Average\"].mean(), 2))",
-        "output": "    Name  Python  SQL  Average Grade\n0   Asha    92.0   88     90.0     A\n1   Riya    85.0   90     87.5     A\n3    Dev    78.0   82     80.0     B\n2  Kabir    85.0   74     79.5     B\nClass Average: 84.25"
-      }
-    ],
-    "aiSummary": {
-      "summary": "The Module 12 mini-project combines Pandas (DataFrames, fillna, sort_values), NumPy (np.where), and Matplotlib (plt.bar) into an end-to-end student results analysis pipeline.",
-      "keyTakeaways": [
-        "Clean missing data before computing averages and rankings.",
-        "Use axis=1 to compute row-wise student averages across subject columns.",
-        "Use np.where() for vectorized grade assignment."
-      ],
-      "coreConcepts": [
-        "Data Cleaning",
-        "Row-wise Mean",
-        "np.where Grading",
-        "Bar Visualization"
-      ],
-      "keyConcepts": [
-        "End-to-End Pipeline",
-        "fillna + sort_values",
-        "np.where",
-        "Matplotlib Bar Chart"
-      ],
-      "revisionNotes": "Follow the pipeline: Load -> Clean -> Compute -> Rank -> Visualize."
+      "revisionNotes": "Experiment by modifying inputs and edge cases in the playground."
     }
   }
 };

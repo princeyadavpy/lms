@@ -1,4 +1,4 @@
-// Enriched Python Masterclass Curriculum Data (Part 1: Modules 1-3)
+// Python Curriculum Data (Part 1: Modules 1-2)
 export const pythonDataPart1 = {
   "1-1": {
     "content": "# What is Python & History\n\nA programming language is a way to give clear, step-by-step instructions to a computer. **Python** is a high-level, beginner-friendly programming language designed to look as close to plain English as possible.\n\n## What You Will Learn\n- What Python is and why beginners and professionals use it\n- How Python runs your code behind the scenes\n- A brief history of Python from 1991 to Python 3\n- Common areas where Python is used today\n\n---\n\n\n![CPython Execution Pipeline](/images/python/mod1-cpython-pipeline.jpg)\n\n![Dynamic & Strong Typing in Memory](/images/python/diag-1-1-1.jpg)\n\n| Year | Version | Key Milestone |\n| :--- | :--- | :--- |\n| **1991** | Python 0.9.0 | First public release (functions, classes, lists) |\n| **2000** | Python 2.0 | List comprehensions & garbage collection |\n| **2008** | Python 3.0 | `print()` function, Unicode strings, true division |\n| **2020** | Python 2 EOL | Python 2 retired; Python 3 is the sole standard |\n\n\n## 1. What is Python?\n\nPython is a **high-level**, **interpreted**, **dynamically typed** programming language created by Guido van Rossum.\n\n- **High-level** means you do not have to manage computer memory or hardware details manually. Python handles that for you.\n- **Interpreted** means Python runs your code through an interpreter (**CPython**) instead of making you compile it into a machine-code file first.\n- **Dynamically typed** means you do not need to declare the type of a variable before using it.\n\n```python\nname = \"Asha\"\nage = 21\n\nprint(name)\nprint(age)\n```\n\n```output\nAsha\n21\n```\n\n**Explanation:** `name` stores a text value, `age` stores a whole number, and `print()` displays both values on the screen.\n\n---\n\n## 2. How Python Runs Your Code\n\nWhen you run a Python file (`.py`), Python translates your code into **bytecode** and runs it inside the **Python Virtual Machine (PVM)** line by line. You can check your installed version with the built-in `platform` module:\n\n```python\nimport platform\n\nprint(\"Python Version:\", platform.python_version())\n```\n\n```output\nPython Version: 3.12.6\n```\n\n---\n\n## 3. A Short History of Python\n\nGuido van Rossum began creating Python in **December 1989** in the Netherlands and released the first public version in **1991**. He named it after *Monty Python's Flying Circus*, not the snake.\n\n- **1991 (Python 0.9.0):** First public release.\n- **2000 (Python 2.0):** Added list comprehensions and garbage collection.\n- **2008 (Python 3.0):** Cleaned up older design flaws (for example, `print()` became a function).\n- **2020 (Python 2 End-of-Life):** Python 2 was retired. All modern development uses **Python 3**.\n\n---\n\n## Common Mistakes\n- **Using Python 2 syntax:** Writing `print \"Hello\"` without parentheses causes a `SyntaxError` in Python 3. Always write `print(\"Hello\")`.\n\n---\n\n## Quick Recap\n- Python is high-level, interpreted, and dynamically typed.\n- Created by Guido van Rossum in 1991; Python 3 is the modern standard.\n\n---\n\n## Practice Exercises\n1. **Basic:** In your own words, what does it mean that Python is a *high-level* language?\n2. **Simple Implementation:** Write a program that prints your name and your city on two separate lines.\n3. **Practical Application:** Use `import platform` to print your Python version and OS (`platform.system()`).\n4. **Problem-Solving:** A beginner writes `print \"Welcome\"` and gets an error. Explain why it fails and fix it.",
@@ -178,532 +178,550 @@ export const pythonDataPart1 = {
       "revisionNotes": "Python ignores everything after # on a line."
     }
   },
-  "1-7": {
-    "content": "# Variables in Python\n\nA **variable** is a name you give to a value so you can store it and reuse it later. Think of it as a labelled jar: the label is the variable name, and what is inside is the value.\n\n## What You Will Learn\n- How to create and assign variables with `=`\n- How to reassign and update variables\n- Variable naming rules and `snake_case` convention\n\n---\n\n\n![Variables & Object References in Memory](/images/python/mod1-variables-references.jpg)\n\n## 1. Creating and Reassigning Variables\n\nPut the variable name on the **left** of `=` and the value on the **right**:\n\n```python\nname = \"Prince\"\nage = 21\n\nprint(name)\nprint(age)\n\nage = 22\nprint(\"Updated age:\", age)\n```\n\n```output\nPrince\n21\nUpdated age: 22\n```\n\n**Explanation:** `name` stores `\"Prince\"`, `age` stores `21`, and `age = 22` updates `age` to point to the new value `22`.\n\n---\n\n## 2. Naming Rules & Conventions\n\n**Rules** (breaking these causes a `SyntaxError`):\n- Use only **letters, digits, and underscores (`_`)**.\n- **Never start with a digit** (`2cats` is invalid; `cats2` is valid).\n- Names are **case-sensitive** (`score` and `Score` are different).\n\n**Convention:** Use **`snake_case`** (lowercase words separated by underscores), such as `student_name` or `total_price`.\n\n---\n### Valid vs. Invalid Variable Names\n\n| Name | Valid? | Reason |\n| :--- | :--- | :--- |\n| `student_name` | Yes | Lowercase with underscore (`snake_case`) |\n| `score2` | Yes | Digit is not at the start |\n| `2score` | No | Cannot start with a digit |\n| `user-name` | No | Hyphens are not allowed |\n\n---\n\n## Common Mistakes\n- **Starting a name with a number:** `1st_score = 90` causes a `SyntaxError`. Write `first_score = 90`.\n- **Using spaces or hyphens:** `user-name = \"Asha\"` is invalid; use `user_name = \"Asha\"`.\n\n---\n\n## Quick Recap\n- Create variables with `name = value`.\n- Variables can be reassigned anytime.\n- Follow `snake_case` and never start a name with a digit.\n\n---\n\n## Practice Exercises\n1. **Basic:** Which of these variable names are valid: `user_1`, `1_user`, `user-name`, `_total`?\n2. **Simple Implementation:** Create `city = \"Shimla\"` and `year = 2026`, then print both.\n3. **Practical Application:** Start with `score = 10`, update it using `score = score + 5`, and print the final `score`.\n4. **Problem-Solving:** Swap the values of `a = 5` and `b = 10` so `a` becomes `10` and `b` becomes `5`, and print both.",
-    "codeSnippets": [
-      {
-        "language": "python",
-        "title": "Variables, Reassignment & Swapping",
-        "code": "student_name = \"Prince\"\nscore = 10\nscore += 5\n\nprint(\"Student:\", student_name)\nprint(\"Score:\", score)\n\na, b = 5, 10\na, b = b, a\nprint(\"Swapped:\", a, b)",
-        "output": "Student: Prince\nScore: 15\nSwapped: 10 5"
-      }
-    ],
-    "aiSummary": {
-      "summary": "Variables bind names to values with =, can be reassigned, and follow snake_case naming rules (letters, digits, underscores, not starting with a digit).",
-      "keyTakeaways": [
-        "Assignment uses = (name on left, value on right).",
-        "Use snake_case for variable names and never start with a digit."
-      ],
-      "coreConcepts": [
-        "Variable Assignment",
-        "Reassignment",
-        "Naming Rules",
-        "snake_case"
-      ],
-      "keyConcepts": [
-        "Variables",
-        "Dynamic Rebinding",
-        "PEP 8 Naming"
-      ],
-      "revisionNotes": "Variable names are case-sensitive and cannot contain hyphens or spaces."
-    }
-  },
-  "1-8": {
-    "content": "# Data Types in Python\n\nEvery value in Python has a **data type** that tells Python what kind of data it is and what operations are allowed on it.\n\n## What You Will Learn\n- Python's core data types: `int`, `float`, `str`, `bool`, and `None`\n- How to inspect a value's type with `type()`\n- Converting between types with `int()`, `float()`, and `str()`\n\n---\n\n\n![Core Python Data Types](/images/python/diag-1-5-1.jpg)\n\n| Type | Example | Description |\n| :--- | :--- | :--- |\n| `int` | `42`, `-7` | Whole numbers |\n| `float` | `3.14`, `9.0` | Decimal numbers |\n| `str` | `\"Hello\"` | Text characters |\n| `bool` | `True`, `False` | Logical truth values |\n| `NoneType` | `None` | Absence of a value |\n\n\n## 1. Core Built-in Types\n\n- **Integer (`int`):** Whole numbers without decimals (`10`, `-5`, `0`).\n- **Float (`float`):** Numbers with a decimal point (`3.14`, `99.5`).\n- **String (`str`):** Text wrapped in quotes (`\"Hello\"`). Covered in detail in the next lesson.\n- **Boolean (`bool`):** Truth values: `True` or `False`.\n- **None (`NoneType`):** Represents \"no value yet\" (`None`).\n\n---\n\n## 2. Checking Types with `type()`\n\nThe built-in `type()` function inspects any value or variable and tells you which data type it belongs to.\n\n```python\ncount = 15\nprice = 49.99\ncourse = \"Python\"\nis_active = True\n\nprint(type(count))\nprint(type(price))\nprint(type(course))\nprint(type(is_active))\n```\n\n```output\n<class 'int'>\n<class 'float'>\n<class 'str'>\n<class 'bool'>\n```\n\n**Explanation:** `type()` shows the exact class of each value.\n\n---\n\n## 3. Converting Between Types\n\nUse `int()`, `float()`, and `str()` to convert values explicitly:\n\n```python\ntext = \"42\"\nnum = int(text)\nprint(num + 8)\n```\n\n```output\n50\n```\n\n---\n\n## Common Mistakes\n- **Adding a string and a number:** `\"5\" + 3` raises a `TypeError`. Convert with `int(\"5\") + 3` first.\n- **Writing `true` or `false` in lowercase:** Python booleans must be capitalized: `True` and `False`.\n\n---\n\n## Quick Recap\n- Core types: `int`, `float`, `str`, `bool`, `None`.\n- Check any value's type with `type(value)`.\n- Convert explicitly with `int()`, `float()`, and `str()`.\n\n---\n\n## Practice Exercises\n1. **Basic:** What is the `type()` of `10`, `10.0`, `\"10\"`, and `True`?\n2. **Simple Implementation:** Create one variable of each core type and print each value alongside its `type()`.\n3. **Practical Application:** Convert `\"3.14\"` to a float, multiply by `2`, and print the result.\n4. **Problem-Solving:** Why does `int(\"3.5\")` raise a `ValueError`, and how do you convert `\"3.5\"` to an integer?",
-    "codeSnippets": [
-      {
-        "language": "python",
-        "title": "Core Data Types & Casting",
-        "code": "age = 21\ngpa = 8.9\nname = \"Asha\"\npassed = True\n\nprint(type(age), type(gpa), type(name), type(passed))\nprint(\"Converted:\", int(\"25\") + 5)",
-        "output": "<class 'int'> <class 'float'> <class 'str'> <class 'bool'>\nConverted: 30"
-      }
-    ],
-    "aiSummary": {
-      "summary": "Python's core built-in data types are int, float, str, bool, and None, inspectable with type() and convertible via int(), float(), and str().",
-      "keyTakeaways": [
-        "Use type(x) to inspect a value's data type.",
-        "True and False are capitalized booleans.",
-        "Convert strings to numbers before arithmetic."
-      ],
-      "coreConcepts": [
-        "int / float / str / bool",
-        "None",
-        "type()",
-        "Type Casting"
-      ],
-      "keyConcepts": [
-        "Core Data Types",
-        "type()",
-        "Explicit Casting"
-      ],
-      "revisionNotes": "Python does not silently convert '5' + 3; always cast explicitly."
-    }
-  },
-  "1-9": {
-    "content": "# Strings in Python\n\nA **string** (`str`) is a sequence of characters (letters, digits, spaces, or symbols) wrapped in single quotes `'...'` or double quotes `\"...\"`.\n\n## What You Will Learn\n- Creating strings and formatting them with **f-strings**\n- Reading characters with **indexing** (`[0]`, `[-1]`)\n- Extracting substrings with **slicing** (`[start:stop]`)\n- Useful string methods (`.strip()`, `.upper()`, `.lower()`, `.title()`)\n\n---\n\n\n![Strings, Indexing & Slicing](/images/python/diag-1-5-1.jpg)\n\n## 1. Creating Strings & f-strings\n\nAn **f-string** puts `f` before the opening quote so you can insert variables inside `{}`:\n\n```python\nfirst_name = \"Riya\"\ncity = \"Delhi\"\nprint(f\"Hello, {first_name} from {city}!\")\n```\n\n```output\nHello, Riya from Delhi!\n```\n\n---\n\n## 2. String Indexing\n\nEvery character has a position number (**index**) starting at `0` from the left, or `-1` from the right:\n\n```python\nword = \"Python\"\nprint(word[0])\nprint(word[2])\nprint(word[-1])\n```\n\n```output\nP\nt\nn\n```\n\n---\n\n## 3. String Slicing\n\nSlicing extracts part of a string with `text[start:stop]` (`start` is included, `stop` is excluded):\n\n```python\nword = \"Python\"\nprint(word[0:3])\nprint(word[2:])\nprint(word[:4])\n```\n\n```output\nPyt\nthon\nPyth\n```\n\n---\n\n## 4. Common String Methods & `len()`\n\nStrings come with built-in **methods** (actions attached to text, like `.strip()` and `.upper()`) that return a modified copy, while `len()` counts the total characters.\n\n```python\nraw_name = \"  prince pathak  \"\nclean_name = raw_name.strip().title()\n\nprint(clean_name)\nprint(clean_name.upper())\nprint(\"Length:\", len(clean_name))\n```\n\n```output\nPrince Pathak\nPRINCE PATHAK\nLength: 13\n```\n\n**Explanation:** `.strip()` removes extra spaces at both ends, `.title()` capitalizes each word, and `len()` returns the character count.\n\n---\n### Essential String Methods\n\n| Method | What It Does | Example |\n| :--- | :--- | :--- |\n| `.strip()` | Removes leading/trailing spaces | `\" hi \".strip()` -> `\"hi\"` |\n| `.upper()` | Converts to uppercase | `\"hi\".upper()` -> `\"HI\"` |\n| `.lower()` | Converts to lowercase | `\"HI\".lower()` -> `\"hi\"` |\n| `.title()` | Capitalizes each word | `\"asha verma\".title()` -> `\"Asha Verma\"` |\n| `.replace(a, b)` | Replaces `a` with `b` | `\"cat\".replace(\"c\", \"b\")` -> `\"bat\"` |\n\n---\n\n## Common Mistakes\n- **Forgetting that indexing starts at 0:** `\"Python\"[1]` is `'y'`, not `'P'`.\n- **Thinking slicing includes `stop`:** `\"Python\"[0:3]` gives `\"Pyt\"` (indexes 0, 1, 2).\n\n---\n\n## Quick Recap\n- Index strings from `0` (left) or `-1` (right).\n- Slice with `s[start:stop]` (excludes `stop`).\n- Use f-strings `f\"...{var}...\"` and methods like `.strip()`, `.upper()`, `.title()`.\n\n---\n\n## Practice Exercises\n1. **Basic:** Given `s = \"Programming\"`, print its length, first character, and last character.\n2. **Simple Implementation:** Extract `\"gram\"` from `\"Programming\"` using slicing.\n3. **Practical Application:** Clean `\"  asha VERMA  \"` using `.strip().title()` and print `\"Welcome, Asha Verma!\"` with an f-string.\n4. **Problem-Solving:** Reverse `\"Python\"` using slicing (`[::-1]`) and print the result.",
-    "codeSnippets": [
-      {
-        "language": "python",
-        "title": "Indexing, Slicing & String Methods",
-        "code": "word = \"Python\"\nprint(\"First:\", word[0], \"| Last:\", word[-1])\nprint(\"Slice [0:3]:\", word[0:3])\n\nraw = \"  asha verma  \"\nprint(\"Cleaned:\", raw.strip().title())",
-        "output": "First: P | Last: n\nSlice [0:3]: Pyt\nCleaned: Asha Verma"
-      }
-    ],
-    "aiSummary": {
-      "summary": "Strings are immutable character sequences supporting f-strings, 0-based indexing, [start:stop] slicing, len(), and methods like strip(), upper(), and title().",
-      "keyTakeaways": [
-        "Indexing starts at 0; -1 is the last character.",
-        "Slicing s[start:stop] includes start and excludes stop.",
-        "f-strings embed expressions cleanly inside {}."
-      ],
-      "coreConcepts": [
-        "f-strings",
-        "Indexing",
-        "Slicing",
-        "String Methods"
-      ],
-      "keyConcepts": [
-        "Strings",
-        "0-Based Indexing",
-        "Slicing",
-        "strip/upper/title"
-      ],
-      "revisionNotes": "Strings are immutable: string methods return a new string."
-    }
-  },
-  "1-10": {
-    "content": "# Operators in Python\n\nAn **operator** is a special symbol (or keyword) that performs an operation on one or more values—like adding two numbers, comparing values, or checking if an item is inside a list.\n\n## What You Will Learn\n- Arithmetic and Assignment operators\n- Comparison and Logical operators (with truth table)\n- Membership (`in`, `not in`) and Identity (`is`, `is not`) operators\n- Bitwise operators and operator precedence\n\n---\n\n![Python Division & Number Line](/images/python/mod1-division-numberline.jpg)\n\n![Python Operators & Expressions](/images/python/diag-1-6-1.jpg)\n\n---\n\n## 1. Arithmetic Operators\n\nUsed for basic math with `int` and `float` numbers:\n\n| Operator | Meaning | Example | Result |\n| :--- | :--- | :--- | :--- |\n| `+` | Addition | `7 + 3` | `10` |\n| `-` | Subtraction | `7 - 3` | `4` |\n| `*` | Multiplication | `7 * 3` | `21` |\n| `/` | True Division (float) | `7 / 2` | `3.5` |\n| `//` | Floor Division (whole) | `7 // 2` | `3` |\n| `%` | Modulo (remainder) | `7 % 2` | `1` |\n| `**` | Exponent (power) | `2 ** 3` | `8` |\n\n```python\ntotal_days = 45\nprint(\"Weeks:\", total_days // 7)\nprint(\"Extra days:\", total_days % 7)\nprint(\"2 to the power 4:\", 2 ** 4)\n```\n\n```output\nWeeks: 6\nExtra days: 3\n2 to the power 4: 16\n```\n\n---\n\n## 2. Assignment Operators\n\nUsed to assign or update a variable's value in place:\n\n| Operator | Example | Same As |\n| :--- | :--- | :--- |\n| `=` | `x = 10` | Assign `10` to `x` |\n| `+=` | `x += 5` | `x = x + 5` |\n| `-=` | `x -= 3` | `x = x - 3` |\n| `*=` | `x *= 2` | `x = x * 2` |\n| `/=` | `x /= 2` | `x = x / 2` |\n| `//=` | `x //= 2` | `x = x // 2` |\n| `%=` | `x %= 3` | `x = x % 3` |\n| `**=` | `x **= 2` | `x = x ** 2` |\n\n```python\nscore = 10\nscore += 5\nscore *= 2\nprint(\"Updated score:\", score)\n```\n\n```output\nUpdated score: 30\n```\n\n---\n\n## 3. Comparison (Relational) Operators\n\nCompare two values and always return a boolean (`True` or `False`):\n\n| Operator | Meaning | Example | Result |\n| :--- | :--- | :--- | :--- |\n| `==` | Equal to | `5 == 5` | `True` |\n| `!=` | Not equal to | `5 != 3` | `True` |\n| `>` | Greater than | `7 > 3` | `True` |\n| `<` | Less than | `7 < 3` | `False` |\n| `>=` | Greater than or equal | `18 >= 18` | `True` |\n| `<=` | Less than or equal | `4 <= 3` | `False` |\n\n```python\nage = 20\nprint(\"Adult?\", age >= 18)\nprint(\"Equal to 21?\", age == 21)\n```\n\n```output\nAdult? True\nEqual to 21? False\n```\n\n---\n\n## 4. Logical Operators (`and`, `or`, `not`)\n\nCombine or reverse boolean conditions:\n\n| `A` | `B` | `A and B` | `A or B` | `not A` |\n| :--- | :--- | :--- | :--- | :--- |\n| `True` | `True` | `True` | `True` | `False` |\n| `True` | `False` | `False` | `True` | `False` |\n| `False` | `True` | `False` | `True` | `True` |\n| `False` | `False` | `False` | `False` | `True` |\n\n```python\nhas_id = True\nis_student = False\nprint(\"and:\", has_id and is_student)\nprint(\"or: \", has_id or is_student)\nprint(\"not:\", not is_student)\n```\n\n```output\nand: False\nor:  True\nnot: True\n```\n\n---\n\n## 5. Membership Operators (`in`, `not in`)\n\nCheck whether a value exists inside a string, list, or other collection:\n\n| Operator | Meaning | Example | Result |\n| :--- | :--- | :--- | :--- |\n| `in` | Present in sequence | `\"Py\" in \"Python\"` | `True` |\n| `not in` | Not present in sequence | `\"Java\" not in \"Python\"` | `True` |\n\n```python\nlangs = [\"Python\", \"SQL\", \"Git\"]\nprint(\"Python in list?\", \"Python\" in langs)\nprint(\"C++ not in list?\", \"C++\" not in langs)\n```\n\n```output\nPython in list? True\nC++ not in list? True\n```\n\n---\n\n## 6. Identity Operators (`is`, `is not`)\n\nCheck whether two variables point to the **exact same object in memory** (use `==` for value equality, and `is` mainly for `None`):\n\n| Operator | Meaning | Example |\n| :--- | :--- | :--- |\n| `is` | Same object in memory | `x is None` |\n| `is not` | Different objects in memory | `x is not None` |\n\n```python\nresult = None\nprint(\"Is None?\", result is None)\n\na = [1, 2]\nb = [1, 2]\nprint(\"a == b:\", a == b, \"| a is b:\", a is b)\n```\n\n```output\nIs None? True\na == b: True | a is b: False\n```\n\n---\n\n## 7. Bitwise Operators\n\nOperate on individual binary bits of integers:\n\n| Operator | Name | Example (`5=0101`, `3=0011`) | Result |\n| :--- | :--- | :--- | :--- |\n| `&` | Bitwise AND | `5 & 3` | `1` (`0001`) |\n| `|` | Bitwise OR | `5 | 3` | `7` (`0111`) |\n| `^` | Bitwise XOR | `5 ^ 3` | `6` (`0110`) |\n| `~` | Bitwise NOT | `~5` | `-6` |\n| `<<` | Left shift | `5 << 1` | `10` |\n| `>>` | Right shift | `5 >> 1` | `2` |\n\n```python\nprint(\"5 & 3 =\", 5 & 3)\nprint(\"5 | 3 =\", 5 | 3)\nprint(\"5 << 1 =\", 5 << 1)\n```\n\n```output\n5 & 3 = 1\n5 | 3 = 7\n5 << 1 = 10\n```\n\n---\n\n## 8. Operator Precedence\n\nPython evaluates expressions in a fixed order: `()` -> `**` -> `*`, `/`, `//`, `%` -> `+`, `-` -> comparisons (`==`, `<`, `in`, `is`) -> `not` -> `and` -> `or`.\n\n```python\nprint(2 + 3 * 4)\nprint((2 + 3) * 4)\n```\n\n```output\n14\n20\n```\n\n---\n\n## Common Mistakes\n- **Using `=` instead of `==`:** `=` assigns a value; `==` compares two values.\n- **Using `is` instead of `==` for numbers/strings:** Always use `==` to compare values, and reserve `is` for `None`.\n- **Dividing by zero:** `10 / 0` raises a `ZeroDivisionError`.\n\n---\n\n## Quick Recap\n- Python has 7 operator groups: **Arithmetic**, **Assignment**, **Comparison**, **Logical**, **Membership**, **Identity**, and **Bitwise**.\n- Use `()` to make operator precedence clear.\n\n---\n\n## Practice Exercises\n1. **Basic:** What is the difference between `=`, `==`, and `is`?\n2. **Simple Implementation:** Given `a = 15` and `b = 4`, print `a / b`, `a // b`, `a % b`, and `a ** 2`.\n3. **Practical Application:** Write an expression using `and` and `>=` to check if `marks = 82` is between `75` and `90`.\n4. **Problem-Solving:** Check if `\"a\"` is in `\"Python\"` using `in`, and test `5 & 3` and `5 | 3`.",
-    "codeSnippets": [
-      {
-        "language": "python",
-        "title": "All Python Operators Demo",
-        "code": "# Arithmetic & Assignment\nx = 10\nx += 5\nprint(\"15 // 4 =\", x // 4, \"| 15 % 4 =\", x % 4)\n\n# Comparison & Logical\nprint(\"Between 10 and 20?\", x >= 10 and x <= 20)\n\n# Membership & Identity\nprint(\"'Py' in 'Python'?\", \"Py\" in \"Python\")\nval = None\nprint(\"val is None?\", val is None)",
-        "output": "15 // 4 = 3 | 15 % 4 = 3\nBetween 10 and 20? True\n'Py' in 'Python'? True\nval is None? True"
-      }
-    ],
-    "aiSummary": {
-      "summary": "Python provides seven operator groups: arithmetic, assignment, comparison, logical (and/or/not), membership (in/not in), identity (is/is not), and bitwise.",
-      "keyTakeaways": [
-        "Use / for float division, // for floor division, % for remainder, and ** for exponent.",
-        "Use == to compare values and 'is' to check identity (such as 'is None').",
-        "Use () to make operator precedence explicit."
-      ],
-      "coreConcepts": [
-        "Arithmetic & Assignment",
-        "Comparison & Logical",
-        "Membership & Identity",
-        "Bitwise & Precedence"
-      ],
-      "keyConcepts": [
-        "Python Operators",
-        "Truth Table",
-        "in vs is",
-        "Precedence"
-      ],
-      "revisionNotes": "Never confuse = (assignment), == (equality), and is (memory identity)."
-    }
-  },
-  "1-11": {
-    "content": "# Built-in Math Functions & math Module\n\nPython gives you ready-to-use math functions out of the box, plus extra mathematical tools inside the built-in `math` module.\n\n## What You Will Learn\n- Built-in functions: `abs()`, `round()`, `min()`, `max()`, `sum()`\n- Importing `math` for `math.sqrt()`, `math.ceil()`, `math.floor()`, and `math.pi`\n\n---\n\n\n![Built-in Math Functions & math Module](/images/python/diag-1-6-1.jpg)\n\n## 1. Built-in Math Functions\n\nThese work without any `import`:\n\n```python\nscores = [72, 88, 95, 64]\n\nprint(\"Lowest:\", min(scores))\nprint(\"Highest:\", max(scores))\nprint(\"Total:\", sum(scores))\nprint(\"Absolute:\", abs(-15))\nprint(\"Rounded:\", round(3.14159, 2))\n```\n\n```output\nLowest: 64\nHighest: 95\nTotal: 319\nAbsolute: 15\nRounded: 3.14\n```\n\n---\n\n## 2. The `math` Module\n\nFor square roots and rounding strictly up or down, use `import math`:\n\n```python\nimport math\n\nprint(\"Sqrt(49):\", math.sqrt(49))\nprint(\"Ceil 4.2:\", math.ceil(4.2))\nprint(\"Floor 4.9:\", math.floor(4.9))\n```\n\n```output\nSqrt(49): 7.0\nCeil 4.2: 5\nFloor 4.9: 4\n```\n\n**Explanation:** `math.ceil()` rounds up to the next integer; `math.floor()` rounds down.\n\n---\n### Built-in Math vs. `math` Module\n\n| Function | Source | Purpose |\n| :--- | :--- | :--- |\n| `min()`, `max()`, `sum()` | Built-in | Smallest, largest, total |\n| `abs()`, `round()` | Built-in | Positive value, rounding |\n| `math.sqrt()` | `math` | Square root |\n| `math.ceil()`, `math.floor()` | `math` | Round strictly up or down |\n\n---\n\n## Common Mistakes\n- **Using `int(3.9)` to round:** `int(3.9)` chops off `.9` and gives `3`. Use `round(3.9)` to round properly to `4`.\n\n---\n\n## Quick Recap\n- `min()`, `max()`, `sum()`, `abs()`, and `round()` are built in.\n- `import math` adds `sqrt()`, `ceil()`, `floor()`, and `pi`.\n\n---\n\n## Practice Exercises\n1. **Basic:** What is the difference between `int(4.9)` and `round(4.9)`?\n2. **Simple Implementation:** Given `prices = [199, 349, 129, 499]`, print the cheapest, most expensive, and total price.\n3. **Practical Application:** Use `math.sqrt(144)` and `round(math.pi, 3)` and print both.\n4. **Problem-Solving:** Compute the average of `[80, 92, 76]` rounded to 2 decimal places.",
-    "codeSnippets": [
-      {
-        "language": "python",
-        "title": "Built-ins & math Module",
-        "code": "import math\n\nnums = [12, 45, 23, 8]\nprint(\"Min:\", min(nums), \"Max:\", max(nums), \"Sum:\", sum(nums))\nprint(\"Sqrt(81):\", math.sqrt(81))\nprint(\"Ceil(4.1):\", math.ceil(4.1))",
-        "output": "Min: 8 Max: 45 Sum: 88\nSqrt(81): 9.0\nCeil(4.1): 5"
-      }
-    ],
-    "aiSummary": {
-      "summary": "Python provides built-in functions (min, max, sum, abs, round) and the standard math module (sqrt, ceil, floor, pi).",
-      "keyTakeaways": [
-        "Use round() rather than int() when rounding numbers.",
-        "import math provides sqrt(), ceil(), floor(), and pi."
-      ],
-      "coreConcepts": [
-        "min / max / sum",
-        "abs & round",
-        "math Module"
-      ],
-      "keyConcepts": [
-        "Built-in Math",
-        "math.sqrt",
-        "ceil vs floor"
-      ],
-      "revisionNotes": "int() truncates decimals; round() rounds them."
-    }
-  },
-  "1-12": {
-    "content": "# User Input with input()\n\nInteractive programs ask the user for information while running. In Python, you read keyboard input using the built-in `input()` function.\n\n## What You Will Learn\n- Reading text from the user with `input()`\n- Why `input()` always returns a string (`str`)\n- Converting numeric input with `int()` and `float()`\n\n---\n\n\n![User Input vs CLI Arguments](/images/python/mod1-input-vs-cli.jpg)\n\n## 1. Reading Text with `input()`\n\n`input(prompt)` displays a message, waits for the user to type and press **Enter**, and returns what they typed as a **string (`str`)**:\n\n```python\nname = input(\"Enter your name: \")\nprint(\"Hello,\", name)\n```\n\n*(If the user types `Asha`)*\n```output\nEnter your name: Asha\nHello, Asha\n```\n\n---\n\n## 2. Converting Numeric Input\n\nBecause `input()` **always** returns text (`str`), you must convert it with `int()` or `float()` before doing math:\n\n```python\nage = int(input(\"Enter your age: \"))\nprint(\"Next year you will be:\", age + 1)\n```\n\n*(If the user types `20`)*\n```output\nEnter your age: 20\nNext year you will be: 21\n```\n\n**Explanation:** `int(...)` converts `\"20\"` into the number `20` so `age + 1` works cleanly.\n\n---\n### Converting `input()` Values\n\n| Code | Return Type | When to Use |\n| :--- | :--- | :--- |\n| `input(\"Name: \")` | `str` | Text names, cities, words |\n| `int(input(\"Age: \"))` | `int` | Whole numbers (age, count) |\n| `float(input(\"Price: \"))` | `float` | Decimal numbers (price, GPA) |\n\n---\n\n## Common Mistakes\n- **Forgetting to convert `input()`:** Writing `age = input(\"Age: \"); print(age + 1)` raises a `TypeError` because you cannot add a string and an integer.\n\n---\n\n## Quick Recap\n- `input()` reads user input and always returns a `str`.\n- Wrap `input()` in `int()` or `float()` when you need numbers.\n\n---\n\n## Practice Exercises\n1. **Basic:** What data type does `input()` always return?\n2. **Simple Implementation:** Ask the user for their favorite color and print `\"Your favorite color is <color>.\"`.\n3. **Practical Application:** Ask the user for two whole numbers, convert them with `int()`, and print their sum.\n4. **Problem-Solving:** Ask for a product price using `float(input(...))` and print the price with `10` added.",
-    "codeSnippets": [
-      {
-        "language": "python",
-        "title": "Simulating Type Conversion on Input",
-        "code": "# Simulating text received from input()\nraw_age = \"21\"\nage = int(raw_age)\nprint(\"Next year:\", age + 1)\n\nraw_price = \"49.5\"\nprice = float(raw_price)\nprint(\"Double price:\", price * 2)",
-        "output": "Next year: 22\nDouble price: 99.0"
-      }
-    ],
-    "aiSummary": {
-      "summary": "input() reads user keyboard input as a string (str), which should be wrapped in int() or float() before arithmetic.",
-      "keyTakeaways": [
-        "input() always returns str.",
-        "Convert numeric input with int() or float()."
-      ],
-      "coreConcepts": [
-        "input()",
-        "Type Conversion",
-        "int() & float()"
-      ],
-      "keyConcepts": [
-        "User Input",
-        "String-to-Number Casting"
-      ],
-      "revisionNotes": "Never do math directly on raw input() without int() or float()."
-    }
-  },
-  "1-13": {
-    "content": "# Command-Line Arguments (sys.argv)\n\nInstead of waiting for `input()`, scripts can also receive values directly from the terminal command line when they start. Python stores those values in a list called `sys.argv`.\n\n## What You Will Learn\n- How `sys.argv` works in Python's `sys` module\n- What `sys.argv[0]` vs `sys.argv[1]` contains\n- Checking `len(sys.argv)` safely before reading arguments\n\n---\n\n\n![Command-Line Arguments (sys.argv)](/images/python/mod1-input-vs-cli.jpg)\n\n## 1. Reading `sys.argv`\n\n- `sys.argv[0]` is always the script's filename.\n- `sys.argv[1]`, `sys.argv[2]`, ... are the extra arguments typed after the filename.\n\n```python\nimport sys\n\nprint(\"Script name:\", sys.argv[0])\nif len(sys.argv) > 1:\n    print(\"First argument:\", sys.argv[1])\nelse:\n    print(\"No extra argument passed.\")\n```\n\n*(When run as `python greet.py Prince`)*\n```output\nScript name: greet.py\nFirst argument: Prince\n```\n\n**Explanation:** Checking `len(sys.argv) > 1` ensures the program does not crash if the user runs `python greet.py` without extra arguments.\n\n---\n### `sys.argv` Index Reference\n\n| Expression | Value (for `python app.py Asha`) |\n| :--- | :--- |\n| `sys.argv[0]` | `\"app.py\"` (script filename) |\n| `sys.argv[1]` | `\"Asha\"` (first argument) |\n| `len(sys.argv)` | `2` (total items) |\n\n---\n\n## Common Mistakes\n- **Reading `sys.argv[1]` without checking `len(sys.argv)`:** If no argument is given, `sys.argv[1]` raises an `IndexError`.\n\n---\n\n## Quick Recap\n- `import sys` gives access to `sys.argv`.\n- `sys.argv[0]` is the script name; `sys.argv[1:]` are the user's arguments.\n\n---\n\n## Practice Exercises\n1. **Basic:** What is always stored at `sys.argv[0]`?\n2. **Simple Implementation:** Write a script that prints `len(sys.argv)`.\n3. **Practical Application:** Write a script that greets `sys.argv[1]` if provided, or `\"Guest\"` otherwise.\n4. **Problem-Solving:** Why does `sys.argv` store numbers (like `25`) as strings?",
-    "codeSnippets": [
-      {
-        "language": "python",
-        "title": "Safe sys.argv Check",
-        "code": "import sys\n\nprint(\"Script:\", sys.argv[0])\nif len(sys.argv) > 1:\n    print(\"Argument:\", sys.argv[1])\nelse:\n    print(\"No CLI arguments provided.\")",
-        "output": "Script: main.py\nNo CLI arguments provided."
-      }
-    ],
-    "aiSummary": {
-      "summary": "sys.argv is a list of command-line strings where index 0 is the script name and subsequent indexes hold passed arguments.",
-      "keyTakeaways": [
-        "sys.argv[0] is always the script filename.",
-        "Check len(sys.argv) > 1 before accessing sys.argv[1]."
-      ],
-      "coreConcepts": [
-        "sys.argv",
-        "CLI Arguments",
-        "Index Safety"
-      ],
-      "keyConcepts": [
-        "sys Module",
-        "sys.argv",
-        "Safe Indexing"
-      ],
-      "revisionNotes": "All items in sys.argv are strings."
-    }
-  },
   "2-1": {
-    "content": "# Decisions with if, if-else & if-elif-else\n\nPrograms often need to make decisions based on data—for example, checking if a student passed an exam or if a user is old enough to vote. In Python, we make decisions using **conditional statements**: `if`, `else`, and `elif`.\n\n## What You Will Learn\n- How comparison operators produce `True` or `False`\n- Writing simple `if` statements\n- Handling two outcomes with `if-else`\n- Handling multiple conditions with `if-elif-else`\n- Combining conditions with `and`, `or`, and `not`\n\n---\n\n\n![Conditionals Control Flow](/images/python/mod2-conditionals-flow.jpg)\n\n![if / elif / else Branching](/images/python/diag-2-1-1.jpg)\n\n## 1. Comparison Operators\n\nConditions rely on comparisons that evaluate to `True` or `False`:\n- `==` equal to, `!=` not equal to\n- `>` greater than, `<` less than\n- `>=` greater than or equal to, `<=` less than or equal to\n\n---\n\n## 2. The `if` and `if-else` Statements\n\nAn `if` statement runs an indented block **only when** its condition is `True`. Add `else:` for what should run when it is `False`:\n\n```python\nage = 16\n\nif age >= 18:\n    print(\"Eligible to vote.\")\nelse:\n    print(\"Not eligible to vote yet.\")\n```\n\n```output\nNot eligible to vote yet.\n```\n\n---\n\n## 3. The `if-elif-else` Chain\n\nWhen you have three or more paths, use `elif`. Python checks each condition from top to bottom and runs **only the first one** that is `True`:\n\n```python\nmarks = 82\n\nif marks >= 90:\n    print(\"Grade: A\")\nelif marks >= 75:\n    print(\"Grade: B\")\nelif marks >= 50:\n    print(\"Grade: C\")\nelse:\n    print(\"Grade: F\")\n```\n\n```output\nGrade: B\n```\n\n---\n\n## 4. Logical Operators: `and`, `or`, `not`\n\n**Logical operators** combine or reverse `True`/`False` conditions: `and` requires both to be `True`, `or` requires at least one to be `True`, and `not` flips the result.\n\n```python\nhas_ticket = True\nage = 20\n\nif has_ticket and age >= 18:\n    print(\"Entry allowed.\")\nelse:\n    print(\"Entry denied.\")\n```\n\n```output\nEntry allowed.\n```\n\n---\n### Comparison Operators\n\n| Operator | Meaning | Example | Result |\n| :--- | :--- | :--- | :--- |\n| `==` | Equal to | `5 == 5` | `True` |\n| `!=` | Not equal to | `5 != 3` | `True` |\n| `>` / `<` | Greater / Less than | `4 > 7` | `False` |\n| `>=` / `<=` | Greater or equal / Less or equal | `18 >= 18` | `True` |\n\n### Truth Table for `and`, `or`, and `not`\n\n| `A` | `B` | `A and B` | `A or B` | `not A` |\n| :--- | :--- | :--- | :--- | :--- |\n| `True` | `True` | `True` | `True` | `False` |\n| `True` | `False` | `False` | `True` | `False` |\n| `False` | `True` | `False` | `True` | `True` |\n| `False` | `False` | `False` | `False` | `True` |\n\n---\n\n## Common Mistakes\n- **Using `=` instead of `==`:** `=` assigns a value; `==` compares two values.\n- **Wrong `elif` order:** Put the strictest condition first (e.g., check `>= 90` before `>= 75`).\n\n---\n\n## Quick Recap\n- `if` runs when `True`; `else` runs when `False`; `elif` checks extra conditions in order.\n- Combine conditions with `and`, `or`, and `not`.\n\n---\n\n## Practice Exercises\n1. **Basic:** What is the difference between `=` and `==` in Python?\n2. **Simple Implementation:** Check if `num = 17` is even or odd using `%` and `if-else`.\n3. **Practical Application:** Write an `if-elif-else` script for ticket prices: under 12 pays `100`, 12–59 pays `200`, 60+ pays `120`.\n4. **Problem-Solving:** Check if `is_verified` is `True` and `is_banned` is `False` using `and` and `not`.",
+    "content": "# Variables\n\n## Lesson Guide\n\n> **Part 1 — Fundamentals** · Estimated time: 20–30 min · No prior lessons required\n\nA **variable** is a name you give to a value so you can use it again later.\nThink of it as a labelled sticky note attached to a piece of data: the label is\nthe name, and the note points to the value.\n\n### What you'll learn\n- What a variable is and how to create one with `=`\n- Why Python is *dynamically typed* (you never declare the type)\n- How to reassign, update, and combine variables\n- How to assign several variables at once and swap two values\n- The **rules** (must follow) and **conventions** (should follow) for naming\n\n---\n\n### 1. Creating your first variable\n\nYou create a variable with a single equals sign, `=`. The name goes on the\n**left**, the value goes on the **right**.\n\n```python\nname = \"Ada\"\nage = 36\n\nprint(name)                       # Ada\nprint(f\"{name} is {age} years old.\")   # Ada is 36 years old.\n```\n\nThat `f\"...\"` is an **f-string**. The `f` before the quotes lets you drop\nvariables straight into text using `{curly braces}`. You'll use f-strings\nconstantly — get comfortable with them now.\n\n**Run it:** `python examples/01_first_variable.py`\n\n---\n\n### 2. Python figures out the type for you\n\nIn languages like Java or C++ you must announce a variable's type\n(`int age = 36;`). Python doesn't — it looks at the value and works it out.\nThis is called **dynamic typing**.\n\n```python\nx = 100        # x is an integer right now\nx = \"hello\"    # ...and now the SAME name points to a string. Totally fine.\n\nprint(type(x))     # <class 'str'>\n```\n\n`type(value)` tells you what kind of value a name currently points to. It's a\nhandy tool when something behaves unexpectedly.\n\n**Run it:** `python examples/02_dynamic_typing.py`\n\n> **Try it yourself:** make a variable `temperature = 21.5` and print\n> `type(temperature)`. What does Python call a number with a decimal point?\n\n---\n\n### 3. Reassigning and updating\n\nA variable can change as your program runs. You can even use a variable's\n**old** value to compute its **new** value.\n\n```python\nscore = 0\nscore = 10            # reassign to a brand-new value\nscore = score + 5     # use the old value to build the new one  -> 15\nscore += 5            # shorthand for \"score = score + 5\"        -> 20\n```\n\nThe `+=` shortcut also has friends: `-=`, `*=`, `/=`.\n\n**Run it:** `python examples/03_reassigning_and_updating.py`\n\n---\n\n### 4. Assigning many at once (and swapping)\n\n```python\nx, y, z = 10, 11, 12     # three names, three values, one line\na = b = c = 0            # give several names the same starting value\n\nleft, right = \"L\", \"R\"\nleft, right = right, left # swap two values in ONE line — a Python superpower\nprint(left, right)        # R L\n```\n\n**Run it:** `python examples/04_multiple_assignment_and_swapping.py`\n\n---\n\n### 5. Naming: rules vs. conventions\n\n**Rules** — break these and Python raises an error:\n\n- A name **cannot start with a digit**: `2cats` is invalid, `cats2` is fine.\n- A name can only contain **letters, digits, and underscores** — no spaces,\n  no hyphens, no symbols like `@`.\n- Names are **case-sensitive**: `total` and `Total` are two different variables.\n\n**Conventions** — Python still runs, but the community expects:\n\n- Use **`snake_case`** for normal variables: `user_name`, `total_price`.\n- Use **`UPPER_CASE`** for values you treat as constants: `MAX_SCORE = 100`.\n- `CamelCase` is reserved for class names (you'll meet those in the OOP part).\n- Names wrapped in double underscores like `__name__` are special to Python.\n  **Don't invent your own.**\n\n```python\nuser_name = \"Sam\"     # good\nMAX_SCORE  = 100       # \"constant\" — by convention, don't change it\n# 2cats = 10           # Error: SyntaxError: can't start with a digit\n# user-name = 10       # Error: hyphen is not allowed\n```\n\n**Run it:** `python examples/05_naming.py`\n\n![Variables & Object References](/images/python/mod1-variables-references.jpg)\n---\n\n### Common mistakes\n\n| Mistake | What happens | Fix |\n|---|---|---|\n| `name = \"Sam\"` then later type `Name` | `NameError: name 'Name' is not defined` | Match the case exactly. |\n| `2morrow = \"day\"` | `SyntaxError` | Start names with a letter: `tomorrow`. |\n| Confusing `=` and `==` | `=` assigns; `==` compares | Use `=` to store, `==` to test equality (next lessons). |\n| `print(f\"Hi {name}\")` but forgetting the `f` | prints the literal text `Hi {name}` | Add the `f` before the opening quote. |\n\n---\n\n### Recap / cheat-sheet\n\n```python\nname = \"Ada\"            # create\nage = 36\nage = 37               # reassign\nage += 1               # update using the old value\nx, y = 1, 2            # multiple assignment\nx, y = y, x            # swap\ntype(name)             # inspect the current type\n# snake_case for variables, UPPER_CASE for constants\n```\n\n---\n\n### Exercises\n\nWork through these in order. Each file explains the task at the top and has a\n`TODO` where your code goes. Run a file with `python exercises/<file>.py`, then\ncompare with the matching file in `solutions/` when you're done\n(or stuck).\n\n1. `exercises/01_about_you.py` — print a sentence about yourself with an f-string.\n2. `exercises/02_swap.py` — swap two values in one line.\n3. `exercises/03_rectangle.py` — compute a rectangle's area from variables.\n4. `exercises/04_fix_the_names.py` — debug some illegal variable names.\n\n> Try each exercise yourself **before** opening the solution. Getting stuck and\n> experimenting is where the learning happens.\n\n---\n\nNext → **02 · Data Types & Numbers** _(coming soon)_\n\n---\n\n## Code Examples\n\n### `01_first_variable.py`\n\n```python\n\"\"\"Your first variables.\n\nRun me:  python 01_first_variable.py\n\"\"\"\n\n# A variable is a name that points to a value.\n# Use a single equals sign (=) to assign a value to a name.\nname = \"Ada\"\nage = 36\n\n# Now we can use those names anywhere we'd use the value.\nprint(name)\nprint(age)\n\n# f-strings (note the f before the quotes) let us drop variables\n# straight into text using {curly braces}.\nprint(f\"{name} is {age} years old.\")\n```\n### `02_dynamic_typing.py`\n\n```python\n\"\"\"Python figures out the type for you (dynamic typing).\n\nUnlike Java or C++, you never declare \"this is an int\".\nYou can even point the same name at a different type later.\n\nRun me:  python 02_dynamic_typing.py\n\"\"\"\n\nx = 100          # right now x is an integer\nprint(x, type(x))\n\nx = \"hello\"      # now the SAME name points to a string\nprint(x, type(x))\n\n# type() tells you what kind of value a name currently points to.\nprice = 9.99\nprint(type(price))   # <class 'float'>  -> a number with a decimal point\n```\n### `03_reassigning_and_updating.py`\n\n```python\n\"\"\"Variables can change over time.\n\nRun me:  python 03_reassigning_and_updating.py\n\"\"\"\n\nscore = 0\nprint(f\"Start:      {score}\")\n\nscore = 10            # reassign to a brand-new value\nprint(f\"After bonus: {score}\")\n\nscore = score + 5     # use the OLD value to build the NEW value\nprint(f\"After + 5:   {score}\")\n\nscore += 5            # shorthand for: score = score + 5\nprint(f\"After += 5:  {score}\")\n\n# The same shorthand works for the other operators too.\nscore -= 2\nscore *= 2\nprint(f\"Final:       {score}\")\n```\n### `04_multiple_assignment_and_swapping.py`\n\n```python\n\"\"\"Assign several names at once, and swap two values.\n\nRun me:  python 04_multiple_assignment_and_swapping.py\n\"\"\"\n\n# Assign three names on one line.\nx, y, z = 10, 11, 12\nprint(x, y, z)\n\n# Give several names the SAME value.\na = b = c = 0\nprint(a, b, c)\n\n# Swap two variables in a single line (a Python superpower).\n# No temporary \"third cup\" needed.\nleft, right = \"L\", \"R\"\nleft, right = right, left\nprint(left, right)   # R L\n```\n### `05_naming.py`\n\n```python\n\"\"\"Naming rules (must-follow) and conventions (should-follow).\n\nRun me:  python 05_naming.py\n\"\"\"\n\n# RULES — break these and Python raises an error:\n#   * must start with a letter or underscore (not a digit)\n#   * can contain letters, digits, underscores — nothing else\n#   * are case-sensitive: total and Total are different names\n\nuser_name = \"Sam\"      # good: snake_case for normal variables\n_internal = 42         # legal: a leading underscore is allowed\n\n# CONVENTIONS — Python still runs, but the community frowns if you ignore them:\nMAX_SCORE = 100        # UPPER_CASE signals \"treat me as a constant\"\n\nprint(user_name, _internal, MAX_SCORE)\n\n# These would be ERRORS. Uncomment a line to see Python complain:\n# 2cats = 10        # SyntaxError: can't start with a digit\n# user-name = 10    # SyntaxError: hyphen is not allowed\n# print(User_name)  # NameError: it's user_name, not User_name (case matters)\n```\n\n---\n\n## Exercises\n\n### Exercise 1: `01_about_you.py`\n\n```python\n\"\"\"Exercise 1 — About you.\n\nCreate three variables and print a sentence about yourself using an f-string.\n\nTODO:\n  1. Create a variable `name` with your name (a string).\n  2. Create a variable `age` with your age (a number).\n  3. Create a variable `city` with your city (a string).\n  4. Print exactly:  Hi, I'm <name>, I'm <age> and I live in <city>.\n\nExample — if name=\"Sam\", age=20, city=\"Cairo\", the output is:\n  Hi, I'm Sam, I'm 20 and I live in Cairo.\n\nRun:  python 01_about_you.py\nCheck yourself against ../solutions/01_about_you.py\n\"\"\"\n\n# TODO: write your code below\n```\n### Exercise 2: `02_swap.py`\n\n```python\n\"\"\"Exercise 2 — Swap the cups.\n\nYou have two variables. Swap their values so the second printout is flipped.\n\nTODO:\n  * Without creating a third variable, swap `cup_a` and `cup_b`.\n\nExpected output:\n  Before: tea | coffee\n  After:  coffee | tea\n\nRun:  python 02_swap.py\nCheck yourself against ../solutions/02_swap.py\n\"\"\"\n\ncup_a = \"tea\"\ncup_b = \"coffee\"\nprint(f\"Before: {cup_a} | {cup_b}\")\n\n# TODO: swap cup_a and cup_b in one line\n\n\nprint(f\"After:  {cup_a} | {cup_b}\")\n```\n### Exercise 3: `03_rectangle.py`\n\n```python\n\"\"\"Exercise 3 — Area of a rectangle.\n\nUse variables to calculate and report an area.\n\nTODO:\n  1. Create `width = 8` and `height = 5`.\n  2. Create `area` using the two variables (width times height).\n  3. Print exactly:  A 8 x 5 rectangle has an area of 40.\n\nExpected output:\n  A 8 x 5 rectangle has an area of 40.\n\nBonus: change width and height and confirm the sentence updates by itself.\n\nRun:  python 03_rectangle.py\nCheck yourself against ../solutions/03_rectangle.py\n\"\"\"\n\n# TODO: write your code below\n```\n### Exercise 4: `04_fix_the_names.py`\n\n```python\n\"\"\"Exercise 4 — Fix the broken names.\n\nThe code below has illegal variable names and a mismatched name. Fix them so\nthe file runs and prints exactly:\n\n  My favorite number is 7 and my pet is a cat.\n\nHints:\n  * Names can't start with a digit.\n  * Names can't contain hyphens or spaces (use underscores).\n  * Names are case-sensitive.\n\nTODO: uncomment the three lines below and fix them.\n\nRun:  python 04_fix_the_names.py\nCheck yourself against ../solutions/04_fix_the_names.py\n\"\"\"\n\n# 1number = 7\n# my-pet = \"cat\"\n# print(f\"My favorite number is {Number} and my pet is a {my_pet}.\")\n```\n\n---\n\n## Solutions\n\n### Solution 1: `01_about_you.py`\n\n```python\n\"\"\"Solution — Exercise 1: About you.\"\"\"\n\nname = \"Sam\"\nage = 20\ncity = \"Cairo\"\n\nprint(f\"Hi, I'm {name}, I'm {age} and I live in {city}.\")\n```\n### Solution 2: `02_swap.py`\n\n```python\n\"\"\"Solution — Exercise 2: Swap the cups.\"\"\"\n\ncup_a = \"tea\"\ncup_b = \"coffee\"\nprint(f\"Before: {cup_a} | {cup_b}\")\n\ncup_a, cup_b = cup_b, cup_a\n\nprint(f\"After:  {cup_a} | {cup_b}\")\n```\n### Solution 3: `03_rectangle.py`\n\n```python\n\"\"\"Solution — Exercise 3: Area of a rectangle.\"\"\"\n\nwidth = 8\nheight = 5\narea = width * height\n\nprint(f\"A {width} x {height} rectangle has an area of {area}.\")\n```\n### Solution 4: `04_fix_the_names.py`\n\n```python\n\"\"\"Solution — Exercise 4: Fix the broken names.\"\"\"\n\nfavorite_number = 7\nmy_pet = \"cat\"\nprint(f\"My favorite number is {favorite_number} and my pet is a {my_pet}.\")\n```",
     "codeSnippets": [
       {
         "language": "python",
-        "title": "if-elif-else Grading Example",
-        "code": "marks = 82\n\nif marks >= 90:\n    grade = \"A\"\nelif marks >= 75:\n    grade = \"B\"\nelif marks >= 50:\n    grade = \"C\"\nelse:\n    grade = \"F\"\n\nprint(\"Marks:\", marks, \"-> Grade:\", grade)",
-        "output": "Marks: 82 -> Grade: B"
+        "title": "Example: 01_first_variable.py",
+        "code": "\"\"\"Your first variables.\n\nRun me:  python 01_first_variable.py\n\"\"\"\n\n# A variable is a name that points to a value.\n# Use a single equals sign (=) to assign a value to a name.\nname = \"Ada\"\nage = 36\n\n# Now we can use those names anywhere we'd use the value.\nprint(name)\nprint(age)\n\n# f-strings (note the f before the quotes) let us drop variables\n# straight into text using {curly braces}.\nprint(f\"{name} is {age} years old.\")",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 02_dynamic_typing.py",
+        "code": "\"\"\"Python figures out the type for you (dynamic typing).\n\nUnlike Java or C++, you never declare \"this is an int\".\nYou can even point the same name at a different type later.\n\nRun me:  python 02_dynamic_typing.py\n\"\"\"\n\nx = 100          # right now x is an integer\nprint(x, type(x))\n\nx = \"hello\"      # now the SAME name points to a string\nprint(x, type(x))\n\n# type() tells you what kind of value a name currently points to.\nprice = 9.99\nprint(type(price))   # <class 'float'>  -> a number with a decimal point",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 03_reassigning_and_updating.py",
+        "code": "\"\"\"Variables can change over time.\n\nRun me:  python 03_reassigning_and_updating.py\n\"\"\"\n\nscore = 0\nprint(f\"Start:      {score}\")\n\nscore = 10            # reassign to a brand-new value\nprint(f\"After bonus: {score}\")\n\nscore = score + 5     # use the OLD value to build the NEW value\nprint(f\"After + 5:   {score}\")\n\nscore += 5            # shorthand for: score = score + 5\nprint(f\"After += 5:  {score}\")\n\n# The same shorthand works for the other operators too.\nscore -= 2\nscore *= 2\nprint(f\"Final:       {score}\")",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 04_multiple_assignment_and_swapping.py",
+        "code": "\"\"\"Assign several names at once, and swap two values.\n\nRun me:  python 04_multiple_assignment_and_swapping.py\n\"\"\"\n\n# Assign three names on one line.\nx, y, z = 10, 11, 12\nprint(x, y, z)\n\n# Give several names the SAME value.\na = b = c = 0\nprint(a, b, c)\n\n# Swap two variables in a single line (a Python superpower).\n# No temporary \"third cup\" needed.\nleft, right = \"L\", \"R\"\nleft, right = right, left\nprint(left, right)   # R L",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 05_naming.py",
+        "code": "\"\"\"Naming rules (must-follow) and conventions (should-follow).\n\nRun me:  python 05_naming.py\n\"\"\"\n\n# RULES — break these and Python raises an error:\n#   * must start with a letter or underscore (not a digit)\n#   * can contain letters, digits, underscores — nothing else\n#   * are case-sensitive: total and Total are different names\n\nuser_name = \"Sam\"      # good: snake_case for normal variables\n_internal = 42         # legal: a leading underscore is allowed\n\n# CONVENTIONS — Python still runs, but the community frowns if you ignore them:\nMAX_SCORE = 100        # UPPER_CASE signals \"treat me as a constant\"\n\nprint(user_name, _internal, MAX_SCORE)\n\n# These would be ERRORS. Uncomment a line to see Python complain:\n# 2cats = 10        # SyntaxError: can't start with a digit\n# user-name = 10    # SyntaxError: hyphen is not allowed\n# print(User_name)  # NameError: it's user_name, not User_name (case matters)",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 01_about_you.py",
+        "code": "\"\"\"Solution — Exercise 1: About you.\"\"\"\n\nname = \"Sam\"\nage = 20\ncity = \"Cairo\"\n\nprint(f\"Hi, I'm {name}, I'm {age} and I live in {city}.\")",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 02_swap.py",
+        "code": "\"\"\"Solution — Exercise 2: Swap the cups.\"\"\"\n\ncup_a = \"tea\"\ncup_b = \"coffee\"\nprint(f\"Before: {cup_a} | {cup_b}\")\n\ncup_a, cup_b = cup_b, cup_a\n\nprint(f\"After:  {cup_a} | {cup_b}\")",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 03_rectangle.py",
+        "code": "\"\"\"Solution — Exercise 3: Area of a rectangle.\"\"\"\n\nwidth = 8\nheight = 5\narea = width * height\n\nprint(f\"A {width} x {height} rectangle has an area of {area}.\")",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 04_fix_the_names.py",
+        "code": "\"\"\"Solution — Exercise 4: Fix the broken names.\"\"\"\n\nfavorite_number = 7\nmy_pet = \"cat\"\nprint(f\"My favorite number is {favorite_number} and my pet is a {my_pet}.\")",
+        "output": ""
       }
     ],
     "aiSummary": {
-      "summary": "Conditional statements (if, elif, else) control program flow based on True/False conditions and logical operators (and, or, not).",
+      "summary": "Complete guide, runnable examples, exercises, and solutions for Variables.",
       "keyTakeaways": [
-        "if runs when True; else runs when False; elif checks extra conditions in order.",
-        "Always use == for comparison and : at the end of if/elif/else lines."
+        "What a variable is and how to create one with `=`",
+        "Why Python is *dynamically typed* (you never declare the type)",
+        "How to reassign, update, and combine variables",
+        "How to assign several variables at once and swap two values",
+        "The **rules** (must follow) and **conventions** (should follow) for naming"
       ],
       "coreConcepts": [
-        "if Statement",
-        "if-else",
-        "if-elif-else",
-        "Logical Operators"
+        "Variables"
       ],
       "keyConcepts": [
-        "Comparison Operators",
-        "if-elif-else",
-        "and / or / not"
+        "What a variable is and how to create one with `=`",
+        "Why Python is *dynamically typed* (you never declare the type)",
+        "How to reassign, update, and combine variables",
+        "How to assign several variables at once and swap two values"
       ],
-      "revisionNotes": "Order elif checks from most specific to least specific."
+      "revisionNotes": "Use the sub-topic menu to jump between Lesson Guide, Code Examples, Exercises, and Solutions."
     }
   },
   "2-2": {
-    "content": "# The while Loop & while-else\n\nA **loop** lets you repeat a block of code without writing it over and over again. A **`while` loop** keeps repeating as long as a condition stays `True`.\n\n## What You Will Learn\n- How a `while` loop works\n- Updating a loop variable to avoid infinite loops\n- How the optional `while-else` clause works\n\n---\n\n\n![Python Loops Execution Flow](/images/python/mod2-loops-flow.jpg)\n\n![while Loop & while-else](/images/python/diag-2-2-1.jpg)\n\n## 1. Basic `while` Loop\n\nA **`while` loop** repeatedly runs an indented block of code as long as its test condition evaluates to `True`.\n\n```python\ncount = 1\n\nwhile count <= 5:\n    print(\"Count:\", count)\n    count += 1\n```\n\n```output\nCount: 1\nCount: 2\nCount: 3\nCount: 4\nCount: 5\n```\n\n**Explanation:** `count += 1` moves `count` forward each pass so `count <= 5` eventually becomes `False` and the loop stops.\n\n---\n\n## 2. The `while-else` Clause\n\nAn optional `else` block runs **only if the loop finished normally** (not stopped early by `break`):\n\n```python\nattempt = 1\n\nwhile attempt <= 3:\n    print(\"Attempt:\", attempt)\n    attempt += 1\nelse:\n    print(\"Finished all 3 attempts.\")\n```\n\n```output\nAttempt: 1\nAttempt: 2\nAttempt: 3\nFinished all 3 attempts.\n```\n\n---\n### `while` vs. `while-else`\n\n| How Loop Ended | Does `else` Run? |\n| :--- | :--- |\n| Condition became `False` normally | Yes |\n| Exited early with `break` | No |\n\n---\n\n## Common Mistakes\n- **Forgetting to update the counter:** Leaving out `count += 1` creates an infinite loop.\n\n---\n\n## Quick Recap\n- `while condition:` repeats while `condition` is `True`.\n- Always update the loop variable so the loop ends.\n- `while-else` runs when the loop completes without `break`.\n\n---\n\n## Practice Exercises\n1. **Basic:** When does the `else` block of a `while-else` loop run?\n2. **Simple Implementation:** Write a `while` loop that prints numbers from `10` down to `1`.\n3. **Practical Application:** Write a `while` loop that sums all numbers from `1` to `10`.\n4. **Problem-Solving:** Double `n = 1` inside a `while` loop while `n < 100` and print each value.",
+    "content": "# Data Types & Numbers\n\n## Lesson Guide\n\n> **Part 1 — Fundamentals** · Estimated time: 20–30 min · Prerequisite: 01 · Variables\n\nEvery value in Python has a **type** — a category that tells Python what the\nvalue is and what you can do with it. A whole number, a word, a yes/no flag, and\na decimal are all different types. This lesson tours the core types and shows how\nto do maths and convert between them.\n\n### What you'll learn\n- The core built-in types: `int`, `float`, `str`, `bool` (and `None`)\n- How to inspect a value's type with `type()`\n- Whole-number vs decimal maths, and the operators `//`, `%`, `**`\n- How to convert between types with `int()`, `float()`, `str()`\n- The classic \"input is always text\" trap and how to avoid it\n\n---\n\n### 1. The core data types\n\n```python\nage = 36           # int   — a whole number\nprice = 9.99       # float — a number with a decimal point\nname = \"Ada\"       # str   — text (a \"string\" of characters)\nis_member = True   # bool  — a yes/no value: True or False\nnothing = None     # NoneType — \"no value here yet\"\n```\n\n`type(value)` tells you which type a value is — handy when something misbehaves.\n\n```python\nprint(type(age))    # <class 'int'>\nprint(type(price))  # <class 'float'>\nprint(type(name))   # <class 'str'>\n```\n\n**Run it:** `python examples/01_core_types.py`\n\n![True Division vs Floor Division](/images/python/mod1-division-numberline.jpg)\n---\n\n### 2. Doing maths with numbers\n\nPython has two number types: `int` (whole) and `float` (decimal). The usual\noperators work, plus three you may not have seen:\n\n```python\nprint(7 + 3)    # 10   addition\nprint(7 - 3)    # 4    subtraction\nprint(7 * 3)    # 21   multiplication\nprint(7 / 3)    # 2.333...  TRUE division — always gives a float\nprint(7 // 3)   # 2    FLOOR division — drops the remainder\nprint(7 % 3)    # 1    MODULO — just the remainder (\"what's left over\")\nprint(2 ** 3)   # 8    EXPONENT — 2 to the power of 3\n```\n\n`%` (modulo) is surprisingly useful: `n % 2 == 0` tells you `n` is even.\n\n**Run it:** `python examples/02_numbers_arithmetic.py`\n\n> **Try it yourself:** use `//` and `%` to work out how many whole weeks and\n> leftover days are in `45` days. (Hint: there are 7 days in a week.)\n\n![Dynamic & Strong Typing in Memory](/images/python/diag-1-1-1.jpg)\n---\n\n### 3. Converting between types\n\nYou'll often need to turn one type into another. Python gives you a function\nnamed after each type:\n\n```python\nint(\"42\")     # 42    text -> whole number\nfloat(\"3.14\") # 3.14  text -> decimal\nstr(100)      # \"100\" number -> text\nint(3.9)      # 3     float -> int (chops off the decimal, does NOT round)\nround(3.9)    # 4     proper rounding (this one rounds)\n```\n\nThis matters because **`input()` always gives you a string**, even if the user\ntypes a number. To do maths with it you must convert first:\n\n```python\ntext = \"5\"\n# text + 1            # Error: TypeError: can't add str and int\nnumber = int(text)\nprint(number + 1)     # 6 \n```\n\n**Run it:** `python examples/03_type_conversion.py`\n\n---\n\n### 4. `None` — the \"nothing yet\" value\n\n`None` is Python's way of saying \"no value.\" It is its own type and is not the\nsame as `0` or `\"\"` (an empty string).\n\n```python\nwinner = None         # we don't know the winner yet\nprint(winner)         # None\nprint(type(winner))   # <class 'NoneType'>\n```\n\n**Run it:** `python examples/04_none_value.py`\n\n---\n\n### Common mistakes\n\n| Mistake | What happens | Fix |\n|---|---|---|\n| `\"5\" + 1` | `TypeError` | Convert first: `int(\"5\") + 1`. |\n| Expecting `7 / 2` to be `3` | It's `3.5` — `/` always returns a float | Use `//` for whole-number division. |\n| `int(3.9)` to \"round\" | Gives `3`, not `4` (it chops) | Use `round(3.9)` to round. |\n| `int(\"3.5\")` | `ValueError` — `int()` won't parse a decimal string | Use `float(\"3.5\")` first. |\n\n---\n\n### Recap / cheat-sheet\n\n```python\ntype(value)        # what type is this?\nint, float, str, bool, None   # the core types\n\na / b              # true division (float)\na // b             # floor division (drops remainder)\na % b              # remainder (modulo)\na ** b             # power\n\nint(\"42\")          # text  -> int\nfloat(\"3.14\")      # text  -> float\nstr(100)           # value -> text\nround(3.9)         # 4 (real rounding)\n```\n\n---\n\n### Exercises\n\nRun a file with `python exercises/<file>.py`, then compare with the matching\nfile in `solutions/`.\n\n1. `exercises/01_identify_types.py` — print the type of several values.\n2. `exercises/02_seconds_to_time.py` — split seconds into hours/minutes/seconds with `//` and `%`.\n3. `exercises/03_price_total.py` — turn text prices into numbers and total them.\n\n> Try each yourself **before** opening the solution.\n\n---\n\nNext → **03 · Strings** _(coming soon)_\n\n---\n\n## Code Examples\n\n### `01_core_types.py`\n\n```python\n\"\"\"The core data types, and how to inspect them.\n\nRun me:  python 01_core_types.py\n\"\"\"\n\nage = 36           # int   — a whole number\nprice = 9.99       # float — a number with a decimal point\nname = \"Ada\"       # str   — text\nis_member = True   # bool  — True or False\nnothing = None     # NoneType — \"no value here yet\"\n\n# type() reports the category of a value.\nprint(age, type(age))\nprint(price, type(price))\nprint(name, type(name))\nprint(is_member, type(is_member))\nprint(nothing, type(nothing))\n```\n### `02_numbers_arithmetic.py`\n\n```python\n\"\"\"Arithmetic with numbers, including //, % and **.\n\nRun me:  python 02_numbers_arithmetic.py\n\"\"\"\n\nprint(7 + 3)    # 10  addition\nprint(7 - 3)    # 4   subtraction\nprint(7 * 3)    # 21  multiplication\n\nprint(7 / 3)    # 2.3333333333333335  TRUE division -> always a float\nprint(7 // 3)   # 2   FLOOR division -> drops the remainder\nprint(7 % 3)    # 1   MODULO -> the remainder (\"what's left over\")\nprint(2 ** 3)   # 8   EXPONENT -> 2 to the power of 3\n\n# Modulo is great for \"is it even?\" checks:\nprint(10 % 2)   # 0  -> 10 is even\nprint(7 % 2)    # 1  -> 7 is odd\n```\n### `03_type_conversion.py`\n\n```python\n\"\"\"Converting between types — and the input() trap.\n\nRun me:  python 03_type_conversion.py\n\"\"\"\n\n# Each core type has a function that converts TO it.\nprint(int(\"42\"))      # 42    text -> whole number\nprint(float(\"3.14\"))  # 3.14  text -> decimal\nprint(str(100))       # 100   number -> text (print shows no quotes)\n\n# int() chops the decimal off; it does NOT round.\nprint(int(3.9))       # 3\nprint(round(3.9))     # 4   <- use round() when you actually want rounding\n\n# Why this matters: text and numbers don't mix until you convert.\ntext = \"5\"\nnumber = int(text)\nprint(number + 1)     # 6\n\n# This would be an error (uncomment to see it):\n# print(\"5\" + 1)      # TypeError: can only concatenate str (not \"int\") to str\n```\n### `04_none_value.py`\n\n```python\n\"\"\"None — the \"nothing yet\" value.\n\nRun me:  python 04_none_value.py\n\"\"\"\n\n# None means \"no value\". It is NOT the same as 0 or \"\" (empty string).\nwinner = None\nprint(winner)         # None\nprint(type(winner))   # <class 'NoneType'>\n\n# A common use: start a variable as None, fill it in later.\nanswer = None\nanswer = 42\nprint(answer)         # 42\n\n# None is not zero and not an empty string:\nprint(None == 0)      # False\nprint(None == \"\")     # False\n```\n\n---\n\n## Exercises\n\n### Exercise 1: `01_identify_types.py`\n\n```python\n\"\"\"Exercise 1 — Identify the types.\n\nPrint the type of each of the four values below, one per line.\n\nTODO:\n  * For each variable, print its type using type().\n\nExpected output:\n  <class 'int'>\n  <class 'str'>\n  <class 'float'>\n  <class 'bool'>\n\nRun:  python 01_identify_types.py\nCheck yourself against ../solutions/01_identify_types.py\n\"\"\"\n\na = 7\nb = \"seven\"\nc = 7.0\nd = True\n\n# TODO: print the type of a, b, c, d (in that order)\n```\n### Exercise 2: `02_seconds_to_time.py`\n\n```python\n\"\"\"Exercise 2 — Seconds to hours, minutes, seconds.\n\nUse floor division (//) and modulo (%) to break a number of seconds into\nwhole hours, minutes, and seconds.\n\nTODO:\n  1. Given total_seconds, compute hours, minutes, seconds.\n     (Hint: 1 hour = 3600 seconds, 1 minute = 60 seconds.)\n  2. Print exactly:  3661 seconds is 1 h, 1 m, 1 s.\n\nExpected output:\n  3661 seconds is 1 h, 1 m, 1 s.\n\nRun:  python 02_seconds_to_time.py\nCheck yourself against ../solutions/02_seconds_to_time.py\n\"\"\"\n\ntotal_seconds = 3661\n\n# TODO: write your code below\n```\n### Exercise 3: `03_price_total.py`\n\n```python\n\"\"\"Exercise 3 — Total up some prices.\n\nThe prices arrived as text (strings). Convert them to numbers, add them up,\nand print the total with exactly two decimal places.\n\nTODO:\n  1. Convert each price string to a float.\n  2. Add them together into `total`.\n  3. Print exactly:  Total: $10.75\n\nHint: format two decimals with an f-string -> f\"{total:.2f}\"\n\nExpected output:\n  Total: $10.75\n\nRun:  python 03_price_total.py\nCheck yourself against ../solutions/03_price_total.py\n\"\"\"\n\nprice_a = \"3.50\"\nprice_b = \"2.00\"\nprice_c = \"5.25\"\n\n# TODO: write your code below\n```\n\n---\n\n## Solutions\n\n### Solution 1: `01_identify_types.py`\n\n```python\n\"\"\"Solution — Exercise 1: Identify the types.\"\"\"\n\na = 7\nb = \"seven\"\nc = 7.0\nd = True\n\nprint(type(a))\nprint(type(b))\nprint(type(c))\nprint(type(d))\n```\n### Solution 2: `02_seconds_to_time.py`\n\n```python\n\"\"\"Solution — Exercise 2: Seconds to hours, minutes, seconds.\"\"\"\n\ntotal_seconds = 3661\n\nhours = total_seconds // 3600\nremaining = total_seconds % 3600\nminutes = remaining // 60\nseconds = remaining % 60\n\nprint(f\"{total_seconds} seconds is {hours} h, {minutes} m, {seconds} s.\")\n```\n### Solution 3: `03_price_total.py`\n\n```python\n\"\"\"Solution — Exercise 3: Total up some prices.\"\"\"\n\nprice_a = \"3.50\"\nprice_b = \"2.00\"\nprice_c = \"5.25\"\n\ntotal = float(price_a) + float(price_b) + float(price_c)\n\nprint(f\"Total: ${total:.2f}\")\n```",
     "codeSnippets": [
       {
         "language": "python",
-        "title": "while Loop & while-else",
-        "code": "count = 1\nwhile count <= 4:\n    print(\"Step:\", count)\n    count += 1\nelse:\n    print(\"Loop completed normally.\")",
-        "output": "Step: 1\nStep: 2\nStep: 3\nStep: 4\nLoop completed normally."
+        "title": "Example: 01_core_types.py",
+        "code": "\"\"\"The core data types, and how to inspect them.\n\nRun me:  python 01_core_types.py\n\"\"\"\n\nage = 36           # int   — a whole number\nprice = 9.99       # float — a number with a decimal point\nname = \"Ada\"       # str   — text\nis_member = True   # bool  — True or False\nnothing = None     # NoneType — \"no value here yet\"\n\n# type() reports the category of a value.\nprint(age, type(age))\nprint(price, type(price))\nprint(name, type(name))\nprint(is_member, type(is_member))\nprint(nothing, type(nothing))",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 02_numbers_arithmetic.py",
+        "code": "\"\"\"Arithmetic with numbers, including //, % and **.\n\nRun me:  python 02_numbers_arithmetic.py\n\"\"\"\n\nprint(7 + 3)    # 10  addition\nprint(7 - 3)    # 4   subtraction\nprint(7 * 3)    # 21  multiplication\n\nprint(7 / 3)    # 2.3333333333333335  TRUE division -> always a float\nprint(7 // 3)   # 2   FLOOR division -> drops the remainder\nprint(7 % 3)    # 1   MODULO -> the remainder (\"what's left over\")\nprint(2 ** 3)   # 8   EXPONENT -> 2 to the power of 3\n\n# Modulo is great for \"is it even?\" checks:\nprint(10 % 2)   # 0  -> 10 is even\nprint(7 % 2)    # 1  -> 7 is odd",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 03_type_conversion.py",
+        "code": "\"\"\"Converting between types — and the input() trap.\n\nRun me:  python 03_type_conversion.py\n\"\"\"\n\n# Each core type has a function that converts TO it.\nprint(int(\"42\"))      # 42    text -> whole number\nprint(float(\"3.14\"))  # 3.14  text -> decimal\nprint(str(100))       # 100   number -> text (print shows no quotes)\n\n# int() chops the decimal off; it does NOT round.\nprint(int(3.9))       # 3\nprint(round(3.9))     # 4   <- use round() when you actually want rounding\n\n# Why this matters: text and numbers don't mix until you convert.\ntext = \"5\"\nnumber = int(text)\nprint(number + 1)     # 6\n\n# This would be an error (uncomment to see it):\n# print(\"5\" + 1)      # TypeError: can only concatenate str (not \"int\") to str",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 04_none_value.py",
+        "code": "\"\"\"None — the \"nothing yet\" value.\n\nRun me:  python 04_none_value.py\n\"\"\"\n\n# None means \"no value\". It is NOT the same as 0 or \"\" (empty string).\nwinner = None\nprint(winner)         # None\nprint(type(winner))   # <class 'NoneType'>\n\n# A common use: start a variable as None, fill it in later.\nanswer = None\nanswer = 42\nprint(answer)         # 42\n\n# None is not zero and not an empty string:\nprint(None == 0)      # False\nprint(None == \"\")     # False",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 01_identify_types.py",
+        "code": "\"\"\"Solution — Exercise 1: Identify the types.\"\"\"\n\na = 7\nb = \"seven\"\nc = 7.0\nd = True\n\nprint(type(a))\nprint(type(b))\nprint(type(c))\nprint(type(d))",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 02_seconds_to_time.py",
+        "code": "\"\"\"Solution — Exercise 2: Seconds to hours, minutes, seconds.\"\"\"\n\ntotal_seconds = 3661\n\nhours = total_seconds // 3600\nremaining = total_seconds % 3600\nminutes = remaining // 60\nseconds = remaining % 60\n\nprint(f\"{total_seconds} seconds is {hours} h, {minutes} m, {seconds} s.\")",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 03_price_total.py",
+        "code": "\"\"\"Solution — Exercise 3: Total up some prices.\"\"\"\n\nprice_a = \"3.50\"\nprice_b = \"2.00\"\nprice_c = \"5.25\"\n\ntotal = float(price_a) + float(price_b) + float(price_c)\n\nprint(f\"Total: ${total:.2f}\")",
+        "output": ""
       }
     ],
     "aiSummary": {
-      "summary": "A while loop repeats a block as long as its condition is True, and an optional else block runs if the loop ends without break.",
+      "summary": "Complete guide, runnable examples, exercises, and solutions for Data Types & Numbers.",
       "keyTakeaways": [
-        "Always update the loop variable inside a while loop.",
-        "while-else runs only if the loop finishes normally."
+        "The core built-in types: `int`, `float`, `str`, `bool` (and `None`)",
+        "How to inspect a value's type with `type()`",
+        "Whole-number vs decimal maths, and the operators `//`, `%`, `**`",
+        "How to convert between types with `int()`, `float()`, `str()`",
+        "The classic \"input is always text\" trap and how to avoid it"
       ],
       "coreConcepts": [
-        "while Loop",
-        "Loop Counter",
-        "while-else"
+        "Data Types & Numbers"
       ],
       "keyConcepts": [
-        "while condition",
-        "Counter Update",
-        "while-else"
+        "The core built-in types: `int`, `float`, `str`, `bool` (and `None`)",
+        "How to inspect a value's type with `type()`",
+        "Whole-number vs decimal maths, and the operators `//`, `%`, `**`",
+        "How to convert between types with `int()`, `float()`, `str()`"
       ],
-      "revisionNotes": "Make sure the while condition eventually becomes False."
+      "revisionNotes": "Use the sub-topic menu to jump between Lesson Guide, Code Examples, Exercises, and Solutions."
     }
   },
   "2-3": {
-    "content": "# The for Loop & range()\n\nWhen you want to repeat an action a fixed number of times or visit every item in a collection, a **`for` loop** is cleaner and safer than a `while` loop.\n\n## What You Will Learn\n- Iterating over lists and strings with `for`\n- Generating integer sequences with `range()`\n\n---\n\n\n![for Loop & range() Sequence](/images/python/diag-2-3-1.jpg)\n\n| Form | Example | Output Sequence |\n| :--- | :--- | :--- |\n| `range(stop)` | `range(4)` | `0, 1, 2, 3` |\n| `range(start, stop)` | `range(1, 5)` | `1, 2, 3, 4` |\n| `range(start, stop, step)` | `range(2, 9, 2)` | `2, 4, 6, 8` |\n\n\n## 1. Looping Over a Sequence\n\nA **`for` loop** visits each item in a sequence (such as a list or string) one by one in order, assigning it to a loop variable.\n\n```python\nfruits = [\"apple\", \"banana\", \"cherry\"]\n\nfor fruit in fruits:\n    print(fruit)\n```\n\n```output\napple\nbanana\ncherry\n```\n\n---\n\n## 2. Using `range()`\n\n- `range(stop)` — `0` up to `stop - 1`\n- `range(start, stop)` — `start` up to `stop - 1`\n- `range(start, stop, step)` — counts by `step`\n\n```python\nfor num in range(2, 11, 2):\n    print(num)\n```\n\n```output\n2\n4\n6\n8\n10\n```\n\n---\n\n## Common Mistakes\n- **Expecting `range(1, 5)` to include `5`:** `stop` is always excluded. Use `range(1, 6)` to include `5`.\n\n---\n\n## Quick Recap\n- `for item in sequence:` visits every item one by one.\n- `range(start, stop, step)` generates integers up to `stop - 1`.\n\n---\n\n## Practice Exercises\n1. **Basic:** What numbers does `range(3, 8)` generate?\n2. **Simple Implementation:** Print each character in `\"Python\"` using a `for` loop.\n3. **Practical Application:** Sum all numbers from `1` to `20` using `for` and `range()`.\n4. **Problem-Solving:** Print all odd numbers from `1` to `15` using `range()`.",
+    "content": "# Strings\n\n## Lesson Guide\n\n> **Part 1 — Fundamentals** · Estimated time: 25–35 min · Prerequisite: 02 · Data Types & Numbers\n\nA **string** is text — a \"string\" of characters like `\"Hello\"`. Strings are\neverywhere: names, messages, file contents, user input. This lesson shows how to\ncreate them, join them, pull pieces out of them, and transform them with\nbuilt-in methods.\n\n### What you'll learn\n- Creating strings with single, double, and triple quotes\n- Joining strings with `+`, `+=`, and (best of all) f-strings\n- Measuring length with `len()` and reading characters by **index**\n- **Slicing** out a piece of a string\n- Handy string methods: `.upper()`, `.lower()`, `.strip()`, `.replace()`, `.split()`, `.join()`\n- Why strings are **immutable**\n\n---\n\n### 1. Creating strings\n\n```python\nsingle = 'Hello'\ndouble = \"Hello\"          # single and double quotes both work\nsentence = \"It's fine\"    # use double quotes when the text has an apostrophe\n\nparagraph = \"\"\"This string\nspans multiple lines.\"\"\"  # triple quotes keep line breaks\n\nprint(len(single))        # 5  -> number of characters\n```\n\n**Run it:** `python examples/01_creating_strings.py`\n\n---\n\n### 2. Joining strings\n\n```python\nfirst = \"Hello\"\nsecond = \"World\"\nprint(first + \" \" + second)   # Hello World   (+ glues strings together)\n\ngreeting = \"Hi\"\ngreeting += \"!\"               # += appends\nprint(greeting)               # Hi!\n```\n\nThe cleanest way to build text from variables is an **f-string**:\n\n```python\nname = \"Ada\"\nage = 36\nprint(f\"{name} is {age} years old.\")   # Ada is 36 years old.\n```\n\nYou can't glue text to a number directly (`\"age: \" + 36` is an error) — but an\nf-string converts for you automatically. If you ever do need it as text, use\n`str(36)`.\n\n**Run it:** `python examples/02_concatenation_and_fstrings.py`\n\n---\n\n### 3. Indexing and slicing\n\nEach character has a position (an **index**) starting at `0`. Negative indexes\ncount from the end.\n\n```python\nword = \"Python\"\nprint(word[0])    # P   (first character)\nprint(word[-1])   # n   (last character)\n\nprint(word[0:3])  # Pyt  (slice: from index 0 up to — but not including — 3)\nprint(word[3:])   # hon  (from index 3 to the end)\nprint(word[:2])   # Py   (from the start up to index 2)\n```\n\n**Run it:** `python examples/03_indexing_and_slicing.py`\n\n> **Try it yourself:** given `word = \"Python\"`, can you print just `\"tho\"`\n> using a slice?\n\n---\n\n### 4. Useful string methods (and immutability)\n\nA **method** is a function attached to a value; you call it with a dot.\n\n```python\ntext = \"  Hello World  \"\nprint(text.upper())        # \"  HELLO WORLD  \"\nprint(text.lower())        # \"  hello world  \"\nprint(text.strip())        # \"Hello World\"  (trims spaces at both ends)\nprint(text.replace(\"o\", \"0\"))   # \"  Hell0 W0rld  \"\nprint(\"a,b,c\".split(\",\"))  # ['a', 'b', 'c']  -> a list\nprint(\"-\".join([\"a\", \"b\", \"c\"]))  # \"a-b-c\"\n```\n\nStrings are **immutable** — methods return a *new* string and never change the\noriginal. `word[0] = \"J\"` is an error.\n\n**Run it:** `python examples/04_string_methods.py`\n\n![Python Strings: Indexing, Slicing & Immutability](/images/python/mod03-strings-slicing.jpg)\n---\n\n### Common mistakes\n\n| Mistake | What happens | Fix |\n|---|---|---|\n| `\"age: \" + 36` | `TypeError` | Use an f-string, or `str(36)`. |\n| `word[6]` on `\"Python\"` | `IndexError` (valid indexes are 0–5) | Remember indexing starts at 0; last is `len-1` or `-1`. |\n| Expecting `text.strip()` to change `text` | `text` is unchanged | Strings are immutable — save the result: `text = text.strip()`. |\n| `'It's fine'` | `SyntaxError` (the apostrophe ends the string) | Use double quotes: `\"It's fine\"`. |\n\n---\n\n### Recap / cheat-sheet\n\n```python\ns = \"Hello\"\nlen(s)            # 5\ns[0]              # 'H'   first character\ns[-1]             # 'o'   last character\ns[1:4]            # 'ell' slice [start:stop]\ns + \" there\"      # join with +\nf\"{name} is {n}\"  # f-string (preferred)\ns.upper() / s.lower() / s.strip()\ns.replace(\"l\", \"L\")\n\"a,b\".split(\",\")  # -> ['a', 'b']\n\",\".join(parts)   # list -> string\n```\n\n---\n\n### Exercises\n\nRun a file with `python exercises/<file>.py`, then compare with the matching\nfile in `solutions/`.\n\n1. `exercises/01_full_name.py` — build a full name and report its length.\n2. `exercises/02_initials.py` — extract initials using indexing.\n3. `exercises/03_clean_username.py` — tidy a messy username with `.strip()` and `.lower()`.\n\n> Try each yourself **before** opening the solution.\n\n---\n\nNext → **04 · Booleans & Comparison** _(coming soon)_\n\n---\n\n## Code Examples\n\n### `01_creating_strings.py`\n\n```python\n\"\"\"Creating strings with different quotes, and measuring them.\n\nRun me:  python 01_creating_strings.py\n\"\"\"\n\nsingle = 'Hello'\ndouble = \"Hello\"            # single and double quotes both work\nsentence = \"It's fine\"     # double quotes let the text contain an apostrophe\n\nparagraph = \"\"\"This string\nspans multiple lines.\"\"\"   # triple quotes preserve line breaks\n\nprint(single)\nprint(sentence)\nprint(paragraph)\nprint(len(single))         # 5  -> number of characters\n```\n### `02_concatenation_and_fstrings.py`\n\n```python\n\"\"\"Joining strings: +, +=, and f-strings.\n\nRun me:  python 02_concatenation_and_fstrings.py\n\"\"\"\n\nfirst = \"Hello\"\nsecond = \"World\"\nprint(first + \" \" + second)   # Hello World   (+ glues strings together)\n\ngreeting = \"Hi\"\ngreeting += \"!\"               # += appends to the end\nprint(greeting)               # Hi!\n\n# The cleanest way to mix text and variables is an f-string.\nname = \"Ada\"\nage = 36\nprint(f\"{name} is {age} years old.\")   # Ada is 36 years old.\n\n# You can't glue text to a number directly:\n# print(\"age: \" + age)   # TypeError\n# ...but str() converts it, and f-strings do this for you automatically.\nprint(\"age: \" + str(age))    # age: 36\n```\n### `03_indexing_and_slicing.py`\n\n```python\n\"\"\"Reading characters by index, and slicing out pieces.\n\nRun me:  python 03_indexing_and_slicing.py\n\"\"\"\n\nword = \"Python\"\n#       0123456  -> indexes start at 0\n#       P=0 y=1 t=2 h=3 o=4 n=5\n\nprint(word[0])    # P   first character\nprint(word[-1])   # n   last character (negative counts from the end)\n\n# Slicing: word[start:stop] -> from start, up to BUT NOT including stop.\nprint(word[0:3])  # Pyt\nprint(word[3:])   # hon  (no stop -> go to the end)\nprint(word[:2])   # Py   (no start -> begin at 0)\nprint(word[2:5])  # tho\n```\n### `04_string_methods.py`\n\n```python\n\"\"\"Useful string methods — and a note on immutability.\n\nA method is a function attached to a value; call it with a dot.\n\nRun me:  python 04_string_methods.py\n\"\"\"\n\ntext = \"  Hello World  \"\n\nprint(text.upper())              # \"  HELLO WORLD  \"\nprint(text.lower())              # \"  hello world  \"\nprint(text.strip())              # \"Hello World\"  (trims spaces at both ends)\nprint(text.replace(\"o\", \"0\"))    # \"  Hell0 W0rld  \"\n\nprint(\"a,b,c\".split(\",\"))        # ['a', 'b', 'c']  -> a list\nprint(\"-\".join([\"a\", \"b\", \"c\"])) # \"a-b-c\"\n\nprint(\"hello\".startswith(\"he\"))  # True\n\n# Strings are IMMUTABLE: methods return a NEW string; the original is unchanged.\noriginal = \"hello\"\nshouted = original.upper()\nprint(original)   # hello   (still the same)\nprint(shouted)    # HELLO\n# original[0] = \"J\"   # TypeError: strings can't be changed in place\n```\n\n---\n\n## Exercises\n\n### Exercise 1: `01_full_name.py`\n\n```python\n\"\"\"Exercise 1 — Build a full name.\n\nCombine a first and last name, capitalize them nicely, and report the length.\n\nTODO:\n  1. Build `full_name` from `first` and `last` with a space between them.\n  2. Capitalize it like a name using the .title() method.\n  3. Print exactly:  Ada Lovelace is 12 characters long.\n     (Use len() to count the characters, including the space.)\n\nExpected output:\n  Ada Lovelace is 12 characters long.\n\nRun:  python 01_full_name.py\nCheck yourself against ../solutions/01_full_name.py\n\"\"\"\n\nfirst = \"ada\"\nlast = \"lovelace\"\n\n# TODO: write your code below\n```\n### Exercise 2: `02_initials.py`\n\n```python\n\"\"\"Exercise 2 — Initials.\n\nPull the first letter from each name and make them uppercase.\n\nTODO:\n  1. Take the first character of `first` and of `last` (use indexing [0]).\n  2. Make each uppercase and join them into `initials`.\n  3. Print exactly:  Initials: AL\n\nExpected output:\n  Initials: AL\n\nRun:  python 02_initials.py\nCheck yourself against ../solutions/02_initials.py\n\"\"\"\n\nfirst = \"ada\"\nlast = \"lovelace\"\n\n# TODO: write your code below\n```\n### Exercise 3: `03_clean_username.py`\n\n```python\n\"\"\"Exercise 3 — Clean up a username.\n\nA username arrived with stray spaces and inconsistent capitals. Tidy it.\n\nTODO:\n  1. Remove the spaces at both ends with .strip().\n  2. Make it all lowercase with .lower().\n  3. Print exactly (quotes included, to prove the spaces are gone):\n       Cleaned: 'ada_lovelace'\n\nExpected output:\n  Cleaned: 'ada_lovelace'\n\nRun:  python 03_clean_username.py\nCheck yourself against ../solutions/03_clean_username.py\n\"\"\"\n\nraw = \"  Ada_Lovelace  \"\n\n# TODO: write your code below\n```\n\n---\n\n## Solutions\n\n### Solution 1: `01_full_name.py`\n\n```python\n\"\"\"Solution — Exercise 1: Build a full name.\"\"\"\n\nfirst = \"ada\"\nlast = \"lovelace\"\n\nfull_name = f\"{first} {last}\".title()\nprint(f\"{full_name} is {len(full_name)} characters long.\")\n```\n### Solution 2: `02_initials.py`\n\n```python\n\"\"\"Solution — Exercise 2: Initials.\"\"\"\n\nfirst = \"ada\"\nlast = \"lovelace\"\n\ninitials = first[0].upper() + last[0].upper()\nprint(f\"Initials: {initials}\")\n```\n### Solution 3: `03_clean_username.py`\n\n```python\n\"\"\"Solution — Exercise 3: Clean up a username.\"\"\"\n\nraw = \"  Ada_Lovelace  \"\n\ncleaned = raw.strip().lower()\nprint(f\"Cleaned: '{cleaned}'\")\n```",
     "codeSnippets": [
       {
         "language": "python",
-        "title": "for Loop & range()",
-        "code": "for c in [\"red\", \"green\", \"blue\"]:\n    print(\"Color:\", c)\n\nfor n in range(2, 9, 2):\n    print(n)",
-        "output": "Color: red\nColor: green\nColor: blue\n2\n4\n6\n8"
+        "title": "Example: 01_creating_strings.py",
+        "code": "\"\"\"Creating strings with different quotes, and measuring them.\n\nRun me:  python 01_creating_strings.py\n\"\"\"\n\nsingle = 'Hello'\ndouble = \"Hello\"            # single and double quotes both work\nsentence = \"It's fine\"     # double quotes let the text contain an apostrophe\n\nparagraph = \"\"\"This string\nspans multiple lines.\"\"\"   # triple quotes preserve line breaks\n\nprint(single)\nprint(sentence)\nprint(paragraph)\nprint(len(single))         # 5  -> number of characters",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 02_concatenation_and_fstrings.py",
+        "code": "\"\"\"Joining strings: +, +=, and f-strings.\n\nRun me:  python 02_concatenation_and_fstrings.py\n\"\"\"\n\nfirst = \"Hello\"\nsecond = \"World\"\nprint(first + \" \" + second)   # Hello World   (+ glues strings together)\n\ngreeting = \"Hi\"\ngreeting += \"!\"               # += appends to the end\nprint(greeting)               # Hi!\n\n# The cleanest way to mix text and variables is an f-string.\nname = \"Ada\"\nage = 36\nprint(f\"{name} is {age} years old.\")   # Ada is 36 years old.\n\n# You can't glue text to a number directly:\n# print(\"age: \" + age)   # TypeError\n# ...but str() converts it, and f-strings do this for you automatically.\nprint(\"age: \" + str(age))    # age: 36",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 03_indexing_and_slicing.py",
+        "code": "\"\"\"Reading characters by index, and slicing out pieces.\n\nRun me:  python 03_indexing_and_slicing.py\n\"\"\"\n\nword = \"Python\"\n#       0123456  -> indexes start at 0\n#       P=0 y=1 t=2 h=3 o=4 n=5\n\nprint(word[0])    # P   first character\nprint(word[-1])   # n   last character (negative counts from the end)\n\n# Slicing: word[start:stop] -> from start, up to BUT NOT including stop.\nprint(word[0:3])  # Pyt\nprint(word[3:])   # hon  (no stop -> go to the end)\nprint(word[:2])   # Py   (no start -> begin at 0)\nprint(word[2:5])  # tho",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 04_string_methods.py",
+        "code": "\"\"\"Useful string methods — and a note on immutability.\n\nA method is a function attached to a value; call it with a dot.\n\nRun me:  python 04_string_methods.py\n\"\"\"\n\ntext = \"  Hello World  \"\n\nprint(text.upper())              # \"  HELLO WORLD  \"\nprint(text.lower())              # \"  hello world  \"\nprint(text.strip())              # \"Hello World\"  (trims spaces at both ends)\nprint(text.replace(\"o\", \"0\"))    # \"  Hell0 W0rld  \"\n\nprint(\"a,b,c\".split(\",\"))        # ['a', 'b', 'c']  -> a list\nprint(\"-\".join([\"a\", \"b\", \"c\"])) # \"a-b-c\"\n\nprint(\"hello\".startswith(\"he\"))  # True\n\n# Strings are IMMUTABLE: methods return a NEW string; the original is unchanged.\noriginal = \"hello\"\nshouted = original.upper()\nprint(original)   # hello   (still the same)\nprint(shouted)    # HELLO\n# original[0] = \"J\"   # TypeError: strings can't be changed in place",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 01_full_name.py",
+        "code": "\"\"\"Solution — Exercise 1: Build a full name.\"\"\"\n\nfirst = \"ada\"\nlast = \"lovelace\"\n\nfull_name = f\"{first} {last}\".title()\nprint(f\"{full_name} is {len(full_name)} characters long.\")",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 02_initials.py",
+        "code": "\"\"\"Solution — Exercise 2: Initials.\"\"\"\n\nfirst = \"ada\"\nlast = \"lovelace\"\n\ninitials = first[0].upper() + last[0].upper()\nprint(f\"Initials: {initials}\")",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 03_clean_username.py",
+        "code": "\"\"\"Solution — Exercise 3: Clean up a username.\"\"\"\n\nraw = \"  Ada_Lovelace  \"\n\ncleaned = raw.strip().lower()\nprint(f\"Cleaned: '{cleaned}'\")",
+        "output": ""
       }
     ],
     "aiSummary": {
-      "summary": "The for loop iterates over sequences and range() generates integer sequences with start, stop (excluded), and step.",
+      "summary": "Complete guide, runnable examples, exercises, and solutions for Strings.",
       "keyTakeaways": [
-        "for x in seq visits every element.",
-        "range(start, stop, step) always excludes stop."
+        "Creating strings with single, double, and triple quotes",
+        "Joining strings with `+`, `+=`, and (best of all) f-strings",
+        "Measuring length with `len()` and reading characters by **index**",
+        "**Slicing** out a piece of a string",
+        "Handy string methods: `.upper()`, `.lower()`, `.strip()`, `.replace()`, `.split()`, `.join()`"
       ],
       "coreConcepts": [
-        "for Loop",
-        "range()",
-        "Sequence Iteration"
+        "Strings"
       ],
       "keyConcepts": [
-        "for-in Syntax",
-        "range()"
+        "Creating strings with single, double, and triple quotes",
+        "Joining strings with `+`, `+=`, and (best of all) f-strings",
+        "Measuring length with `len()` and reading characters by **index**",
+        "**Slicing** out a piece of a string"
       ],
-      "revisionNotes": "Remember range(a, b) includes a and stops at b - 1."
+      "revisionNotes": "Use the sub-topic menu to jump between Lesson Guide, Code Examples, Exercises, and Solutions."
     }
   },
   "2-4": {
-    "content": "# break, continue, pass, assert & return\n\nPython provides five special control keywords that change how loops and functions behave: `break`, `continue`, `pass`, `assert`, and `return`.\n\n## What You Will Learn\n- Exiting loops early with `break`\n- Skipping one step with `continue`\n- Leaving placeholders with `pass`\n- Checking conditions with `assert` and returning from functions with `return`\n\n---\n\n\n![Loop Control Jumps (break, continue, pass)](/images/python/mod2-loop-control-jumps.jpg)\n\n![Control Keywords Summary](/images/python/diag-2-4-1.jpg)\n\n| Keyword | Where Used | Effect |\n| :--- | :--- | :--- |\n| `break` | Loops | Exits the loop immediately |\n| `continue` | Loops | Skips to the next iteration |\n| `pass` | Any block | Empty placeholder (does nothing) |\n| `assert` | Debugging/Tests | Raises `AssertionError` if condition is `False` |\n| `return` | Functions | Exits function and sends back a value |\n\n\n## 1. `break` and `continue`\n\n- `break` exits the loop immediately.\n- `continue` skips the rest of the current pass and jumps to the next item.\n\n```python\nfor num in range(1, 7):\n    if num == 2:\n        continue\n    if num == 5:\n        break\n    print(num)\n```\n\n```output\n1\n3\n4\n```\n\n---\n\n## 2. `pass`, `assert`, and `return`\n\n- `pass` is an empty placeholder where Python requires an indented block.\n- `assert cond, msg` stops with `AssertionError` if `cond` is `False` (used in debugging/tests).\n- `return value` exits a `def` function and sends `value` back.\n\n```python\ndef add(a, b):\n    return a + b\n\nassert add(2, 3) == 5\nprint(\"Sum:\", add(4, 6))\n```\n\n```output\nSum: 10\n```\n\n---\n\n## Common Mistakes\n- **Confusing `break` and `continue`:** `break` ends the whole loop; `continue` skips only the current iteration.\n\n---\n\n## Quick Recap\n- `break` exits; `continue` skips; `pass` does nothing; `assert` checks assumptions; `return` sends back a function result.\n\n---\n\n## Practice Exercises\n1. **Basic:** What is the difference between `break` and `continue`?\n2. **Simple Implementation:** Loop from `1` to `10` and skip `5` using `continue`.\n3. **Practical Application:** Loop over `[4, 7, 12, 9]` and `break` when a number `> 10` is found.\n4. **Problem-Solving:** Write `square(n)` using `return` and verify `square(5) == 25` with `assert`.",
+    "content": "# Booleans & Comparison\n\n## Lesson Guide\n\n> **Part 1 — Fundamentals** · Estimated time: 20–30 min · Prerequisite: 02 · Data Types & Numbers\n\nA **boolean** is a value that is either `True` or `False`. Booleans are how\nprograms answer yes/no questions — and answering questions is how programs make\ndecisions (which you'll do for real in the next lesson, Conditionals). Here we\nlearn how to *produce* `True`/`False` values by comparing and combining things.\n\n### What you'll learn\n- The two boolean values: `True` and `False`\n- Comparison operators: `==`, `!=`, `<`, `>`, `<=`, `>=`\n- Logical operators: `and`, `or`, `not`\n- \"Truthiness\" — which everyday values count as `True` or `False`\n- The classic `=` vs `==` mix-up\n\n---\n\n### 1. True and False\n\n```python\nis_open = True\nis_raining = False\nprint(type(is_open))   # <class 'bool'>\n```\n\nComparisons *produce* booleans — that's where they usually come from:\n\n```python\nprint(10 > 3)     # True\nprint(2 == 5)     # False\n```\n\n**Run it:** `python examples/01_true_and_false.py`\n\n---\n\n### 2. Comparison operators\n\n| Operator | Means | Example | Result |\n|---|---|---|---|\n| `==` | equal to | `5 == 5` | `True` |\n| `!=` | not equal to | `5 != 3` | `True` |\n| `>` | greater than | `5 > 8` | `False` |\n| `<` | less than | `5 < 8` | `True` |\n| `>=` | greater or equal | `5 >= 5` | `True` |\n| `<=` | less or equal | `4 <= 3` | `False` |\n\n> Warning: **`=` vs `==`:** a single `=` *assigns* a value (`x = 5`). A double `==`\n> *compares* (`x == 5` asks \"is x equal to 5?\"). Mixing them up is the #1\n> beginner bug.\n\n**Run it:** `python examples/02_comparison_operators.py`\n\n---\n\n### 3. Logical operators: and / or / not\n\nCombine yes/no answers into a bigger answer.\n\n```python\nprint(True and False)   # False  -> and needs BOTH to be True\nprint(True or False)    # True   -> or needs only ONE to be True\nprint(not True)         # False  -> not flips it\n\nage = 25\nprint(age >= 18 and age < 65)   # True  -> \"an adult under 65\"\n```\n\n**Run it:** `python examples/03_logical_operators.py`\n\n> **Try it yourself:** write a comparison that is `True` only when a number\n> `n` is **outside** the range 0–100 (less than 0 *or* more than 100).\n\n---\n\n### 4. Truthiness\n\nPython can treat almost any value as a yes/no answer. These count as **falsy**\n(act like `False`): `0`, `0.0`, `\"\"` (empty string), `[]` (empty list), and\n`None`. **Everything else is truthy.** `bool(value)` shows you which.\n\n```python\nprint(bool(0))        # False\nprint(bool(\"\"))       # False\nprint(bool(\"hi\"))     # True\nprint(bool([]))       # False\nprint(bool([1, 2]))   # True\n```\n\nThis is why you'll later see `if name:` meaning \"if name isn't empty.\"\n\n**Run it:** `python examples/04_truthiness.py`\n\n![Python Booleans, Logic & Truthiness](/images/python/mod04-booleans-truthiness.jpg)\n---\n\n### Common mistakes\n\n| Mistake | What happens | Fix |\n|---|---|---|\n| `if x = 5:` | `SyntaxError` | Use `==` to compare: `x == 5`. |\n| `True` vs `\"True\"` | the string `\"True\"` is just text (and always truthy) | Use the real keyword `True`, no quotes. |\n| `1 < x < 10` confusion | actually this works in Python! | Chained comparisons are allowed and read naturally. |\n| `not x == y` ambiguity | works, but clearer as `x != y` | Prefer `!=` for \"not equal\". |\n\n---\n\n### Recap / cheat-sheet\n\n```python\nTrue, False              # the two boolean values\na == b   a != b          # equal / not equal\na < b    a > b           # less / greater\na <= b   a >= b          # less-or-equal / greater-or-equal\na and b                  # both must be True\na or b                   # at least one True\nnot a                    # flip it\nbool(value)              # truthy or falsy?\n# falsy: 0, 0.0, \"\", [], None   (everything else is truthy)\n```\n\n---\n\n### Exercises\n\nRun a file with `python exercises/<file>.py`, then compare with the matching\nfile in `solutions/`.\n\n1. `exercises/01_can_vote.py` — turn an age into a True/False \"can vote?\" answer.\n2. `exercises/02_in_range.py` — check whether a number sits inside a range.\n3. `exercises/03_truthy_or_falsy.py` — predict and print the truthiness of several values.\n\n> Try each yourself **before** opening the solution.\n\n---\n\nNext → **05 · Operators, Expressions & Statements** _(coming soon)_\n\n---\n\n## Code Examples\n\n### `01_true_and_false.py`\n\n```python\n\"\"\"The two boolean values, and where they come from.\n\nRun me:  python 01_true_and_false.py\n\"\"\"\n\nis_open = True\nis_raining = False\n\nprint(is_open, type(is_open))   # True <class 'bool'>\nprint(is_raining)               # False\n\n# Comparisons PRODUCE booleans — this is the usual source of True/False.\nprint(10 > 3)     # True\nprint(2 == 5)     # False\n```\n### `02_comparison_operators.py`\n\n```python\n\"\"\"Comparison operators all return True or False.\n\nRun me:  python 02_comparison_operators.py\n\"\"\"\n\nprint(5 == 5)    # True   equal to\nprint(5 != 3)    # True   not equal to\nprint(5 > 8)     # False  greater than\nprint(5 < 8)     # True   less than\nprint(5 >= 5)    # True   greater than or equal\nprint(4 <= 3)    # False  less than or equal\n\n# Remember: = assigns, == compares.\nx = 5            # assign 5 to x\nprint(x == 5)    # True   ask \"is x equal to 5?\"\n```\n### `03_logical_operators.py`\n\n```python\n\"\"\"Combining booleans with and / or / not.\n\nRun me:  python 03_logical_operators.py\n\"\"\"\n\nprint(True and False)   # False  -> \"and\" needs BOTH to be True\nprint(True and True)    # True\nprint(True or False)    # True   -> \"or\" needs only ONE to be True\nprint(False or False)   # False\nprint(not True)         # False  -> \"not\" flips it\nprint(not False)        # True\n\n# A realistic combination:\nage = 25\nprint(age >= 18 and age < 65)   # True  -> an adult under 65\n```\n### `04_truthiness.py`\n\n```python\n\"\"\"Truthiness: which everyday values act like True or False.\n\nRun me:  python 04_truthiness.py\n\"\"\"\n\n# Falsy values (act like False):\nprint(bool(0))      # False\nprint(bool(0.0))    # False\nprint(bool(\"\"))     # False   empty string\nprint(bool([]))     # False   empty list\nprint(bool(None))   # False\n\n# Everything else is truthy (acts like True):\nprint(bool(42))     # True\nprint(bool(\"hi\"))   # True\nprint(bool([1, 2])) # True\n```\n\n---\n\n## Exercises\n\n### Exercise 1: `01_can_vote.py`\n\n```python\n\"\"\"Exercise 1 — Can this person vote?\n\nIn most places you can vote at 18 or older.\n\nTODO:\n  1. Create `can_vote` as a comparison: is `age` greater than or equal to 18?\n  2. Print exactly:  Can vote: False\n\n(With age = 16, the answer is False. Notice you do NOT need an if statement —\na comparison already gives you True or False.)\n\nExpected output:\n  Can vote: False\n\nRun:  python 01_can_vote.py\nCheck yourself against ../solutions/01_can_vote.py\n\"\"\"\n\nage = 16\n\n# TODO: write your code below\n```\n### Exercise 2: `02_in_range.py`\n\n```python\n\"\"\"Exercise 2 — Is the number in range?\n\nCheck whether `number` is between 10 and 20, inclusive.\n\nTODO:\n  1. Build `in_range` using `and`: number is >= 10 AND number is <= 20.\n  2. Print exactly:  15 in range 10-20: True\n\nExpected output:\n  15 in range 10-20: True\n\nRun:  python 02_in_range.py\nCheck yourself against ../solutions/02_in_range.py\n\"\"\"\n\nnumber = 15\n\n# TODO: write your code below\n```\n### Exercise 3: `03_truthy_or_falsy.py`\n\n```python\n\"\"\"Exercise 3 — Truthy or falsy?\n\nPredict each result first, then make the program print it.\n\nTODO:\n  * Print bool() of each of the five values below, in order, one per line.\n\nExpected output:\n  False\n  True\n  False\n  True\n  False\n\nRun:  python 03_truthy_or_falsy.py\nCheck yourself against ../solutions/03_truthy_or_falsy.py\n\"\"\"\n\na = 0\nb = 99\nc = \"\"\nd = \"hello\"\ne = 0.0\n\n# TODO: print bool(a), bool(b), ... in order, one per line\n```\n\n---\n\n## Solutions\n\n### Solution 1: `01_can_vote.py`\n\n```python\n\"\"\"Solution — Exercise 1: Can this person vote?\"\"\"\n\nage = 16\n\ncan_vote = age >= 18\nprint(f\"Can vote: {can_vote}\")\n```\n### Solution 2: `02_in_range.py`\n\n```python\n\"\"\"Solution — Exercise 2: Is the number in range?\"\"\"\n\nnumber = 15\n\nin_range = number >= 10 and number <= 20\nprint(f\"{number} in range 10-20: {in_range}\")\n```\n### Solution 3: `03_truthy_or_falsy.py`\n\n```python\n\"\"\"Solution — Exercise 3: Truthy or falsy?\"\"\"\n\na = 0\nb = 99\nc = \"\"\nd = \"hello\"\ne = 0.0\n\nprint(bool(a))\nprint(bool(b))\nprint(bool(c))\nprint(bool(d))\nprint(bool(e))\n```",
     "codeSnippets": [
       {
         "language": "python",
-        "title": "break, continue, assert & return",
-        "code": "for i in range(1, 7):\n    if i == 2:\n        continue\n    if i == 5:\n        break\n    print(\"Number:\", i)\n\ndef double(x):\n    return x * 2\n\nassert double(4) == 8\nprint(\"Double of 9:\", double(9))",
-        "output": "Number: 1\nNumber: 3\nNumber: 4\nDouble of 9: 18"
+        "title": "Example: 01_true_and_false.py",
+        "code": "\"\"\"The two boolean values, and where they come from.\n\nRun me:  python 01_true_and_false.py\n\"\"\"\n\nis_open = True\nis_raining = False\n\nprint(is_open, type(is_open))   # True <class 'bool'>\nprint(is_raining)               # False\n\n# Comparisons PRODUCE booleans — this is the usual source of True/False.\nprint(10 > 3)     # True\nprint(2 == 5)     # False",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 02_comparison_operators.py",
+        "code": "\"\"\"Comparison operators all return True or False.\n\nRun me:  python 02_comparison_operators.py\n\"\"\"\n\nprint(5 == 5)    # True   equal to\nprint(5 != 3)    # True   not equal to\nprint(5 > 8)     # False  greater than\nprint(5 < 8)     # True   less than\nprint(5 >= 5)    # True   greater than or equal\nprint(4 <= 3)    # False  less than or equal\n\n# Remember: = assigns, == compares.\nx = 5            # assign 5 to x\nprint(x == 5)    # True   ask \"is x equal to 5?\"",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 03_logical_operators.py",
+        "code": "\"\"\"Combining booleans with and / or / not.\n\nRun me:  python 03_logical_operators.py\n\"\"\"\n\nprint(True and False)   # False  -> \"and\" needs BOTH to be True\nprint(True and True)    # True\nprint(True or False)    # True   -> \"or\" needs only ONE to be True\nprint(False or False)   # False\nprint(not True)         # False  -> \"not\" flips it\nprint(not False)        # True\n\n# A realistic combination:\nage = 25\nprint(age >= 18 and age < 65)   # True  -> an adult under 65",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 04_truthiness.py",
+        "code": "\"\"\"Truthiness: which everyday values act like True or False.\n\nRun me:  python 04_truthiness.py\n\"\"\"\n\n# Falsy values (act like False):\nprint(bool(0))      # False\nprint(bool(0.0))    # False\nprint(bool(\"\"))     # False   empty string\nprint(bool([]))     # False   empty list\nprint(bool(None))   # False\n\n# Everything else is truthy (acts like True):\nprint(bool(42))     # True\nprint(bool(\"hi\"))   # True\nprint(bool([1, 2])) # True",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 01_can_vote.py",
+        "code": "\"\"\"Solution — Exercise 1: Can this person vote?\"\"\"\n\nage = 16\n\ncan_vote = age >= 18\nprint(f\"Can vote: {can_vote}\")",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 02_in_range.py",
+        "code": "\"\"\"Solution — Exercise 2: Is the number in range?\"\"\"\n\nnumber = 15\n\nin_range = number >= 10 and number <= 20\nprint(f\"{number} in range 10-20: {in_range}\")",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 03_truthy_or_falsy.py",
+        "code": "\"\"\"Solution — Exercise 3: Truthy or falsy?\"\"\"\n\na = 0\nb = 99\nc = \"\"\nd = \"hello\"\ne = 0.0\n\nprint(bool(a))\nprint(bool(b))\nprint(bool(c))\nprint(bool(d))\nprint(bool(e))",
+        "output": ""
       }
     ],
     "aiSummary": {
-      "summary": "break exits loops, continue skips an iteration, pass is a placeholder, assert checks conditions, and return exits a function with a value.",
+      "summary": "Complete guide, runnable examples, exercises, and solutions for Booleans & Comparison.",
       "keyTakeaways": [
-        "break terminates the loop; continue jumps to the next step.",
-        "return only works inside functions."
+        "The two boolean values: `True` and `False`",
+        "Comparison operators: `==`, `!=`, `<`, `>`, `<=`, `>=`",
+        "Logical operators: `and`, `or`, `not`",
+        "\"Truthiness\" — which everyday values count as `True` or `False`",
+        "The classic `=` vs `==` mix-up"
       ],
       "coreConcepts": [
-        "break",
-        "continue",
-        "pass",
-        "assert",
-        "return"
+        "Booleans & Comparison"
       ],
       "keyConcepts": [
-        "break vs continue",
-        "pass",
-        "assert",
-        "return"
+        "The two boolean values: `True` and `False`",
+        "Comparison operators: `==`, `!=`, `<`, `>`, `<=`, `>=`",
+        "Logical operators: `and`, `or`, `not`",
+        "\"Truthiness\" — which everyday values count as `True` or `False`"
       ],
-      "revisionNotes": "return only belongs inside functions; break and continue belong inside loops."
+      "revisionNotes": "Use the sub-topic menu to jump between Lesson Guide, Code Examples, Exercises, and Solutions."
     }
   },
-  "3-1": {
-    "content": "# Lists & Core List Operations\n\nA **list** holds multiple values in a single, ordered container—like a shopping list or exam scores. Lists are **mutable**, meaning you can add, change, or remove items after creating them.\n\n## What You Will Learn\n- Creating lists and reading items by index\n- Adding items with `append()`, `insert()`, and `extend()`\n- Removing items with `remove()` and `pop()`\n- Sorting with `sort()` vs `sorted()`\n\n---\n\n\n![List Indexing & Slicing](/images/python/mod3-list-indexing-slicing.jpg)\n\n![Core List Operations](/images/python/diag-3-1-1.jpg)\n\n## 1. Creating, Adding & Removing\n\nYou create a **list** with square brackets `[]` and can modify it in place using `.append()` to add at the end, `.remove()` to delete by value, and `.pop()` to remove and return the last item.\n\n```python\nfruits = [\"apple\", \"banana\", \"cherry\"]\nfruits.append(\"mango\")\nfruits.remove(\"banana\")\nlast = fruits.pop()\n\nprint(\"Fruits:\", fruits)\nprint(\"Popped:\", last)\n```\n\n```output\nFruits: ['apple', 'cherry']\nPopped: mango\n```\n\n---\n\n## 2. Sorting: `sorted()` vs `.sort()`\n\n- `sorted(my_list)` returns a **new** sorted list and leaves the original unchanged.\n- `my_list.sort()` sorts **in place** and returns `None`.\n\n```python\nscores = [40, 10, 30, 20]\nprint(\"Sorted copy:\", sorted(scores))\nprint(\"Original:\", scores)\n```\n\n```output\nSorted copy: [10, 20, 30, 40]\nOriginal: [40, 10, 30, 20]\n```\n\n---\n### Common List Methods\n\n| Method | Purpose | Modifies In Place? |\n| :--- | :--- | :--- |\n| `lst.append(x)` | Add `x` to the end | Yes |\n| `lst.insert(i, x)` | Insert `x` at index `i` | Yes |\n| `lst.remove(x)` | Remove first matching `x` | Yes |\n| `lst.pop()` | Remove and return last item | Yes |\n| `lst.sort()` | Sort list (returns `None`) | Yes |\n| `sorted(lst)` | Return a **new** sorted list | No |\n\n---\n\n## Common Mistakes\n- **Writing `scores = scores.sort()`:** `.sort()` returns `None`, which erases your list! Call `scores.sort()` on its own line.\n\n---\n\n## Quick Recap\n- Lists `[]` are ordered and mutable.\n- Use `append()`, `insert()`, `remove()`, `pop()`, and `sorted()` / `.sort()`.\n\n---\n\n## Practice Exercises\n1. **Basic:** Create a list of 4 cities and print the first and last city.\n2. **Simple Implementation:** Start with `[1, 2, 3]`, append `4`, and insert `0` at index `0`.\n3. **Practical Application:** Print a sorted copy of `[250, 120, 400]` without changing the original list.\n4. **Problem-Solving:** Remove `\"bread\"` from `[\"milk\", \"bread\", \"eggs\"]` and pop the last item.",
+  "2-5": {
+    "content": "# Operators, Expressions & Statements\n\n## Lesson Guide\n\n> **Part 1 — Fundamentals** · Estimated time: 20–30 min · Prerequisite: 04 · Booleans & Comparison\n\nYou've already used `+`, `=`, and `==`. This lesson names the building blocks\nproperly: an **expression** produces a value, a **statement** performs an\naction, and **operators** are the symbols that do the work. Understanding\n**operator precedence** (the order Python applies them) saves you from a whole\nclass of silent bugs.\n\n### What you'll learn\n- The difference between an **expression** and a **statement**\n- The arithmetic operators and **augmented assignment** (`+=`, `-=`, …)\n- **Operator precedence** and how parentheses control it\n- Using `+` and `*` with strings\n\n---\n\n### 1. Expressions vs. statements\n\nAn **expression** is anything that evaluates to a value:\n\n```python\n3 + 4            # evaluates to 7\n\"Hi \" + \"there\"  # evaluates to \"Hi there\"\nage >= 18        # evaluates to True or False\n```\n\nA **statement** does something — like assigning a variable or printing:\n\n```python\nx = 3 + 4        # assignment statement (it contains the expression 3 + 4)\nprint(x)         # a statement that performs an action\n```\n\nRule of thumb: if you could put it on the right of an `=`, it's an expression.\n\n**Run it:** `python examples/01_expressions_vs_statements.py`\n\n---\n\n### 2. Arithmetic & augmented assignment\n\n```python\nprint(10 + 3, 10 - 3, 10 * 3)   # 13 7 30\nprint(10 / 3)    # 3.33...  (always a float)\nprint(10 // 3)   # 3        (floor division)\nprint(10 % 3)    # 1        (remainder)\nprint(2 ** 4)    # 16       (power)\n```\n\n**Augmented assignment** updates a variable using its own value:\n\n```python\ntotal = 0\ntotal += 5     # same as total = total + 5\ntotal *= 2     # same as total = total * 2\nprint(total)   # 10\n```\n\n**Run it:** `python examples/02_arithmetic_operators.py`\n\n---\n\n### 3. Operator precedence (order of operations)\n\nPython follows maths rules (think **PEMDAS**): `**` first, then `*` `/` `//`\n`%`, then `+` `-`. **Parentheses** override everything — when in doubt, add them.\n\n```python\nprint(2 + 3 * 4)     # 14  (multiplication happens first)\nprint((2 + 3) * 4)   # 20  (parentheses force the addition first)\nprint(10 - 2 - 3)    # 5   (left to right)\n```\n\n**Run it:** `python examples/03_operator_precedence.py`\n\n> **Try it yourself:** what does `8 / 2 + 2` give? What about `8 / (2 + 2)`?\n> Predict, then check.\n\n---\n\n### 4. Operators on strings\n\n`+` joins strings; `*` repeats them.\n\n```python\nprint(\"ab\" + \"cd\")   # abcd\nprint(\"ha\" * 3)      # hahaha\nprint(\"-\" * 10)      # ----------  (great for separator lines)\n```\n\n**Run it:** `python examples/04_string_operators.py`\n\n![Python Operator Precedence & Expressions](/images/python/mod05-operator-precedence.jpg)\n---\n\n### Common mistakes\n\n| Mistake | What happens | Fix |\n|---|---|---|\n| `2 + 3 * 4` expecting `20` | gives `14` — `*` binds tighter than `+` | Add parentheses: `(2 + 3) * 4`. |\n| `\"5\" * \"3\"` | `TypeError` | `*` repeats a string by an **int**, e.g. `\"5\" * 3`. |\n| Writing `x =+ 1` | sets `x` to `+1`, not \"add 1\" | The operator is `+=`, not `=+`. |\n| Relying on remembered precedence | subtle bugs | When unsure, just use parentheses. |\n\n---\n\n### Recap / cheat-sheet\n\n```python\n# expression -> a value;  statement -> an action\n+  -  *  /  //  %  **      # arithmetic\n+=  -=  *=  /=            # augmented assignment\n# precedence: ()  >  **  >  * / // %  >  + -\n\"a\" + \"b\"                 # join strings\n\"ab\" * 3                  # repeat strings\n```\n\n---\n\n### Exercises\n\nRun a file with `python exercises/<file>.py`, then compare with the matching\nfile in `solutions/`.\n\n1. `exercises/01_fix_precedence.py` — add parentheses so an average comes out right.\n2. `exercises/02_receipt_bar.py` — use string repetition to draw a separator.\n3. `exercises/03_celsius_to_fahrenheit.py` — apply a formula with correct precedence.\n\n> Try each yourself **before** opening the solution.\n\n---\n\nNext → **06 · Conditionals** _(coming soon)_\n\n---\n\n## Code Examples\n\n### `01_expressions_vs_statements.py`\n\n```python\n\"\"\"Expressions produce values; statements perform actions.\n\nRun me:  python 01_expressions_vs_statements.py\n\"\"\"\n\n# Expressions evaluate to a value. We print them here to see that value.\nprint(3 + 4)            # 7\nprint(\"Hi \" + \"there\")  # Hi there\nprint(18 >= 18)         # True\n\n# Statements DO something. These two lines are statements:\nx = 3 + 4               # an assignment statement (holds the expression 3 + 4)\nprint(x)                # a print statement (performs an action)\n\n# Rule of thumb: if it could sit on the right of an =, it's an expression.\n```\n### `02_arithmetic_operators.py`\n\n```python\n\"\"\"Arithmetic operators and augmented assignment.\n\nRun me:  python 02_arithmetic_operators.py\n\"\"\"\n\nprint(10 + 3, 10 - 3, 10 * 3)   # 13 7 30\nprint(10 / 3)    # 3.3333333333333335  (always a float)\nprint(10 // 3)   # 3   floor division\nprint(10 % 3)    # 1   remainder\nprint(2 ** 4)    # 16  power\n\n# Augmented assignment updates a variable using its own value.\ntotal = 0\ntotal += 5       # total = total + 5\ntotal *= 2       # total = total * 2\nprint(total)     # 10\n```\n### `03_operator_precedence.py`\n\n```python\n\"\"\"Operator precedence — the order Python applies operators.\n\nRun me:  python 03_operator_precedence.py\n\"\"\"\n\n# Multiplication/division happen before addition/subtraction.\nprint(2 + 3 * 4)     # 14   (3 * 4 first, then + 2)\nprint((2 + 3) * 4)   # 20   (parentheses force + first)\n\n# ** (power) happens before * and /.\nprint(2 * 3 ** 2)    # 18   (3 ** 2 = 9, then * 2)\n\n# Same-level operators go left to right.\nprint(10 - 2 - 3)    # 5\n\n# When in doubt, add parentheses to say exactly what you mean.\nprint((10 - 2) - 3)  # 5\n```\n### `04_string_operators.py`\n\n```python\n\"\"\"The + and * operators also work on strings.\n\nRun me:  python 04_string_operators.py\n\"\"\"\n\nprint(\"ab\" + \"cd\")   # abcd     + joins strings\nprint(\"ha\" * 3)      # hahaha   * repeats a string\nprint(\"-\" * 10)      # ----------  handy for separator lines\n\n# Precedence applies here too: * runs before +, so \"! \" * 2 happens first.\nname = \"Sam\"\nprint(\"Hi \" + name + \"! \" * 2)   # Hi Sam! !\n```\n\n---\n\n## Exercises\n\n### Exercise 1: `01_fix_precedence.py`\n\n```python\n\"\"\"Exercise 1 — Fix the average.\n\nThe line below is meant to average three test scores, but precedence is wrong:\n8 + 10 + 12 / 3 divides only 12 by 3, giving 22.0 instead of 10.0.\n\nTODO:\n  * Add parentheses so `average` correctly equals (8 + 10 + 12) / 3.\n  * Print exactly:  Average: 10.0\n\nExpected output:\n  Average: 10.0\n\nRun:  python 01_fix_precedence.py\nCheck yourself against ../solutions/01_fix_precedence.py\n\"\"\"\n\n# TODO: fix the parentheses on the next line\naverage = 8 + 10 + 12 / 3\n\nprint(f\"Average: {average}\")\n```\n### Exercise 2: `02_receipt_bar.py`\n\n```python\n\"\"\"Exercise 2 — Draw a receipt header.\n\nUse the string repetition operator (*) to draw separator lines.\n\nTODO:\n  1. Make `bar` a string of exactly 12 equals signs using \"=\" * 12.\n  2. Print the bar, then the word RECEIPT, then the bar again.\n\nExpected output:\n  ============\n  RECEIPT\n  ============\n\nRun:  python 02_receipt_bar.py\nCheck yourself against ../solutions/02_receipt_bar.py\n\"\"\"\n\n# TODO: write your code below\n```\n### Exercise 3: `03_celsius_to_fahrenheit.py`\n\n```python\n\"\"\"Exercise 3 — Convert Celsius to Fahrenheit.\n\nThe formula is:  F = C * 9 / 5 + 32\n\nTODO:\n  1. Compute `fahrenheit` from `celsius` using the formula above.\n     (Thanks to precedence, * and / happen before +, so no parentheses needed —\n     but feel free to add them for clarity.)\n  2. Print exactly:  25C = 77.0F\n\nExpected output:\n  25C = 77.0F\n\nRun:  python 03_celsius_to_fahrenheit.py\nCheck yourself against ../solutions/03_celsius_to_fahrenheit.py\n\"\"\"\n\ncelsius = 25\n\n# TODO: write your code below\n```\n\n---\n\n## Solutions\n\n### Solution 1: `01_fix_precedence.py`\n\n```python\n\"\"\"Solution — Exercise 1: Fix the average.\"\"\"\n\naverage = (8 + 10 + 12) / 3\n\nprint(f\"Average: {average}\")\n```\n### Solution 2: `02_receipt_bar.py`\n\n```python\n\"\"\"Solution — Exercise 2: Draw a receipt header.\"\"\"\n\nbar = \"=\" * 12\n\nprint(bar)\nprint(\"RECEIPT\")\nprint(bar)\n```\n### Solution 3: `03_celsius_to_fahrenheit.py`\n\n```python\n\"\"\"Solution — Exercise 3: Convert Celsius to Fahrenheit.\"\"\"\n\ncelsius = 25\n\nfahrenheit = celsius * 9 / 5 + 32\n\nprint(f\"{celsius}C = {fahrenheit}F\")\n```",
     "codeSnippets": [
       {
         "language": "python",
-        "title": "Core List Operations",
-        "code": "fruits = [\"apple\", \"banana\", \"cherry\"]\nfruits.append(\"mango\")\nfruits.remove(\"banana\")\nprint(\"Fruits:\", fruits)\n\nnums = [40, 10, 30, 20]\nprint(\"sorted():\", sorted(nums))",
-        "output": "Fruits: ['apple', 'cherry', 'mango']\nsorted(): [10, 20, 30, 40]"
+        "title": "Example: 01_expressions_vs_statements.py",
+        "code": "\"\"\"Expressions produce values; statements perform actions.\n\nRun me:  python 01_expressions_vs_statements.py\n\"\"\"\n\n# Expressions evaluate to a value. We print them here to see that value.\nprint(3 + 4)            # 7\nprint(\"Hi \" + \"there\")  # Hi there\nprint(18 >= 18)         # True\n\n# Statements DO something. These two lines are statements:\nx = 3 + 4               # an assignment statement (holds the expression 3 + 4)\nprint(x)                # a print statement (performs an action)\n\n# Rule of thumb: if it could sit on the right of an =, it's an expression.",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 02_arithmetic_operators.py",
+        "code": "\"\"\"Arithmetic operators and augmented assignment.\n\nRun me:  python 02_arithmetic_operators.py\n\"\"\"\n\nprint(10 + 3, 10 - 3, 10 * 3)   # 13 7 30\nprint(10 / 3)    # 3.3333333333333335  (always a float)\nprint(10 // 3)   # 3   floor division\nprint(10 % 3)    # 1   remainder\nprint(2 ** 4)    # 16  power\n\n# Augmented assignment updates a variable using its own value.\ntotal = 0\ntotal += 5       # total = total + 5\ntotal *= 2       # total = total * 2\nprint(total)     # 10",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 03_operator_precedence.py",
+        "code": "\"\"\"Operator precedence — the order Python applies operators.\n\nRun me:  python 03_operator_precedence.py\n\"\"\"\n\n# Multiplication/division happen before addition/subtraction.\nprint(2 + 3 * 4)     # 14   (3 * 4 first, then + 2)\nprint((2 + 3) * 4)   # 20   (parentheses force + first)\n\n# ** (power) happens before * and /.\nprint(2 * 3 ** 2)    # 18   (3 ** 2 = 9, then * 2)\n\n# Same-level operators go left to right.\nprint(10 - 2 - 3)    # 5\n\n# When in doubt, add parentheses to say exactly what you mean.\nprint((10 - 2) - 3)  # 5",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 04_string_operators.py",
+        "code": "\"\"\"The + and * operators also work on strings.\n\nRun me:  python 04_string_operators.py\n\"\"\"\n\nprint(\"ab\" + \"cd\")   # abcd     + joins strings\nprint(\"ha\" * 3)      # hahaha   * repeats a string\nprint(\"-\" * 10)      # ----------  handy for separator lines\n\n# Precedence applies here too: * runs before +, so \"! \" * 2 happens first.\nname = \"Sam\"\nprint(\"Hi \" + name + \"! \" * 2)   # Hi Sam! !",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 01_fix_precedence.py",
+        "code": "\"\"\"Solution — Exercise 1: Fix the average.\"\"\"\n\naverage = (8 + 10 + 12) / 3\n\nprint(f\"Average: {average}\")",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 02_receipt_bar.py",
+        "code": "\"\"\"Solution — Exercise 2: Draw a receipt header.\"\"\"\n\nbar = \"=\" * 12\n\nprint(bar)\nprint(\"RECEIPT\")\nprint(bar)",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 03_celsius_to_fahrenheit.py",
+        "code": "\"\"\"Solution — Exercise 3: Convert Celsius to Fahrenheit.\"\"\"\n\ncelsius = 25\n\nfahrenheit = celsius * 9 / 5 + 32\n\nprint(f\"{celsius}C = {fahrenheit}F\")",
+        "output": ""
       }
     ],
     "aiSummary": {
-      "summary": "Lists are ordered, mutable collections created with [] supporting indexing, append/insert/remove/pop, and sorting.",
+      "summary": "Complete guide, runnable examples, exercises, and solutions for Operators, Expressions & Statements.",
       "keyTakeaways": [
-        "Lists are mutable, unlike strings.",
-        "sorted(x) returns a new list; x.sort() sorts in place and returns None."
+        "The difference between an **expression** and a **statement**",
+        "The arithmetic operators and **augmented assignment** (`+=`, `-=`, …)",
+        "**Operator precedence** and how parentheses control it",
+        "Using `+` and `*` with strings"
       ],
       "coreConcepts": [
-        "Mutable Lists",
-        "append / remove / pop",
-        "sort() vs sorted()"
+        "Operators, Expressions & Statements"
       ],
       "keyConcepts": [
-        "Lists []",
-        "Mutability",
-        "sort vs sorted"
+        "The difference between an **expression** and a **statement**",
+        "The arithmetic operators and **augmented assignment** (`+=`, `-=`, …)",
+        "**Operator precedence** and how parentheses control it",
+        "Using `+` and `*` with strings"
       ],
-      "revisionNotes": "Never write x = x.sort()."
+      "revisionNotes": "Use the sub-topic menu to jump between Lesson Guide, Code Examples, Exercises, and Solutions."
     }
   },
-  "3-2": {
-    "content": "# The List Copying Trap\n\nWhen copying a list in Python, writing `b = a` does **not** create a new list. Both variables point to the exact same list in memory—which often surprises beginners.\n\n## What You Will Learn\n- Why `b = a` creates an alias instead of a copy\n- How to create a real copy with `.copy()` or slicing `[:]`\n\n---\n\n\n![List Aliasing vs Shallow Copy](/images/python/mod3-copy-aliasing.jpg)\n\n![The List Copying Trap](/images/python/diag-3-2-1.jpg)\n\n## 1. Aliasing vs Real Copy\n\n**Aliasing** (`b = a`) gives two names to the same list in memory, whereas `.copy()` (or `a[:]`) creates a separate, independent list.\n\n```python\na = [1, 2, 3]\nb = a          # Alias, NOT a copy\nb.append(4)\nprint(\"Aliased a:\", a)\n\nc = a.copy()   # Independent copy\nc.append(5)\nprint(\"After copy c:\", a, \"| c:\", c)\n```\n\n```output\nAliased a: [1, 2, 3, 4]\nAfter copy c: [1, 2, 3, 4] | c: [1, 2, 3, 4, 5]\n```\n\n**Explanation:** `b = a` shares the same list, so changing `b` changes `a`. Calling `a.copy()` (or `a[:]`) creates a separate list.\n\n---\n### Alias (`=`) vs. Copy (`.copy()`) \n\n| Statement | Creates New List? | Changing `b` Affects `a`? |\n| :--- | :--- | :--- |\n| `b = a` | No (alias) | Yes |\n| `b = a.copy()` | Yes (shallow copy) | No |\n| `b = a[:]` | Yes (shallow copy) | No |\n\n---\n\n## Common Mistakes\n- **Writing `backup = original` before modifying `backup`:** Always use `backup = original.copy()`.\n\n---\n\n## Quick Recap\n- `b = a` creates an alias; `b = a.copy()` creates an independent copy.\n\n---\n\n## Practice Exercises\n1. **Basic:** What happens to `x` if you write `y = x` and then `y.pop()`?\n2. **Simple Implementation:** Copy `nums = [10, 20, 30]` using `.copy()`, append `40` to the copy, and print both.\n3. **Practical Application:** Copy a list using slicing `[:]` and verify `a is not b`.\n4. **Problem-Solving:** Explain when `id(a) == id(b)` is `True` vs `False`.",
+  "2-6": {
+    "content": "# Conditionals\n\n## Lesson Guide\n\n> **Part 1 — Fundamentals** · Estimated time: 25–35 min · Prerequisite: 04 · Booleans & Comparison\n\nA **conditional** lets your program make decisions: *if* something is true, do\none thing; *otherwise*, do another. This is where code stops being a fixed list\nof steps and starts to react. You already know how to make `True`/`False`\nvalues — now you'll act on them.\n\n### What you'll learn\n- The `if` statement, and why **indentation** and the **colon** matter\n- Adding an `else` for the \"otherwise\" case\n- Chaining choices with `elif`\n- Combining conditions with `and` / `or` / `not`\n- The one-line conditional expression (`a if condition else b`)\n\n---\n\n### 1. The `if` statement\n\n```python\ntemperature = 30\n\nif temperature > 25:\n    print(\"It's warm out.\")\n    print(\"Wear a t-shirt.\")\n```\n\nTwo things are essential:\n- the line ends with a **colon** `:`\n- the body is **indented** (4 spaces). The indentation is how Python knows which\n  lines belong \"inside\" the `if`. Lines that aren't indented run regardless.\n\n**Run it:** `python examples/01_first_if.py`\n\n---\n\n### 2. `else` — the otherwise case\n\n```python\nage = 16\n\nif age >= 18:\n    print(\"You may enter.\")\nelse:\n    print(\"Sorry, 18 and over only.\")\n```\n\nExactly one of the two blocks runs — never both.\n\n**Run it:** `python examples/02_if_else.py`\n\n---\n\n### 3. `elif` — choosing between many options\n\n`elif` (short for \"else if\") lets you check several conditions in order. Python\nruns the **first** one that's true and skips the rest.\n\n```python\nscore = 85\n\nif score >= 90:\n    print(\"A\")\nelif score >= 80:\n    print(\"B\")\nelif score >= 70:\n    print(\"C\")\nelse:\n    print(\"F\")\n```\n\nOrder matters: because `85 >= 80` is checked before `85 >= 70`, you get `B`.\n\n**Run it:** `python examples/03_elif_chain.py`\n\n> **Try it yourself:** change `score` to `72` and predict the output before\n> running it.\n\n---\n\n### 4. Combining conditions\n\nUse `and`, `or`, `not` to build richer tests. You can also nest an `if` inside\nanother.\n\n```python\nage = 25\nhas_ticket = True\n\nif age >= 18 and has_ticket:\n    print(\"Enjoy the show!\")\n\n# A one-line conditional expression for simple either/or values:\nweather = \"rain\"\nplan = \"stay in\" if weather == \"rain\" else \"go out\"\nprint(plan)   # stay in\n```\n\n**Run it:** `python examples/04_combining_conditions.py`\n\n![Conditionals Control Flow](/images/python/mod2-conditionals-flow.jpg)\n---\n\n### Common mistakes\n\n| Mistake | What happens | Fix |\n|---|---|---|\n| Forgetting the `:` | `SyntaxError` | End the `if`/`elif`/`else` line with a colon. |\n| Inconsistent indentation | `IndentationError` | Indent the body by 4 spaces, consistently. |\n| `if x = 5:` | `SyntaxError` | Compare with `==`, not `=`. |\n| Using many `if`s instead of `elif` | every condition is checked; more than one block can run | Use `elif` when the cases are alternatives. |\n\n---\n\n### Recap / cheat-sheet\n\n```python\nif condition:\n    ...            # runs when condition is True\nelif other:\n    ...            # checked only if the ones above were False\nelse:\n    ...            # runs when nothing above matched\n\n# combine: if a and b:  / if a or b:  / if not a:\nvalue = x if condition else y    # one-line conditional expression\n```\n\n---\n\n### Exercises\n\nRun a file with `python exercises/<file>.py`, then compare with the matching\nfile in `solutions/`.\n\n1. `exercises/01_even_or_odd.py` — decide if a number is even or odd.\n2. `exercises/02_grade.py` — turn a score into a letter grade with an `elif` chain.\n3. `exercises/03_ticket_price.py` — pick a ticket price based on age.\n\n> Try each yourself **before** opening the solution.\n\n---\n\nNext → **07 · Loops** _(coming soon)_\n\n---\n\n## Code Examples\n\n### `01_first_if.py`\n\n```python\n\"\"\"The if statement: colon + indentation.\n\nRun me:  python 01_first_if.py\n\"\"\"\n\ntemperature = 30\n\nif temperature > 25:\n    # These indented lines run ONLY when the condition is True.\n    print(\"It's warm out.\")\n    print(\"Wear a t-shirt.\")\n\n# This line is NOT indented, so it always runs.\nprint(\"Have a good day!\")\n```\n### `02_if_else.py`\n\n```python\n\"\"\"if / else: exactly one block runs.\n\nRun me:  python 02_if_else.py\n\"\"\"\n\nage = 16\n\nif age >= 18:\n    print(\"You may enter.\")\nelse:\n    print(\"Sorry, 18 and over only.\")\n\n# Try changing age to 21 and run again.\n```\n### `03_elif_chain.py`\n\n```python\n\"\"\"elif: check several conditions in order; first match wins.\n\nRun me:  python 03_elif_chain.py\n\"\"\"\n\nscore = 85\n\nif score >= 90:\n    print(\"A\")\nelif score >= 80:\n    print(\"B\")\nelif score >= 70:\n    print(\"C\")\nelse:\n    print(\"F\")\n\n# 85 >= 80 is reached before 85 >= 70, so the answer is B.\n```\n### `04_combining_conditions.py`\n\n```python\n\"\"\"Combining conditions, and the one-line conditional expression.\n\nRun me:  python 04_combining_conditions.py\n\"\"\"\n\nage = 25\nhas_ticket = True\n\n# Both must be True for this block to run.\nif age >= 18 and has_ticket:\n    print(\"Enjoy the show!\")\n\n# Nesting: an if inside an if.\nif has_ticket:\n    if age < 18:\n        print(\"Child ticket.\")\n    else:\n        print(\"Adult ticket.\")\n\n# One-line conditional expression: value_if_true if condition else value_if_false\nweather = \"rain\"\nplan = \"stay in\" if weather == \"rain\" else \"go out\"\nprint(plan)   # stay in\n```\n\n---\n\n## Exercises\n\n### Exercise 1: `01_even_or_odd.py`\n\n```python\n\"\"\"Exercise 1 — Even or odd?\n\nA number is even when dividing it by 2 leaves no remainder (number % 2 == 0).\n\nTODO:\n  1. Use an if/else to decide whether `number` is even or odd.\n  2. Print exactly:  7 is odd\n\nExpected output:\n  7 is odd\n\nRun:  python 01_even_or_odd.py\nCheck yourself against ../solutions/01_even_or_odd.py\n\"\"\"\n\nnumber = 7\n\n# TODO: write your if/else below\n```\n### Exercise 2: `02_grade.py`\n\n```python\n\"\"\"Exercise 2 — Letter grade.\n\nTurn a numeric score into a letter grade using an elif chain:\n  90+  -> A\n  80+  -> B\n  70+  -> C\n  60+  -> D\n  else -> F\n\nTODO:\n  1. Work out the grade for `score`.\n  2. Print exactly:  Grade: B\n\nExpected output:\n  Grade: B\n\nRun:  python 02_grade.py\nCheck yourself against ../solutions/02_grade.py\n\"\"\"\n\nscore = 85\n\n# TODO: write your if/elif/else below\n```\n### Exercise 3: `03_ticket_price.py`\n\n```python\n\"\"\"Exercise 3 — Cinema ticket price.\n\nWork out a ticket price from the visitor's age:\n  under 5    -> $0  (free)\n  under 18   -> $10\n  65 or over -> $8\n  everyone else -> $15\n\nTODO:\n  1. Use an if/elif/else chain to set `price` from `age`.\n  2. Print exactly:  Ticket price: $10\n\n(Tip: check the youngest bracket first so the order works out.)\n\nExpected output:\n  Ticket price: $10\n\nRun:  python 03_ticket_price.py\nCheck yourself against ../solutions/03_ticket_price.py\n\"\"\"\n\nage = 12\n\n# TODO: write your if/elif/else below\n```\n\n---\n\n## Solutions\n\n### Solution 1: `01_even_or_odd.py`\n\n```python\n\"\"\"Solution — Exercise 1: Even or odd?\"\"\"\n\nnumber = 7\n\nif number % 2 == 0:\n    print(f\"{number} is even\")\nelse:\n    print(f\"{number} is odd\")\n```\n### Solution 2: `02_grade.py`\n\n```python\n\"\"\"Solution — Exercise 2: Letter grade.\"\"\"\n\nscore = 85\n\nif score >= 90:\n    grade = \"A\"\nelif score >= 80:\n    grade = \"B\"\nelif score >= 70:\n    grade = \"C\"\nelif score >= 60:\n    grade = \"D\"\nelse:\n    grade = \"F\"\n\nprint(f\"Grade: {grade}\")\n```\n### Solution 3: `03_ticket_price.py`\n\n```python\n\"\"\"Solution — Exercise 3: Cinema ticket price.\"\"\"\n\nage = 12\n\nif age < 5:\n    price = 0\nelif age < 18:\n    price = 10\nelif age >= 65:\n    price = 8\nelse:\n    price = 15\n\nprint(f\"Ticket price: ${price}\")\n```",
     "codeSnippets": [
       {
         "language": "python",
-        "title": "Safe List Copying",
-        "code": "original = [10, 20, 30]\ncopied = original.copy()\ncopied.append(40)\n\nprint(\"Original:\", original)\nprint(\"Copied:  \", copied)",
-        "output": "Original: [10, 20, 30]\nCopied:   [10, 20, 30, 40]"
+        "title": "Example: 01_first_if.py",
+        "code": "\"\"\"The if statement: colon + indentation.\n\nRun me:  python 01_first_if.py\n\"\"\"\n\ntemperature = 30\n\nif temperature > 25:\n    # These indented lines run ONLY when the condition is True.\n    print(\"It's warm out.\")\n    print(\"Wear a t-shirt.\")\n\n# This line is NOT indented, so it always runs.\nprint(\"Have a good day!\")",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 02_if_else.py",
+        "code": "\"\"\"if / else: exactly one block runs.\n\nRun me:  python 02_if_else.py\n\"\"\"\n\nage = 16\n\nif age >= 18:\n    print(\"You may enter.\")\nelse:\n    print(\"Sorry, 18 and over only.\")\n\n# Try changing age to 21 and run again.",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 03_elif_chain.py",
+        "code": "\"\"\"elif: check several conditions in order; first match wins.\n\nRun me:  python 03_elif_chain.py\n\"\"\"\n\nscore = 85\n\nif score >= 90:\n    print(\"A\")\nelif score >= 80:\n    print(\"B\")\nelif score >= 70:\n    print(\"C\")\nelse:\n    print(\"F\")\n\n# 85 >= 80 is reached before 85 >= 70, so the answer is B.",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 04_combining_conditions.py",
+        "code": "\"\"\"Combining conditions, and the one-line conditional expression.\n\nRun me:  python 04_combining_conditions.py\n\"\"\"\n\nage = 25\nhas_ticket = True\n\n# Both must be True for this block to run.\nif age >= 18 and has_ticket:\n    print(\"Enjoy the show!\")\n\n# Nesting: an if inside an if.\nif has_ticket:\n    if age < 18:\n        print(\"Child ticket.\")\n    else:\n        print(\"Adult ticket.\")\n\n# One-line conditional expression: value_if_true if condition else value_if_false\nweather = \"rain\"\nplan = \"stay in\" if weather == \"rain\" else \"go out\"\nprint(plan)   # stay in",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 01_even_or_odd.py",
+        "code": "\"\"\"Solution — Exercise 1: Even or odd?\"\"\"\n\nnumber = 7\n\nif number % 2 == 0:\n    print(f\"{number} is even\")\nelse:\n    print(f\"{number} is odd\")",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 02_grade.py",
+        "code": "\"\"\"Solution — Exercise 2: Letter grade.\"\"\"\n\nscore = 85\n\nif score >= 90:\n    grade = \"A\"\nelif score >= 80:\n    grade = \"B\"\nelif score >= 70:\n    grade = \"C\"\nelif score >= 60:\n    grade = \"D\"\nelse:\n    grade = \"F\"\n\nprint(f\"Grade: {grade}\")",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 03_ticket_price.py",
+        "code": "\"\"\"Solution — Exercise 3: Cinema ticket price.\"\"\"\n\nage = 12\n\nif age < 5:\n    price = 0\nelif age < 18:\n    price = 10\nelif age >= 65:\n    price = 8\nelse:\n    price = 15\n\nprint(f\"Ticket price: ${price}\")",
+        "output": ""
       }
     ],
     "aiSummary": {
-      "summary": "Assigning a list creates an alias pointing to the same object; use .copy() or [:] to create an independent copy.",
+      "summary": "Complete guide, runnable examples, exercises, and solutions for Conditionals.",
       "keyTakeaways": [
-        "b = a shares the same list in memory.",
-        "Use a.copy() or a[:] for an independent shallow copy."
+        "The `if` statement, and why **indentation** and the **colon** matter",
+        "Adding an `else` for the \"otherwise\" case",
+        "Chaining choices with `elif`",
+        "Combining conditions with `and` / `or` / `not`",
+        "The one-line conditional expression (`a if condition else b`)"
       ],
       "coreConcepts": [
-        "Aliasing",
-        ".copy()",
-        "Slicing Copy [:]"
+        "Conditionals"
       ],
       "keyConcepts": [
-        "Copy Trap",
-        "Shallow Copy"
+        "The `if` statement, and why **indentation** and the **colon** matter",
+        "Adding an `else` for the \"otherwise\" case",
+        "Chaining choices with `elif`",
+        "Combining conditions with `and` / `or` / `not`"
       ],
-      "revisionNotes": "Always use .copy() when you need an independent list."
+      "revisionNotes": "Use the sub-topic menu to jump between Lesson Guide, Code Examples, Exercises, and Solutions."
     }
   },
-  "3-3": {
-    "content": "# Iterators & Enumerate\n\nPython loops work through **iterators** under the hood. And when you need both the position number and the item value while looping, Python gives you `enumerate()`.\n\n## What You Will Learn\n- How iterators work with `iter()` and `next()`\n- How `enumerate()` gives `(index, value)` pairs cleanly\n\n---\n\n\n![Iterators & Enumerate](/images/python/diag-3-2-1.jpg)\n\n## 1. Iterators (`iter()` and `next()`)\n\nAn **iterator** produces values one at a time when asked:\n\n```python\ncolors = [\"red\", \"green\"]\nit = iter(colors)\n\nprint(next(it))\nprint(next(it))\n```\n\n```output\nred\ngreen\n```\n\n**Explanation:** `iter()` creates an iterator, and `next()` fetches one item at a time. Calling `next()` after the last item raises `StopIteration`.\n\n---\n\n## 2. Looping with `enumerate()`\n\nThe built-in **`enumerate()`** function pairs each item in a sequence with its counter index, so you get both the position and the value in a `for` loop.\n\n```python\nnames = [\"Asha\", \"Riya\", \"Kabir\"]\n\nfor index, name in enumerate(names, start=1):\n    print(f\"{index}. {name}\")\n```\n\n```output\n1. Asha\n2. Riya\n3. Kabir\n```\n\n---\n### `iter()` / `next()` vs. `enumerate()`\n\n| Tool | Purpose | Example |\n| :--- | :--- | :--- |\n| `iter(seq)` + `next(it)` | Manual step-by-step iteration | `next(it)` |\n| `enumerate(seq, start=1)` | Loop with both index and item | `for i, x in enumerate(names, 1):` |\n\n---\n\n## Common Mistakes\n- **Using `range(len(items))` when `enumerate()` is cleaner:** `for i, item in enumerate(items):` is simpler and easier to read.\n\n---\n\n## Quick Recap\n- `iter()` and `next()` step through items one by one.\n- `enumerate(seq, start=1)` gives clean `(index, value)` pairs in a `for` loop.\n\n---\n\n## Practice Exercises\n1. **Basic:** What exception does `next()` raise when no items remain?\n2. **Simple Implementation:** Create an iterator from `\"Hi\"` and print both characters with `next()`.\n3. **Practical Application:** Use `enumerate()` on `[\"Email\", \"Code\", \"Review\"]` starting at `1`.\n4. **Problem-Solving:** Rewrite `for i in range(len(items)): print(i, items[i])` using `enumerate()`.",
+  "2-7": {
+    "content": "# Loops\n\n## Lesson Guide\n\n> **Part 1 — Fundamentals** · Estimated time: 30–40 min · Prerequisite: 06 · Conditionals\n\nA **loop** repeats a block of code so you don't have to copy-paste it. Want to\ngreet 100 users, add up a column of numbers, or keep asking until the answer is\nright? That's a loop. Python has two: the **`for`** loop (repeat once per item)\nand the **`while`** loop (repeat as long as something stays true).\n\n### What you'll learn\n- `for` loops over a range of numbers and over the characters of a string\n- The `range()` function with one, two, and three arguments\n- `while` loops — and how to avoid the dreaded infinite loop\n- `break` (stop early) and `continue` (skip to the next round)\n- The accumulator pattern (building a running total)\n\n---\n\n### 1. The `for` loop\n\nA `for` loop runs its body once for each item in a sequence.\n\n```python\nfor number in range(1, 4):\n    print(number)\n# prints 1, then 2, then 3\n\nfor letter in \"Hi\":\n    print(letter)\n# prints H, then i\n```\n\n`number` and `letter` are just names *you* choose — they hold the current item\neach time around. Like `if`, the body is **indented** under a line ending in `:`.\n\n**Run it:** `python examples/01_for_loop.py`\n\n![Loops Flow](/images/python/mod2-loops-flow.jpg)\n---\n\n### 2. The `range()` function\n\n`range()` generates a sequence of numbers — perfect for counting.\n\n```python\nrange(5)        # 0, 1, 2, 3, 4   (stop only: starts at 0, stops BEFORE 5)\nrange(1, 6)     # 1, 2, 3, 4, 5   (start, stop)\nrange(0, 10, 2) # 0, 2, 4, 6, 8   (start, stop, step)\n```\n\nThe stop value is never included — `range(1, 6)` gives you 1 through 5.\n\n**Run it:** `python examples/02_range_function.py`\n\n> **Try it yourself:** print the even numbers from 2 to 10 using a single\n> `range(...)`.\n\n![Loop Control Jumps (break & continue)](/images/python/mod2-loop-control-jumps.jpg)\n---\n\n### 3. The `while` loop\n\nA `while` loop keeps going **as long as** its condition is true.\n\n```python\ncount = 1\nwhile count <= 3:\n    print(count)\n    count += 1     # <-- without this, the loop never ends!\n```\n\nThe danger: if the condition never becomes false, the loop runs forever. Always\nmake sure something inside the loop moves it toward stopping.\n\n**Run it:** `python examples/03_while_loop.py`\n\n---\n\n### 4. `break` and `continue`\n\n- **`break`** stops the loop immediately.\n- **`continue`** skips the rest of this round and jumps to the next one.\n\n```python\nfor n in range(1, 10):\n    if n == 5:\n        break        # stop entirely when we hit 5\n    if n % 2 == 0:\n        continue     # skip even numbers\n    print(n)         # prints 1, 3\n```\n\n**Run it:** `python examples/04_break_and_continue.py`\n\n---\n\n### Common mistakes\n\n| Mistake | What happens | Fix |\n|---|---|---|\n| `while` condition never goes false | infinite loop (program hangs) | Change something inside the loop (e.g. `count += 1`). |\n| Expecting `range(1, 5)` to include 5 | it stops at 4 | Use `range(1, 6)` to reach 5. |\n| Forgetting the `:` or indentation | `SyntaxError` / `IndentationError` | End the `for`/`while` line with `:` and indent the body. |\n| Editing the counter in two places | hard-to-follow bugs | Update the loop variable in one obvious spot. |\n\n---\n\n### Recap / cheat-sheet\n\n```python\nfor item in range(1, 6):   # 1..5\n    print(item)\n\nfor char in \"abc\":         # loop over a string\n    print(char)\n\nrange(stop)                # 0..stop-1\nrange(start, stop)         # start..stop-1\nrange(start, stop, step)   # ...stepping by step\n\ncount = 0\nwhile count < 5:           # repeat while True\n    count += 1             # move toward stopping!\n\nbreak      # exit the loop now\ncontinue   # skip to the next iteration\n```\n\n---\n\n### Exercises\n\nRun a file with `python exercises/<file>.py`, then compare with the matching\nfile in `solutions/`.\n\n1. `exercises/01_count_to_five.py` — print 1 to 5 with a `for` loop.\n2. `exercises/02_sum_to_n.py` — add up 1..n with an accumulator.\n3. `exercises/03_countdown.py` — count down with a `while` loop, then \"Liftoff!\".\n\n> Try each yourself **before** opening the solution.\n\n---\n\nNext → **08 · Input & Output** _(coming soon)_\n\n---\n\n## Code Examples\n\n### `01_for_loop.py`\n\n```python\n\"\"\"for loops repeat once per item.\n\nRun me:  python 01_for_loop.py\n\"\"\"\n\n# Loop over a range of numbers.\nfor number in range(1, 4):\n    print(number)        # 1, then 2, then 3\n\nprint(\"---\")\n\n# Loop over the characters of a string.\nfor letter in \"Hi\":\n    print(letter)        # H, then i\n```\n### `02_range_function.py`\n\n```python\n\"\"\"range() generates sequences of numbers.\n\nRun me:  python 02_range_function.py\n\"\"\"\n\n# range(stop): starts at 0, stops BEFORE stop -> 0,1,2,3,4\nprint(\"range(5):\")\nfor n in range(5):\n    print(n)\n\n# range(start, stop): 1,2,3,4,5\nprint(\"range(1, 6):\")\nfor n in range(1, 6):\n    print(n)\n\n# range(start, stop, step): 0,2,4,6,8\nprint(\"range(0, 10, 2):\")\nfor n in range(0, 10, 2):\n    print(n)\n```\n### `03_while_loop.py`\n\n```python\n\"\"\"while loops repeat as long as a condition is True.\n\nRun me:  python 03_while_loop.py\n\"\"\"\n\ncount = 1\nwhile count <= 3:\n    print(count)       # 1, 2, 3\n    count += 1         # IMPORTANT: move toward stopping, or it loops forever\n\nprint(\"Done!\")\n\n# A while loop is handy when you don't know the number of repeats in advance.\nenergy = 10\nwhile energy > 0:\n    print(f\"Energy: {energy}\")\n    energy -= 4        # subtract until energy runs out\n```\n### `04_break_and_continue.py`\n\n```python\n\"\"\"break stops the loop; continue skips to the next round.\n\nRun me:  python 04_break_and_continue.py\n\"\"\"\n\n# break: stop the whole loop early.\nfor n in range(1, 10):\n    if n == 5:\n        break          # leave the loop the moment n is 5\n    print(n)           # 1, 2, 3, 4\n\nprint(\"---\")\n\n# continue: skip the rest of THIS round, move to the next.\nfor n in range(1, 7):\n    if n % 2 == 0:\n        continue       # skip even numbers\n    print(n)           # 1, 3, 5\n```\n\n---\n\n## Exercises\n\n### Exercise 1: `01_count_to_five.py`\n\n```python\n\"\"\"Exercise 1 — Count to five.\n\nTODO:\n  * Use a for loop with range() to print the numbers 1 to 5,\n    one per line.\n\nExpected output:\n  1\n  2\n  3\n  4\n  5\n\nRun:  python 01_count_to_five.py\nCheck yourself against ../solutions/01_count_to_five.py\n\"\"\"\n\n# TODO: write your for loop below\n```\n### Exercise 2: `02_sum_to_n.py`\n\n```python\n\"\"\"Exercise 2 — Sum from 1 to n.\n\nAdd up every whole number from 1 to n using a running total (an accumulator).\n\nTODO:\n  1. Start `total` at 0.\n  2. Loop from 1 to n and add each number to `total`.\n  3. Print exactly:  Sum 1 to 10 = 55\n\nExpected output:\n  Sum 1 to 10 = 55\n\nRun:  python 02_sum_to_n.py\nCheck yourself against ../solutions/02_sum_to_n.py\n\"\"\"\n\nn = 10\n\n# TODO: write your loop below\n```\n### Exercise 3: `03_countdown.py`\n\n```python\n\"\"\"Exercise 3 — Countdown and liftoff.\n\nUse a WHILE loop to count down, then launch.\n\nTODO:\n  1. Starting from 5, print each number down to 1 (one per line).\n  2. After the loop, print:  Liftoff!\n\nExpected output:\n  5\n  4\n  3\n  2\n  1\n  Liftoff!\n\nRun:  python 03_countdown.py\nCheck yourself against ../solutions/03_countdown.py\n\"\"\"\n\ncount = 5\n\n# TODO: write your while loop, then print Liftoff!\n```\n\n---\n\n## Solutions\n\n### Solution 1: `01_count_to_five.py`\n\n```python\n\"\"\"Solution — Exercise 1: Count to five.\"\"\"\n\nfor number in range(1, 6):\n    print(number)\n```\n### Solution 2: `02_sum_to_n.py`\n\n```python\n\"\"\"Solution — Exercise 2: Sum from 1 to n.\"\"\"\n\nn = 10\n\ntotal = 0\nfor number in range(1, n + 1):\n    total += number\n\nprint(f\"Sum 1 to {n} = {total}\")\n```\n### Solution 3: `03_countdown.py`\n\n```python\n\"\"\"Solution — Exercise 3: Countdown and liftoff.\"\"\"\n\ncount = 5\n\nwhile count >= 1:\n    print(count)\n    count -= 1\n\nprint(\"Liftoff!\")\n```",
     "codeSnippets": [
       {
         "language": "python",
-        "title": "iter/next & enumerate()",
-        "code": "names = [\"Asha\", \"Riya\", \"Kabir\"]\nfor idx, name in enumerate(names, start=1):\n    print(f\"{idx}. {name}\")",
-        "output": "1. Asha\n2. Riya\n3. Kabir"
+        "title": "Example: 01_for_loop.py",
+        "code": "\"\"\"for loops repeat once per item.\n\nRun me:  python 01_for_loop.py\n\"\"\"\n\n# Loop over a range of numbers.\nfor number in range(1, 4):\n    print(number)        # 1, then 2, then 3\n\nprint(\"---\")\n\n# Loop over the characters of a string.\nfor letter in \"Hi\":\n    print(letter)        # H, then i",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 02_range_function.py",
+        "code": "\"\"\"range() generates sequences of numbers.\n\nRun me:  python 02_range_function.py\n\"\"\"\n\n# range(stop): starts at 0, stops BEFORE stop -> 0,1,2,3,4\nprint(\"range(5):\")\nfor n in range(5):\n    print(n)\n\n# range(start, stop): 1,2,3,4,5\nprint(\"range(1, 6):\")\nfor n in range(1, 6):\n    print(n)\n\n# range(start, stop, step): 0,2,4,6,8\nprint(\"range(0, 10, 2):\")\nfor n in range(0, 10, 2):\n    print(n)",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 03_while_loop.py",
+        "code": "\"\"\"while loops repeat as long as a condition is True.\n\nRun me:  python 03_while_loop.py\n\"\"\"\n\ncount = 1\nwhile count <= 3:\n    print(count)       # 1, 2, 3\n    count += 1         # IMPORTANT: move toward stopping, or it loops forever\n\nprint(\"Done!\")\n\n# A while loop is handy when you don't know the number of repeats in advance.\nenergy = 10\nwhile energy > 0:\n    print(f\"Energy: {energy}\")\n    energy -= 4        # subtract until energy runs out",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Example: 04_break_and_continue.py",
+        "code": "\"\"\"break stops the loop; continue skips to the next round.\n\nRun me:  python 04_break_and_continue.py\n\"\"\"\n\n# break: stop the whole loop early.\nfor n in range(1, 10):\n    if n == 5:\n        break          # leave the loop the moment n is 5\n    print(n)           # 1, 2, 3, 4\n\nprint(\"---\")\n\n# continue: skip the rest of THIS round, move to the next.\nfor n in range(1, 7):\n    if n % 2 == 0:\n        continue       # skip even numbers\n    print(n)           # 1, 3, 5",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 01_count_to_five.py",
+        "code": "\"\"\"Solution — Exercise 1: Count to five.\"\"\"\n\nfor number in range(1, 6):\n    print(number)",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 02_sum_to_n.py",
+        "code": "\"\"\"Solution — Exercise 2: Sum from 1 to n.\"\"\"\n\nn = 10\n\ntotal = 0\nfor number in range(1, n + 1):\n    total += number\n\nprint(f\"Sum 1 to {n} = {total}\")",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 03_countdown.py",
+        "code": "\"\"\"Solution — Exercise 3: Countdown and liftoff.\"\"\"\n\ncount = 5\n\nwhile count >= 1:\n    print(count)\n    count -= 1\n\nprint(\"Liftoff!\")",
+        "output": ""
       }
     ],
     "aiSummary": {
-      "summary": "Iterators produce items one at a time via iter() and next(), while enumerate() yields (index, item) pairs in for loops.",
+      "summary": "Complete guide, runnable examples, exercises, and solutions for Loops.",
       "keyTakeaways": [
-        "iter() creates an iterator; next() advances one item.",
-        "Prefer enumerate(items) over range(len(items))."
+        "`for` loops over a range of numbers and over the characters of a string",
+        "The `range()` function with one, two, and three arguments",
+        "`while` loops — and how to avoid the dreaded infinite loop",
+        "`break` (stop early) and `continue` (skip to the next round)",
+        "The accumulator pattern (building a running total)"
       ],
       "coreConcepts": [
-        "iter() and next()",
-        "StopIteration",
-        "enumerate()"
+        "Loops"
       ],
       "keyConcepts": [
-        "Iterators",
-        "enumerate()"
+        "`for` loops over a range of numbers and over the characters of a string",
+        "The `range()` function with one, two, and three arguments",
+        "`while` loops — and how to avoid the dreaded infinite loop",
+        "`break` (stop early) and `continue` (skip to the next round)"
       ],
-      "revisionNotes": "Pass start=1 to enumerate() for 1-based numbering."
+      "revisionNotes": "Use the sub-topic menu to jump between Lesson Guide, Code Examples, Exercises, and Solutions."
     }
   },
-  "3-4": {
-    "content": "# List Comprehensions\n\nA **list comprehension** lets you build or filter a new list in a single, readable line instead of writing an empty list and a `for` loop with `.append()`.\n\n## What You Will Learn\n- Writing basic list comprehensions: `[expr for item in seq]`\n- Adding an `if` filter: `[expr for item in seq if cond]`\n\n---\n\n\n![List Comprehensions](/images/python/diag-3-3-1.jpg)\n\n## 1. Transforming and Filtering Lists\n\nA **list comprehension** creates a new list in one compact expression by transforming each item and optionally filtering with an `if` condition.\n\n```python\nnums = [1, 2, 3, 4, 5, 6]\n\nsquares = [n * n for n in nums]\nevens = [n for n in nums if n % 2 == 0]\n\nprint(\"Squares:\", squares)\nprint(\"Evens:\", evens)\n```\n\n```output\nSquares: [1, 4, 9, 16, 25, 36]\nEvens: [2, 4, 6]\n```\n\n**Explanation:** The first comprehension squares every number; the second keeps only numbers where `n % 2 == 0`.\n\n---\n### Anatomy of a List Comprehension\n\n| Part | Role | Example in `[n * 2 for n in nums if n > 0]` |\n| :--- | :--- | :--- |\n| **Expression** | Value placed in new list | `n * 2` |\n| **Loop** | Iterates over source items | `for n in nums` |\n| **Filter (optional)** | Keeps matching items only | `if n > 0` |\n\n---\n\n## Common Mistakes\n- **Writing overly complex comprehensions:** If you need nested loops or multiple conditions, use a normal `for` loop so the code stays easy to read.\n\n---\n\n## Quick Recap\n- Syntax: `[expression for item in iterable if condition]`.\n\n---\n\n## Practice Exercises\n1. **Basic:** Write a list comprehension that doubles every number in `[2, 4, 6]`.\n2. **Simple Implementation:** Keep only words longer than `2` characters from `[\"hi\", \"python\", \"is\", \"great\"]`.\n3. **Practical Application:** Convert `[\"asha\", \"riya\"]` to uppercase using a list comprehension.\n4. **Problem-Solving:** Build a list of squares of odd numbers from `1` to `9`.",
+  "2-8": {
+    "content": "# Input & Output\n\n## Lesson Guide\n\n> **Part 1 — Fundamentals** · Estimated time: 20–30 min · Prerequisite: 02 · Data Types & Numbers\n\nSo far your programs have only talked *to* you with `print()`. Now they'll listen\n*back* with `input()`. This is what makes a program interactive — it can ask a\nquestion, take an answer, and respond. We'll also polish how `print()` displays\nthings.\n\n### What you'll learn\n- `print()` with several values, plus the `sep=` and `end=` options\n- `input()` — and the crucial fact that **it always returns a string**\n- Converting input to numbers with `int()` / `float()`\n- Formatting numbers neatly in f-strings (decimals, percentages, alignment)\n\n> Note: These programs are **interactive** — when you run them, type your answer and\n> press Enter. Each interactive example's docstring also shows how to feed input\n> automatically with `printf '...' | python file.py` if you'd like.\n\n---\n\n### 1. Printing, with options\n\n```python\nprint(\"a\", \"b\", \"c\")            # a b c   (print puts spaces between values)\nprint(\"a\", \"b\", \"c\", sep=\"-\")   # a-b-c   (sep changes the separator)\nprint(\"Loading\", end=\"...\")     # no line break yet\nprint(\"done\")                   # Loading...done\n```\n\nBy default `print()` adds a space between values and a newline at the end. `sep=`\nand `end=` let you change both.\n\n**Run it:** `python examples/01_print_options.py`\n\n---\n\n### 2. Reading input\n\n```python\nname = input(\"What is your name? \")   # shows the prompt, waits for Enter\nprint(f\"Hello, {name}!\")\n```\n\n`input()` shows your prompt, waits for the user to type a line, and hands it back\n**as a string** — always, even if they typed digits.\n\n**Run it** (then type your answer): `python examples/02_getting_input.py`\n\n---\n\n### 3. Input is text — convert it for maths\n\nBecause `input()` gives you a string, `\"5\" + \"3\"` would be `\"53\"`, not `8`. To do\nmaths, convert first with `int()` or `float()`.\n\n```python\nage_text = input(\"How old are you? \")   # e.g. \"20\" (a string)\nage = int(age_text)                     # 20 (a number)\nprint(f\"Next year you'll be {age + 1}.\")\n```\n\n**Run it** (then type a number): `python examples/03_input_numbers.py`\n\n> **Try it yourself:** ask for a price as a `float`, then print it doubled.\n\n---\n\n### 4. Formatting numbers in f-strings\n\nPut a `:` after the value inside the braces to control how it looks.\n\n```python\nprice = 3.14159\nprint(f\"{price:.2f}\")    # 3.14   two decimal places\nratio = 0.25\nprint(f\"{ratio:.0%}\")    # 25%    as a percentage\nname = \"Sam\"\nprint(f\"|{name:<8}|\")    # |Sam     |   left-aligned in 8 spaces\nprint(f\"|{name:>8}|\")    # |     Sam|   right-aligned\n```\n\n**Run it:** `python examples/04_formatting.py`\n\n![User Input & Formatting](/images/python/mod1-input-vs-cli.jpg)\n---\n\n### Common mistakes\n\n| Mistake | What happens | Fix |\n|---|---|---|\n| `input() + 1` | `TypeError` (string + int) | Convert first: `int(input(...)) + 1`. |\n| `\"5\" + \"3\"` expecting `8` | gives `\"53\"` (text joined) | Convert both to numbers before adding. |\n| `int(input(\"Age: \"))` and user types \"abc\" | `ValueError` | Ask for a number; (handling bad input nicely comes in the Exceptions lesson). |\n| Forgetting the prompt text | user sees a blank cursor | Pass a prompt string: `input(\"Name: \")`. |\n\n---\n\n### Recap / cheat-sheet\n\n```python\nprint(a, b, c)               # a b c\nprint(a, b, sep=\", \")        # a, b\nprint(\"x\", end=\"\")           # no trailing newline\n\ntext = input(\"Prompt: \")     # ALWAYS a string\nnumber = int(input(\"n: \"))   # convert for maths\nprice = float(input(\"$: \"))\n\nf\"{value:.2f}\"               # 2 decimals\nf\"{value:.0%}\"               # percentage\nf\"{text:<10}\" / f\"{text:>10}\"  # left / right align\n```\n\n---\n\n### Exercises\n\nThese exercises are interactive. Run with `python exercises/<file>.py` and type\nyour answers, then compare with the matching file in `solutions/`.\nEach docstring shows a **Sample run** (the parts *you* type are after each prompt).\n\n1. `exercises/01_greeting.py` — ask for a name and greet the user.\n2. `exercises/02_add_two_numbers.py` — add two numbers the user enters.\n3. `exercises/03_rectangle_area.py` — ask for width and height, print the area.\n\n> Try each yourself **before** opening the solution.\n\n---\n\nNext → **09 · Lists** _(coming soon)_\n\n---\n\n## Code Examples\n\n### `01_print_options.py`\n\n```python\n\"\"\"print() with several values, plus sep= and end=.\n\nRun me:  python 01_print_options.py\n\"\"\"\n\nprint(\"a\", \"b\", \"c\")            # a b c   (default: a space between values)\nprint(\"a\", \"b\", \"c\", sep=\"-\")   # a-b-c   (sep changes the separator)\nprint(\"a\", \"b\", \"c\", sep=\"\")    # abc     (no separator)\n\nprint(\"Loading\", end=\"...\")     # don't end the line yet\nprint(\"done\")                   # Loading...done  (continues the same line)\n```\n### `02_getting_input.py`\n\n```python\n\"\"\"input() reads a line of text from the user.\n\nRun me (then type your name and press Enter):\n    python 02_getting_input.py\nOr feed the answer automatically:\n    printf 'Ada\\n' | python 02_getting_input.py\n\"\"\"\n\nname = input(\"What is your name? \")\nprint(f\"Hello, {name}!\")\nprint(\"Your name has\", len(name), \"letters.\")\n```\n### `03_input_numbers.py`\n\n```python\n\"\"\"Input is text — convert it before doing maths.\n\nRun me (then type a whole number):\n    python 03_input_numbers.py\nOr feed the answer automatically:\n    printf '20\\n' | python 03_input_numbers.py\n\"\"\"\n\nage_text = input(\"How old are you? \")   # e.g. \"20\" — a string\nage = int(age_text)                     # convert to a number\nprint(f\"Next year you'll be {age + 1}.\")\n```\n### `04_formatting.py`\n\n```python\n\"\"\"Formatting numbers and text inside f-strings.\n\nRun me:  python 04_formatting.py\n\"\"\"\n\nprice = 3.14159\nprint(f\"{price:.2f}\")    # 3.14   two decimal places\nprint(f\"{price:.0f}\")    # 3      no decimals (rounds)\n\nratio = 0.25\nprint(f\"{ratio:.0%}\")    # 25%    shown as a percentage\n\nname = \"Sam\"\nprint(f\"|{name:<8}|\")    # |Sam     |   left-aligned within 8 characters\nprint(f\"|{name:>8}|\")    # |     Sam|   right-aligned within 8 characters\n```\n\n---\n\n## Exercises\n\n### Exercise 1: `01_greeting.py`\n\n```python\n\"\"\"Exercise 1 — Greet the user.\n\nTODO:\n  1. Use input() to ask:  What is your name?\n  2. Print:  Hello, <name>! Welcome.\n\nSample run (the part after the prompt is what you type):\n  What is your name? Ada\n  Hello, Ada! Welcome.\n\nRun:  python 01_greeting.py\n  (or feed input:  printf 'Ada\\n' | python 01_greeting.py )\nCheck yourself against ../solutions/01_greeting.py\n\"\"\"\n\n# TODO: write your code below\n```\n### Exercise 2: `02_add_two_numbers.py`\n\n```python\n\"\"\"Exercise 2 — Add two numbers.\n\nRemember: input() returns text, so convert with int() before adding.\n\nTODO:\n  1. Ask for a first number and a second number.\n  2. Print their sum in the form:  4 + 6 = 10\n\nSample run (the parts after the prompts are what you type):\n  First number: 4\n  Second number: 6\n  4 + 6 = 10\n\nRun:  python 02_add_two_numbers.py\n  (or feed input:  printf '4\\n6\\n' | python 02_add_two_numbers.py )\nCheck yourself against ../solutions/02_add_two_numbers.py\n\"\"\"\n\n# TODO: write your code below\n```\n### Exercise 3: `03_rectangle_area.py`\n\n```python\n\"\"\"Exercise 3 — Rectangle area from user input.\n\nTODO:\n  1. Ask for the width and the height (whole numbers).\n  2. Print:  Area: <width * height>\n\nSample run (the parts after the prompts are what you type):\n  Width: 8\n  Height: 5\n  Area: 40\n\nRun:  python 03_rectangle_area.py\n  (or feed input:  printf '8\\n5\\n' | python 03_rectangle_area.py )\nCheck yourself against ../solutions/03_rectangle_area.py\n\"\"\"\n\n# TODO: write your code below\n```\n\n---\n\n## Solutions\n\n### Solution 1: `01_greeting.py`\n\n```python\n\"\"\"Solution — Exercise 1: Greet the user.\"\"\"\n\nname = input(\"What is your name? \")\nprint(f\"Hello, {name}! Welcome.\")\n```\n### Solution 2: `02_add_two_numbers.py`\n\n```python\n\"\"\"Solution — Exercise 2: Add two numbers.\"\"\"\n\na = int(input(\"First number: \"))\nb = int(input(\"Second number: \"))\nprint(f\"{a} + {b} = {a + b}\")\n```\n### Solution 3: `03_rectangle_area.py`\n\n```python\n\"\"\"Solution — Exercise 3: Rectangle area from user input.\"\"\"\n\nwidth = int(input(\"Width: \"))\nheight = int(input(\"Height: \"))\nprint(f\"Area: {width * height}\")\n```",
     "codeSnippets": [
       {
         "language": "python",
-        "title": "List Comprehensions",
-        "code": "nums = [1, 2, 3, 4, 5, 6]\nevens = [n for n in nums if n % 2 == 0]\ndoubled = [n * 2 for n in evens]\n\nprint(\"Evens:\", evens)\nprint(\"Doubled:\", doubled)",
-        "output": "Evens: [2, 4, 6]\nDoubled: [4, 8, 12]"
-      }
-    ],
-    "aiSummary": {
-      "summary": "List comprehensions build and filter lists concisely in one line using [expr for item in iterable if condition].",
-      "keyTakeaways": [
-        "Comprehensions replace simple append-in-loop patterns.",
-        "Keep comprehensions readable; use regular loops for complex logic."
-      ],
-      "coreConcepts": [
-        "List Comprehensions",
-        "Filtering with if"
-      ],
-      "keyConcepts": [
-        "List Comprehension",
-        "Transformation & Filtering"
-      ],
-      "revisionNotes": "Put the filter 'if' at the end of the comprehension."
-    }
-  },
-  "3-5": {
-    "content": "# Generators & yield\n\nA normal function uses `return` once and finishes. A **generator** uses `yield` to produce one value at a time, pausing until the next value is needed—which saves memory on large sequences.\n\n## What You Will Learn\n- Writing generator functions with `yield`\n- Writing memory-efficient generator expressions with `()`\n\n---\n\n\n![Generators & yield Execution](/images/python/mod3-generators-yield.jpg)\n\n## 1. Generator Functions with `yield`\n\nA **generator function** uses `yield` instead of `return` to hand back one value at a time and pause its state until the next value is requested.\n\n```python\ndef count_up_to(limit):\n    num = 1\n    while num <= limit:\n        yield num\n        num += 1\n\nfor value in count_up_to(3):\n    print(value)\n```\n\n```output\n1\n2\n3\n```\n\n**Explanation:** Each time the loop asks for the next item, `count_up_to` runs to `yield num`, hands back `num`, and pauses.\n\n---\n\n## 2. Generator Expressions `()`\n\nReplace `[]` with `()` to create a lazy generator expression:\n\n```python\ntotal = sum(n * n for n in range(1, 5))\nprint(\"Sum of squares:\", total)\n```\n\n```output\nSum of squares: 30\n```\n\n---\n### `return` vs. `yield`\n\n| Feature | `return` | `yield` |\n| :--- | :--- | :--- |\n| **Function Type** | Normal function | Generator function |\n| **State** | Exits and forgets local state | Pauses and remembers state |\n| **Memory** | Returns full value at once | Produces one item at a time |\n\n---\n\n## Common Mistakes\n- **Trying to index a generator (`gen[0]`):** Generators do not store items in a list; loop over them or pass them to `list(gen)`.\n\n---\n\n## Quick Recap\n- `yield` turns a function into a lazy generator.\n- Generator expressions use `()` and save memory.\n\n---\n\n## Practice Exercises\n1. **Basic:** What is the difference between `return` and `yield`?\n2. **Simple Implementation:** Write a generator `even_nums(limit)` using `yield` and print `list(even_nums(6))`.\n3. **Practical Application:** Use `sum(n ** 3 for n in range(1, 6))` to sum cubes without creating a list.\n4. **Problem-Solving:** Write a countdown generator from `n` down to `1`.",
-    "codeSnippets": [
+        "title": "Example: 01_print_options.py",
+        "code": "\"\"\"print() with several values, plus sep= and end=.\n\nRun me:  python 01_print_options.py\n\"\"\"\n\nprint(\"a\", \"b\", \"c\")            # a b c   (default: a space between values)\nprint(\"a\", \"b\", \"c\", sep=\"-\")   # a-b-c   (sep changes the separator)\nprint(\"a\", \"b\", \"c\", sep=\"\")    # abc     (no separator)\n\nprint(\"Loading\", end=\"...\")     # don't end the line yet\nprint(\"done\")                   # Loading...done  (continues the same line)",
+        "output": ""
+      },
       {
         "language": "python",
-        "title": "yield Generator & Expression",
-        "code": "def countdown(n):\n    while n > 0:\n        yield n\n        n -= 1\n\nprint(\"Countdown:\", list(countdown(4)))\nprint(\"Sum of squares:\", sum(x * x for x in range(1, 5)))",
-        "output": "Countdown: [4, 3, 2, 1]\nSum of squares: 30"
-      }
-    ],
-    "aiSummary": {
-      "summary": "Generators use yield or () expressions to produce values lazily one at a time without storing the entire sequence in memory.",
-      "keyTakeaways": [
-        "yield pauses a function and resumes on the next item.",
-        "Generator expressions use () instead of []."
-      ],
-      "coreConcepts": [
-        "yield Keyword",
-        "Generator Functions",
-        "Generator Expressions"
-      ],
-      "keyConcepts": [
-        "Generators",
-        "yield",
-        "Lazy Evaluation"
-      ],
-      "revisionNotes": "Generators cannot be indexed with [0]; iterate over them or convert with list()."
-    }
-  },
-  "3-6": {
-    "content": "# Ranges in Python\n\nYou have already used `range()` inside `for` loops. `range` is also an immutable sequence object that stores only `start`, `stop`, and `step` in memory—no matter how large the range is.\n\n## What You Will Learn\n- How `range` saves memory\n- Indexing, slicing, and checking membership (`in`) on a `range`\n\n---\n\n\n![Ranges in Python](/images/python/mod3-tuple-unpacking-range.jpg)\n\n## 1. `range` as a Sequence\n\n**`range()`** is an immutable, memory-efficient sequence object that calculates integers between `start` and `stop` on demand instead of storing them all in RAM.\n\n```python\nr = range(10, 50, 10)\n\nprint(list(r))\nprint(\"Index 2:\", r[2])\nprint(\"30 in r?\", 30 in r)\n```\n\n```output\n[10, 20, 30, 40]\nIndex 2: 30\n30 in r? True\n```\n\n**Explanation:** `range(10, 50, 10)` computes values on demand, supports indexing (`r[2]`), and works with `in`.\n\n---\n### `range()` Variants\n\n| Form | Example | Generated Numbers |\n| :--- | :--- | :--- |\n| `range(stop)` | `range(4)` | `0, 1, 2, 3` |\n| `range(start, stop)` | `range(2, 6)` | `2, 3, 4, 5` |\n| `range(start, stop, step)` | `range(10, 0, -2)` | `10, 8, 6, 4, 2` |\n\n---\n\n## Common Mistakes\n- **Expecting `print(range(5))` to print `[0, 1, 2, 3, 4]`:** It prints `range(0, 5)`. Wrap it in `list(range(5))` if you want to see all numbers at once.\n\n---\n\n## Quick Recap\n- `range()` is a lazy, immutable integer sequence.\n- Use `list(r)` to expand a range into a list.\n\n---\n\n## Practice Exercises\n1. **Basic:** Why does `range(1_000_000)` use almost no memory?\n2. **Simple Implementation:** Print `list(range(5, 31, 5))`.\n3. **Practical Application:** Check if `20` is in `range(5, 31, 5)` using `in`.\n4. **Problem-Solving:** Print the last element of `range(10, 100, 10)` using `[-1]`.",
-    "codeSnippets": [
+        "title": "Example: 02_getting_input.py",
+        "code": "\"\"\"input() reads a line of text from the user.\n\nRun me (then type your name and press Enter):\n    python 02_getting_input.py\nOr feed the answer automatically:\n    printf 'Ada\\n' | python 02_getting_input.py\n\"\"\"\n\nname = input(\"What is your name? \")\nprint(f\"Hello, {name}!\")\nprint(\"Your name has\", len(name), \"letters.\")",
+        "output": ""
+      },
       {
         "language": "python",
-        "title": "range Sequence Operations",
-        "code": "r = range(5, 30, 5)\nprint(\"List:\", list(r))\nprint(\"Last item:\", r[-1])\nprint(\"15 in r?\", 15 in r)",
-        "output": "List: [5, 10, 15, 20, 25]\nLast item: 25\n15 in r? True"
-      }
-    ],
-    "aiSummary": {
-      "summary": "range() is a memory-efficient, immutable sequence supporting indexing, slicing, and membership checks.",
-      "keyTakeaways": [
-        "range() computes numbers on demand.",
-        "Use list(r) to view all elements at once."
-      ],
-      "coreConcepts": [
-        "range Object",
-        "Lazy Sequence",
-        "Indexing & Membership"
-      ],
-      "keyConcepts": [
-        "range()",
-        "Memory Efficiency"
-      ],
-      "revisionNotes": "Wrap range() in list() if you want to print its elements."
-    }
-  },
-  "3-7": {
-    "content": "# Ordered Tuples\n\nA **tuple** is an ordered collection written with parentheses `()`. Unlike a list, a tuple is **immutable**—once created, you cannot add, remove, or change its items.\n\n## What You Will Learn\n- Creating and indexing tuples\n- The single-item tuple comma rule: `(x,)`\n- **Unpacking** tuple values into variables\n\n---\n\n\n![Ordered Tuples & Unpacking](/images/python/diag-3-4-1.jpg)\n\n| Feature | List `[...]` | Tuple `(...)` |\n| :--- | :--- | :--- |\n| **Mutable?** | Yes (can add/remove/edit) | No (immutable) |\n| **Syntax** | `[1, 2, 3]` | `(1, 2, 3)` or `(1,)` |\n| **Best For** | Changing collections | Fixed records, coordinates |\n\n\n## 1. Creating Tuples & Single-Item Rule\n\nA **tuple** is an ordered, immutable collection written with parentheses `()`; to create a tuple with just one item, you must include a trailing comma `(x,)`.\n\n```python\npoint = (10, 20)\nsingle = (5,)       # Comma is required!\n\nprint(point[0], point[1])\nprint(\"Single type:\", type(single))\n```\n\n```output\n10 20\nSingle type: <class 'tuple'>\n```\n\n**Explanation:** Without the trailing comma, `(5)` is treated as just the integer `5`.\n\n---\n\n## 2. Tuple Unpacking\n\nAssign each item of a tuple to its own variable in one line:\n\n```python\nstudent = (\"Asha\", 21, \"Python\")\nname, age, course = student\n\nprint(f\"{name} ({age}) - {course}\")\n```\n\n```output\nAsha (21) - Python\n```\n\n---\n\n## Common Mistakes\n- **Forgetting the comma in a 1-item tuple:** Write `(42,)`, not `(42)`.\n- **Trying to modify a tuple:** Tuples have no `.append()` or `.sort()` because they are immutable.\n\n---\n\n## Quick Recap\n- Tuples `()` are ordered and **immutable**.\n- A 1-item tuple requires a trailing comma: `(x,)`.\n- Unpack tuples cleanly with `a, b = my_tuple`.\n\n---\n\n## Practice Exercises\n1. **Basic:** Create a tuple `rgb = (255, 128, 0)` and print each value.\n2. **Simple Implementation:** Create a 1-element tuple holding `\"Python\"` and print its `type()`.\n3. **Practical Application:** Unpack `location = (31.1, 77.2)` into `lat, lon` and print them.\n4. **Problem-Solving:** When should you choose a tuple instead of a list?",
-    "codeSnippets": [
+        "title": "Example: 03_input_numbers.py",
+        "code": "\"\"\"Input is text — convert it before doing maths.\n\nRun me (then type a whole number):\n    python 03_input_numbers.py\nOr feed the answer automatically:\n    printf '20\\n' | python 03_input_numbers.py\n\"\"\"\n\nage_text = input(\"How old are you? \")   # e.g. \"20\" — a string\nage = int(age_text)                     # convert to a number\nprint(f\"Next year you'll be {age + 1}.\")",
+        "output": ""
+      },
       {
         "language": "python",
-        "title": "Tuples, Single-Item Comma & Unpacking",
-        "code": "coords = (31.1, 77.2)\nlat, lon = coords\nprint(f\"Lat: {lat}, Lon: {lon}\")\n\none_item = (\"Python\",)\nprint(\"Single tuple type:\", type(one_item))",
-        "output": "Lat: 31.1, Lon: 77.2\nSingle tuple type: <class 'tuple'>"
+        "title": "Example: 04_formatting.py",
+        "code": "\"\"\"Formatting numbers and text inside f-strings.\n\nRun me:  python 04_formatting.py\n\"\"\"\n\nprice = 3.14159\nprint(f\"{price:.2f}\")    # 3.14   two decimal places\nprint(f\"{price:.0f}\")    # 3      no decimals (rounds)\n\nratio = 0.25\nprint(f\"{ratio:.0%}\")    # 25%    shown as a percentage\n\nname = \"Sam\"\nprint(f\"|{name:<8}|\")    # |Sam     |   left-aligned within 8 characters\nprint(f\"|{name:>8}|\")    # |     Sam|   right-aligned within 8 characters",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 01_greeting.py",
+        "code": "\"\"\"Solution — Exercise 1: Greet the user.\"\"\"\n\nname = input(\"What is your name? \")\nprint(f\"Hello, {name}! Welcome.\")",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 02_add_two_numbers.py",
+        "code": "\"\"\"Solution — Exercise 2: Add two numbers.\"\"\"\n\na = int(input(\"First number: \"))\nb = int(input(\"Second number: \"))\nprint(f\"{a} + {b} = {a + b}\")",
+        "output": ""
+      },
+      {
+        "language": "python",
+        "title": "Solution: 03_rectangle_area.py",
+        "code": "\"\"\"Solution — Exercise 3: Rectangle area from user input.\"\"\"\n\nwidth = int(input(\"Width: \"))\nheight = int(input(\"Height: \"))\nprint(f\"Area: {width * height}\")",
+        "output": ""
       }
     ],
     "aiSummary": {
-      "summary": "Tuples () are ordered, immutable collections supporting indexing, single-item comma syntax (x,), and clean unpacking.",
+      "summary": "Complete guide, runnable examples, exercises, and solutions for Input & Output.",
       "keyTakeaways": [
-        "Tuples cannot be modified after creation.",
-        "Always add a trailing comma for a 1-element tuple: (x,)."
+        "`print()` with several values, plus the `sep=` and `end=` options",
+        "`input()` — and the crucial fact that **it always returns a string**",
+        "Converting input to numbers with `int()` / `float()`",
+        "Formatting numbers neatly in f-strings (decimals, percentages, alignment)"
       ],
       "coreConcepts": [
-        "Immutable Tuples",
-        "Single-Item Comma",
-        "Tuple Unpacking"
+        "Input & Output"
       ],
       "keyConcepts": [
-        "Tuples ()",
-        "Immutability",
-        "Unpacking"
+        "`print()` with several values, plus the `sep=` and `end=` options",
+        "`input()` — and the crucial fact that **it always returns a string**",
+        "Converting input to numbers with `int()` / `float()`",
+        "Formatting numbers neatly in f-strings (decimals, percentages, alignment)"
       ],
-      "revisionNotes": "Use lists for changing data and tuples for fixed records."
+      "revisionNotes": "Use the sub-topic menu to jump between Lesson Guide, Code Examples, Exercises, and Solutions."
     }
   }
 };

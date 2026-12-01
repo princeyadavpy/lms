@@ -461,27 +461,31 @@ const renderMarkdownContent = (raw) => {
         if (imgMatch) {
             const altText = imgMatch[1] || 'Diagram';
             const rawSrc = imgMatch[2].trim();
-            const resolvedSrc = rawSrc.startsWith('/images/') ? getSupabaseImageUrl(rawSrc) : rawSrc;
+            const basePrefix = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
+            const localSrc = rawSrc.startsWith('/') ? `${basePrefix}${rawSrc}` : rawSrc;
+            const resolvedSrc = rawSrc.startsWith('/images/') ? getSupabaseImageUrl(rawSrc) : localSrc;
             result.push(`
                 <div class="my-4 flex flex-col items-center justify-center">
-                    <div class="inline-flex flex-col items-center max-w-full rounded-xl border border-[var(--border-subtle)] bg-white p-2 sm:p-3 shadow-[var(--shadow-card)]">
+                    <div class="inline-flex flex-col items-center max-w-full">
                         <img
                             src="${escapeHtml(resolvedSrc)}"
+                            data-local-src="${escapeHtml(localSrc)}"
                             alt="${escapeHtml(altText)}"
                             data-lesson-image="true"
                             title="Click to view full size"
                             loading="eager"
                             decoding="sync"
                             class="w-auto max-w-full lg:max-w-[920px] max-h-[620px] h-auto object-contain rounded-lg cursor-zoom-in transition-transform duration-200 hover:scale-[1.005]"
-                            onerror="this.parentElement.style.display='none'; if(this.parentElement.nextElementSibling) this.parentElement.nextElementSibling.style.display='flex';"
+                            onerror="if(!this.dataset.localTried && this.dataset.localSrc && this.src !== this.dataset.localSrc){this.dataset.localTried='1';this.src=this.dataset.localSrc;return;} this.parentElement.style.display='none'; if(this.parentElement.nextElementSibling) this.parentElement.nextElementSibling.style.display='flex';"
                         />
                         <span class="mt-2 text-[11px] font-medium text-[#577075] text-center">
                             ${escapeHtml(altText)} <span class="opacity-75">• Click to zoom</span>
                         </span>
                     </div>
-                    <div style="display:none" class="w-full max-w-2xl py-6 px-4 rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-elevated)] flex-col items-center justify-center text-center gap-1">
+                    <div style="display:none" class="w-full max-w-2xl py-4 px-5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] flex-col items-center justify-center text-center gap-1.5">
+                        <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--color-primary)]/12 text-[var(--color-primary)]">Visual Concept</span>
                         <span class="text-xs font-bold text-[var(--text-heading)]">${escapeHtml(altText)}</span>
-                        <span class="text-[11px] text-[var(--text-muted)]">Image slot: <code class="px-1.5 py-0.5 rounded bg-[var(--bg-surface)] text-[var(--text-heading)] font-mono">${escapeHtml(rawSrc)}</code></span>
+                        <span class="text-[11px] text-[var(--text-muted)]">Diagram preview is currently unavailable in offline mode.</span>
                     </div>
                 </div>
             `);
@@ -511,7 +515,9 @@ const renderMarkdownContent = (raw) => {
             continue;
         }
         if (trimmed.startsWith('## ')) {
-            result.push(`<h2 class="font-heading font-extrabold text-[var(--text-heading)] mt-6 mb-3 tracking-tight leading-[1.3]" style="font-size:var(--course-h2-size)">${formatInline(trimmed.slice(3))}</h2>`);
+            const headingText = trimmed.slice(3);
+            const headingId = headingText.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+            result.push(`<h2 id="${headingId}" class="font-heading font-extrabold text-[var(--text-heading)] mt-6 mb-3 tracking-tight leading-[1.3] scroll-mt-36" style="font-size:var(--course-h2-size)">${formatInline(headingText)}</h2>`);
             i++;
             continue;
         }
@@ -741,6 +747,9 @@ const CourseLearningView = () => {
 
     // Audio TTS state
     const [isSpeaking, setIsSpeaking] = useState(false);
+
+    // Sticky sub-topic navigation state
+    const [activeSubtopic, setActiveSubtopic] = useState('');
 
     // Personal Study Notes state (persisted in localStorage per lesson)
     const [lessonNote, setLessonNote] = useState('');
@@ -1259,7 +1268,7 @@ const CourseLearningView = () => {
                 if (defaultCurr && defaultCurr.modules) {
                     const dataLessonTotal = (data.modules || []).reduce((acc, m) => acc + (m.lessons?.length || 0), 0);
                     const defaultLessonTotal = defaultCurr.modules.reduce((acc, m) => acc + (m.lessons?.length || 0), 0);
-                    if (!data.modules || data.modules.length < defaultCurr.modules.length) {
+                    if (defaultCurr.code === 'SHU-PY-101' || !data.modules || data.modules.length < defaultCurr.modules.length) {
                         data.modules = defaultCurr.modules;
                         if (defaultCurr.title) data.title = defaultCurr.title;
                         if (defaultCurr.code) data.code = defaultCurr.code;
@@ -2298,7 +2307,7 @@ const CourseLearningView = () => {
 
                             {/* ── 6-Tab Pill Navigation Bar ── */}
                             {examStage !== 'in_progress' && activeTab !== 'certificate' && (
-                                <div className="pb-3.5">
+                                <div className="sticky top-0 z-30 pt-1.5 pb-3 bg-[var(--bg-canvas)]/95 backdrop-blur-md">
                                     <div className="p-1.5 bg-[var(--bg-surface)] rounded-[14px] border border-[var(--border-subtle)] shadow-[var(--shadow-sm)] overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                                         <nav className="flex items-center gap-1.5 min-w-max" aria-label="Lesson Tabs">
                                             {[
@@ -2342,8 +2351,52 @@ const CourseLearningView = () => {
                             )}
 
                             {/* ── TAB 1: Content ─────── */}
-                            {activeTab === 'content' && (
+                            {activeTab === 'content' && (() => {
+                                const subtopics = [];
+                                const rawMd = lessonData?.content || '';
+                                const h2Matches = [...rawMd.matchAll(/^##\s+(.+)$/gm)];
+                                for (const m of h2Matches) {
+                                    const label = m[1].trim();
+                                    const id = label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+                                    if (id && !subtopics.some(s => s.id === id)) {
+                                        subtopics.push({ id, label });
+                                    }
+                                }
+                                if (lessonData?.codeSnippets?.length > 0) {
+                                    subtopics.push({ id: 'live-code-demo', label: 'Live Code Demo' });
+                                }
+                                const scrollToSubtopic = (id) => {
+                                    setActiveSubtopic(id);
+                                    const el = document.getElementById(id);
+                                    if (el) {
+                                        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                                    }
+                                };
+
+                                return (
                                 <div className="space-y-4 text-sm text-[var(--text-body)] leading-relaxed animate-fadeInUp">
+                                    {subtopics.length > 0 && (
+                                        <div className="sticky top-[62px] z-20 flex items-center gap-1.5 p-2 rounded-xl bg-[var(--bg-surface)]/95 backdrop-blur-md border border-[var(--border-subtle)] shadow-[var(--shadow-sm)] overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+                                            {subtopics.map((st) => {
+                                                const isActive = (activeSubtopic || subtopics[0]?.id) === st.id;
+                                                return (
+                                                    <button
+                                                        key={st.id}
+                                                        type="button"
+                                                        onClick={() => scrollToSubtopic(st.id)}
+                                                        className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer border ${
+                                                            isActive
+                                                                ? 'bg-[var(--color-primary)] text-[var(--color-primary-text)] border-[var(--color-primary)] shadow-xs'
+                                                                : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-heading)] hover:border-[var(--color-primary)]/40'
+                                                        }`}
+                                                    >
+                                                        {st.label}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    )}
+
                                     <div
                                         className="bg-[var(--bg-surface)] rounded-xl border border-[var(--border-subtle)] p-4 sm:p-6 shadow-[var(--shadow-card)] lesson-markdown-body max-w-none space-y-4"
                                         onClick={(e) => {
@@ -2366,7 +2419,7 @@ const CourseLearningView = () => {
                                     </div>
 
                                     {lessonData?.codeSnippets?.length > 0 && (
-                                        <div className="space-y-4 pt-2">
+                                        <div id="live-code-demo" className="space-y-4 pt-2 scroll-mt-36">
                                             <h3 className="font-heading font-bold text-[var(--text-heading)] tracking-tight" style={{ fontSize: 'var(--course-h3-size)' }}>Live Code Demonstration</h3>
                                             {lessonData.codeSnippets.map((cs, idx) => (
                                                 <LiveCodeDemo key={idx} snippet={cs} />
@@ -2387,7 +2440,8 @@ const CourseLearningView = () => {
                                         </button>
                                     </div>
                                 </div>
-                            )}
+                                );
+                            })()}
 
                             {/* ── TAB: Interactive Code Visualizer (Protected Logic + Theme Bridge) ─────── */}
                             {activeTab === 'visualizer' && hasVisualizer && (
