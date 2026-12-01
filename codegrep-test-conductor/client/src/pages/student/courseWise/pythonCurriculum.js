@@ -1,4 +1,4 @@
-// Python Programming Masterclass (SHU-PY-101) — 12 Modules / 60 Lessons
+// Python Programming Masterclass (SHU-PY-101) — 12 Modules / 78 Lessons
 // Frontend-hosted curriculum structure & lesson content
 import { pythonEnrichedData, getPythonEnrichmentForLesson } from './pythonEnrichedData';
 
@@ -18,57 +18,127 @@ const basePythonModules = [
         "title": "What is Python & History",
         "slug": "what-is-python-and-history",
         "contentType": "article",
-        "estimatedMinutes": 20,
+        "estimatedMinutes": 15,
         "isCompleted": false,
         "content": ""
       },
       {
         "_id": "py-l1-2",
         "orderIndex": 2,
-        "title": "Unique Features & Python 2 vs Python 3",
-        "slug": "unique-features-python-2-vs-3",
+        "title": "Unique Features of Python",
+        "slug": "unique-features-of-python",
         "contentType": "article",
-        "estimatedMinutes": 20,
+        "estimatedMinutes": 10,
         "isCompleted": false,
         "content": ""
       },
       {
         "_id": "py-l1-3",
         "orderIndex": 3,
-        "title": "Setup, First Program & Syntax Rules",
-        "slug": "setup-first-program-syntax",
+        "title": "Python 2 vs Python 3",
+        "slug": "python-2-vs-python-3",
         "contentType": "article",
-        "estimatedMinutes": 25,
+        "estimatedMinutes": 10,
         "isCompleted": false,
         "content": ""
       },
       {
         "_id": "py-l1-4",
         "orderIndex": 4,
-        "title": "Comments, User Input & CLI Arguments",
-        "slug": "comments-input-cli-args",
+        "title": "Setup & First Python Program",
+        "slug": "setup-and-first-program",
         "contentType": "article",
-        "estimatedMinutes": 20,
+        "estimatedMinutes": 15,
         "isCompleted": false,
         "content": ""
       },
       {
         "_id": "py-l1-5",
         "orderIndex": 5,
-        "title": "Variables, Data Types & Strings",
-        "slug": "variables-data-types-strings",
+        "title": "Python Syntax Rules & Indentation",
+        "slug": "python-syntax-rules",
         "contentType": "article",
-        "estimatedMinutes": 25,
+        "estimatedMinutes": 15,
         "isCompleted": false,
         "content": ""
       },
       {
         "_id": "py-l1-6",
         "orderIndex": 6,
-        "title": "Numbers, Maths & Built-in Functions",
-        "slug": "numbers-maths-builtins",
+        "title": "Comments in Python",
+        "slug": "comments-in-python",
+        "contentType": "article",
+        "estimatedMinutes": 10,
+        "isCompleted": false,
+        "content": ""
+      },
+      {
+        "_id": "py-l1-7",
+        "orderIndex": 7,
+        "title": "Variables in Python",
+        "slug": "variables-in-python",
+        "contentType": "article",
+        "estimatedMinutes": 15,
+        "isCompleted": false,
+        "content": ""
+      },
+      {
+        "_id": "py-l1-8",
+        "orderIndex": 8,
+        "title": "Data Types in Python",
+        "slug": "data-types-in-python",
+        "contentType": "article",
+        "estimatedMinutes": 15,
+        "isCompleted": false,
+        "content": ""
+      },
+      {
+        "_id": "py-l1-9",
+        "orderIndex": 9,
+        "title": "Strings in Python",
+        "slug": "strings-in-python",
+        "contentType": "article",
+        "estimatedMinutes": 20,
+        "isCompleted": false,
+        "content": ""
+      },
+      {
+        "_id": "py-l1-10",
+        "orderIndex": 10,
+        "title": "Operators in Python",
+        "slug": "operators-in-python",
         "contentType": "article",
         "estimatedMinutes": 25,
+        "isCompleted": false,
+        "content": ""
+      },
+      {
+        "_id": "py-l1-11",
+        "orderIndex": 11,
+        "title": "Built-in Math Functions & math Module",
+        "slug": "builtin-math-functions",
+        "contentType": "article",
+        "estimatedMinutes": 15,
+        "isCompleted": false,
+        "content": ""
+      },
+      {
+        "_id": "py-l1-12",
+        "orderIndex": 12,
+        "title": "User Input with input()",
+        "slug": "user-input-in-python",
+        "contentType": "article",
+        "estimatedMinutes": 10,
+        "isCompleted": false,
+        "content": ""
+      },
+      {
+        "_id": "py-l1-13",
+        "orderIndex": 13,
+        "title": "Command-Line Arguments (sys.argv)",
+        "slug": "cli-arguments-sys-argv",
+        "contentType": "article",
+        "estimatedMinutes": 10,
         "isCompleted": false,
         "content": ""
       }
@@ -147,30 +217,60 @@ const basePythonModules = [
       {
         "_id": "py-l3-2",
         "orderIndex": 2,
-        "title": "Copying Trap, Iterators & Enumerate",
-        "slug": "copying-trap-iterators-enumerate",
+        "title": "The List Copying Trap",
+        "slug": "list-copying-trap",
         "contentType": "article",
-        "estimatedMinutes": 20,
+        "estimatedMinutes": 15,
         "isCompleted": false,
         "content": ""
       },
       {
         "_id": "py-l3-3",
         "orderIndex": 3,
-        "title": "Generators, yield & Comprehensions",
-        "slug": "generators-yield-comprehensions",
+        "title": "Iterators & Enumerate",
+        "slug": "iterators-and-enumerate",
         "contentType": "article",
-        "estimatedMinutes": 25,
+        "estimatedMinutes": 15,
         "isCompleted": false,
         "content": ""
       },
       {
         "_id": "py-l3-4",
         "orderIndex": 4,
-        "title": "Ranges & Ordered Tuples",
-        "slug": "ranges-and-tuples",
+        "title": "List Comprehensions",
+        "slug": "list-comprehensions",
         "contentType": "article",
-        "estimatedMinutes": 20,
+        "estimatedMinutes": 15,
+        "isCompleted": false,
+        "content": ""
+      },
+      {
+        "_id": "py-l3-5",
+        "orderIndex": 5,
+        "title": "Generators & yield",
+        "slug": "generators-and-yield",
+        "contentType": "article",
+        "estimatedMinutes": 15,
+        "isCompleted": false,
+        "content": ""
+      },
+      {
+        "_id": "py-l3-6",
+        "orderIndex": 6,
+        "title": "Ranges in Python",
+        "slug": "ranges-in-python",
+        "contentType": "article",
+        "estimatedMinutes": 10,
+        "isCompleted": false,
+        "content": ""
+      },
+      {
+        "_id": "py-l3-7",
+        "orderIndex": 7,
+        "title": "Ordered Tuples",
+        "slug": "ordered-tuples",
+        "contentType": "article",
+        "estimatedMinutes": 15,
         "isCompleted": false,
         "content": ""
       }
@@ -259,20 +359,40 @@ const basePythonModules = [
       {
         "_id": "py-l5-3",
         "orderIndex": 3,
-        "title": "Structured Files: CSV & JSON",
-        "slug": "structured-files-csv-json",
+        "title": "Working with CSV Files",
+        "slug": "working-with-csv-files",
         "contentType": "article",
-        "estimatedMinutes": 25,
+        "estimatedMinutes": 15,
         "isCompleted": false,
         "content": ""
       },
       {
         "_id": "py-l5-4",
         "orderIndex": 4,
-        "title": "Binary Files & Pickle Serialization",
-        "slug": "binary-files-and-pickle",
+        "title": "Working with JSON Files",
+        "slug": "working-with-json-files",
         "contentType": "article",
-        "estimatedMinutes": 25,
+        "estimatedMinutes": 15,
+        "isCompleted": false,
+        "content": ""
+      },
+      {
+        "_id": "py-l5-5",
+        "orderIndex": 5,
+        "title": "Binary Files (rb & wb)",
+        "slug": "binary-files-rb-wb",
+        "contentType": "article",
+        "estimatedMinutes": 15,
+        "isCompleted": false,
+        "content": ""
+      },
+      {
+        "_id": "py-l5-6",
+        "orderIndex": 6,
+        "title": "Object Serialization with Pickle",
+        "slug": "object-serialization-pickle",
+        "contentType": "article",
+        "estimatedMinutes": 15,
         "isCompleted": false,
         "content": ""
       }
@@ -310,30 +430,70 @@ const basePythonModules = [
       {
         "_id": "py-l6-3",
         "orderIndex": 3,
-        "title": "Variable Scope (LEGB) & Lambda Functions",
-        "slug": "scope-legb-and-lambda",
+        "title": "Variable Scope (LEGB)",
+        "slug": "variable-scope-legb",
         "contentType": "article",
-        "estimatedMinutes": 20,
+        "estimatedMinutes": 15,
         "isCompleted": false,
         "content": ""
       },
       {
         "_id": "py-l6-4",
         "orderIndex": 4,
-        "title": "Recursion, Closures & Decorators",
-        "slug": "recursion-closures-decorators",
+        "title": "Lambda Functions",
+        "slug": "lambda-functions",
         "contentType": "article",
-        "estimatedMinutes": 25,
+        "estimatedMinutes": 15,
         "isCompleted": false,
         "content": ""
       },
       {
         "_id": "py-l6-5",
         "orderIndex": 5,
-        "title": "Modules, Packages & pip",
-        "slug": "modules-packages-and-pip",
+        "title": "Recursion in Python",
+        "slug": "recursion-in-python",
         "contentType": "article",
-        "estimatedMinutes": 25,
+        "estimatedMinutes": 15,
+        "isCompleted": false,
+        "content": ""
+      },
+      {
+        "_id": "py-l6-6",
+        "orderIndex": 6,
+        "title": "Closures in Python",
+        "slug": "closures-in-python",
+        "contentType": "article",
+        "estimatedMinutes": 15,
+        "isCompleted": false,
+        "content": ""
+      },
+      {
+        "_id": "py-l6-7",
+        "orderIndex": 7,
+        "title": "Decorators in Python",
+        "slug": "decorators-in-python",
+        "contentType": "article",
+        "estimatedMinutes": 15,
+        "isCompleted": false,
+        "content": ""
+      },
+      {
+        "_id": "py-l6-8",
+        "orderIndex": 8,
+        "title": "Modules & __name__ == \"__main__\"",
+        "slug": "modules-and-main-guard",
+        "contentType": "article",
+        "estimatedMinutes": 15,
+        "isCompleted": false,
+        "content": ""
+      },
+      {
+        "_id": "py-l6-9",
+        "orderIndex": 9,
+        "title": "Packages & pip",
+        "slug": "packages-and-pip",
+        "contentType": "article",
+        "estimatedMinutes": 15,
         "isCompleted": false,
         "content": ""
       }
@@ -381,26 +541,46 @@ const basePythonModules = [
       {
         "_id": "py-l7-4",
         "orderIndex": 4,
-        "title": "Types of Methods & Access Control",
-        "slug": "method-types-and-access-control",
+        "title": "Instance, Class & Static Methods",
+        "slug": "instance-class-static-methods",
         "contentType": "article",
-        "estimatedMinutes": 25,
+        "estimatedMinutes": 15,
         "isCompleted": false,
         "content": ""
       },
       {
         "_id": "py-l7-5",
         "orderIndex": 5,
-        "title": "Inheritance, super() & Polymorphism",
-        "slug": "inheritance-super-polymorphism",
+        "title": "Access Control (_ & __)",
+        "slug": "access-control-underscores",
         "contentType": "article",
-        "estimatedMinutes": 25,
+        "estimatedMinutes": 15,
         "isCompleted": false,
         "content": ""
       },
       {
         "_id": "py-l7-6",
         "orderIndex": 6,
+        "title": "Inheritance & super()",
+        "slug": "inheritance-and-super",
+        "contentType": "article",
+        "estimatedMinutes": 15,
+        "isCompleted": false,
+        "content": ""
+      },
+      {
+        "_id": "py-l7-7",
+        "orderIndex": 7,
+        "title": "Method Overriding & Polymorphism",
+        "slug": "method-overriding-polymorphism",
+        "contentType": "article",
+        "estimatedMinutes": 15,
+        "isCompleted": false,
+        "content": ""
+      },
+      {
+        "_id": "py-l7-8",
+        "orderIndex": 8,
         "title": "Abstract Classes & Interfaces (abc)",
         "slug": "abstract-classes-and-interfaces",
         "contentType": "article",

@@ -904,10 +904,10 @@ const CourseLearningView = () => {
         }
         if (isModule3) {
             // Module 3: Specialized Visualizer per Topic
-            if (lessonOrder === 4 || (currentLessonDoc?.title && /range|tuple/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('tuple')) return 'tuple';
-            if (lessonOrder === 3 || (currentLessonDoc?.title && /generator|yield/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('generator')) return 'generator';
-            if (lessonOrder === 2 || (currentLessonDoc?.title && /copy|iterator|enumerate/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('copy')) return 'copy-trap';
-            if (lessonOrder === 1 || (currentLessonDoc?.title && /list.*core|core.*list/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('list')) return 'list';
+            if ((currentLessonDoc?.title && /range|tuple/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('tuple') || currentLessonDoc?.slug?.includes('range')) return 'tuple';
+            if ((currentLessonDoc?.title && /generator|yield|comprehension/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('generator') || currentLessonDoc?.slug?.includes('comprehension')) return 'generator';
+            if ((currentLessonDoc?.title && /copy|iterator|enumerate/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('copy') || currentLessonDoc?.slug?.includes('iterator')) return 'copy-trap';
+            if ((currentLessonDoc?.title && /list/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('list')) return 'list';
             return 'list';
         }
         if (isModule4) {
@@ -929,57 +929,57 @@ const CourseLearningView = () => {
         }
         if (isModule5) {
             // Module 5: Input and Output in Python (Specialized Visualizer per Topic)
-            if (lessonOrder === 4 || (currentLessonDoc?.title && /binary|pickle/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('pickle') || currentLessonDoc?.slug?.includes('binary')) {
+            if ((currentLessonDoc?.title && /binary|pickle/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('pickle') || currentLessonDoc?.slug?.includes('binary')) {
                 return 'pickle-binary';
             }
-            if (lessonOrder === 3 || (currentLessonDoc?.title && /csv|json|structured/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('csv') || currentLessonDoc?.slug?.includes('json')) {
+            if ((currentLessonDoc?.title && /csv|json|structured/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('csv') || currentLessonDoc?.slug?.includes('json')) {
                 return 'structured-data';
             }
-            if (lessonOrder === 2 || (currentLessonDoc?.title && /write|writing|append/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('write') || currentLessonDoc?.slug?.includes('append')) {
+            if ((currentLessonDoc?.title && /write|writing|append/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('write') || currentLessonDoc?.slug?.includes('append')) {
                 return 'file-write';
             }
-            if (lessonOrder === 1 || (currentLessonDoc?.title && /read|context|reading/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('read') || currentLessonDoc?.slug?.includes('context')) {
+            if ((currentLessonDoc?.title && /read|context|reading/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('read') || currentLessonDoc?.slug?.includes('context')) {
                 return 'file-read';
             }
             return 'file-read';
         }
         if (isModule6) {
             // Module 6: Functions, Modules and Packages (Specialized Visualizer per Topic)
-            if (lessonOrder === 5 || (currentLessonDoc?.title && /module|package|pip/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('package') || currentLessonDoc?.slug?.includes('pip')) {
+            if ((currentLessonDoc?.title && /module|package|pip/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('package') || currentLessonDoc?.slug?.includes('module')) {
                 return 'modules-packages';
             }
-            if (lessonOrder === 4 || (currentLessonDoc?.title && /recursion|closure|decorator/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('recursion') || currentLessonDoc?.slug?.includes('decorator')) {
+            if ((currentLessonDoc?.title && /recursion|closure|decorator/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('recursion') || currentLessonDoc?.slug?.includes('closure') || currentLessonDoc?.slug?.includes('decorator')) {
                 return 'recursion-decorator';
             }
-            if (lessonOrder === 3 || (currentLessonDoc?.title && /scope|legb|lambda/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('scope') || currentLessonDoc?.slug?.includes('lambda')) {
+            if ((currentLessonDoc?.title && /scope|legb|lambda/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('scope') || currentLessonDoc?.slug?.includes('lambda')) {
                 return 'scope-lambda';
             }
-            if (lessonOrder === 2 || (currentLessonDoc?.title && /args|kwargs|default/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('args') || currentLessonDoc?.slug?.includes('kwargs')) {
+            if ((currentLessonDoc?.title && /args|kwargs|default/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('args') || currentLessonDoc?.slug?.includes('kwargs')) {
                 return 'args-kwargs';
             }
-            if (lessonOrder === 1 || (currentLessonDoc?.title && /builtin|built-in|defining/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('builtin')) {
+            if ((currentLessonDoc?.title && /builtin|built-in|defining/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('built-in')) {
                 return 'builtin-functions';
             }
             return 'builtin-functions';
         }
         if (isModule7) {
-            // Module 7: Object-Oriented Python (6 specialized topics)
-            if (lessonOrder === 6 || (currentLessonDoc?.title && /abstract|interface|abc/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('abstract')) {
+            // Module 7: Object-Oriented Python
+            if ((currentLessonDoc?.title && /abstract|interface|abc/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('abstract')) {
                 return 'abstract-class';
             }
-            if (lessonOrder === 5 || (currentLessonDoc?.title && /inheritance|super|polymorphism/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('inheritance')) {
+            if ((currentLessonDoc?.title && /inheritance|super|overriding|polymorphism/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('inheritance') || currentLessonDoc?.slug?.includes('polymorphism')) {
                 return 'inheritance-polymorphism';
             }
-            if (lessonOrder === 4 || (currentLessonDoc?.title && /method|access/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('method-types')) {
+            if ((currentLessonDoc?.title && /method|access/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('method') || currentLessonDoc?.slug?.includes('access-control')) {
                 return 'method-types-access';
             }
-            if (lessonOrder === 3 || (currentLessonDoc?.title && /namespace|class var|instance var/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('variables-and-namespaces')) {
+            if ((currentLessonDoc?.title && /namespace|class var|instance var/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('variables-and-namespaces')) {
                 return 'class-vs-instance-vars';
             }
-            if (lessonOrder === 2 || (currentLessonDoc?.title && /self|constructor|__init__|__str__/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('self-constructors')) {
+            if ((currentLessonDoc?.title && /self|constructor|__init__|__str__/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('self-constructors')) {
                 return 'constructor-self';
             }
-            if (lessonOrder === 1 || (currentLessonDoc?.title && /overview|class/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('overview-of-oop')) {
+            if ((currentLessonDoc?.title && /overview|class/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('overview-of-oop')) {
                 return 'oop-overview';
             }
             return 'oop-overview';
@@ -1254,12 +1254,25 @@ const CourseLearningView = () => {
             if (res.data.success) {
                 const data = res.data.data;
 
-                // Seamlessly ensure full multi-module curriculum for C and C++ even if API cache or old DB had fewer modules
+                // Seamlessly ensure full multi-module curriculum (and split single-topic lessons) even if API cache or old DB had fewer modules/lessons
                 const defaultCurr = getCourseWiseDefaultCurriculum(courseId, data.code, data.title, data.category);
-                if (defaultCurr && defaultCurr.modules && (!data.modules || data.modules.length < defaultCurr.modules.length)) {
-                    data.modules = defaultCurr.modules;
-                    if (defaultCurr.title) data.title = defaultCurr.title;
-                    if (defaultCurr.code) data.code = defaultCurr.code;
+                if (defaultCurr && defaultCurr.modules) {
+                    const dataLessonTotal = (data.modules || []).reduce((acc, m) => acc + (m.lessons?.length || 0), 0);
+                    const defaultLessonTotal = defaultCurr.modules.reduce((acc, m) => acc + (m.lessons?.length || 0), 0);
+                    if (!data.modules || data.modules.length < defaultCurr.modules.length) {
+                        data.modules = defaultCurr.modules;
+                        if (defaultCurr.title) data.title = defaultCurr.title;
+                        if (defaultCurr.code) data.code = defaultCurr.code;
+                    } else if (dataLessonTotal < defaultLessonTotal) {
+                        data.modules = defaultCurr.modules.map((defMod, idx) => {
+                            const dbMod = data.modules[idx];
+                            if (!dbMod) return defMod;
+                            return {
+                                ...dbMod,
+                                lessons: defMod.lessons
+                            };
+                        });
+                    }
                 }
 
                 // Merge with localStorage cached progress for offline & instant persistence
