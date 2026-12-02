@@ -90,6 +90,27 @@ import CppWhileDoWhileVisualizer from './cpp/CppWhileDoWhileVisualizer';
 import CppIncrementDecrementVisualizer from './cpp/CppIncrementDecrementVisualizer';
 import CppIoCastTernaryVisualizer from './cpp/CppIoCastTernaryVisualizer';
 import CppPatternsMathLoopsVisualizer from './cpp/CppPatternsMathLoopsVisualizer';
+import CppArraysVisualizer from './cpp/CppArraysVisualizer';
+import CppStringsVisualizer from './cpp/CppStringsVisualizer';
+import CppPointersVisualizer from './cpp/CppPointersVisualizer';
+import CppSmartPointersVisualizer from './cpp/CppSmartPointersVisualizer';
+import CppCallReturnByRefVisualizer from './cpp/CppCallReturnByRefVisualizer';
+import CppOverloadingDefaultArgsVisualizer from './cpp/CppOverloadingDefaultArgsVisualizer';
+import CppInlineFunctionVisualizer from './cpp/CppInlineFunctionVisualizer';
+import CppRecursionLambdaVisualizer from './cpp/CppRecursionLambdaVisualizer';
+import CppClassesAccessSpecifiersVisualizer from './cpp/CppClassesAccessSpecifiersVisualizer';
+import CppDataMembersFunctionsVisualizer from './cpp/CppDataMembersFunctionsVisualizer';
+import CppArrayOfObjectsVisualizer from './cpp/CppArrayOfObjectsVisualizer';
+import CppStaticMembersVisualizer from './cpp/CppStaticMembersVisualizer';
+import CppFriendFunctionsVisualizer from './cpp/CppFriendFunctionsVisualizer';
+import CppManagingConsoleIoVisualizer from './cpp/CppManagingConsoleIoVisualizer';
+import CppStreamClassesVisualizer from './cpp/CppStreamClassesVisualizer';
+import CppFormattedUnformattedIoVisualizer from './cpp/CppFormattedUnformattedIoVisualizer';
+import CppManipulatorsVisualizer from './cpp/CppManipulatorsVisualizer';
+import CppConstructorConceptVisualizer from './cpp/CppConstructorConceptVisualizer';
+import CppConstructorTypesVisualizer from './cpp/CppConstructorTypesVisualizer';
+import CppNewDeleteMemoryVisualizer from './cpp/CppNewDeleteMemoryVisualizer';
+import CppDestructorUsageVisualizer from './cpp/CppDestructorUsageVisualizer';
 import CppIntroOOPVisualizer from './cpp/CppIntroOOPVisualizer';
 import CppControlBasicsVisualizer from './cpp/CppControlBasicsVisualizer';
 import CppTokensVisualizer from './cpp/CppTokensVisualizer';
@@ -955,6 +976,69 @@ const CourseLearningView = () => {
                 }
                 if (isModule3 && (lessonOrder === 6 || /pattern|mathematical\s*loops?/i.test(currentLessonDoc?.title || ''))) {
                     return 'cpp-patterns-math-loops';
+                }
+                if (isModule4 && (lessonOrder === 1 || /\barrays?\b/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-arrays';
+                }
+                if (isModule4 && (lessonOrder === 2 || /strings?/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-strings';
+                }
+                if (isModule4 && (lessonOrder === 4 || /smart\s*pointer|unique_ptr|shared_ptr|weak_ptr/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-smart-pointers';
+                }
+                if (isModule4 && (lessonOrder === 3 || /pointer/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-pointers';
+                }
+                if (isModule5 && (lessonOrder === 1 || /call\s*by\s*reference|return\s*by\s*reference/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-call-return-by-ref';
+                }
+                if (isModule5 && (lessonOrder === 2 || /overloading|default\s*arguments?/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-overloading-default-args';
+                }
+                if (isModule5 && (lessonOrder === 3 || /\binline\b/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-inline-function';
+                }
+                if (isModule5 && (lessonOrder === 4 || /recursion|lambda/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-recursion-lambda';
+                }
+                if (isModule6 && (lessonOrder === 9 || /manipulator/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-manipulators';
+                }
+                if (isModule6 && (lessonOrder === 8 || /formatted\s+and\s+unformatted/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-formatted-unformatted-io';
+                }
+                if (isModule6 && (lessonOrder === 7 || /stream\s*classes?/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-stream-classes';
+                }
+                if (isModule6 && (lessonOrder === 6 || /managing\s*console|console\s*i\/o/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-managing-console-io';
+                }
+                if (isModule6 && (lessonOrder === 5 || /friend/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-friend-functions';
+                }
+                if (isModule6 && (lessonOrder === 4 || /static\s*(class)?\s*members?/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-static-members';
+                }
+                if (isModule6 && (lessonOrder === 3 || /array\s+of\s+objects?/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-array-of-objects';
+                }
+                if (isModule6 && (lessonOrder === 2 || /data\s*members?|member\s*functions?/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-data-members-functions';
+                }
+                if (isModule6 && (lessonOrder === 1 || /classes?|access\s*specifier|object\s*specifier/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-classes-access-specifiers';
+                }
+                if (isModule7 && (lessonOrder === 4 || /usage\s+of\s+destructor|destructor/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-destructor-usage';
+                }
+                if (isModule7 && (lessonOrder === 3 || /memory\s*allocation|new\s+and\s+delete/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-new-delete-memory';
+                }
+                if (isModule7 && (lessonOrder === 2 || /types\s+of\s+constructors?/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-constructor-types';
+                }
+                if (isModule7 && (lessonOrder === 1 || /concept\s+of\s+constructor/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-constructor-concept';
                 }
                 const mTitle = (currentModule?.title || '').toLowerCase();
                 if (mTitle.includes('token') || mTitle.includes('data type') || mTitle.includes('variable')) return 'cpp-tokens';
@@ -2591,6 +2675,27 @@ const CourseLearningView = () => {
                                         {visualizerType === 'cpp-increment-decrement' && <CppIncrementDecrementVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
                                         {visualizerType === 'cpp-io-cast-ternary' && <CppIoCastTernaryVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
                                         {visualizerType === 'cpp-patterns-math-loops' && <CppPatternsMathLoopsVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-arrays' && <CppArraysVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-strings' && <CppStringsVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-pointers' && <CppPointersVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-smart-pointers' && <CppSmartPointersVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-call-return-by-ref' && <CppCallReturnByRefVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-overloading-default-args' && <CppOverloadingDefaultArgsVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-inline-function' && <CppInlineFunctionVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-recursion-lambda' && <CppRecursionLambdaVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-classes-access-specifiers' && <CppClassesAccessSpecifiersVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-data-members-functions' && <CppDataMembersFunctionsVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-array-of-objects' && <CppArrayOfObjectsVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-static-members' && <CppStaticMembersVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-friend-functions' && <CppFriendFunctionsVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-managing-console-io' && <CppManagingConsoleIoVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-stream-classes' && <CppStreamClassesVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-formatted-unformatted-io' && <CppFormattedUnformattedIoVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-manipulators' && <CppManipulatorsVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-constructor-concept' && <CppConstructorConceptVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-constructor-types' && <CppConstructorTypesVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-new-delete-memory' && <CppNewDeleteMemoryVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-destructor-usage' && <CppDestructorUsageVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
                                         {visualizerType === 'cpp-intro-oop' && <CppIntroOOPVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
                                         {visualizerType === 'cpp-control-basics' && <CppControlBasicsVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
                                         {visualizerType === 'cpp-tokens' && <CppTokensVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
