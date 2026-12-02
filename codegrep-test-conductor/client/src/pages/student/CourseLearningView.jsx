@@ -524,24 +524,24 @@ const renderMarkdownContent = (raw) => {
             continue;
         }
         if (trimmed.startsWith('### ')) {
-            result.push(`<h3 class="font-heading font-bold text-[var(--text-heading)] mt-7 mb-2.5 tracking-tight leading-[1.35]" style="font-size:var(--course-h3-size)">${formatInline(trimmed.slice(4))}</h3>`);
+            result.push(`<h3 class="font-heading font-bold text-[var(--text-heading)] mt-5 mb-1.5 tracking-tight leading-[1.35]" style="font-size:var(--course-h3-size)">${formatInline(trimmed.slice(4))}</h3>`);
             i++;
             continue;
         }
         if (trimmed.startsWith('#### ')) {
-            result.push(`<h4 class="font-heading font-bold text-[var(--text-heading)] mt-5 mb-2 tracking-tight leading-[1.4]" style="font-size:var(--course-h4-size)">${formatInline(trimmed.slice(5))}</h4>`);
+            result.push(`<h4 class="font-heading font-bold text-[var(--text-heading)] mt-4 mb-1.5 tracking-tight leading-[1.4]" style="font-size:var(--course-h4-size)">${formatInline(trimmed.slice(5))}</h4>`);
             i++;
             continue;
         }
         if (trimmed.startsWith('## ')) {
             const headingText = trimmed.slice(3);
             const headingId = headingText.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-            result.push(`<h2 id="${headingId}" class="font-heading font-extrabold text-[var(--text-heading)] mt-6 mb-3 tracking-tight leading-[1.3] scroll-mt-36" style="font-size:var(--course-h2-size)">${formatInline(headingText)}</h2>`);
+            result.push(`<h2 id="${headingId}" class="font-heading font-extrabold text-[var(--text-heading)] mt-7 mb-2.5 tracking-tight leading-[1.3] scroll-mt-36" style="font-size:var(--course-h2-size)">${formatInline(headingText)}</h2>`);
             i++;
             continue;
         }
         if (trimmed.startsWith('# ')) {
-            result.push(`<h1 class="font-heading font-black text-[var(--text-heading)] mt-5 mb-3.5 tracking-tight leading-[1.25]" style="font-size:var(--course-h1-size)">${formatInline(trimmed.slice(2))}</h1>`);
+            result.push(`<h1 class="font-heading font-black text-[var(--text-heading)] mt-4 mb-3 tracking-tight leading-[1.25]" style="font-size:var(--course-h1-size)">${formatInline(trimmed.slice(2))}</h1>`);
             i++;
             continue;
         }
@@ -553,8 +553,8 @@ const renderMarkdownContent = (raw) => {
                 listItems.push(lines[i].trim().replace(/^[-*]\s+/, ''));
                 i++;
             }
-            const lis = listItems.map(item => `<li class="leading-[1.7] pl-1">${formatInline(item)}</li>`).join('');
-            result.push(`<ul class="space-y-2 my-3 ml-5 list-disc text-[var(--text-body)] marker:text-[var(--color-primary)] dark:marker:text-[#5CC4C4]" style="font-size:var(--course-body-size)">${lis}</ul>`);
+            const lis = listItems.map(item => `<li class="leading-[1.6] pl-1">${formatInline(item)}</li>`).join('');
+            result.push(`<ul class="space-y-1 my-2 ml-5 list-disc text-[var(--text-body)] marker:text-[var(--color-primary)] dark:marker:text-[#5CC4C4]" style="font-size:var(--course-body-size)">${lis}</ul>`);
             continue;
         }
 
@@ -565,20 +565,19 @@ const renderMarkdownContent = (raw) => {
                 listItems.push(lines[i].trim().replace(/^\d+\.\s+/, ''));
                 i++;
             }
-            const lis = listItems.map(item => `<li class="leading-[1.7] pl-1">${formatInline(item)}</li>`).join('');
-            result.push(`<ol class="space-y-2 my-3 ml-5 list-decimal text-[var(--text-body)] font-medium" style="font-size:var(--course-body-size)">${lis}</ol>`);
+            const lis = listItems.map(item => `<li class="leading-[1.6] pl-1">${formatInline(item)}</li>`).join('');
+            result.push(`<ol class="space-y-1 my-2 ml-5 list-decimal text-[var(--text-body)] font-medium" style="font-size:var(--course-body-size)">${lis}</ol>`);
             continue;
         }
 
-        // 7. Empty line
+        // 7. Empty line (no extra spacer div; elements already have balanced margins)
         if (trimmed === '') {
-            result.push('<div class="h-1.5"></div>');
             i++;
             continue;
         }
 
         // 8. Regular paragraph / definition
-        result.push(`<p class="text-[var(--text-body)] leading-[1.7] font-normal my-2" style="font-size:var(--course-body-size)">${formatInline(trimmed)}</p>`);
+        result.push(`<p class="text-[var(--text-body)] leading-[1.6] font-normal my-1.5" style="font-size:var(--course-body-size)">${formatInline(trimmed)}</p>`);
         i++;
     }
 
@@ -766,9 +765,6 @@ const CourseLearningView = () => {
 
     // Audio TTS state
     const [isSpeaking, setIsSpeaking] = useState(false);
-
-    // Sticky sub-topic navigation state
-    const [activeSubtopic, setActiveSubtopic] = useState('');
 
     // Personal Study Notes state (persisted in localStorage per lesson)
     const [lessonNote, setLessonNote] = useState('');
@@ -2389,7 +2385,9 @@ const CourseLearningView = () => {
                                             {[
                                                 { id: 'content', label: 'Lesson Content', icon: BookOpen },
                                                 ...(hasVisualizer ? [{ id: 'visualizer', label: 'Interactive Visualizer', icon: PlayCircle, badge: 'LIVE' }] : []),
-                                                { id: 'summary', label: 'Summary & Notes', icon: FileText },
+                                                ...(isPythonCourse
+                                                    ? [{ id: 'exercises', label: 'Exercises & Solutions', icon: Terminal }]
+                                                    : [{ id: 'summary', label: 'Summary & Notes', icon: FileText }]),
                                                 { id: 'quiz', label: 'Knowledge Quiz', icon: HelpCircle },
                                                 { id: 'assessment', label: 'Interview Questions', icon: Briefcase },
                                                 { id: 'code', label: 'Code Playground', icon: Code2 },
@@ -2428,50 +2426,19 @@ const CourseLearningView = () => {
 
                             {/* ── TAB 1: Content ─────── */}
                             {activeTab === 'content' && (() => {
-                                const subtopics = [];
-                                const rawMd = lessonData?.content || '';
-                                const h2Matches = [...rawMd.matchAll(/^##\s+(.+)$/gm)];
-                                for (const m of h2Matches) {
-                                    const label = m[1].trim();
-                                    const id = label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-                                    if (id && !subtopics.some(s => s.id === id)) {
-                                        subtopics.push({ id, label });
-                                    }
-                                }
-                                if (lessonData?.codeSnippets?.length > 0) {
-                                    subtopics.push({ id: 'live-code-demo', label: 'Live Code Demo' });
-                                }
-                                const scrollToSubtopic = (id) => {
-                                    setActiveSubtopic(id);
-                                    const el = document.getElementById(id);
-                                    if (el) {
-                                        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                                    }
-                                };
+                                const fullRawMd = lessonData?.content || '';
+                                const exSplitMatch = isPythonCourse
+                                    ? fullRawMd.match(/\n(?:---\s*\n+)?##\s+(?:Exercises|Practice Exercises)\b/i)
+                                    : null;
+                                const rawMd = exSplitMatch
+                                    ? fullRawMd.slice(0, exSplitMatch.index).trim()
+                                    : fullRawMd;
+                                const contentSnippets = isPythonCourse
+                                    ? (lessonData?.codeSnippets || []).filter(cs => !/^Solution:/i.test(cs.title || '') && !/solution\.py$/i.test(cs.title || ''))
+                                    : (lessonData?.codeSnippets || []);
 
                                 return (
                                 <div className="space-y-4 text-sm text-[var(--text-body)] leading-relaxed animate-fadeInUp">
-                                    {subtopics.length > 0 && (
-                                        <div className="sticky top-[62px] z-20 flex items-center gap-1.5 p-2 rounded-xl bg-[var(--bg-surface)]/95 backdrop-blur-md border border-[var(--border-subtle)] shadow-[var(--shadow-sm)] overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-                                            {subtopics.map((st) => {
-                                                const isActive = (activeSubtopic || subtopics[0]?.id) === st.id;
-                                                return (
-                                                    <button
-                                                        key={st.id}
-                                                        type="button"
-                                                        onClick={() => scrollToSubtopic(st.id)}
-                                                        className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer border ${
-                                                            isActive
-                                                                ? 'bg-[var(--color-primary)] text-[var(--color-primary-text)] border-[var(--color-primary)] shadow-xs'
-                                                                : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-heading)] hover:border-[var(--color-primary)]/40'
-                                                        }`}
-                                                    >
-                                                        {st.label}
-                                                    </button>
-                                                );
-                                            })}
-                                        </div>
-                                    )}
 
                                     <div
                                         className="bg-[var(--bg-surface)] rounded-xl border border-[var(--border-subtle)] p-4 sm:p-6 shadow-[var(--shadow-card)] lesson-markdown-body max-w-none space-y-4"
@@ -2484,20 +2451,20 @@ const CourseLearningView = () => {
                                     >
                                         <div dangerouslySetInnerHTML={{
                                             __html: renderMarkdownContent(
-                                                isCppCourse && activeModule?.orderIndex >= 3 && lessonData?.content
-                                                    ? lessonData.content.replace(
+                                                isCppCourse && activeModule?.orderIndex >= 3 && rawMd
+                                                    ? rawMd.replace(
                                                         /^(\s*#{1,4}\s+)\d+\.(\d+\b)/gm,
                                                         (_, hashes, topicNum) => `${hashes}${activeModule.orderIndex}.${topicNum}`
                                                     )
-                                                    : lessonData?.content
+                                                    : rawMd
                                             )
                                         }} />
                                     </div>
 
-                                    {lessonData?.codeSnippets?.length > 0 && (
+                                    {contentSnippets.length > 0 && (
                                         <div id="live-code-demo" className="space-y-4 pt-2 scroll-mt-36">
                                             <h3 className="font-heading font-bold text-[var(--text-heading)] tracking-tight" style={{ fontSize: 'var(--course-h3-size)' }}>Live Code Demonstration</h3>
-                                            {lessonData.codeSnippets.map((cs, idx) => (
+                                            {contentSnippets.map((cs, idx) => (
                                                 <LiveCodeDemo key={idx} snippet={cs} />
                                             ))}
                                         </div>
@@ -2643,6 +2610,41 @@ const CourseLearningView = () => {
                                     </div>
                                 </VisualizerErrorBoundary>
                             )}
+
+                            {/* ── TAB 3 (Python): Exercises & Solutions ─────── */}
+                            {activeTab === 'exercises' && isPythonCourse && (() => {
+                                const fullRawMd = lessonData?.content || '';
+                                const exMatch = fullRawMd.match(/##\s+(?:Exercises|Practice Exercises)\b[\s\S]*/i);
+                                const exercisesMd = exMatch ? exMatch[0].trim() : '';
+                                const solutionSnippets = (lessonData?.codeSnippets || []).filter(
+                                    cs => /^Solution:/i.test(cs.title || '') || /solution\.py$/i.test(cs.title || '')
+                                );
+
+                                return (
+                                    <div className="space-y-4 text-sm text-[var(--text-body)] leading-relaxed animate-fadeInUp">
+                                        {exercisesMd ? (
+                                            <div className="bg-[var(--bg-surface)] rounded-xl border border-[var(--border-subtle)] p-4 sm:p-6 shadow-[var(--shadow-card)] lesson-markdown-body max-w-none">
+                                                <div dangerouslySetInnerHTML={{ __html: renderMarkdownContent(exercisesMd) }} />
+                                            </div>
+                                        ) : (
+                                            <div className="info-card text-xs text-[var(--text-muted)]">
+                                                All practice scripts for this topic are available in the Lesson Content tab.
+                                            </div>
+                                        )}
+
+                                        {solutionSnippets.length > 0 && (
+                                            <div className="space-y-4 pt-2">
+                                                <h3 className="font-heading font-bold text-[var(--text-heading)] tracking-tight" style={{ fontSize: 'var(--course-h3-size)' }}>
+                                                    Run Reference Solutions
+                                                </h3>
+                                                {solutionSnippets.map((cs, idx) => (
+                                                    <LiveCodeDemo key={idx} snippet={cs} />
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                );
+                            })()}
 
                             {/* ── TAB 3: Summary & Notes (Cheat-Sheet + Personal Notes) ─────── */}
                             {activeTab === 'summary' && (() => {

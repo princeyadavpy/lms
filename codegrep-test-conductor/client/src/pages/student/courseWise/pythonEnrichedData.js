@@ -1,4 +1,4 @@
-// Enriched Python Curriculum Data (All 7 Modules / 32 Topics)
+// Enriched Python Curriculum Data (All 7 Modules / 41 Topics)
 import { pythonDataPart1 } from './pythonDataPart1';
 import { pythonDataPart2 } from './pythonDataPart2';
 import { pythonDataPart3 } from './pythonDataPart3';
@@ -38,6 +38,15 @@ const SLUG_TO_KEY = {
   "20-classes-and-objects": "6-1",
   "21-encapsulation": "6-2",
   "22-static-class-members": "6-3",
+  "list-copying-and-frozenset": "3-5",
+  "recursion-in-python": "4-5",
+  "closures-and-decorators": "4-6",
+  "packages-and-pip": "4-7",
+  "working-with-csv-and-json": "5-4",
+  "custom-exceptions": "5-5",
+  "inheritance-and-super": "6-4",
+  "method-overriding-polymorphism": "6-5",
+  "abstract-classes-and-interfaces": "6-6",
   "project-01-number-guessing-game": "7-1",
   "project-02-mad-libs": "7-2",
   "project-03-todo-list": "7-3",
@@ -73,6 +82,15 @@ const TITLE_TO_KEY_RULES = [
   [/Classes\ \&\ Objects/i, '6-1'],
   [/Encapsulation/i, '6-2'],
   [/Static\ \&\ Class\ Members/i, '6-3'],
+  [/List\ Copying\ Trap\ \&\ frozenset/i, '3-5'],
+  [/Recursion\ in\ Python/i, '4-5'],
+  [/Closures\ \&\ Decorators/i, '4-6'],
+  [/Packages\ \&\ pip/i, '4-7'],
+  [/Working\ with\ CSV\ \&\ JSON\ Files/i, '5-4'],
+  [/Custom\ User\-Defined\ Exceptions/i, '5-5'],
+  [/Inheritance\ \&\ super\(\)/i, '6-4'],
+  [/Method\ Overriding\ \&\ Polymorphism/i, '6-5'],
+  [/Abstract\ Classes\ \&\ Interfaces\ \(abc\)/i, '6-6'],
   [/Number\ Guessing\ Game/i, '7-1'],
   [/Mad\ Libs\ Story/i, '7-2'],
   [/To\-Do\ List/i, '7-3'],
