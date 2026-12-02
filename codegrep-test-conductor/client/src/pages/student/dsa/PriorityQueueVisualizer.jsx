@@ -620,7 +620,7 @@ export default function PriorityQueueVisualizer({ onLog }) {
                 <div className="space-y-2 max-w-2xl">
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#ECFDF5] border border-[#99F6E4] text-[#0F766E] text-xs font-bold">
                         <Sparkles size={13} />
-                        Module 7.4 • Priority Queues (ADT, Heap Engine &amp; Top-K)
+                        Priority Queues (ADT, Heap Engine &amp; Top-K)
                     </div>
                     <h2 className="text-xl font-extrabold tracking-tight text-[#0F172A]">
                         Serve the Most Important Task First — Not Just Who Arrived First!
@@ -1220,7 +1220,7 @@ export default function PriorityQueueVisualizer({ onLog }) {
             {/* Light Mini-Quiz */}
             <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 space-y-4">
                 <h3 className="text-sm font-extrabold text-[#0F172A]">
-                    Check Your Understanding (Module 7.4 Priority Queues Mini-Quiz)
+                    Check Your Understanding (Priority Queues Mini-Quiz)
                 </h3>
                 <div className="space-y-4">
                     {QUIZ_QUESTIONS.map((q, qIdx) => {

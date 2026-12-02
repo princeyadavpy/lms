@@ -23,7 +23,7 @@ export default function CompanyQuestionsTab({
     activeTopicTitle = '',
     onOpenPlayground
 }) {
-    const { courseName, moduleIndex, moduleTitle, questions = [] } = questionsData || {};
+    const { courseName, moduleIndex, moduleTitle, recommendedTopic = '', questions = [] } = questionsData || {};
 
     const availableTopics = useMemo(() => {
         const set = new Set();
@@ -39,16 +39,26 @@ export default function CompanyQuestionsTab({
     const [expandedIds, setExpandedIds] = useState({});
 
     useEffect(() => {
-        if (!activeTopicTitle || availableTopics.length === 0) return;
-        const cleanActive = activeTopicTitle.toLowerCase().trim();
-        const matched = availableTopics.find(t => {
-            const cleanT = t.toLowerCase();
-            return cleanT.includes(cleanActive) || cleanActive.includes(cleanT) || cleanT.split(' ')[0] === cleanActive.split(' ')[0];
-        });
-        if (matched) {
-            setSelectedTopic(matched);
+        if (availableTopics.length === 0) {
+            setSelectedTopic('All');
+            return;
         }
-    }, [activeTopicTitle, availableTopics]);
+        if (recommendedTopic && availableTopics.includes(recommendedTopic)) {
+            setSelectedTopic(recommendedTopic);
+            return;
+        }
+        if (!activeTopicTitle) {
+            setSelectedTopic('All');
+            return;
+        }
+        const stripNum = (s) => s.toLowerCase().replace(/^\d+(\.\d+)?\s*/, '').trim();
+        const cleanActive = stripNum(activeTopicTitle);
+        const matched = availableTopics.find(t => {
+            const cleanT = stripNum(t);
+            return cleanT && cleanActive && (cleanT.includes(cleanActive) || cleanActive.includes(cleanT));
+        });
+        setSelectedTopic(matched || 'All');
+    }, [activeTopicTitle, recommendedTopic, availableTopics]);
 
     const toggleExpand = (id) => {
         setExpandedIds(prev => ({

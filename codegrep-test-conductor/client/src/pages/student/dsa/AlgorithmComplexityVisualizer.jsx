@@ -333,6 +333,7 @@ function Module1CodeWindow({ activeLine, lang, onLangChange, timeLabel, spaceLab
 }
 
 export default function AlgorithmComplexityVisualizer({ onLog }) {
+    const dsaCtx = useDsaVisualizerTopic();
     const [activeSection, setActiveSection] = useState(1);
     const [codeLang, setCodeLang] = useState('c');
     const [consoleLogs, setConsoleLogs] = useState([
@@ -462,7 +463,7 @@ export default function AlgorithmComplexityVisualizer({ onLog }) {
             {/* Compact Horizontal Segmented Pill Navigation Bar */}
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-teal-50/70 border border-teal-100 px-3 py-2 dark:bg-[#111E22] dark:border-[#1E2E33]">
                 <span className="font-mono text-xs tracking-wider uppercase px-3 py-1.5 rounded-full bg-white/80 text-slate-600 border border-slate-200 dark:bg-[#0D181B] dark:text-slate-300 dark:border-[#1E2E33]">
-                    MODULE 1.2
+                    {dsaCtx?.moduleNumber && dsaCtx?.lessonOrder ? `MODULE ${dsaCtx.moduleNumber}.${dsaCtx.lessonOrder}` : 'COMPLEXITY'}
                 </span>
                 <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-full bg-white border border-slate-200/80 shadow-xs dark:bg-[#0D181B] dark:border-[#1E2E33]">
                     {sectionPills.map((sec) => {
