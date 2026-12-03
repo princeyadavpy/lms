@@ -717,7 +717,7 @@ export default function RabinKarpVisualizer({ onLog }) {
                     <div>
                         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#ECFDF5] text-[#0F766E] text-xs font-semibold border border-[#CCFBF1] mb-2">
                             <Hash className="w-3.5 h-3.5" />
-                            Module 9.2 · Pattern Search with Rabin-Karp
+                            Pattern Search with Rabin-Karp
                         </div>
                         <h2 className="text-xl sm:text-2xl font-bold text-[#0F172A]">
                             Rolling Hash Substring Search (Rabin-Karp)

@@ -789,7 +789,7 @@ export default function HeapSortVisualizer({ onLog }) {
                     <div className="space-y-1.5 max-w-2xl">
                         <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-bold">
                             <Sparkles size={13} />
-                            Module 6.6 • Heap Sort (Binary Max-Heap)
+                            Heap Sort (Binary Max-Heap)
                         </div>
                         <h2 className="text-xl font-extrabold tracking-tight">
                             King of the Hill: Turn Any Flat Array Into a Max-Heap Tree!

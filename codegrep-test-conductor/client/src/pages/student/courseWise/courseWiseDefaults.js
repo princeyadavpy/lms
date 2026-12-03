@@ -473,134 +473,212 @@ export const getCourseWiseDefaultCurriculum = (courseId = '', code = '', title =
                 {
                     _id: 'dsa-mod-1',
                     orderIndex: 1,
-                    title: 'Module 01: Algorithm',
+                    title: "Module 1: Introduction to Algorithms and Complexity",
                     isLocked: false,
                     isCompleted: false,
                     progressPercent: 0,
                     lessons: [
-                        { _id: 'dsa-l1-1', orderIndex: 1, title: '1.1 Data Structure def, classification, ADT', isCompleted: false, content: '### Data Structure Definition, Classification & ADT\n\nPrimitive vs Non-primitive, Linear vs Non-linear structures, and Abstract Data Types (ADT).' },
-                        { _id: 'dsa-l1-2', orderIndex: 2, title: '1.2 Algorithm representation and complexity', isCompleted: false, content: '### Algorithm Representation and Asymptotic Complexity\n\nPseudocode representation, Big-O, Omega, and Theta asymptotic complexity notations.' },
-                        { _id: 'dsa-l1-3', orderIndex: 3, title: '1.3 Pointers, strings, arrays (1-D and n-D)', isCompleted: false, content: '### Pointers, Strings, and Multi-Dimensional Arrays\n\nMemory addressing, pointer arithmetic, null-terminated strings, and row-major array indexing.' },
-                        { _id: 'dsa-l1-4', orderIndex: 4, title: '1.4 Elapsed time', isCompleted: false, content: '### Elapsed Time and Performance Profiling\n\nBenchmarking algorithm wall-clock runtime in ANSI C using clock() and time.h.' },
-                        { _id: 'dsa-l1-5', orderIndex: 5, title: '1.5 malloc, realloc, calloc', isCompleted: false, content: '### Dynamic Memory Allocation\n\nmalloc, calloc zero-initialization, realloc buffer resizing, and free memory deallocation.' }
+                        { _id: 'dsa-l1-1', orderIndex: 1, title: "1.1 Introduction to Data Structures and Algorithms", isCompleted: false, content: "### 1.1 Introduction to Data Structures and Algorithms\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Introduction to Data Structures and Algorithms** coming up next." },
+                        { _id: 'dsa-l1-2', orderIndex: 2, title: "1.2 Classification of Data Structures", isCompleted: false, content: "### 1.2 Classification of Data Structures\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Classification of Data Structures** coming up next." },
+                        { _id: 'dsa-l1-3', orderIndex: 3, title: "1.3 Abstract Data Types (ADT)", isCompleted: false, content: "### 1.3 Abstract Data Types (ADT)\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Abstract Data Types (ADT)** coming up next." },
+                        { _id: 'dsa-l1-4', orderIndex: 4, title: "1.4 Algorithm representation: Pseudocode and Flowcharts", isCompleted: false, content: "### 1.4 Algorithm representation: Pseudocode and Flowcharts\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Algorithm representation: Pseudocode and Flowcharts** coming up next." },
+                        { _id: 'dsa-l1-5', orderIndex: 5, title: "1.5 Time Complexity and Space Complexity", isCompleted: false, content: "### 1.5 Time Complexity and Space Complexity\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Time Complexity and Space Complexity** coming up next." },
+                        { _id: 'dsa-l1-6', orderIndex: 6, title: "1.6 Best, Average and Worst Case Analysis", isCompleted: false, content: "### 1.6 Best, Average and Worst Case Analysis\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Best, Average and Worst Case Analysis** coming up next." },
+                        { _id: 'dsa-l1-7', orderIndex: 7, title: "1.7 Big O, Big Omega and Big Theta Notations", isCompleted: false, content: "### 1.7 Big O, Big Omega and Big Theta Notations\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Big O, Big Omega and Big Theta Notations** coming up next." },
+                        { _id: 'dsa-l1-8', orderIndex: 8, title: "1.8 Asymptotic Analysis", isCompleted: false, content: "### 1.8 Asymptotic Analysis\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Asymptotic Analysis** coming up next." },
+                        { _id: 'dsa-l1-9', orderIndex: 9, title: "1.9 Arrays: 1D and 2D", isCompleted: false, content: "### 1.9 Arrays: 1D and 2D\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Arrays: 1D and 2D** coming up next." },
+                        { _id: 'dsa-l1-10', orderIndex: 10, title: "1.10 Dynamic Memory Allocation: malloc(), calloc(), realloc(), free()", isCompleted: false, content: "### 1.10 Dynamic Memory Allocation: malloc(), calloc(), realloc(), free()\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Dynamic Memory Allocation: malloc(), calloc(), realloc(), free()** coming up next." }
                     ]
                 },
                 {
                     _id: 'dsa-mod-2',
                     orderIndex: 2,
-                    title: 'Module 02: Stacks',
+                    title: "Module 2: Arrays and Strings",
                     isLocked: false,
                     isCompleted: false,
                     progressPercent: 0,
                     lessons: [
-                        { _id: 'dsa-l2-1', orderIndex: 1, title: '2.1 Stacks', isCompleted: false, content: '### Stacks\n\nLIFO discipline, push, pop, peek operations, array and linked stack implementations.' },
-                        { _id: 'dsa-l2-2', orderIndex: 2, title: '2.2 Pre-, in-, post-fix conversions', isCompleted: false, content: '### Pre-, In-, and Post-fix Conversions\n\nInfix, Polish, and Reverse Polish notation (RPN) conversion via Shunting-yard algorithm.' },
-                        { _id: 'dsa-l2-3', orderIndex: 3, title: '2.3 Evaluations of expressions', isCompleted: false, content: '### Expression Evaluation\n\nEvaluating postfix arithmetic expressions with a stack in O(n) linear time.' }
+                        { _id: 'dsa-l2-1', orderIndex: 1, title: "2.1 Introduction to Arrays", isCompleted: false, content: "### 2.1 Introduction to Arrays\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Introduction to Arrays** coming up next." },
+                        { _id: 'dsa-l2-2', orderIndex: 2, title: "2.2 Array Traversal, Insertion and Deletion", isCompleted: false, content: "### 2.2 Array Traversal, Insertion and Deletion\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Array Traversal, Insertion and Deletion** coming up next." },
+                        { _id: 'dsa-l2-3', orderIndex: 3, title: "2.3 Searching in Arrays", isCompleted: false, content: "### 2.3 Searching in Arrays\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Searching in Arrays** coming up next." },
+                        { _id: 'dsa-l2-4', orderIndex: 4, title: "2.4 Two-Dimensional Arrays and Matrix Operations", isCompleted: false, content: "### 2.4 Two-Dimensional Arrays and Matrix Operations\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Two-Dimensional Arrays and Matrix Operations** coming up next." },
+                        { _id: 'dsa-l2-5', orderIndex: 5, title: "2.5 Multi-dimensional Arrays", isCompleted: false, content: "### 2.5 Multi-dimensional Arrays\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Multi-dimensional Arrays** coming up next." },
+                        { _id: 'dsa-l2-6', orderIndex: 6, title: "2.6 Introduction to Strings", isCompleted: false, content: "### 2.6 Introduction to Strings\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Introduction to Strings** coming up next." },
+                        { _id: 'dsa-l2-7', orderIndex: 7, title: "2.7 String Manipulation", isCompleted: false, content: "### 2.7 String Manipulation\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **String Manipulation** coming up next." },
+                        { _id: 'dsa-l2-8', orderIndex: 8, title: "2.8 String Matching Algorithms", isCompleted: false, content: "### 2.8 String Matching Algorithms\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **String Matching Algorithms** coming up next." },
+                        { _id: 'dsa-l2-9', orderIndex: 9, title: "2.9 Two-Pointer Technique", isCompleted: false, content: "### 2.9 Two-Pointer Technique\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Two-Pointer Technique** coming up next." },
+                        { _id: 'dsa-l2-10', orderIndex: 10, title: "2.10 Sliding Window Technique", isCompleted: false, content: "### 2.10 Sliding Window Technique\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Sliding Window Technique** coming up next." },
+                        { _id: 'dsa-l2-11', orderIndex: 11, title: "2.11 Prefix Sum and Subarrays", isCompleted: false, content: "### 2.11 Prefix Sum and Subarrays\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Prefix Sum and Subarrays** coming up next." }
                     ]
                 },
                 {
                     _id: 'dsa-mod-3',
                     orderIndex: 3,
-                    title: 'Module 03: Lists and Queues',
+                    title: "Module 3: Linked Lists",
                     isLocked: false,
                     isCompleted: false,
                     progressPercent: 0,
                     lessons: [
-                        { _id: 'dsa-l3-1', orderIndex: 1, title: '3.1 Linked lists', isCompleted: false, content: '### Linked Lists\n\nSingly and doubly linked lists, node insertion, deletion, reversal, and traversal.' },
-                        { _id: 'dsa-l3-2', orderIndex: 2, title: '3.2 Queues', isCompleted: false, content: '### Queues\n\nFIFO discipline, enqueue, dequeue, front and rear pointer operations.' },
-                        { _id: 'dsa-l3-3', orderIndex: 3, title: '3.3 Circular queues', isCompleted: false, content: '### Circular Queues\n\nModulo arithmetic ring buffers preventing linear queue false overflow.' }
+                        { _id: 'dsa-l3-1', orderIndex: 1, title: "3.1 Introduction to Linked Lists", isCompleted: false, content: "### 3.1 Introduction to Linked Lists\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Introduction to Linked Lists** coming up next." },
+                        { _id: 'dsa-l3-2', orderIndex: 2, title: "3.2 Singly Linked Lists", isCompleted: false, content: "### 3.2 Singly Linked Lists\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Singly Linked Lists** coming up next." },
+                        { _id: 'dsa-l3-3', orderIndex: 3, title: "3.3 Doubly Linked Lists", isCompleted: false, content: "### 3.3 Doubly Linked Lists\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Doubly Linked Lists** coming up next." },
+                        { _id: 'dsa-l3-4', orderIndex: 4, title: "3.4 Circular Linked Lists", isCompleted: false, content: "### 3.4 Circular Linked Lists\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Circular Linked Lists** coming up next." },
+                        { _id: 'dsa-l3-5', orderIndex: 5, title: "3.5 Insertion and Deletion Operations", isCompleted: false, content: "### 3.5 Insertion and Deletion Operations\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Insertion and Deletion Operations** coming up next." },
+                        { _id: 'dsa-l3-6', orderIndex: 6, title: "3.6 Traversal and Searching", isCompleted: false, content: "### 3.6 Traversal and Searching\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Traversal and Searching** coming up next." },
+                        { _id: 'dsa-l3-7', orderIndex: 7, title: "3.7 Reversing a Linked List", isCompleted: false, content: "### 3.7 Reversing a Linked List\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Reversing a Linked List** coming up next." },
+                        { _id: 'dsa-l3-8', orderIndex: 8, title: "3.8 Detecting Loops (Floyd's Cycle Detection)", isCompleted: false, content: "### 3.8 Detecting Loops (Floyd's Cycle Detection)\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Detecting Loops (Floyd's Cycle Detection)** coming up next." },
+                        { _id: 'dsa-l3-9', orderIndex: 9, title: "3.9 Merge Two Sorted Linked Lists", isCompleted: false, content: "### 3.9 Merge Two Sorted Linked Lists\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Merge Two Sorted Linked Lists** coming up next." },
+                        { _id: 'dsa-l3-10', orderIndex: 10, title: "3.10 Fast and Slow Pointer Technique", isCompleted: false, content: "### 3.10 Fast and Slow Pointer Technique\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Fast and Slow Pointer Technique** coming up next." }
                     ]
                 },
                 {
                     _id: 'dsa-mod-4',
                     orderIndex: 4,
-                    title: 'Module 04: Recursion',
+                    title: "Module 4: Stacks and Queues",
                     isLocked: false,
                     isCompleted: false,
                     progressPercent: 0,
                     lessons: [
-                        { _id: 'dsa-l4-1', orderIndex: 1, title: '4.1 Simple recursion', isCompleted: false, content: '### Simple Recursion\n\nRecursive mechanics, base cases, and call stack activation frames.' },
-                        { _id: 'dsa-l4-2', orderIndex: 2, title: '4.2 Fibonacci numbers', isCompleted: false, content: '### Fibonacci Numbers\n\nRecurrence relations, recursion tree visualization, and overlapping subproblems.' },
-                        { _id: 'dsa-l4-3', orderIndex: 3, title: '4.3 Backtracking: 8-queen problem', isCompleted: false, content: '### Backtracking: 8-Queens Problem\n\nState-space tree exploration, constraint pruning, and solving the 8-queens problem.' }
+                        { _id: 'dsa-l4-1', orderIndex: 1, title: "4.1 Introduction to Stacks", isCompleted: false, content: "### 4.1 Introduction to Stacks\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Introduction to Stacks** coming up next." },
+                        { _id: 'dsa-l4-2', orderIndex: 2, title: "4.2 Stack Implementation Using Arrays", isCompleted: false, content: "### 4.2 Stack Implementation Using Arrays\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Stack Implementation Using Arrays** coming up next." },
+                        { _id: 'dsa-l4-3', orderIndex: 3, title: "4.3 Stack Implementation Using Linked Lists", isCompleted: false, content: "### 4.3 Stack Implementation Using Linked Lists\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Stack Implementation Using Linked Lists** coming up next." },
+                        { _id: 'dsa-l4-4', orderIndex: 4, title: "4.4 Push, Pop and Peek Operations", isCompleted: false, content: "### 4.4 Push, Pop and Peek Operations\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Push, Pop and Peek Operations** coming up next." },
+                        { _id: 'dsa-l4-5', orderIndex: 5, title: "4.5 Infix, Prefix and Postfix Expressions", isCompleted: false, content: "### 4.5 Infix, Prefix and Postfix Expressions\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Infix, Prefix and Postfix Expressions** coming up next." },
+                        { _id: 'dsa-l4-6', orderIndex: 6, title: "4.6 Expression Evaluation and Conversion", isCompleted: false, content: "### 4.6 Expression Evaluation and Conversion\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Expression Evaluation and Conversion** coming up next." },
+                        { _id: 'dsa-l4-7', orderIndex: 7, title: "4.7 Balanced Parentheses", isCompleted: false, content: "### 4.7 Balanced Parentheses\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Balanced Parentheses** coming up next." },
+                        { _id: 'dsa-l4-8', orderIndex: 8, title: "4.8 Introduction to Queues", isCompleted: false, content: "### 4.8 Introduction to Queues\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Introduction to Queues** coming up next." },
+                        { _id: 'dsa-l4-9', orderIndex: 9, title: "4.9 Linear Queue", isCompleted: false, content: "### 4.9 Linear Queue\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Linear Queue** coming up next." },
+                        { _id: 'dsa-l4-10', orderIndex: 10, title: "4.10 Circular Queue", isCompleted: false, content: "### 4.10 Circular Queue\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Circular Queue** coming up next." },
+                        { _id: 'dsa-l4-11', orderIndex: 11, title: "4.11 Priority Queue", isCompleted: false, content: "### 4.11 Priority Queue\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Priority Queue** coming up next." },
+                        { _id: 'dsa-l4-12', orderIndex: 12, title: "4.12 Deque (Double-Ended Queue)", isCompleted: false, content: "### 4.12 Deque (Double-Ended Queue)\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Deque (Double-Ended Queue)** coming up next." },
+                        { _id: 'dsa-l4-13', orderIndex: 13, title: "4.13 Queue Implementation Using Stacks", isCompleted: false, content: "### 4.13 Queue Implementation Using Stacks\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Queue Implementation Using Stacks** coming up next." }
                     ]
                 },
                 {
                     _id: 'dsa-mod-5',
                     orderIndex: 5,
-                    title: 'Module 05: Searching Algorithms',
+                    title: "Module 5: Recursion and Backtracking",
                     isLocked: false,
                     isCompleted: false,
                     progressPercent: 0,
                     lessons: [
-                        { _id: 'dsa-l5-1', orderIndex: 1, title: '5.1 Linear search', isCompleted: false, content: '### Linear Search (Sequential Search)\n\nSequential scanning of elements from index 0 to n-1 with early-exit and sentinel optimization in O(n) linear time.' },
-                        { _id: 'dsa-l5-2', orderIndex: 2, title: '5.2 Binary search', isCompleted: false, content: '### Binary Search\n\nLogarithmic search O(log n) over sorted arrays avoiding integer midpoint overflow.' },
-                        { _id: 'dsa-l5-3', orderIndex: 3, title: '5.3 Quickselect', isCompleted: false, content: '### Quickselect (Order Statistics Search)\n\nFinding the k-th smallest element in average linear O(n) time using recursive partition pruning without full sorting.' }
+                        { _id: 'dsa-l5-1', orderIndex: 1, title: "5.1 Introduction to Recursion", isCompleted: false, content: "### 5.1 Introduction to Recursion\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Introduction to Recursion** coming up next." },
+                        { _id: 'dsa-l5-2', orderIndex: 2, title: "5.2 Recursive Functions", isCompleted: false, content: "### 5.2 Recursive Functions\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Recursive Functions** coming up next." },
+                        { _id: 'dsa-l5-3', orderIndex: 3, title: "5.3 Base Case and Recursive Case", isCompleted: false, content: "### 5.3 Base Case and Recursive Case\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Base Case and Recursive Case** coming up next." },
+                        { _id: 'dsa-l5-4', orderIndex: 4, title: "5.4 Recursion Tree", isCompleted: false, content: "### 5.4 Recursion Tree\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Recursion Tree** coming up next." },
+                        { _id: 'dsa-l5-5', orderIndex: 5, title: "5.5 Tail and Non-Tail Recursion", isCompleted: false, content: "### 5.5 Tail and Non-Tail Recursion\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Tail and Non-Tail Recursion** coming up next." },
+                        { _id: 'dsa-l5-6', orderIndex: 6, title: "5.6 Fibonacci Series", isCompleted: false, content: "### 5.6 Fibonacci Series\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Fibonacci Series** coming up next." },
+                        { _id: 'dsa-l5-7', orderIndex: 7, title: "5.7 Factorial and Tower of Hanoi", isCompleted: false, content: "### 5.7 Factorial and Tower of Hanoi\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Factorial and Tower of Hanoi** coming up next." },
+                        { _id: 'dsa-l5-8', orderIndex: 8, title: "5.8 Introduction to Backtracking", isCompleted: false, content: "### 5.8 Introduction to Backtracking\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Introduction to Backtracking** coming up next." },
+                        { _id: 'dsa-l5-9', orderIndex: 9, title: "5.9 N-Queens Problem", isCompleted: false, content: "### 5.9 N-Queens Problem\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **N-Queens Problem** coming up next." },
+                        { _id: 'dsa-l5-10', orderIndex: 10, title: "5.10 Rat in a Maze", isCompleted: false, content: "### 5.10 Rat in a Maze\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Rat in a Maze** coming up next." },
+                        { _id: 'dsa-l5-11', orderIndex: 11, title: "5.11 Sudoku Solver", isCompleted: false, content: "### 5.11 Sudoku Solver\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Sudoku Solver** coming up next." },
+                        { _id: 'dsa-l5-12', orderIndex: 12, title: "5.12 Subsets and Permutations", isCompleted: false, content: "### 5.12 Subsets and Permutations\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Subsets and Permutations** coming up next." }
                     ]
                 },
                 {
                     _id: 'dsa-mod-6',
                     orderIndex: 6,
-                    title: 'Module 06: Sorting Algorithms',
+                    title: "Module 6: Searching Algorithms",
                     isLocked: false,
                     isCompleted: false,
                     progressPercent: 0,
                     lessons: [
-                        { _id: 'dsa-l6-1', orderIndex: 1, title: '6.1 Bubble sort', isCompleted: false, content: '### Bubble Sort\n\nAdjacent pairwise comparisons and bubble-up swaps with early-termination flag optimization.' },
-                        { _id: 'dsa-l6-2', orderIndex: 2, title: '6.2 Selection sort', isCompleted: false, content: '### Selection Sort\n\nIn-place quadratic O(n^2) sort selecting minimum elements with at most O(n) swaps.' },
-                        { _id: 'dsa-l6-3', orderIndex: 3, title: '6.3 Insertion sort', isCompleted: false, content: '### Insertion Sort\n\nAdaptive card-shifting sorting with linear O(n) best-case for nearly-sorted data.' },
-                        { _id: 'dsa-l6-4', orderIndex: 4, title: '6.4 Mergesort', isCompleted: false, content: '### Merge Sort\n\nDivide-and-conquer two-way merging guaranteeing O(n log n) runtime across all cases.' },
-                        { _id: 'dsa-l6-5', orderIndex: 5, title: '6.5 Quicksort', isCompleted: false, content: '### Quicksort\n\nIn-place recursive partitioning with Lomuto pivot placement in O(n log n) average time.' },
-                        { _id: 'dsa-l6-6', orderIndex: 6, title: '6.6 Heapsort', isCompleted: false, content: '### Heapsort\n\nIn-place max-heap construction and root extraction guaranteeing O(n log n) sorting.' },
-                        { _id: 'dsa-l6-7', orderIndex: 7, title: '6.7 Counting sort', isCompleted: false, content: '### Counting Sort\n\nNon-comparison integer sorting using frequency counts and cumulative prefix sums in O(n + k) time.' }
+                        { _id: 'dsa-l6-1', orderIndex: 1, title: "6.1 Linear Search", isCompleted: false, content: "### 6.1 Linear Search\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Linear Search** coming up next." },
+                        { _id: 'dsa-l6-2', orderIndex: 2, title: "6.2 Binary Search", isCompleted: false, content: "### 6.2 Binary Search\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Binary Search** coming up next." },
+                        { _id: 'dsa-l6-3', orderIndex: 3, title: "6.3 Binary Search on Answer", isCompleted: false, content: "### 6.3 Binary Search on Answer\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Binary Search on Answer** coming up next." },
+                        { _id: 'dsa-l6-4', orderIndex: 4, title: "6.4 First and Last Occurrence", isCompleted: false, content: "### 6.4 First and Last Occurrence\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **First and Last Occurrence** coming up next." },
+                        { _id: 'dsa-l6-5', orderIndex: 5, title: "6.5 Search in Rotated Sorted Array", isCompleted: false, content: "### 6.5 Search in Rotated Sorted Array\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Search in Rotated Sorted Array** coming up next." },
+                        { _id: 'dsa-l6-6', orderIndex: 6, title: "6.6 Ternary Search", isCompleted: false, content: "### 6.6 Ternary Search\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Ternary Search** coming up next." },
+                        { _id: 'dsa-l6-7', orderIndex: 7, title: "6.7 Quickselect Algorithm", isCompleted: false, content: "### 6.7 Quickselect Algorithm\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Quickselect Algorithm** coming up next." }
                     ]
                 },
                 {
                     _id: 'dsa-mod-7',
                     orderIndex: 7,
-                    title: 'Module 07: Graph Theory',
+                    title: "Module 7: Sorting Algorithms",
                     isLocked: false,
                     isCompleted: false,
                     progressPercent: 0,
                     lessons: [
-                        { _id: 'dsa-l7-1', orderIndex: 1, title: '7.1 Graphs', isCompleted: false, content: '### Graphs\n\nAdjacency Matrix vs Adjacency List representations and graph traversal fundamentals.' },
-                        { _id: 'dsa-l7-2', orderIndex: 2, title: '7.2 Simple trees', isCompleted: false, content: '### Simple Trees\n\nHierarchical structures, root, depth, height, and leaf node definitions.' },
-                        { _id: 'dsa-l7-3', orderIndex: 3, title: '7.3 Heaps, heapsort', isCompleted: false, content: '### Heaps and Heapsort\n\nComplete binary trees in arrays, heapify, and O(n log n) in-place sorting.' },
-                        { _id: 'dsa-l7-4', orderIndex: 4, title: '7.4 Priority queues', isCompleted: false, content: '### Priority Queues\n\nPriority queue ADT backed by binary heaps for logarithmic insertions and extractions.' },
-                        { _id: 'dsa-l7-5', orderIndex: 5, title: '7.5 Binary trees, n-ary trees', isCompleted: false, content: '### Binary Trees & N-ary Trees\n\nFull, complete, and perfect binary trees, plus Left-Child Right-Sibling representation.' },
-                        { _id: 'dsa-l7-6', orderIndex: 6, title: '7.6 Binary search trees', isCompleted: false, content: '### Binary Search Trees\n\nBST property, search, insertion, and 3-case deletion with inorder successors.' },
-                        { _id: 'dsa-l7-7', orderIndex: 7, title: '7.7 Traversals', isCompleted: false, content: '### Tree Traversals\n\nDepth-First (Inorder, Preorder, Postorder) and Breadth-First Level-Order traversals.' },
-                        { _id: 'dsa-l7-8', orderIndex: 8, title: '7.8 Trie tree', isCompleted: false, content: '### Trie Tree\n\nPrefix tree dictionary structure supporting O(L) string insertions and lookups.' },
-                        { _id: 'dsa-l7-9', orderIndex: 9, title: '7.9 Kruskal’s MST using disjoint sets', isCompleted: false, content: '### Kruskal Minimum Spanning Tree\n\nGreedy edge sorting and cycle prevention via Disjoint Set Union (DSU).' },
-                        { _id: 'dsa-l7-10', orderIndex: 10, title: '7.10 Dijkstra\'s Algorithm', isCompleted: false, content: '### Dijkstra Shortest Path\n\nSingle-source shortest path algorithm using greedy distance relaxation and min-heaps.' },
-                        { _id: 'dsa-l7-11', orderIndex: 11, title: '7.11 Disjoint sets', isCompleted: false, content: '### Disjoint Sets\n\nUnion-Find with path compression and union by rank achieving O(alpha(n)) amortized time.' },
-                        { _id: 'dsa-l7-12', orderIndex: 12, title: '7.12 Floyd-Warshall\'s algorithm', isCompleted: false, content: '### Floyd-Warshall Algorithm\n\nDynamic programming all-pairs shortest paths matrix algorithm in O(V^3) time.' },
-                        { _id: 'dsa-l7-13', orderIndex: 13, title: '7.13 BFS and DFS searches', isCompleted: false, content: '### BFS and DFS Searches\n\nBreadth-first and depth-first search explorations for graph traversal and paths.' },
-                        { _id: 'dsa-l7-14', orderIndex: 14, title: '7.14 AVL trees, B-trees', isCompleted: false, content: '### Balanced Trees: AVL & B-Trees\n\nSelf-balancing AVL trees with rotations and multi-way disk B-trees.' },
-                        { _id: 'dsa-l7-15', orderIndex: 15, title: '7.15 Threaded trees', isCompleted: false, content: '### Threaded Trees\n\nBinary trees utilizing null pointers for stack-free in-order traversal.' }
+                        { _id: 'dsa-l7-1', orderIndex: 1, title: "7.1 Bubble Sort", isCompleted: false, content: "### 7.1 Bubble Sort\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Bubble Sort** coming up next." },
+                        { _id: 'dsa-l7-2', orderIndex: 2, title: "7.2 Selection Sort", isCompleted: false, content: "### 7.2 Selection Sort\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Selection Sort** coming up next." },
+                        { _id: 'dsa-l7-3', orderIndex: 3, title: "7.3 Insertion Sort", isCompleted: false, content: "### 7.3 Insertion Sort\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Insertion Sort** coming up next." },
+                        { _id: 'dsa-l7-4', orderIndex: 4, title: "7.4 Merge Sort", isCompleted: false, content: "### 7.4 Merge Sort\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Merge Sort** coming up next." },
+                        { _id: 'dsa-l7-5', orderIndex: 5, title: "7.5 Quick Sort", isCompleted: false, content: "### 7.5 Quick Sort\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Quick Sort** coming up next." },
+                        { _id: 'dsa-l7-6', orderIndex: 6, title: "7.6 Heap Sort", isCompleted: false, content: "### 7.6 Heap Sort\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Heap Sort** coming up next." },
+                        { _id: 'dsa-l7-7', orderIndex: 7, title: "7.7 Counting Sort", isCompleted: false, content: "### 7.7 Counting Sort\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Counting Sort** coming up next." },
+                        { _id: 'dsa-l7-8', orderIndex: 8, title: "7.8 Radix Sort", isCompleted: false, content: "### 7.8 Radix Sort\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Radix Sort** coming up next." },
+                        { _id: 'dsa-l7-9', orderIndex: 9, title: "7.9 Bucket Sort", isCompleted: false, content: "### 7.9 Bucket Sort\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Bucket Sort** coming up next." },
+                        { _id: 'dsa-l7-10', orderIndex: 10, title: "7.10 Shell Sort", isCompleted: false, content: "### 7.10 Shell Sort\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Shell Sort** coming up next." },
+                        { _id: 'dsa-l7-11', orderIndex: 11, title: "7.11 Stability and In-place Sorting", isCompleted: false, content: "### 7.11 Stability and In-place Sorting\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Stability and In-place Sorting** coming up next." },
+                        { _id: 'dsa-l7-12', orderIndex: 12, title: "7.12 Comparison of Sorting Algorithms", isCompleted: false, content: "### 7.12 Comparison of Sorting Algorithms\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Comparison of Sorting Algorithms** coming up next." }
                     ]
                 },
                 {
                     _id: 'dsa-mod-8',
                     orderIndex: 8,
-                    title: 'Module 08: Hashing',
+                    title: "Module 8: Hashing",
                     isLocked: false,
                     isCompleted: false,
                     progressPercent: 0,
                     lessons: [
-                        { _id: 'dsa-l8-1', orderIndex: 1, title: '8.1 Hashing by chaining', isCompleted: false, content: '### Hashing by Chaining\n\nHash functions, load factor management, and collision resolution via separate chaining.' },
-                        { _id: 'dsa-l8-2', orderIndex: 2, title: '8.2 Perfect hashing function', isCompleted: false, content: '### Perfect Hashing\n\nZero-collision universal two-level hashing guaranteeing O(1) worst-case lookup.' }
+                        { _id: 'dsa-l8-1', orderIndex: 1, title: "8.1 Introduction to Hashing", isCompleted: false, content: "### 8.1 Introduction to Hashing\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Introduction to Hashing** coming up next." },
+                        { _id: 'dsa-l8-2', orderIndex: 2, title: "8.2 Hash Functions", isCompleted: false, content: "### 8.2 Hash Functions\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Hash Functions** coming up next." },
+                        { _id: 'dsa-l8-3', orderIndex: 3, title: "8.3 Hash Tables", isCompleted: false, content: "### 8.3 Hash Tables\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Hash Tables** coming up next." },
+                        { _id: 'dsa-l8-4', orderIndex: 4, title: "8.4 Collision Resolution", isCompleted: false, content: "### 8.4 Collision Resolution\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Collision Resolution** coming up next." },
+                        { _id: 'dsa-l8-5', orderIndex: 5, title: "8.5 Separate Chaining", isCompleted: false, content: "### 8.5 Separate Chaining\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Separate Chaining** coming up next." },
+                        { _id: 'dsa-l8-6', orderIndex: 6, title: "8.6 Linear Probing", isCompleted: false, content: "### 8.6 Linear Probing\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Linear Probing** coming up next." },
+                        { _id: 'dsa-l8-7', orderIndex: 7, title: "8.7 Quadratic Probing", isCompleted: false, content: "### 8.7 Quadratic Probing\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Quadratic Probing** coming up next." },
+                        { _id: 'dsa-l8-8', orderIndex: 8, title: "8.8 Double Hashing", isCompleted: false, content: "### 8.8 Double Hashing\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Double Hashing** coming up next." },
+                        { _id: 'dsa-l8-9', orderIndex: 9, title: "8.9 Load Factor and Rehashing", isCompleted: false, content: "### 8.9 Load Factor and Rehashing\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Load Factor and Rehashing** coming up next." },
+                        { _id: 'dsa-l8-10', orderIndex: 10, title: "8.10 Applications of Hashing", isCompleted: false, content: "### 8.10 Applications of Hashing\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Applications of Hashing** coming up next." },
+                        { _id: 'dsa-l8-11', orderIndex: 11, title: "8.11 HashMap and HashSet", isCompleted: false, content: "### 8.11 HashMap and HashSet\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **HashMap and HashSet** coming up next." }
                     ]
                 },
                 {
                     _id: 'dsa-mod-9',
                     orderIndex: 9,
-                    title: 'Module 09: String algorithms',
+                    title: "Module 9: Trees and Binary Search Trees",
                     isLocked: false,
                     isCompleted: false,
                     progressPercent: 0,
                     lessons: [
-                        { _id: 'dsa-l9-1', orderIndex: 1, title: '9.1 Simple string manipulations', isCompleted: false, content: '### Simple String Manipulations\n\nNull-terminated character arrays, pointer manipulation, and manual string functions.' },
-                        { _id: 'dsa-l9-2', orderIndex: 2, title: '9.2 Pattern search with Rabin-Karp approach', isCompleted: false, content: '### Rabin-Karp Pattern Search\n\nRolling hash substring searching with O(n+m) average-time pattern matching.' }
+                        { _id: 'dsa-l9-1', orderIndex: 1, title: "9.1 Introduction to Trees", isCompleted: false, content: "### 9.1 Introduction to Trees\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Introduction to Trees** coming up next." },
+                        { _id: 'dsa-l9-2', orderIndex: 2, title: "9.2 Tree Terminologies", isCompleted: false, content: "### 9.2 Tree Terminologies\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Tree Terminologies** coming up next." },
+                        { _id: 'dsa-l9-3', orderIndex: 3, title: "9.3 Binary Trees", isCompleted: false, content: "### 9.3 Binary Trees\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Binary Trees** coming up next." },
+                        { _id: 'dsa-l9-4', orderIndex: 4, title: "9.4 Full, Complete and Perfect Binary Trees", isCompleted: false, content: "### 9.4 Full, Complete and Perfect Binary Trees\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Full, Complete and Perfect Binary Trees** coming up next." },
+                        { _id: 'dsa-l9-5', orderIndex: 5, title: "9.5 Tree Representation", isCompleted: false, content: "### 9.5 Tree Representation\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Tree Representation** coming up next." },
+                        { _id: 'dsa-l9-6', orderIndex: 6, title: "9.6 Tree Traversals: Inorder", isCompleted: false, content: "### 9.6 Tree Traversals: Inorder\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Tree Traversals: Inorder** coming up next." },
+                        { _id: 'dsa-l9-7', orderIndex: 7, title: "9.7 Tree Traversals: Preorder", isCompleted: false, content: "### 9.7 Tree Traversals: Preorder\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Tree Traversals: Preorder** coming up next." },
+                        { _id: 'dsa-l9-8', orderIndex: 8, title: "9.8 Tree Traversals: Postorder", isCompleted: false, content: "### 9.8 Tree Traversals: Postorder\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Tree Traversals: Postorder** coming up next." },
+                        { _id: 'dsa-l9-9', orderIndex: 9, title: "9.9 Tree Traversals: Level Order", isCompleted: false, content: "### 9.9 Tree Traversals: Level Order\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Tree Traversals: Level Order** coming up next." },
+                        { _id: 'dsa-l9-10', orderIndex: 10, title: "9.10 Binary Search Trees (BST)", isCompleted: false, content: "### 9.10 Binary Search Trees (BST)\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Binary Search Trees (BST)** coming up next." },
+                        { _id: 'dsa-l9-11', orderIndex: 11, title: "9.11 BST Insertion, Deletion and Searching", isCompleted: false, content: "### 9.11 BST Insertion, Deletion and Searching\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **BST Insertion, Deletion and Searching** coming up next." },
+                        { _id: 'dsa-l9-12', orderIndex: 12, title: "9.12 Height and Depth of Trees", isCompleted: false, content: "### 9.12 Height and Depth of Trees\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Height and Depth of Trees** coming up next." },
+                        { _id: 'dsa-l9-13', orderIndex: 13, title: "9.13 Lowest Common Ancestor", isCompleted: false, content: "### 9.13 Lowest Common Ancestor\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Lowest Common Ancestor** coming up next." },
+                        { _id: 'dsa-l9-14', orderIndex: 14, title: "9.14 Diameter of a Binary Tree", isCompleted: false, content: "### 9.14 Diameter of a Binary Tree\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Diameter of a Binary Tree** coming up next." },
+                        { _id: 'dsa-l9-15', orderIndex: 15, title: "9.15 Balanced Binary Trees", isCompleted: false, content: "### 9.15 Balanced Binary Trees\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Balanced Binary Trees** coming up next." }
+                    ]
+                },
+                {
+                    _id: 'dsa-mod-10',
+                    orderIndex: 10,
+                    title: "Module 10: Advanced Algorithmic Techniques",
+                    isLocked: false,
+                    isCompleted: false,
+                    progressPercent: 0,
+                    lessons: [
+                        { _id: 'dsa-l10-1', orderIndex: 1, title: "10.1 Divide and Conquer", isCompleted: false, content: "### 10.1 Divide and Conquer\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Divide and Conquer**." },
+                        { _id: 'dsa-l10-2', orderIndex: 2, title: "10.2 Bit Manipulation", isCompleted: false, content: "### 10.2 Bit Manipulation\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Bit Manipulation**." },
+                        { _id: 'dsa-l10-3', orderIndex: 3, title: "10.3 Bitwise Operators", isCompleted: false, content: "### 10.3 Bitwise Operators\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Bitwise Operators**." },
+                        { _id: 'dsa-l10-4', orderIndex: 4, title: "10.4 Subset Generation using Bitmasks", isCompleted: false, content: "### 10.4 Subset Generation using Bitmasks\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Subset Generation using Bitmasks**." },
+                        { _id: 'dsa-l10-5', orderIndex: 5, title: "10.5 Sliding Window", isCompleted: false, content: "### 10.5 Sliding Window\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Sliding Window**." },
+                        { _id: 'dsa-l10-6', orderIndex: 6, title: "10.6 Two-Pointer Algorithms", isCompleted: false, content: "### 10.6 Two-Pointer Algorithms\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Two-Pointer Algorithms**." },
+                        { _id: 'dsa-l10-7', orderIndex: 7, title: "10.7 Prefix Sum and Difference Arrays", isCompleted: false, content: "### 10.7 Prefix Sum and Difference Arrays\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Prefix Sum and Difference Arrays**." },
+                        { _id: 'dsa-l10-8', orderIndex: 8, title: "10.8 Monotonic Stack and Queue", isCompleted: false, content: "### 10.8 Monotonic Stack and Queue\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Monotonic Stack and Queue**." },
+                        { _id: 'dsa-l10-9', orderIndex: 9, title: "10.9 Meet in the Middle", isCompleted: false, content: "### 10.9 Meet in the Middle\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Meet in the Middle**." },
+                        { _id: 'dsa-l10-10', orderIndex: 10, title: "10.10 Randomized Algorithms", isCompleted: false, content: "### 10.10 Randomized Algorithms\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Randomized Algorithms**." }
                     ]
                 }
             ]
@@ -610,7 +688,8 @@ export const getCourseWiseDefaultCurriculum = (courseId = '', code = '', title =
             ...mod,
             lessons: (mod.lessons || []).map(les => {
                 const key = `${mod.orderIndex}-${les.orderIndex}`;
-                const enrichment = dsaEnrichedData[key];
+                const candidate = dsaEnrichedData[key];
+                const enrichment = (candidate && candidate.title === les.title) ? candidate : null;
                 return {
                     ...les,
                     title: enrichment?.title || les.title,

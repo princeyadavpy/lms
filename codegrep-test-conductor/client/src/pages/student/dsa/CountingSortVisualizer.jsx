@@ -464,7 +464,7 @@ export default function CountingSortVisualizer({ onLog }) {
                     <div className="space-y-1.5 max-w-2xl">
                         <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-purple-500/20 border border-purple-400/30 text-purple-200 text-xs font-bold">
                             <Sparkles size={13} />
-                            Module 6.7 • Counting Sort (Non-Comparison Sorting)
+                            Counting Sort (Non-Comparison Sorting)
                         </div>
                         <h2 className="text-xl font-extrabold tracking-tight">
                             Break the O(N log N) Speed Limit Without Comparing Any Numbers!

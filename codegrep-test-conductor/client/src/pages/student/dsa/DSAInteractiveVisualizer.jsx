@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { DsaVisualizerContext } from './VisualizerSectionBar';
 import DataStructureIntroVisualizer from './DataStructureIntroVisualizer';
 import PointersStringsArraysVisualizer from './PointersStringsArraysVisualizer';
 import ElapsedTimeVisualizer from './ElapsedTimeVisualizer';
@@ -2427,65 +2428,129 @@ function generateRabinKarpSteps(text, pattern, d = 256, q = 101) {
     return steps;
 }
 
+// Exact mapping from the 10-module / 111-lesson DSA curriculum (courseWiseDefaults.js)
+// to the dedicated visualizer engines (vizModule 1..9, vizTopic 1..15).
+const DSA_CURRICULUM_VIZ_MAP = {
+    // Module 1: Fundamentals of Data Structures & Complexity
+    '1-1': [1, 1], '1-2': [1, 1], '1-3': [1, 1], '1-4': [1, 5], '1-5': [1, 2],
+    '1-6': [1, 2], '1-7': [1, 2], '1-8': [1, 2], '1-9': [1, 2], '1-10': [1, 4],
+    // Module 2: Arrays & Strings
+    '2-1': [1, 3], '2-2': [1, 3], '2-3': [1, 3], '2-4': [1, 3], '2-5': [1, 3],
+    '2-6': [1, 3], '2-7': [1, 3], '2-8': [1, 3], '2-9': [9, 1], '2-10': [9, 1], '2-11': [9, 2],
+    // Module 3: Linked Lists
+    '3-1': [3, 1], '3-2': [3, 1], '3-3': [3, 1], '3-4': [3, 1], '3-5': [3, 1],
+    '3-6': [3, 1], '3-7': [3, 1], '3-8': [3, 1], '3-9': [3, 1], '3-10': [3, 1],
+    // Module 4: Stacks & Queues
+    '4-1': [2, 1], '4-2': [2, 1], '4-3': [2, 1], '4-4': [2, 1], '4-5': [2, 2], '4-6': [2, 3],
+    '4-7': [3, 2], '4-8': [3, 2], '4-9': [3, 2], '4-10': [3, 3], '4-11': [3, 2], '4-12': [7, 4], '4-13': [2, 1],
+    // Module 5: Recursion & Backtracking
+    '5-1': [4, 1], '5-2': [4, 1], '5-3': [4, 1], '5-4': [4, 1], '5-5': [4, 2], '5-6': [4, 1],
+    '5-7': [4, 3], '5-8': [4, 3], '5-9': [4, 3], '5-10': [4, 3], '5-11': [4, 3], '5-12': [4, 3],
+    // Module 6: Searching Algorithms
+    '6-1': [5, 1], '6-2': [5, 2], '6-3': [5, 2], '6-4': [5, 2], '6-5': [5, 2], '6-6': [5, 3], '6-7': [5, 2],
+    // Module 7: Sorting Algorithms
+    '7-1': [6, 1], '7-2': [6, 2], '7-3': [6, 3], '7-4': [6, 4], '7-5': [6, 5], '7-6': [6, 6],
+    '7-7': [6, 7], '7-8': [6, 7], '7-9': [6, 7], '7-10': [6, 3], '7-11': [6, 4], '7-12': [6, 5],
+    // Module 8: Hashing
+    '8-1': [8, 1], '8-2': [8, 2], '8-3': [8, 1], '8-4': [8, 1], '8-5': [8, 1], '8-6': [8, 2],
+    '8-7': [8, 2], '8-8': [8, 2], '8-9': [8, 1], '8-10': [8, 1], '8-11': [8, 1],
+    // Module 9: Trees
+    '9-1': [7, 2], '9-2': [7, 2], '9-3': [7, 5], '9-4': [7, 5], '9-5': [7, 5],
+    '9-6': [7, 7], '9-7': [7, 7], '9-8': [7, 7], '9-9': [7, 7], '9-10': [7, 6],
+    '9-11': [7, 6], '9-12': [7, 2], '9-13': [7, 6], '9-14': [7, 5], '9-15': [7, 14],
+    // Module 10: Advanced Algorithmic Techniques
+    '10-1': [6, 4], '10-2': [1, 1], '10-3': [1, 1], '10-4': [4, 3], '10-5': [1, 3],
+    '10-6': [1, 3], '10-7': [1, 3], '10-8': [2, 1], '10-9': [5, 2], '10-10': [5, 3],
+};
+
+function resolveDsaVisualizerTarget(moduleNumber, lessonOrder, lessonTitle = '', moduleTitle = '', visualizerType = '') {
+    const mod = Number(moduleNumber);
+    const les = Number(lessonOrder) || 1;
+    const key = `${mod}-${les}`;
+    if (DSA_CURRICULUM_VIZ_MAP[key]) {
+        const [vizModule, vizTopic] = DSA_CURRICULUM_VIZ_MAP[key];
+        return { vizModule, vizTopic };
+    }
+
+    const lTitle = (lessonTitle || '').toLowerCase();
+    const mTitle = (moduleTitle || '').toLowerCase();
+
+    if (lTitle.includes('rabin') || lTitle.includes('kmp') || lTitle.includes('pattern')) return { vizModule: 9, vizTopic: 2 };
+    if (lTitle.includes('string')) return { vizModule: 9, vizTopic: 1 };
+    if (lTitle.includes('linked list') || mTitle.includes('linked list')) return { vizModule: 3, vizTopic: 1 };
+    if (lTitle.includes('circular queue')) return { vizModule: 3, vizTopic: 3 };
+    if (lTitle.includes('priority queue') || lTitle.includes('heap')) return { vizModule: 7, vizTopic: 4 };
+    if (lTitle.includes('queue')) return { vizModule: 3, vizTopic: 2 };
+    if (lTitle.includes('postfix') || lTitle.includes('infix') || lTitle.includes('prefix')) return { vizModule: 2, vizTopic: 2 };
+    if (lTitle.includes('evaluat')) return { vizModule: 2, vizTopic: 3 };
+    if (lTitle.includes('stack') || mTitle.includes('stack')) return { vizModule: 2, vizTopic: 1 };
+    if (lTitle.includes('queen') || lTitle.includes('backtrack')) return { vizModule: 4, vizTopic: 3 };
+    if (lTitle.includes('fibonacci')) return { vizModule: 4, vizTopic: 2 };
+    if (lTitle.includes('recurs')) return { vizModule: 4, vizTopic: 1 };
+    if (lTitle.includes('quickselect')) return { vizModule: 5, vizTopic: 3 };
+    if (lTitle.includes('binary search')) return { vizModule: 5, vizTopic: 2 };
+    if (lTitle.includes('search')) return { vizModule: 5, vizTopic: 1 };
+    if (lTitle.includes('bubble')) return { vizModule: 6, vizTopic: 1 };
+    if (lTitle.includes('selection')) return { vizModule: 6, vizTopic: 2 };
+    if (lTitle.includes('insertion')) return { vizModule: 6, vizTopic: 3 };
+    if (lTitle.includes('merge')) return { vizModule: 6, vizTopic: 4 };
+    if (lTitle.includes('quick')) return { vizModule: 6, vizTopic: 5 };
+    if (lTitle.includes('counting') || lTitle.includes('radix') || lTitle.includes('bucket')) return { vizModule: 6, vizTopic: 7 };
+    if (lTitle.includes('hash')) return { vizModule: 8, vizTopic: 1 };
+    if (lTitle.includes('avl') || lTitle.includes('balanced')) return { vizModule: 7, vizTopic: 14 };
+    if (lTitle.includes('bst') || lTitle.includes('binary search tree')) return { vizModule: 7, vizTopic: 6 };
+    if (lTitle.includes('traversal') || lTitle.includes('inorder') || lTitle.includes('preorder') || lTitle.includes('postorder') || lTitle.includes('level order')) return { vizModule: 7, vizTopic: 7 };
+    if (lTitle.includes('tree')) return { vizModule: 7, vizTopic: 5 };
+
+    if (visualizerType?.includes('stacks')) return { vizModule: 2, vizTopic: 1 };
+    if (visualizerType?.includes('lists')) return { vizModule: 3, vizTopic: 1 };
+    if (visualizerType?.includes('recursion')) return { vizModule: 4, vizTopic: 1 };
+    if (visualizerType?.includes('search')) return { vizModule: 5, vizTopic: 1 };
+    if (visualizerType?.includes('sort')) return { vizModule: 6, vizTopic: 1 };
+    if (visualizerType?.includes('graph') || visualizerType?.includes('tree')) return { vizModule: 7, vizTopic: 2 };
+    if (visualizerType?.includes('hash')) return { vizModule: 8, vizTopic: 1 };
+    if (visualizerType?.includes('string')) return { vizModule: 9, vizTopic: 1 };
+    return { vizModule: 1, vizTopic: 1 };
+}
+
 export default function DSAInteractiveVisualizer({
     activeLesson,
     currentLessonDoc,
     currentModule,
-    moduleNumber = 2,
+    moduleNumber = 1,
     lessonOrder = 1,
     visualizerType
 }) {
-    // 1. Strictly determine which module (1 - 9) we are in
-    const activeModuleNumber = useMemo(() => {
-        const parsedMod = Number(moduleNumber);
-        if (Number.isInteger(parsedMod) && parsedMod >= 1 && parsedMod <= 9) {
-            return parsedMod;
-        }
-        const parsedOrderIdx = Number(currentModule?.orderIndex);
-        if (Number.isInteger(parsedOrderIdx) && parsedOrderIdx >= 1 && parsedOrderIdx <= 9) {
-            return parsedOrderIdx;
-        }
-        const mTitle = (currentModule?.title || '').toLowerCase();
-        const lTitle = (currentLessonDoc?.title || '').toLowerCase();
-        if (mTitle.includes('algorithm') || mTitle.includes('01') || mTitle.includes('foundation') || lTitle.includes('adt') || lTitle.includes('classification') || lTitle.includes('pointer') || lTitle.includes('array')) return 1;
-        if (mTitle.includes('stack') || mTitle.includes('02')) return 2;
-        if (mTitle.includes('list') || mTitle.includes('queue') || mTitle.includes('03')) return 3;
-        if (mTitle.includes('recursion') || mTitle.includes('04')) return 4;
-        if (mTitle.includes('search') || mTitle.includes('05')) return 5;
-        if (mTitle.includes('sort') || mTitle.includes('06')) return 6;
-        if (mTitle.includes('graph') || mTitle.includes('tree') || mTitle.includes('07')) return 7;
-        if (mTitle.includes('hash') || mTitle.includes('08')) return 8;
-        if (mTitle.includes('string') || mTitle.includes('09')) return 9;
+    // 1. Resolve exact visualizer engine module & sub-topic for the active curriculum lesson
+    const resolvedTarget = useMemo(() => {
+        const effectiveMod = Number(moduleNumber) || Number(currentModule?.orderIndex) || 1;
+        const effectiveOrder = Number(lessonOrder) || Number(currentLessonDoc?.orderIndex) || 1;
+        return resolveDsaVisualizerTarget(
+            effectiveMod,
+            effectiveOrder,
+            currentLessonDoc?.title,
+            currentModule?.title,
+            visualizerType
+        );
+    }, [moduleNumber, lessonOrder, currentModule, currentLessonDoc, visualizerType]);
 
-        if (visualizerType?.includes('stacks')) return 2;
-        if (visualizerType?.includes('lists')) return 3;
-        if (visualizerType?.includes('recursion')) return 4;
-        if (visualizerType?.includes('search')) return 5;
-        if (visualizerType?.includes('sort')) return 6;
-        if (visualizerType?.includes('graph')) return 7;
-        if (visualizerType?.includes('hash')) return 8;
-        if (visualizerType?.includes('string')) return 9;
-        return 2;
-    }, [moduleNumber, currentModule, visualizerType]);
+    const activeModuleNumber = resolvedTarget.vizModule;
 
-    const currentModuleMeta = MODULE_DEFINITIONS[activeModuleNumber] || MODULE_DEFINITIONS[2];
+    const currentModuleMeta = MODULE_DEFINITIONS[activeModuleNumber] || MODULE_DEFINITIONS[1];
 
-    // 2. Determine active sub-topic within this specific module
+    // 2. Determine active sub-topic within this visualizer module
     const initialTopicId = useMemo(() => {
-        const order = Number(lessonOrder) || 1;
-        const matchingTopic = currentModuleMeta.topics.find(t => t.order === order);
+        const matchingTopic = currentModuleMeta.topics.find(t => t.id === resolvedTarget.vizTopic);
         return matchingTopic ? matchingTopic.id : currentModuleMeta.topics[0]?.id || 1;
-    }, [lessonOrder, currentModuleMeta]);
+    }, [resolvedTarget.vizTopic, currentModuleMeta]);
 
     const [selectedTopicId, setSelectedTopicId] = useState(initialTopicId);
     const [logHistory, setLogHistory] = useState([]);
 
-    // Keep sub-topic synced when lessonOrder or module changes
+    // Keep sub-topic synced when lessonOrder, module, or lesson title changes
     useEffect(() => {
-        const order = Number(lessonOrder) || 1;
-        const matchingTopic = currentModuleMeta.topics.find(t => t.order === order);
-        setSelectedTopicId(matchingTopic ? matchingTopic.id : currentModuleMeta.topics[0]?.id || 1);
-    }, [lessonOrder, currentModuleMeta]);
+        setSelectedTopicId(initialTopicId);
+    }, [initialTopicId]);
 
     const addLog = (msg) => {
         const time = new Date().toLocaleTimeString([], { hour12: false, minute: '2-digit', second: '2-digit' });
@@ -5035,7 +5100,16 @@ void rabinKarp(char pat[], char txt[]) {
         return defaults[activeModuleNumber] || defaults[2];
     }, [activeModuleNumber, selectedTopicId, listType, queueMode]);
 
+    const effectiveMod = Number(moduleNumber) || Number(currentModule?.orderIndex) || 1;
+    const effectiveOrder = Number(lessonOrder) || Number(currentLessonDoc?.orderIndex) || 1;
+
     return (
+        <DsaVisualizerContext.Provider value={{
+            moduleNumber: effectiveMod,
+            lessonOrder: effectiveOrder,
+            lessonTitle: currentLessonDoc?.title || '',
+            moduleTitle: currentModule?.title || '',
+        }}>
         <div className="space-y-5">
             {/* ── MODULE 1.1–9.2 INTERACTIVE STUDIOS OR TWO-COLUMN SPLIT ──── */}
             {activeModuleNumber === 1 && selectedTopicId === 1 ? (
@@ -9614,7 +9688,7 @@ void rabinKarp(char pat[], char txt[]) {
                             <div className="flex items-center justify-between text-[11px] text-slate-400 border-b border-slate-800 pb-1.5">
                                 <span className="font-bold flex items-center gap-1.5 text-slate-300">
                                     <Terminal size={12} className="text-emerald-400" />
-                                    Module {activeModuleNumber} Interaction Log
+                                    Module {effectiveMod} Interaction Log
                                 </span>
                                 <span className="font-mono text-[10px]">Real-Time Execution</span>
                             </div>
@@ -9641,5 +9715,6 @@ void rabinKarp(char pat[], char txt[]) {
             </div>
             )}
         </div>
+        </DsaVisualizerContext.Provider>
     );
 }

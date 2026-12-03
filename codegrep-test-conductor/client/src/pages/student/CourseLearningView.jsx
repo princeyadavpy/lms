@@ -3500,7 +3500,8 @@ const CourseLearningView = () => {
                                     courseCode,
                                     courseTitle,
                                     courseCategory,
-                                    moduleIndex: currentModIndex
+                                    moduleIndex: currentModIndex,
+                                    lessonOrder
                                 });
 
                                 return (

@@ -500,7 +500,7 @@ export default function AvlAndBTreeVisualizer({ onLog }) {
                 <div className="space-y-2 max-w-2xl">
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#ECFDF5] border border-[#99F6E4] text-[#0F766E] text-xs font-bold">
                         <Sparkles size={13} />
-                        Module 7.14 • AVL Trees &amp; B-Trees (Self-Balancing)
+                        AVL Trees &amp; B-Trees (Self-Balancing)
                     </div>
                     <h2 className="text-xl font-extrabold tracking-tight text-[#0F172A]">
                         Keep Trees Shallow Forever — From In-Memory Rotations to SSD Pages!
@@ -820,7 +820,7 @@ export default function AvlAndBTreeVisualizer({ onLog }) {
             {/* Light Mini-Quiz */}
             <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 space-y-4">
                 <h3 className="text-sm font-extrabold text-[#0F172A]">
-                    Check Your Understanding (Module 7.14 AVL &amp; B-Trees Mini-Quiz)
+                    Check Your Understanding (AVL &amp; B-Trees Mini-Quiz)
                 </h3>
                 <div className="space-y-4">
                     {QUIZ_QUESTIONS.map((q, qIdx) => {

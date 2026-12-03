@@ -610,7 +610,7 @@ export default function GraphIntroVisualizer({ onLog }) {
                     <div className="space-y-1.5 max-w-2xl">
                         <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-purple-500/20 border border-purple-400/30 text-purple-200 text-xs font-bold">
                             <Sparkles size={13} />
-                            Module 7.1 • Graphs (Vertices, Edges, Matrix &amp; List)
+                            Graphs (Vertices, Edges, Matrix &amp; List)
                         </div>
                         <h2 className="text-xl font-extrabold tracking-tight">
                             Build a City Map, Store It in RAM &amp; Inspect Every Connection!
