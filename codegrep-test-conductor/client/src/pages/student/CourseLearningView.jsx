@@ -111,13 +111,18 @@ import CppConstructorConceptVisualizer from './cpp/CppConstructorConceptVisualiz
 import CppConstructorTypesVisualizer from './cpp/CppConstructorTypesVisualizer';
 import CppNewDeleteMemoryVisualizer from './cpp/CppNewDeleteMemoryVisualizer';
 import CppDestructorUsageVisualizer from './cpp/CppDestructorUsageVisualizer';
+import CppOperatorOverloadingVisualizer from './cpp/CppOperatorOverloadingVisualizer';
+import CppFriendOperatorOverloadingVisualizer from './cpp/CppFriendOperatorOverloadingVisualizer';
+import CppInheritanceTypesVisualizer from './cpp/CppInheritanceTypesVisualizer';
+import CppVirtualAbstractBaseVisualizer from './cpp/CppVirtualAbstractBaseVisualizer';
+import CppDerivedConstructorDestructorVisualizer from './cpp/CppDerivedConstructorDestructorVisualizer';
+import CppVirtualFunctionsVisualizer from './cpp/CppVirtualFunctionsVisualizer';
 import CppIntroOOPVisualizer from './cpp/CppIntroOOPVisualizer';
 import CppControlBasicsVisualizer from './cpp/CppControlBasicsVisualizer';
 import CppTokensVisualizer from './cpp/CppTokensVisualizer';
 import CppClassesObjectsVisualizer from './cpp/CppClassesObjectsVisualizer';
 import CppFunctionsVisualizer from './cpp/CppFunctionsVisualizer';
 import CppConstructorsVisualizer from './cpp/CppConstructorsVisualizer';
-import CppOperatorOverloadingVisualizer from './cpp/CppOperatorOverloadingVisualizer';
 import CppInheritanceVisualizer from './cpp/CppInheritanceVisualizer';
 import CppFileHandlingVisualizer from './cpp/CppFileHandlingVisualizer';
 import CppExceptionHandlingVisualizer from './cpp/CppExceptionHandlingVisualizer';
@@ -1039,6 +1044,24 @@ const CourseLearningView = () => {
                 }
                 if (isModule7 && (lessonOrder === 1 || /concept\s+of\s+constructor/i.test(currentLessonDoc?.title || ''))) {
                     return 'cpp-constructor-concept';
+                }
+                if (isModule8 && (lessonOrder === 2 || /overloading\s+using\s+friend|friend\s+operator/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-friend-operator-overloading';
+                }
+                if (isModule8 && (lessonOrder === 1 || /overloading\s+unary|operator\s+overloading/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-operator-overloading-lab';
+                }
+                if (isModule9 && (lessonOrder === 4 || /virtual\s+functions?/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-virtual-functions';
+                }
+                if (isModule9 && (lessonOrder === 3 || /constructor\s+and\s+destructor\s+in\s+derived/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-derived-ctor-dtor';
+                }
+                if (isModule9 && (lessonOrder === 2 || /virtual\s+base|abstract\s+base/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-virtual-abstract-base';
+                }
+                if (isModule9 && (lessonOrder === 1 || /types\s+of\s+inheritance/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-inheritance-types';
                 }
                 const mTitle = (currentModule?.title || '').toLowerCase();
                 if (mTitle.includes('token') || mTitle.includes('data type') || mTitle.includes('variable')) return 'cpp-tokens';
@@ -2696,6 +2719,12 @@ const CourseLearningView = () => {
                                         {visualizerType === 'cpp-constructor-types' && <CppConstructorTypesVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
                                         {visualizerType === 'cpp-new-delete-memory' && <CppNewDeleteMemoryVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
                                         {visualizerType === 'cpp-destructor-usage' && <CppDestructorUsageVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-operator-overloading-lab' && <CppOperatorOverloadingVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-friend-operator-overloading' && <CppFriendOperatorOverloadingVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-inheritance-types' && <CppInheritanceTypesVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-virtual-abstract-base' && <CppVirtualAbstractBaseVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-derived-ctor-dtor' && <CppDerivedConstructorDestructorVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-virtual-functions' && <CppVirtualFunctionsVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
                                         {visualizerType === 'cpp-intro-oop' && <CppIntroOOPVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
                                         {visualizerType === 'cpp-control-basics' && <CppControlBasicsVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
                                         {visualizerType === 'cpp-tokens' && <CppTokensVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
