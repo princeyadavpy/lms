@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect, useContext, useRef } from 'react';
+import React, { Suspense, useState, useEffect, useContext, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
 import { AuthContext } from '../../contexts/AuthContext';
@@ -125,6 +125,17 @@ import CppFunctionsVisualizer from './cpp/CppFunctionsVisualizer';
 import CppConstructorsVisualizer from './cpp/CppConstructorsVisualizer';
 import CppInheritanceVisualizer from './cpp/CppInheritanceVisualizer';
 import CppFileHandlingVisualizer from './cpp/CppFileHandlingVisualizer';
+const CppFileOperationsVisualizer = React.lazy(() => import('./cpp/CppFileOperationsVisualizer'));
+const CppFilePointerVisualizer = React.lazy(() => import('./cpp/CppFilePointerVisualizer'));
+const CppRandomAccessUpdateVisualizer = React.lazy(() => import('./cpp/CppRandomAccessUpdateVisualizer'));
+const CppExceptionClassesVisualizer = React.lazy(() => import('./cpp/CppExceptionClassesVisualizer'));
+const CppTryCatchVisualizer = React.lazy(() => import('./cpp/CppTryCatchVisualizer'));
+const CppThrowKeywordVisualizer = React.lazy(() => import('./cpp/CppThrowKeywordVisualizer'));
+const CppTemplatesGenericVisualizer = React.lazy(() => import('./cpp/CppTemplatesGenericVisualizer'));
+const CppSequenceContainersVisualizer = React.lazy(() => import('./cpp/CppSequenceContainersVisualizer'));
+const CppAssociativeHashAdaptersVisualizer = React.lazy(() => import('./cpp/CppAssociativeHashAdaptersVisualizer'));
+const CppIteratorsAlgorithmsVisualizer = React.lazy(() => import('./cpp/CppIteratorsAlgorithmsVisualizer'));
+const CppModernFeaturesVisualizer = React.lazy(() => import('./cpp/CppModernFeaturesVisualizer'));
 import CppExceptionHandlingVisualizer from './cpp/CppExceptionHandlingVisualizer';
 import CppArraysPointersVisualizer from './cpp/CppArraysPointersVisualizer';
 import CppTemplatesSTLVisualizer from './cpp/CppTemplatesSTLVisualizer';
@@ -1067,6 +1078,39 @@ const CourseLearningView = () => {
                 }
                 if (isModule9 && (lessonOrder === 1 || /types\s+of\s+inheritance/i.test(currentLessonDoc?.title || ''))) {
                     return 'cpp-inheritance-types';
+                }
+                if (isModule12 && (lessonOrder === 5 || /modern\s+c\+\+|c\+\+17|c\+\+20/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-modern-features';
+                }
+                if (isModule12 && (lessonOrder === 4 || /iterators?\s*(&|and)?\s*algorithms?/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-iterators-algorithms';
+                }
+                if (isModule12 && (lessonOrder === 3 || /associative|hash.*adapter|container\s+adapters?/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-associative-hash-adapters';
+                }
+                if (isModule12 && (lessonOrder === 2 || /sequence\s+containers?|vector,\s*deque/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-sequence-containers';
+                }
+                if (isModule12 && (lessonOrder === 1 || /templates?\s*(&|and)?\s*generic\s+programming/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-templates-generic';
+                }
+                if (isModule11 && (lessonOrder === 3 || /use\s+of\s+throw|throw\s+keyword/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-throw-keyword';
+                }
+                if (isModule11 && (lessonOrder === 2 || /try\s+and\s+catch|implementing\s+try/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-try-catch';
+                }
+                if (isModule11 && (lessonOrder === 1 || /various\s+exception|exception\s+handling\s+classes|stdexcept/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-exception-classes';
+                }
+                if (isModule10 && (lessonOrder === 3 || /random\s+access|file\s+updation|updation/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-random-access-update';
+                }
+                if (isModule10 && (lessonOrder === 2 || /file\s+pointer|seekg|seekp|tellg|tellp/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-file-pointer';
+                }
+                if (isModule10 && (lessonOrder === 1 || /file\s+operations?/i.test(currentLessonDoc?.title || ''))) {
+                    return 'cpp-file-operations';
                 }
                 const mTitle = (currentModule?.title || '').toLowerCase();
                 if (mTitle.includes('token') || mTitle.includes('data type') || mTitle.includes('variable')) return 'cpp-tokens';
@@ -2739,6 +2783,61 @@ const CourseLearningView = () => {
                                         {visualizerType === 'cpp-operator-overload' && <CppOperatorOverloadingVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
                                         {visualizerType === 'cpp-inheritance' && <CppInheritanceVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
                                         {visualizerType === 'cpp-files' && <CppFileHandlingVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
+                                        {visualizerType === 'cpp-file-operations' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <CppFileOperationsVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'cpp-file-pointer' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <CppFilePointerVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'cpp-random-access-update' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <CppRandomAccessUpdateVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'cpp-exception-classes' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <CppExceptionClassesVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'cpp-try-catch' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <CppTryCatchVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'cpp-throw-keyword' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <CppThrowKeywordVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'cpp-templates-generic' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <CppTemplatesGenericVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'cpp-sequence-containers' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <CppSequenceContainersVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'cpp-associative-hash-adapters' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <CppAssociativeHashAdaptersVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'cpp-iterators-algorithms' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <CppIteratorsAlgorithmsVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'cpp-modern-features' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <CppModernFeaturesVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />
+                                            </Suspense>
+                                        )}
                                         {visualizerType === 'cpp-exceptions' && <CppExceptionHandlingVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
                                         {visualizerType === 'cpp-arrays-pointers' && <CppArraysPointersVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
                                         {visualizerType === 'cpp-templates-stl' && <CppTemplatesSTLVisualizer activeLesson={activeLesson} lessonOrder={lessonOrder} lessonTitle={currentLessonDoc?.title} />}
