@@ -1,11 +1,6 @@
-import React, { createContext, useContext } from 'react';
+import React from 'react';
 import { Layers } from 'lucide-react';
-
-export const DsaVisualizerContext = createContext(null);
-
-export function useDsaVisualizerTopic() {
-    return useContext(DsaVisualizerContext);
-}
+import { useDsaVisualizerTopic } from './DsaVisualizerContext';
 
 /**
  * Compact, aligned section navigation bar shared across DSA visualizers.

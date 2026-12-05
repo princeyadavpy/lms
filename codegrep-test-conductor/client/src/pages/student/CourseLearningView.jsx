@@ -145,6 +145,7 @@ import { getCppEnrichmentForLesson } from './courseWise/cppEnrichedData';
 import { getPythonEnrichmentForLesson } from './courseWise/pythonEnrichedData';
 import { getCEnrichmentForLesson } from './courseWise/cEnrichedData';
 import { getDsaEnrichmentForLesson } from './courseWise/dsaEnrichedData';
+import { resolveDsaVisualizerTarget } from './dsa/DsaVisualizerContext';
 import {
     ChevronLeft,
     ChevronRight,
@@ -905,7 +906,11 @@ const CourseLearningView = () => {
     const getVisualizerType = () => {
         if (!isPythonCourse) {
             // Course-wise specialized visualizer workbench for other courses
-            if (isDsaCourse) return 'course-dsa';
+            if (isDsaCourse) {
+                return resolveDsaVisualizerTarget(moduleNumber, lessonOrder, currentLessonDoc?.title, currentModule?.title)
+                    ? 'course-dsa'
+                    : null;
+            }
             if (isMlCourse) return 'course-ml';
             if (isDlCourse) return 'course-dl';
             if (isGenAiCourse) return 'course-genai';

@@ -16,6 +16,7 @@ import {
     Layers,
     AlertTriangle
 } from 'lucide-react';
+import { useDsaVisualizerTopic } from './DsaVisualizerContext';
 
 // ─── Multi-Language Reference Code (Module 1.2) ───────────────────────────────
 const CODE_TABS = {
@@ -334,7 +335,18 @@ function Module1CodeWindow({ activeLine, lang, onLangChange, timeLabel, spaceLab
 
 export default function AlgorithmComplexityVisualizer({ onLog }) {
     const dsaCtx = useDsaVisualizerTopic();
-    const [activeSection, setActiveSection] = useState(1);
+    const defaultSection = useMemo(() => {
+        const title = dsaCtx?.lessonTitle || '';
+        if (/big\s*o|omega|theta|asymptotic/i.test(title)) return 2;
+        if (/time\s*complexity|space\s*complexity|best.*worst/i.test(title)) return 3;
+        return 1;
+    }, [dsaCtx?.lessonTitle]);
+    const [sectionSelection, setSectionSelection] = useState({
+        title: dsaCtx?.lessonTitle || '',
+        id: defaultSection,
+    });
+    const activeSection = sectionSelection.title === (dsaCtx?.lessonTitle || '') ? sectionSelection.id : defaultSection;
+    const setActiveSection = (id) => setSectionSelection({ title: dsaCtx?.lessonTitle || '', id });
     const [codeLang, setCodeLang] = useState('c');
     const [consoleLogs, setConsoleLogs] = useState([
         'Module 1.2 ready: Step through Section 1 to see Recipe, Flowchart & Code sync live!'

@@ -1,6 +1,95 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { DsaVisualizerContext } from './VisualizerSectionBar';
+import React, { Suspense, useState, useEffect, useMemo, useRef } from 'react';
+import { DsaVisualizerContext, resolveDsaVisualizerTarget } from './DsaVisualizerContext';
 import DataStructureIntroVisualizer from './DataStructureIntroVisualizer';
+import DataStructureClassificationVisualizer from './DataStructureClassificationVisualizer';
+import AbstractDataTypeVisualizer from './AbstractDataTypeVisualizer';
+import AlgorithmRepresentationVisualizer from './AlgorithmRepresentationVisualizer';
+import TimeSpaceComplexityVisualizer from './TimeSpaceComplexityVisualizer';
+import CaseAnalysisVisualizer from './CaseAnalysisVisualizer';
+import AsymptoticNotationsVisualizer from './AsymptoticNotationsVisualizer';
+import AsymptoticAnalysisVisualizer from './AsymptoticAnalysisVisualizer';
+import Arrays1D2DVisualizer from './Arrays1D2DVisualizer';
+import ArrayIntroVisualizer from './ArrayIntroVisualizer';
+import ArrayOperationsVisualizer from './ArrayOperationsVisualizer';
+import MatrixOperationsVisualizer from './MatrixOperationsVisualizer';
+import MultiDimArrayVisualizer from './MultiDimArrayVisualizer';
+import StringIntroVisualizer from './StringIntroVisualizer';
+import TwoPointerVisualizer from './TwoPointerVisualizer';
+import SlidingWindowVisualizer from './SlidingWindowVisualizer';
+import PrefixSumVisualizer from './PrefixSumVisualizer';
+import LinkedListIntroVisualizer from './LinkedListIntroVisualizer';
+import SinglyLinkedListVisualizer from './SinglyLinkedListVisualizer';
+import DoublyLinkedListVisualizer from './DoublyLinkedListVisualizer';
+import CircularLinkedListVisualizer from './CircularLinkedListVisualizer';
+import LinkedListInsertDeleteVisualizer from './LinkedListInsertDeleteVisualizer';
+import LinkedListTraversalSearchVisualizer from './LinkedListTraversalSearchVisualizer';
+import ReverseLinkedListVisualizer from './ReverseLinkedListVisualizer';
+import FloydCycleDetectionVisualizer from './FloydCycleDetectionVisualizer';
+import MergeSortedListsVisualizer from './MergeSortedListsVisualizer';
+import LinkedListFastSlowVisualizer from './LinkedListFastSlowVisualizer';
+import StackIntroVisualizer from './StackIntroVisualizer';
+import StackArrayVisualizer from './StackArrayVisualizer';
+import StackLinkedListVisualizer from './StackLinkedListVisualizer';
+import StackOperationsVisualizer from './StackOperationsVisualizer';
+import BalancedParenthesesVisualizer from './BalancedParenthesesVisualizer';
+import QueueIntroVisualizer from './QueueIntroVisualizer';
+import LinearQueueVisualizer from './LinearQueueVisualizer';
+import DequeVisualizer from './DequeVisualizer';
+import QueueUsingStacksVisualizer from './QueueUsingStacksVisualizer';
+import RecursiveFunctionsVisualizer from './RecursiveFunctionsVisualizer';
+import BaseRecursiveCaseVisualizer from './BaseRecursiveCaseVisualizer';
+import RecursionTreeVisualizer from './RecursionTreeVisualizer';
+import TailNonTailRecursionVisualizer from './TailNonTailRecursionVisualizer';
+import FactorialTowerOfHanoiVisualizer from './FactorialTowerOfHanoiVisualizer';
+import BacktrackingIntroVisualizer from './BacktrackingIntroVisualizer';
+import RatInMazeVisualizer from './RatInMazeVisualizer';
+import SudokuSolverVisualizer from './SudokuSolverVisualizer';
+import SubsetsPermutationsVisualizer from './SubsetsPermutationsVisualizer';
+import RecursionIntroVisualizer from './RecursionIntroVisualizer';
+import BinarySearchOnAnswerVisualizer from './BinarySearchOnAnswerVisualizer';
+import FirstLastOccurrenceVisualizer from './FirstLastOccurrenceVisualizer';
+import RotatedSortedSearchVisualizer from './RotatedSortedSearchVisualizer';
+import TernarySearchVisualizer from './TernarySearchVisualizer';
+import RadixSortVisualizer from './RadixSortVisualizer';
+import BucketSortVisualizer from './BucketSortVisualizer';
+import ShellSortVisualizer from './ShellSortVisualizer';
+import SortingStabilityInPlaceVisualizer from './SortingStabilityInPlaceVisualizer';
+import SortingComparisonVisualizer from './SortingComparisonVisualizer';
+import HashingIntroVisualizer from './HashingIntroVisualizer';
+import HashFunctionsVisualizer from './HashFunctionsVisualizer';
+import HashTablesVisualizer from './HashTablesVisualizer';
+import CollisionResolutionOverviewVisualizer from './CollisionResolutionOverviewVisualizer';
+import LinearProbingVisualizer from './LinearProbingVisualizer';
+import QuadraticProbingVisualizer from './QuadraticProbingVisualizer';
+import DoubleHashingVisualizer from './DoubleHashingVisualizer';
+import LoadFactorRehashingVisualizer from './LoadFactorRehashingVisualizer';
+import HashingApplicationsVisualizer from './HashingApplicationsVisualizer';
+import HashMapHashSetVisualizer from './HashMapHashSetVisualizer';
+import TreeIntroVisualizer from './TreeIntroVisualizer';
+import TreeTerminologiesVisualizer from './TreeTerminologiesVisualizer';
+import BinaryTreeVisualizer from './BinaryTreeVisualizer';
+import BinaryTreeTypesVisualizer from './BinaryTreeTypesVisualizer';
+import TreeRepresentationVisualizer from './TreeRepresentationVisualizer';
+import InorderTraversalVisualizer from './InorderTraversalVisualizer';
+import PreorderTraversalVisualizer from './PreorderTraversalVisualizer';
+import PostorderTraversalVisualizer from './PostorderTraversalVisualizer';
+import LevelOrderTraversalVisualizer from './LevelOrderTraversalVisualizer';
+import BstIntroVisualizer from './BstIntroVisualizer';
+import BstOperationsVisualizer from './BstOperationsVisualizer';
+import TreeHeightDepthVisualizer from './TreeHeightDepthVisualizer';
+import LowestCommonAncestorVisualizer from './LowestCommonAncestorVisualizer';
+import TreeDiameterVisualizer from './TreeDiameterVisualizer';
+import BalancedBinaryTreesVisualizer from './BalancedBinaryTreesVisualizer';
+const DivideAndConquerVisualizer = React.lazy(() => import('./DivideAndConquerVisualizer'));
+const BitManipulationVisualizer = React.lazy(() => import('./BitManipulationVisualizer'));
+const BitwiseOperatorsVisualizer = React.lazy(() => import('./BitwiseOperatorsVisualizer'));
+const BitmaskSubsetsVisualizer = React.lazy(() => import('./BitmaskSubsetsVisualizer'));
+const AdvancedSlidingWindowVisualizer = React.lazy(() => import('./AdvancedSlidingWindowVisualizer'));
+const AdvancedTwoPointerVisualizer = React.lazy(() => import('./AdvancedTwoPointerVisualizer'));
+const PrefixDifferenceArrayVisualizer = React.lazy(() => import('./PrefixDifferenceArrayVisualizer'));
+const MonotonicStackQueueVisualizer = React.lazy(() => import('./MonotonicStackQueueVisualizer'));
+const MeetInTheMiddleVisualizer = React.lazy(() => import('./MeetInTheMiddleVisualizer'));
+const RandomizedAlgorithmsVisualizer = React.lazy(() => import('./RandomizedAlgorithmsVisualizer'));
 import PointersStringsArraysVisualizer from './PointersStringsArraysVisualizer';
 import ElapsedTimeVisualizer from './ElapsedTimeVisualizer';
 import DynamicMemoryVisualizer from './DynamicMemoryVisualizer';
@@ -103,7 +192,23 @@ const MODULE_DEFINITIONS = {
             { id: 2, order: 2, label: '1.2 Algorithm representation and complexity', tag: 'Big-O' },
             { id: 3, order: 3, label: '1.3 Pointers, strings, arrays (1-D and n-D)', tag: 'Pointers' },
             { id: 4, order: 4, label: '1.4 Elapsed time', tag: 'Profiling' },
-            { id: 5, order: 5, label: '1.5 malloc, realloc, calloc', tag: 'Dynamic RAM' }
+            { id: 5, order: 5, label: '1.5 malloc, realloc, calloc', tag: 'Dynamic RAM' },
+            { id: 6, order: 6, label: '1.2 Classification of Data Structures', tag: 'Taxonomy' },
+            { id: 7, order: 7, label: '1.3 Abstract Data Types (ADT)', tag: 'ADT' },
+            { id: 8, order: 8, label: '1.4 Algorithm representation: Pseudocode and Flowcharts', tag: 'Flowchart' },
+            { id: 9, order: 9, label: '1.5 Time Complexity and Space Complexity', tag: 'Time/Space' },
+            { id: 10, order: 10, label: '1.6 Best, Average and Worst Case Analysis', tag: 'Case Analysis' },
+            { id: 11, order: 11, label: '1.7 Big O, Big Omega and Big Theta Notations', tag: 'Notations' },
+            { id: 12, order: 12, label: '1.8 Asymptotic Analysis', tag: 'Asymptotic' },
+            { id: 13, order: 13, label: '1.9 Arrays: 1D and 2D', tag: '1D & 2D RAM' },
+            { id: 14, order: 14, label: '2.1 Introduction to Arrays', tag: 'Arrays Intro' },
+            { id: 15, order: 15, label: '2.2 Array Traversal, Insertion and Deletion', tag: 'Array Ops' },
+            { id: 16, order: 16, label: '2.4 Two-Dimensional Arrays and Matrix Operations', tag: 'Matrix Ops' },
+            { id: 17, order: 17, label: '2.5 Multi-dimensional Arrays', tag: '3D Arrays' },
+            { id: 18, order: 18, label: '2.6 Introduction to Strings', tag: 'Strings Intro' },
+            { id: 'two-pointer', order: 19, label: '2.9 Two-Pointer Technique', tag: 'Two-Pointer' },
+            { id: 'sliding-window', order: 20, label: '2.10 Sliding Window Technique', tag: 'Sliding Window' },
+            { id: 'prefix-sum', order: 21, label: '2.11 Prefix Sum & Subarrays', tag: 'Prefix Sum' }
         ]
     },
     2: {
@@ -112,6 +217,13 @@ const MODULE_DEFINITIONS = {
         subtitle: 'Stack ADT (LIFO), Push/Pop Operations, Shunting-Yard & Postfix Evaluation',
         topics: [
             { id: 1, order: 1, label: '2.1 Stacks', tag: 'LIFO Chamber' },
+            { id: 'stack-intro', order: 4, label: '4.1 Introduction to Stacks', tag: 'LIFO' },
+            { id: 'stack-array', order: 5, label: '4.2 Stack Implementation Using Arrays', tag: 'Array Stack' },
+            { id: 'stack-linked-list', order: 6, label: '4.3 Stack Implementation Using Linked Lists', tag: 'LL Stack' },
+            { id: 'stack-operations', order: 7, label: '4.4 Push, Pop and Peek Operations', tag: 'Operations' },
+            { id: 'expr-notations', order: 8, label: '4.5 Infix, Prefix and Postfix Expressions', tag: 'Notations' },
+            { id: 'expr-eval', order: 9, label: '4.6 Expression Evaluation and Conversion', tag: 'Eval' },
+            { id: 'balanced-parentheses', order: 10, label: '4.7 Balanced Parentheses', tag: 'Brackets' },
             { id: 2, order: 2, label: '2.2 Pre-, in-, post-fix conversions', tag: 'Shunting-Yard' },
             { id: 3, order: 3, label: '2.3 Evaluations of expressions', tag: 'Postfix Eval' }
         ]
@@ -122,8 +234,24 @@ const MODULE_DEFINITIONS = {
         subtitle: 'Linear Dynamic Data Structures: Linked Lists, Queues & Circular Buffers',
         topics: [
             { id: 1, order: 1, label: '3.1 Linked lists', tag: 'Singly / Doubly' },
+            { id: 'll-intro', order: 4, label: '3.1 Introduction to Linked Lists', tag: 'Heap Nodes' },
+            { id: 'singly-ll', order: 5, label: '3.2 Singly Linked Lists', tag: 'One-Way' },
+            { id: 'doubly-ll', order: 6, label: '3.3 Doubly Linked Lists', tag: 'Two-Way' },
+            { id: 'circular-ll', order: 7, label: '3.4 Circular Linked Lists', tag: 'Closed Ring' },
+            { id: 'll-insert-delete', order: 8, label: '3.5 Insertion and Deletion Operations', tag: 'Pointer Rewire' },
+            { id: 'll-traversal-search', order: 9, label: '3.6 Traversal and Searching', tag: 'Search' },
+            { id: 'll-reverse', order: 10, label: '3.7 Reversing a Linked List', tag: '3-Pointer' },
+            { id: 'll-floyd-cycle', order: 11, label: '3.8 Detecting Loops (Floyd Cycle)', tag: 'Cycle' },
+            { id: 'll-merge-sorted', order: 12, label: '3.9 Merge Two Sorted Linked Lists', tag: 'Merge' },
+            { id: 'll-fast-slow', order: 13, label: '3.10 Fast and Slow Pointer Technique', tag: 'Fast/Slow' },
             { id: 2, order: 2, label: '3.2 Queues', tag: 'FIFO / Two Stacks' },
-            { id: 3, order: 3, label: '3.3 Circular queues', tag: 'Ring Buffer' }
+            { id: 3, order: 3, label: '3.3 Circular queues', tag: 'Ring Buffer' },
+            { id: 'queue-intro', order: 14, label: '4.8 Introduction to Queues', tag: 'FIFO' },
+            { id: 'linear-queue', order: 15, label: '4.9 Linear Queue', tag: 'False Overflow' },
+            { id: 'circular-queue', order: 16, label: '4.10 Circular Queue', tag: 'Circular' },
+            { id: 'priority-queue', order: 17, label: '4.11 Priority Queue', tag: 'Priority' },
+            { id: 'deque-visualizer', order: 18, label: '4.12 Deque (Double-Ended Queue)', tag: 'Deque' },
+            { id: 'queue-using-stacks', order: 19, label: '4.13 Queue Implementation Using Stacks', tag: 'Two Stacks' }
         ]
     },
     4: {
@@ -133,7 +261,19 @@ const MODULE_DEFINITIONS = {
         topics: [
             { id: 1, order: 1, label: '4.1 Simple recursion', tag: 'Call Stack' },
             { id: 2, order: 2, label: '4.2 Fibonacci numbers', tag: 'Recurrence Tree' },
-            { id: 3, order: 3, label: '4.3 Backtracking: 8-queen problem', tag: 'DP / Backtrack' }
+            { id: 3, order: 3, label: '4.3 Backtracking: 8-queen problem', tag: 'DP / Backtrack' },
+            { id: 'recursion-intro', order: 4, label: '5.1 Introduction to Recursion', tag: 'Intro' },
+            { id: 'recursive-functions', order: 5, label: '5.2 Recursive Functions', tag: 'Winding' },
+            { id: 'base-recursive-case', order: 6, label: '5.3 Base Case and Recursive Case', tag: 'Base Case' },
+            { id: 'recursion-tree', order: 7, label: '5.4 Recursion Tree', tag: 'Tree' },
+            { id: 'tail-non-tail', order: 8, label: '5.5 Tail and Non-Tail Recursion', tag: 'TCO' },
+            { id: 'fibonacci-series', order: 9, label: '5.6 Fibonacci Series', tag: 'Fibonacci' },
+            { id: 'factorial-hanoi', order: 10, label: '5.7 Factorial and Tower of Hanoi', tag: 'Hanoi' },
+            { id: 'backtracking-intro', order: 11, label: '5.8 Introduction to Backtracking', tag: 'Backtrack' },
+            { id: 'n-queens', order: 12, label: '5.9 N-Queens Problem', tag: 'N-Queens' },
+            { id: 'rat-in-maze', order: 13, label: '5.10 Rat in a Maze', tag: 'Maze' },
+            { id: 'sudoku-solver', order: 14, label: '5.11 Sudoku Solver', tag: 'Sudoku' },
+            { id: 'subsets-permutations', order: 15, label: '5.12 Subsets and Permutations', tag: 'Subsets' }
         ]
     },
     5: {
@@ -143,7 +283,14 @@ const MODULE_DEFINITIONS = {
         topics: [
             { id: 1, order: 1, label: '5.1 Linear search', tag: 'O(n) Scan' },
             { id: 2, order: 2, label: '5.2 Binary search', tag: 'O(log n)' },
-            { id: 3, order: 3, label: '5.3 Quickselect', tag: 'Order Statistic' }
+            { id: 3, order: 3, label: '5.3 Quickselect', tag: 'Order Statistic' },
+            { id: 'linear-search', order: 4, label: '6.1 Linear Search', tag: 'Linear' },
+            { id: 'binary-search', order: 5, label: '6.2 Binary Search', tag: 'Binary' },
+            { id: 'binary-search-answer', order: 6, label: '6.3 Binary Search on Answer', tag: 'BS Answer' },
+            { id: 'first-last-occurrence', order: 7, label: '6.4 First and Last Occurrence', tag: 'Bounds' },
+            { id: 'rotated-sorted-search', order: 8, label: '6.5 Search in Rotated Sorted Array', tag: 'Rotated' },
+            { id: 'ternary-search', order: 9, label: '6.6 Ternary Search', tag: 'Ternary' },
+            { id: 'quickselect', order: 10, label: '6.7 Quickselect Algorithm', tag: 'Quickselect' }
         ]
     },
     6: {
@@ -157,7 +304,19 @@ const MODULE_DEFINITIONS = {
             { id: 4, order: 4, label: '6.4 Mergesort', tag: 'Divide & Merge' },
             { id: 5, order: 5, label: '6.5 Quicksort', tag: 'Pivot Partition' },
             { id: 6, order: 6, label: '6.6 Heapsort', tag: 'Binary Max-Heap' },
-            { id: 7, order: 7, label: '6.7 Counting sort', tag: 'Non-Comparison' }
+            { id: 7, order: 7, label: '6.7 Counting sort', tag: 'Non-Comparison' },
+            { id: 'bubble-sort', order: 8, label: '7.1 Bubble Sort', tag: 'Bubble' },
+            { id: 'selection-sort', order: 9, label: '7.2 Selection Sort', tag: 'Selection' },
+            { id: 'insertion-sort', order: 10, label: '7.3 Insertion Sort', tag: 'Insertion' },
+            { id: 'merge-sort', order: 11, label: '7.4 Merge Sort', tag: 'Merge' },
+            { id: 'quick-sort', order: 12, label: '7.5 Quick Sort', tag: 'Quick' },
+            { id: 'heap-sort', order: 13, label: '7.6 Heap Sort', tag: 'Heap' },
+            { id: 'counting-sort', order: 14, label: '7.7 Counting Sort', tag: 'Counting' },
+            { id: 'radix-sort', order: 15, label: '7.8 Radix Sort', tag: 'Radix' },
+            { id: 'bucket-sort', order: 16, label: '7.9 Bucket Sort', tag: 'Bucket' },
+            { id: 'shell-sort', order: 17, label: '7.10 Shell Sort', tag: 'Shell' },
+            { id: 'sorting-stability-inplace', order: 18, label: '7.11 Stability and In-place Sorting', tag: 'Stability' },
+            { id: 'sorting-comparison', order: 19, label: '7.12 Comparison of Sorting Algorithms', tag: 'Compare' }
         ]
     },
     7: {
@@ -179,7 +338,22 @@ const MODULE_DEFINITIONS = {
             { id: 12, order: 12, label: '7.12 Floyd-Warshall\'s algorithm', tag: 'All-Pairs DP' },
             { id: 13, order: 13, label: '7.13 BFS and DFS searches', tag: 'Traversals' },
             { id: 14, order: 14, label: '7.14 AVL trees, B-trees', tag: 'Balanced Rotations' },
-            { id: 15, order: 15, label: '7.15 Threaded trees', tag: 'Stackless Inorder' }
+            { id: 15, order: 15, label: '7.15 Threaded trees', tag: 'Stackless Inorder' },
+            { id: 'tree-intro', order: 16, label: '9.1 Introduction to Trees', tag: 'Tree Basics' },
+            { id: 'tree-terminologies', order: 17, label: '9.2 Tree Terminologies', tag: 'Family Terms' },
+            { id: 'binary-tree', order: 18, label: '9.3 Binary Trees', tag: 'Left & Right' },
+            { id: 'binary-tree-types', order: 19, label: '9.4 Full, Complete & Perfect Trees', tag: 'Tree Shapes' },
+            { id: 'tree-representation', order: 20, label: '9.5 Tree Representation', tag: 'Linked & Array' },
+            { id: 'inorder-traversal', order: 21, label: '9.6 Tree Traversals: Inorder', tag: 'L-Root-R' },
+            { id: 'preorder-traversal', order: 22, label: '9.7 Tree Traversals: Preorder', tag: 'Root-L-R' },
+            { id: 'postorder-traversal', order: 23, label: '9.8 Tree Traversals: Postorder', tag: 'L-R-Root' },
+            { id: 'level-order-traversal', order: 24, label: '9.9 Tree Traversals: Level Order', tag: 'BFS Queue' },
+            { id: 'bst-intro', order: 25, label: '9.10 Binary Search Trees (BST)', tag: 'BST Range' },
+            { id: 'bst-operations', order: 26, label: '9.11 BST Insertion, Deletion & Search', tag: 'BST Ops' },
+            { id: 'tree-height-depth', order: 27, label: '9.12 Height & Depth of Trees', tag: 'Height / Depth' },
+            { id: 'lowest-common-ancestor', order: 28, label: '9.13 Lowest Common Ancestor', tag: 'LCA' },
+            { id: 'tree-diameter', order: 29, label: '9.14 Diameter of a Binary Tree', tag: 'Diameter' },
+            { id: 'balanced-binary-trees', order: 30, label: '9.15 Balanced Binary Trees', tag: 'Balance Factor' }
         ]
     },
     8: {
@@ -188,7 +362,18 @@ const MODULE_DEFINITIONS = {
         subtitle: 'Hash Tables, Division Method, Collision Handling via Chaining & Perfect Hashing',
         topics: [
             { id: 1, order: 1, label: '8.1 Hashing by chaining', tag: 'Bucket Chains' },
-            { id: 2, order: 2, label: '8.2 Perfect hashing function', tag: 'Zero Collision' }
+            { id: 2, order: 2, label: '8.2 Perfect hashing function', tag: 'Zero Collision' },
+            { id: 'hashing-intro', order: 3, label: '8.1 Introduction to Hashing', tag: 'Intro' },
+            { id: 'hash-functions', order: 4, label: '8.2 Hash Functions', tag: 'Functions' },
+            { id: 'hash-tables', order: 5, label: '8.3 Hash Tables', tag: 'Tables' },
+            { id: 'collision-resolution', order: 6, label: '8.4 Collision Resolution', tag: 'Collisions' },
+            { id: 'separate-chaining', order: 7, label: '8.5 Separate Chaining', tag: 'Chaining' },
+            { id: 'linear-probing', order: 8, label: '8.6 Linear Probing', tag: 'Probing' },
+            { id: 'quadratic-probing', order: 9, label: '8.7 Quadratic Probing', tag: 'i² Leaps' },
+            { id: 'double-hashing', order: 10, label: '8.8 Double Hashing', tag: 'Dual Stride' },
+            { id: 'load-factor-rehashing', order: 11, label: '8.9 Load Factor & Rehashing', tag: 'Rehashing' },
+            { id: 'hashing-applications', order: 12, label: '8.10 Applications of Hashing', tag: 'Two-Sum & Freq' },
+            { id: 'hashmap-hashset', order: 13, label: '8.11 HashMap & HashSet', tag: 'STL Containers' }
         ]
     },
     9: {
@@ -198,6 +383,23 @@ const MODULE_DEFINITIONS = {
         topics: [
             { id: 1, order: 1, label: '9.1 Simple string manipulations', tag: 'Char Buffers' },
             { id: 2, order: 2, label: '9.2 Pattern search with Rabin-Karp approach', tag: 'Rolling Hash' }
+        ]
+    },
+    10: {
+        id: 10,
+        title: 'Module 10: Advanced Algorithmic Techniques',
+        subtitle: 'Divide & Conquer, Bit Manipulation, Bitmask Subsets & Advanced Sliding Window',
+        topics: [
+            { id: 'adv-divide-conquer', order: 1, label: '10.1 Divide and Conquer', tag: 'D&C' },
+            { id: 'adv-bit-manipulation', order: 2, label: '10.2 Bit Manipulation', tag: 'Bit Recipes' },
+            { id: 'adv-bitwise-operators', order: 3, label: '10.3 Bitwise Operators', tag: 'Truth Machine' },
+            { id: 'adv-bitmask-subsets', order: 4, label: '10.4 Subset Generation using Bitmasks', tag: 'Bitmasks' },
+            { id: 'adv-sliding-window', order: 5, label: '10.5 Sliding Window', tag: 'K Distinct' },
+            { id: 'adv-two-pointer', order: 6, label: '10.6 Two-Pointer Algorithms', tag: 'Water & 3-Sum' },
+            { id: 'adv-prefix-diff-array', order: 7, label: '10.7 Prefix Sum & Difference Arrays', tag: 'Diff & 2D' },
+            { id: 'adv-monotonic-stack-queue', order: 8, label: '10.8 Monotonic Stack & Queue', tag: 'NGE & Deque' },
+            { id: 'adv-meet-in-middle', order: 9, label: '10.9 Meet in the Middle', tag: '2^(N/2)' },
+            { id: 'adv-randomized-algos', order: 10, label: '10.10 Randomized Algorithms', tag: 'Las Vegas & MC' }
         ]
     }
 };
@@ -2428,91 +2630,6 @@ function generateRabinKarpSteps(text, pattern, d = 256, q = 101) {
     return steps;
 }
 
-// Exact mapping from the 10-module / 111-lesson DSA curriculum (courseWiseDefaults.js)
-// to the dedicated visualizer engines (vizModule 1..9, vizTopic 1..15).
-const DSA_CURRICULUM_VIZ_MAP = {
-    // Module 1: Fundamentals of Data Structures & Complexity
-    '1-1': [1, 1], '1-2': [1, 1], '1-3': [1, 1], '1-4': [1, 5], '1-5': [1, 2],
-    '1-6': [1, 2], '1-7': [1, 2], '1-8': [1, 2], '1-9': [1, 2], '1-10': [1, 4],
-    // Module 2: Arrays & Strings
-    '2-1': [1, 3], '2-2': [1, 3], '2-3': [1, 3], '2-4': [1, 3], '2-5': [1, 3],
-    '2-6': [1, 3], '2-7': [1, 3], '2-8': [1, 3], '2-9': [9, 1], '2-10': [9, 1], '2-11': [9, 2],
-    // Module 3: Linked Lists
-    '3-1': [3, 1], '3-2': [3, 1], '3-3': [3, 1], '3-4': [3, 1], '3-5': [3, 1],
-    '3-6': [3, 1], '3-7': [3, 1], '3-8': [3, 1], '3-9': [3, 1], '3-10': [3, 1],
-    // Module 4: Stacks & Queues
-    '4-1': [2, 1], '4-2': [2, 1], '4-3': [2, 1], '4-4': [2, 1], '4-5': [2, 2], '4-6': [2, 3],
-    '4-7': [3, 2], '4-8': [3, 2], '4-9': [3, 2], '4-10': [3, 3], '4-11': [3, 2], '4-12': [7, 4], '4-13': [2, 1],
-    // Module 5: Recursion & Backtracking
-    '5-1': [4, 1], '5-2': [4, 1], '5-3': [4, 1], '5-4': [4, 1], '5-5': [4, 2], '5-6': [4, 1],
-    '5-7': [4, 3], '5-8': [4, 3], '5-9': [4, 3], '5-10': [4, 3], '5-11': [4, 3], '5-12': [4, 3],
-    // Module 6: Searching Algorithms
-    '6-1': [5, 1], '6-2': [5, 2], '6-3': [5, 2], '6-4': [5, 2], '6-5': [5, 2], '6-6': [5, 3], '6-7': [5, 2],
-    // Module 7: Sorting Algorithms
-    '7-1': [6, 1], '7-2': [6, 2], '7-3': [6, 3], '7-4': [6, 4], '7-5': [6, 5], '7-6': [6, 6],
-    '7-7': [6, 7], '7-8': [6, 7], '7-9': [6, 7], '7-10': [6, 3], '7-11': [6, 4], '7-12': [6, 5],
-    // Module 8: Hashing
-    '8-1': [8, 1], '8-2': [8, 2], '8-3': [8, 1], '8-4': [8, 1], '8-5': [8, 1], '8-6': [8, 2],
-    '8-7': [8, 2], '8-8': [8, 2], '8-9': [8, 1], '8-10': [8, 1], '8-11': [8, 1],
-    // Module 9: Trees
-    '9-1': [7, 2], '9-2': [7, 2], '9-3': [7, 5], '9-4': [7, 5], '9-5': [7, 5],
-    '9-6': [7, 7], '9-7': [7, 7], '9-8': [7, 7], '9-9': [7, 7], '9-10': [7, 6],
-    '9-11': [7, 6], '9-12': [7, 2], '9-13': [7, 6], '9-14': [7, 5], '9-15': [7, 14],
-    // Module 10: Advanced Algorithmic Techniques
-    '10-1': [6, 4], '10-2': [1, 1], '10-3': [1, 1], '10-4': [4, 3], '10-5': [1, 3],
-    '10-6': [1, 3], '10-7': [1, 3], '10-8': [2, 1], '10-9': [5, 2], '10-10': [5, 3],
-};
-
-function resolveDsaVisualizerTarget(moduleNumber, lessonOrder, lessonTitle = '', moduleTitle = '', visualizerType = '') {
-    const mod = Number(moduleNumber);
-    const les = Number(lessonOrder) || 1;
-    const key = `${mod}-${les}`;
-    if (DSA_CURRICULUM_VIZ_MAP[key]) {
-        const [vizModule, vizTopic] = DSA_CURRICULUM_VIZ_MAP[key];
-        return { vizModule, vizTopic };
-    }
-
-    const lTitle = (lessonTitle || '').toLowerCase();
-    const mTitle = (moduleTitle || '').toLowerCase();
-
-    if (lTitle.includes('rabin') || lTitle.includes('kmp') || lTitle.includes('pattern')) return { vizModule: 9, vizTopic: 2 };
-    if (lTitle.includes('string')) return { vizModule: 9, vizTopic: 1 };
-    if (lTitle.includes('linked list') || mTitle.includes('linked list')) return { vizModule: 3, vizTopic: 1 };
-    if (lTitle.includes('circular queue')) return { vizModule: 3, vizTopic: 3 };
-    if (lTitle.includes('priority queue') || lTitle.includes('heap')) return { vizModule: 7, vizTopic: 4 };
-    if (lTitle.includes('queue')) return { vizModule: 3, vizTopic: 2 };
-    if (lTitle.includes('postfix') || lTitle.includes('infix') || lTitle.includes('prefix')) return { vizModule: 2, vizTopic: 2 };
-    if (lTitle.includes('evaluat')) return { vizModule: 2, vizTopic: 3 };
-    if (lTitle.includes('stack') || mTitle.includes('stack')) return { vizModule: 2, vizTopic: 1 };
-    if (lTitle.includes('queen') || lTitle.includes('backtrack')) return { vizModule: 4, vizTopic: 3 };
-    if (lTitle.includes('fibonacci')) return { vizModule: 4, vizTopic: 2 };
-    if (lTitle.includes('recurs')) return { vizModule: 4, vizTopic: 1 };
-    if (lTitle.includes('quickselect')) return { vizModule: 5, vizTopic: 3 };
-    if (lTitle.includes('binary search')) return { vizModule: 5, vizTopic: 2 };
-    if (lTitle.includes('search')) return { vizModule: 5, vizTopic: 1 };
-    if (lTitle.includes('bubble')) return { vizModule: 6, vizTopic: 1 };
-    if (lTitle.includes('selection')) return { vizModule: 6, vizTopic: 2 };
-    if (lTitle.includes('insertion')) return { vizModule: 6, vizTopic: 3 };
-    if (lTitle.includes('merge')) return { vizModule: 6, vizTopic: 4 };
-    if (lTitle.includes('quick')) return { vizModule: 6, vizTopic: 5 };
-    if (lTitle.includes('counting') || lTitle.includes('radix') || lTitle.includes('bucket')) return { vizModule: 6, vizTopic: 7 };
-    if (lTitle.includes('hash')) return { vizModule: 8, vizTopic: 1 };
-    if (lTitle.includes('avl') || lTitle.includes('balanced')) return { vizModule: 7, vizTopic: 14 };
-    if (lTitle.includes('bst') || lTitle.includes('binary search tree')) return { vizModule: 7, vizTopic: 6 };
-    if (lTitle.includes('traversal') || lTitle.includes('inorder') || lTitle.includes('preorder') || lTitle.includes('postorder') || lTitle.includes('level order')) return { vizModule: 7, vizTopic: 7 };
-    if (lTitle.includes('tree')) return { vizModule: 7, vizTopic: 5 };
-
-    if (visualizerType?.includes('stacks')) return { vizModule: 2, vizTopic: 1 };
-    if (visualizerType?.includes('lists')) return { vizModule: 3, vizTopic: 1 };
-    if (visualizerType?.includes('recursion')) return { vizModule: 4, vizTopic: 1 };
-    if (visualizerType?.includes('search')) return { vizModule: 5, vizTopic: 1 };
-    if (visualizerType?.includes('sort')) return { vizModule: 6, vizTopic: 1 };
-    if (visualizerType?.includes('graph') || visualizerType?.includes('tree')) return { vizModule: 7, vizTopic: 2 };
-    if (visualizerType?.includes('hash')) return { vizModule: 8, vizTopic: 1 };
-    if (visualizerType?.includes('string')) return { vizModule: 9, vizTopic: 1 };
-    return { vizModule: 1, vizTopic: 1 };
-}
-
 export default function DSAInteractiveVisualizer({
     activeLesson,
     currentLessonDoc,
@@ -2534,23 +2651,18 @@ export default function DSAInteractiveVisualizer({
         );
     }, [moduleNumber, lessonOrder, currentModule, currentLessonDoc, visualizerType]);
 
-    const activeModuleNumber = resolvedTarget.vizModule;
+    const activeModuleNumber = resolvedTarget?.vizModule || 1;
 
     const currentModuleMeta = MODULE_DEFINITIONS[activeModuleNumber] || MODULE_DEFINITIONS[1];
 
     // 2. Determine active sub-topic within this visualizer module
     const initialTopicId = useMemo(() => {
-        const matchingTopic = currentModuleMeta.topics.find(t => t.id === resolvedTarget.vizTopic);
+        const matchingTopic = currentModuleMeta.topics.find(t => t.id === resolvedTarget?.vizTopic);
         return matchingTopic ? matchingTopic.id : currentModuleMeta.topics[0]?.id || 1;
-    }, [resolvedTarget.vizTopic, currentModuleMeta]);
+    }, [resolvedTarget?.vizTopic, currentModuleMeta]);
 
-    const [selectedTopicId, setSelectedTopicId] = useState(initialTopicId);
+    const selectedTopicId = initialTopicId;
     const [logHistory, setLogHistory] = useState([]);
-
-    // Keep sub-topic synced when lessonOrder, module, or lesson title changes
-    useEffect(() => {
-        setSelectedTopicId(initialTopicId);
-    }, [initialTopicId]);
 
     const addLog = (msg) => {
         const time = new Date().toLocaleTimeString([], { hour12: false, minute: '2-digit', second: '2-digit' });
@@ -5103,6 +5215,10 @@ void rabinKarp(char pat[], char txt[]) {
     const effectiveMod = Number(moduleNumber) || Number(currentModule?.orderIndex) || 1;
     const effectiveOrder = Number(lessonOrder) || Number(currentLessonDoc?.orderIndex) || 1;
 
+    if (!resolvedTarget) {
+        return null;
+    }
+
     return (
         <DsaVisualizerContext.Provider value={{
             moduleNumber: effectiveMod,
@@ -5122,44 +5238,154 @@ void rabinKarp(char pat[], char txt[]) {
                 <ElapsedTimeVisualizer onLog={addLog} />
             ) : activeModuleNumber === 1 && selectedTopicId === 5 ? (
                 <DynamicMemoryVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 1 && selectedTopicId === 6 ? (
+                <DataStructureClassificationVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 1 && selectedTopicId === 7 ? (
+                <AbstractDataTypeVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 1 && selectedTopicId === 8 ? (
+                <AlgorithmRepresentationVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 1 && selectedTopicId === 9 ? (
+                <TimeSpaceComplexityVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 1 && selectedTopicId === 10 ? (
+                <CaseAnalysisVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 1 && selectedTopicId === 11 ? (
+                <AsymptoticNotationsVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 1 && selectedTopicId === 12 ? (
+                <AsymptoticAnalysisVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 1 && selectedTopicId === 13 ? (
+                <Arrays1D2DVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 1 && selectedTopicId === 14 ? (
+                <ArrayIntroVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 1 && selectedTopicId === 15 ? (
+                <ArrayOperationsVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 1 && selectedTopicId === 16 ? (
+                <MatrixOperationsVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 1 && selectedTopicId === 17 ? (
+                <MultiDimArrayVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 1 && selectedTopicId === 18 ? (
+                <StringIntroVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 1 && selectedTopicId === 'two-pointer' ? (
+                <TwoPointerVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 1 && selectedTopicId === 'sliding-window' ? (
+                <SlidingWindowVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 1 && selectedTopicId === 'prefix-sum' ? (
+                <PrefixSumVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 2 && selectedTopicId === 'stack-intro' ? (
+                <StackIntroVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 2 && selectedTopicId === 'stack-array' ? (
+                <StackArrayVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 2 && selectedTopicId === 'stack-linked-list' ? (
+                <StackLinkedListVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 2 && selectedTopicId === 'stack-operations' ? (
+                <StackOperationsVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 2 && selectedTopicId === 'balanced-parentheses' ? (
+                <BalancedParenthesesVisualizer onLog={addLog} />
             ) : activeModuleNumber === 2 && selectedTopicId === 1 ? (
                 <StackVisualizer onLog={addLog} />
-            ) : activeModuleNumber === 2 && selectedTopicId === 2 ? (
+            ) : activeModuleNumber === 2 && (selectedTopicId === 2 || selectedTopicId === 'expr-notations') ? (
                 <ExpressionConversionVisualizer onLog={addLog} />
-            ) : activeModuleNumber === 2 && selectedTopicId === 3 ? (
+            ) : activeModuleNumber === 2 && (selectedTopicId === 3 || selectedTopicId === 'expr-eval') ? (
                 <ExpressionEvaluationVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 3 && selectedTopicId === 'll-intro' ? (
+                <LinkedListIntroVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 3 && selectedTopicId === 'singly-ll' ? (
+                <SinglyLinkedListVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 3 && selectedTopicId === 'doubly-ll' ? (
+                <DoublyLinkedListVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 3 && selectedTopicId === 'circular-ll' ? (
+                <CircularLinkedListVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 3 && selectedTopicId === 'll-insert-delete' ? (
+                <LinkedListInsertDeleteVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 3 && selectedTopicId === 'll-traversal-search' ? (
+                <LinkedListTraversalSearchVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 3 && selectedTopicId === 'll-reverse' ? (
+                <ReverseLinkedListVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 3 && selectedTopicId === 'll-floyd-cycle' ? (
+                <FloydCycleDetectionVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 3 && selectedTopicId === 'll-merge-sorted' ? (
+                <MergeSortedListsVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 3 && selectedTopicId === 'll-fast-slow' ? (
+                <LinkedListFastSlowVisualizer onLog={addLog} />
             ) : activeModuleNumber === 3 && selectedTopicId === 1 ? (
                 <LinkedListVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 3 && selectedTopicId === 'queue-intro' ? (
+                <QueueIntroVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 3 && selectedTopicId === 'linear-queue' ? (
+                <LinearQueueVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 3 && selectedTopicId === 'deque-visualizer' ? (
+                <DequeVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 3 && selectedTopicId === 'queue-using-stacks' ? (
+                <QueueUsingStacksVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 3 && selectedTopicId === 'priority-queue' ? (
+                <PriorityQueueVisualizer onLog={addLog} />
             ) : activeModuleNumber === 3 && selectedTopicId === 2 ? (
                 <QueueVisualizer onLog={addLog} />
-            ) : activeModuleNumber === 3 && selectedTopicId === 3 ? (
+            ) : activeModuleNumber === 3 && (selectedTopicId === 3 || selectedTopicId === 'circular-queue') ? (
                 <CircularQueueVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 4 && selectedTopicId === 'recursion-intro' ? (
+                <RecursionIntroVisualizer onLog={addLog} />
             ) : activeModuleNumber === 4 && selectedTopicId === 1 ? (
                 <SimpleRecursionVisualizer onLog={addLog} />
-            ) : activeModuleNumber === 4 && selectedTopicId === 2 ? (
+            ) : activeModuleNumber === 4 && selectedTopicId === 'recursive-functions' ? (
+                <RecursiveFunctionsVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 4 && selectedTopicId === 'base-recursive-case' ? (
+                <BaseRecursiveCaseVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 4 && selectedTopicId === 'recursion-tree' ? (
+                <RecursionTreeVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 4 && selectedTopicId === 'tail-non-tail' ? (
+                <TailNonTailRecursionVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 4 && (selectedTopicId === 2 || selectedTopicId === 'fibonacci-series') ? (
                 <FibonacciVisualizer onLog={addLog} />
-            ) : activeModuleNumber === 4 && selectedTopicId === 3 ? (
+            ) : activeModuleNumber === 4 && selectedTopicId === 'factorial-hanoi' ? (
+                <FactorialTowerOfHanoiVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 4 && selectedTopicId === 'backtracking-intro' ? (
+                <BacktrackingIntroVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 4 && selectedTopicId === 'rat-in-maze' ? (
+                <RatInMazeVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 4 && selectedTopicId === 'sudoku-solver' ? (
+                <SudokuSolverVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 4 && selectedTopicId === 'subsets-permutations' ? (
+                <SubsetsPermutationsVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 4 && (selectedTopicId === 3 || selectedTopicId === 'n-queens') ? (
                 <NQueensBacktrackingVisualizer onLog={addLog} />
-            ) : activeModuleNumber === 5 && selectedTopicId === 1 ? (
+            ) : activeModuleNumber === 5 && (selectedTopicId === 1 || selectedTopicId === 'linear-search') ? (
                 <LinearSearchVisualizer onLog={addLog} />
-            ) : activeModuleNumber === 5 && selectedTopicId === 2 ? (
+            ) : activeModuleNumber === 5 && (selectedTopicId === 2 || selectedTopicId === 'binary-search') ? (
                 <BinarySearchVisualizer onLog={addLog} />
-            ) : activeModuleNumber === 5 && selectedTopicId === 3 ? (
+            ) : activeModuleNumber === 5 && selectedTopicId === 'binary-search-answer' ? (
+                <BinarySearchOnAnswerVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 5 && selectedTopicId === 'first-last-occurrence' ? (
+                <FirstLastOccurrenceVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 5 && selectedTopicId === 'rotated-sorted-search' ? (
+                <RotatedSortedSearchVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 5 && selectedTopicId === 'ternary-search' ? (
+                <TernarySearchVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 5 && (selectedTopicId === 3 || selectedTopicId === 'quickselect') ? (
                 <QuickSelectVisualizer onLog={addLog} />
-            ) : activeModuleNumber === 6 && selectedTopicId === 1 ? (
+            ) : activeModuleNumber === 6 && (selectedTopicId === 1 || selectedTopicId === 'bubble-sort') ? (
                 <BubbleSortVisualizer onLog={addLog} />
-            ) : activeModuleNumber === 6 && selectedTopicId === 2 ? (
+            ) : activeModuleNumber === 6 && (selectedTopicId === 2 || selectedTopicId === 'selection-sort') ? (
                 <SelectionSortVisualizer onLog={addLog} />
-            ) : activeModuleNumber === 6 && selectedTopicId === 3 ? (
+            ) : activeModuleNumber === 6 && (selectedTopicId === 3 || selectedTopicId === 'insertion-sort') ? (
                 <InsertionSortVisualizer onLog={addLog} />
-            ) : activeModuleNumber === 6 && selectedTopicId === 4 ? (
+            ) : activeModuleNumber === 6 && (selectedTopicId === 4 || selectedTopicId === 'merge-sort') ? (
                 <MergeSortVisualizer onLog={addLog} />
-            ) : activeModuleNumber === 6 && selectedTopicId === 5 ? (
+            ) : activeModuleNumber === 6 && (selectedTopicId === 5 || selectedTopicId === 'quick-sort') ? (
                 <QuickSortVisualizer onLog={addLog} />
-            ) : activeModuleNumber === 6 && selectedTopicId === 6 ? (
+            ) : activeModuleNumber === 6 && (selectedTopicId === 6 || selectedTopicId === 'heap-sort') ? (
                 <HeapSortVisualizer onLog={addLog} />
-            ) : activeModuleNumber === 6 && selectedTopicId === 7 ? (
+            ) : activeModuleNumber === 6 && (selectedTopicId === 7 || selectedTopicId === 'counting-sort') ? (
                 <CountingSortVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 6 && selectedTopicId === 'radix-sort' ? (
+                <RadixSortVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 6 && selectedTopicId === 'bucket-sort' ? (
+                <BucketSortVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 6 && selectedTopicId === 'shell-sort' ? (
+                <ShellSortVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 6 && selectedTopicId === 'sorting-stability-inplace' ? (
+                <SortingStabilityInPlaceVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 6 && selectedTopicId === 'sorting-comparison' ? (
+                <SortingComparisonVisualizer onLog={addLog} />
             ) : activeModuleNumber === 7 && selectedTopicId === 1 ? (
                 <GraphIntroVisualizer onLog={addLog} />
             ) : activeModuleNumber === 7 && selectedTopicId === 2 ? (
@@ -5190,7 +5416,57 @@ void rabinKarp(char pat[], char txt[]) {
                 <AvlAndBTreeVisualizer onLog={addLog} />
             ) : activeModuleNumber === 7 && selectedTopicId === 15 ? (
                 <ThreadedTreesVisualizer onLog={addLog} />
-            ) : activeModuleNumber === 8 && selectedTopicId === 1 ? (
+            ) : activeModuleNumber === 7 && selectedTopicId === 'tree-intro' ? (
+                <TreeIntroVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 7 && selectedTopicId === 'tree-terminologies' ? (
+                <TreeTerminologiesVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 7 && selectedTopicId === 'binary-tree' ? (
+                <BinaryTreeVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 7 && selectedTopicId === 'binary-tree-types' ? (
+                <BinaryTreeTypesVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 7 && selectedTopicId === 'tree-representation' ? (
+                <TreeRepresentationVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 7 && selectedTopicId === 'inorder-traversal' ? (
+                <InorderTraversalVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 7 && selectedTopicId === 'preorder-traversal' ? (
+                <PreorderTraversalVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 7 && selectedTopicId === 'postorder-traversal' ? (
+                <PostorderTraversalVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 7 && selectedTopicId === 'level-order-traversal' ? (
+                <LevelOrderTraversalVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 7 && selectedTopicId === 'bst-intro' ? (
+                <BstIntroVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 7 && selectedTopicId === 'bst-operations' ? (
+                <BstOperationsVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 7 && selectedTopicId === 'tree-height-depth' ? (
+                <TreeHeightDepthVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 7 && selectedTopicId === 'lowest-common-ancestor' ? (
+                <LowestCommonAncestorVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 7 && selectedTopicId === 'tree-diameter' ? (
+                <TreeDiameterVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 7 && selectedTopicId === 'balanced-binary-trees' ? (
+                <BalancedBinaryTreesVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 8 && selectedTopicId === 'hashing-intro' ? (
+                <HashingIntroVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 8 && selectedTopicId === 'hash-functions' ? (
+                <HashFunctionsVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 8 && selectedTopicId === 'hash-tables' ? (
+                <HashTablesVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 8 && selectedTopicId === 'collision-resolution' ? (
+                <CollisionResolutionOverviewVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 8 && selectedTopicId === 'linear-probing' ? (
+                <LinearProbingVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 8 && selectedTopicId === 'quadratic-probing' ? (
+                <QuadraticProbingVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 8 && selectedTopicId === 'double-hashing' ? (
+                <DoubleHashingVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 8 && selectedTopicId === 'load-factor-rehashing' ? (
+                <LoadFactorRehashingVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 8 && selectedTopicId === 'hashing-applications' ? (
+                <HashingApplicationsVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 8 && selectedTopicId === 'hashmap-hashset' ? (
+                <HashMapHashSetVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 8 && (selectedTopicId === 1 || selectedTopicId === 'separate-chaining') ? (
                 <HashingChainingVisualizer onLog={addLog} />
             ) : activeModuleNumber === 8 && selectedTopicId === 2 ? (
                 <PerfectHashingVisualizer onLog={addLog} />
@@ -5198,6 +5474,46 @@ void rabinKarp(char pat[], char txt[]) {
                 <StringManipulationsVisualizer onLog={addLog} />
             ) : activeModuleNumber === 9 && selectedTopicId === 2 ? (
                 <RabinKarpVisualizer onLog={addLog} />
+            ) : activeModuleNumber === 10 && selectedTopicId === 'adv-divide-conquer' ? (
+                <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                    <DivideAndConquerVisualizer onLog={addLog} />
+                </Suspense>
+            ) : activeModuleNumber === 10 && selectedTopicId === 'adv-bit-manipulation' ? (
+                <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                    <BitManipulationVisualizer onLog={addLog} />
+                </Suspense>
+            ) : activeModuleNumber === 10 && selectedTopicId === 'adv-bitwise-operators' ? (
+                <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                    <BitwiseOperatorsVisualizer onLog={addLog} />
+                </Suspense>
+            ) : activeModuleNumber === 10 && selectedTopicId === 'adv-bitmask-subsets' ? (
+                <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                    <BitmaskSubsetsVisualizer onLog={addLog} />
+                </Suspense>
+            ) : activeModuleNumber === 10 && selectedTopicId === 'adv-sliding-window' ? (
+                <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                    <AdvancedSlidingWindowVisualizer onLog={addLog} />
+                </Suspense>
+            ) : activeModuleNumber === 10 && selectedTopicId === 'adv-two-pointer' ? (
+                <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                    <AdvancedTwoPointerVisualizer onLog={addLog} />
+                </Suspense>
+            ) : activeModuleNumber === 10 && selectedTopicId === 'adv-prefix-diff-array' ? (
+                <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                    <PrefixDifferenceArrayVisualizer onLog={addLog} />
+                </Suspense>
+            ) : activeModuleNumber === 10 && selectedTopicId === 'adv-monotonic-stack-queue' ? (
+                <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                    <MonotonicStackQueueVisualizer onLog={addLog} />
+                </Suspense>
+            ) : activeModuleNumber === 10 && selectedTopicId === 'adv-meet-in-middle' ? (
+                <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                    <MeetInTheMiddleVisualizer onLog={addLog} />
+                </Suspense>
+            ) : activeModuleNumber === 10 && selectedTopicId === 'adv-randomized-algos' ? (
+                <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                    <RandomizedAlgorithmsVisualizer onLog={addLog} />
+                </Suspense>
             ) : (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
