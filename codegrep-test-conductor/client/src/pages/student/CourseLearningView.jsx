@@ -8,6 +8,8 @@ import LiveCodeDemo from '../../components/LiveCodeDemo';
 import ThemeToggle from '../../components/ui/ThemeToggle';
 import { COMPANY_LOGO_URL as companyLogo, getSupabaseImageUrl } from '../../utils/supabase/client';
 import DecisionVisualizer from './python/DecisionVisualizer';
+const PythonIntroHistoryVisualizer = React.lazy(() => import('./python/PythonIntroHistoryVisualizer'));
+const PythonUniqueFeaturesVisualizer = React.lazy(() => import('./python/PythonUniqueFeaturesVisualizer'));
 import WhileLoopVisualizer from './python/WhileLoopVisualizer';
 import ForLoopVisualizer from './python/ForLoopVisualizer';
 import LoopControlVisualizer from './python/LoopControlVisualizer';
@@ -1132,6 +1134,14 @@ const CourseLearningView = () => {
         }
 
         // All 12 Python Masterclass modules (100% preserved)
+        if (isModule1) {
+            if (lessonOrder === 2 || (currentLessonDoc?.title && /unique\s+features/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('unique-features')) {
+                return 'python-unique-features';
+            }
+            if (lessonOrder === 1 || (currentLessonDoc?.title && /what\s+is\s+python|history/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('what-is-python')) {
+                return 'python-intro-history';
+            }
+        }
         if (isModule2) {
             if (lessonOrder === 4 || (currentLessonDoc?.title && /break|continue|pass|control/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('break')) return 'loop-control';
             if (lessonOrder === 3 || (currentLessonDoc?.title && /\bfor\b.*loop/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('for-loop')) return 'for';
@@ -2646,6 +2656,16 @@ const CourseLearningView = () => {
                             {activeTab === 'visualizer' && hasVisualizer && (
                                 <VisualizerErrorBoundary key={visualizerType}>
                                     <div className="animate-fadeInUp visualizer-theme-bridge">
+                                        {visualizerType === 'python-intro-history' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <PythonIntroHistoryVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'python-unique-features' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <PythonUniqueFeaturesVisualizer />
+                                            </Suspense>
+                                        )}
                                         {visualizerType === 'decision' && <DecisionVisualizer />}
                                         {visualizerType === 'while' && <WhileLoopVisualizer />}
                                         {visualizerType === 'for' && <ForLoopVisualizer />}
