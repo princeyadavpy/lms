@@ -10,6 +10,10 @@ import { COMPANY_LOGO_URL as companyLogo, getSupabaseImageUrl } from '../../util
 import DecisionVisualizer from './python/DecisionVisualizer';
 const PythonIntroHistoryVisualizer = React.lazy(() => import('./python/PythonIntroHistoryVisualizer'));
 const PythonUniqueFeaturesVisualizer = React.lazy(() => import('./python/PythonUniqueFeaturesVisualizer'));
+const Python2VsPython3Visualizer = React.lazy(() => import('./python/Python2VsPython3Visualizer'));
+const PythonSetupFirstProgramVisualizer = React.lazy(() => import('./python/PythonSetupFirstProgramVisualizer'));
+const PythonSyntaxIndentationVisualizer = React.lazy(() => import('./python/PythonSyntaxIndentationVisualizer'));
+const PythonCommentsVisualizer = React.lazy(() => import('./python/PythonCommentsVisualizer'));
 import WhileLoopVisualizer from './python/WhileLoopVisualizer';
 import ForLoopVisualizer from './python/ForLoopVisualizer';
 import LoopControlVisualizer from './python/LoopControlVisualizer';
@@ -1135,6 +1139,18 @@ const CourseLearningView = () => {
 
         // All 12 Python Masterclass modules (100% preserved)
         if (isModule1) {
+            if (lessonOrder === 6 || (currentLessonDoc?.title && /comments?/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('comments')) {
+                return 'python-comments';
+            }
+            if (lessonOrder === 5 || (currentLessonDoc?.title && /syntax|indentation/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('syntax')) {
+                return 'python-syntax-indentation';
+            }
+            if (lessonOrder === 4 || (currentLessonDoc?.title && /setup|first\s+python\s+program|hello\s+world/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('setup')) {
+                return 'python-setup-first';
+            }
+            if (lessonOrder === 3 || (currentLessonDoc?.title && /python\s*2\s*vs\s*python\s*3|py2\s*vs\s*py3/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('python-2-vs-python-3')) {
+                return 'python-2-vs-3';
+            }
             if (lessonOrder === 2 || (currentLessonDoc?.title && /unique\s+features/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('unique-features')) {
                 return 'python-unique-features';
             }
@@ -2664,6 +2680,26 @@ const CourseLearningView = () => {
                                         {visualizerType === 'python-unique-features' && (
                                             <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
                                                 <PythonUniqueFeaturesVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'python-2-vs-3' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <Python2VsPython3Visualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'python-setup-first' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <PythonSetupFirstProgramVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'python-syntax-indentation' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <PythonSyntaxIndentationVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'python-comments' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <PythonCommentsVisualizer />
                                             </Suspense>
                                         )}
                                         {visualizerType === 'decision' && <DecisionVisualizer />}
