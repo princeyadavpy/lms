@@ -14,6 +14,9 @@ const Python2VsPython3Visualizer = React.lazy(() => import('./python/Python2VsPy
 const PythonSetupFirstProgramVisualizer = React.lazy(() => import('./python/PythonSetupFirstProgramVisualizer'));
 const PythonSyntaxIndentationVisualizer = React.lazy(() => import('./python/PythonSyntaxIndentationVisualizer'));
 const PythonCommentsVisualizer = React.lazy(() => import('./python/PythonCommentsVisualizer'));
+const PythonVariablesVisualizer = React.lazy(() => import('./python/PythonVariablesVisualizer'));
+const PythonDataTypesNumbersVisualizer = React.lazy(() => import('./python/PythonDataTypesNumbersVisualizer'));
+const PythonStringsVisualizer = React.lazy(() => import('./python/PythonStringsVisualizer'));
 import WhileLoopVisualizer from './python/WhileLoopVisualizer';
 import ForLoopVisualizer from './python/ForLoopVisualizer';
 import LoopControlVisualizer from './python/LoopControlVisualizer';
@@ -1159,6 +1162,9 @@ const CourseLearningView = () => {
             }
         }
         if (isModule2) {
+            if ((currentLessonDoc?.title && /\bstrings?\b/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('strings')) return 'python-strings';
+            if ((currentLessonDoc?.title && /data\s*types?|numbers?/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('data-types')) return 'python-datatypes-numbers';
+            if ((currentLessonDoc?.title && /\bvariables?\b/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('variables')) return 'python-variables';
             if (lessonOrder === 4 || (currentLessonDoc?.title && /break|continue|pass|control/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('break')) return 'loop-control';
             if (lessonOrder === 3 || (currentLessonDoc?.title && /\bfor\b.*loop/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('for-loop')) return 'for';
             if (lessonOrder === 2 || (currentLessonDoc?.title && /while/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('while')) return 'while';
@@ -2700,6 +2706,21 @@ const CourseLearningView = () => {
                                         {visualizerType === 'python-comments' && (
                                             <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
                                                 <PythonCommentsVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'python-variables' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <PythonVariablesVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'python-datatypes-numbers' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <PythonDataTypesNumbersVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'python-strings' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <PythonStringsVisualizer />
                                             </Suspense>
                                         )}
                                         {visualizerType === 'decision' && <DecisionVisualizer />}
