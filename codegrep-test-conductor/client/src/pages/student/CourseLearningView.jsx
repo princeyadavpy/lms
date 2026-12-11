@@ -17,6 +17,8 @@ const PythonCommentsVisualizer = React.lazy(() => import('./python/PythonComment
 const PythonVariablesVisualizer = React.lazy(() => import('./python/PythonVariablesVisualizer'));
 const PythonDataTypesNumbersVisualizer = React.lazy(() => import('./python/PythonDataTypesNumbersVisualizer'));
 const PythonStringsVisualizer = React.lazy(() => import('./python/PythonStringsVisualizer'));
+const PythonBooleansComparisonVisualizer = React.lazy(() => import('./python/PythonBooleansComparisonVisualizer'));
+const PythonOperatorsExpressionsVisualizer = React.lazy(() => import('./python/PythonOperatorsExpressionsVisualizer'));
 import WhileLoopVisualizer from './python/WhileLoopVisualizer';
 import ForLoopVisualizer from './python/ForLoopVisualizer';
 import LoopControlVisualizer from './python/LoopControlVisualizer';
@@ -1162,6 +1164,8 @@ const CourseLearningView = () => {
             }
         }
         if (isModule2) {
+            if ((currentLessonDoc?.title && /operators?|expressions?|statements?/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('operators')) return 'python-operators-expressions';
+            if ((currentLessonDoc?.title && /booleans?|comparison/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('booleans')) return 'python-booleans-comparison';
             if ((currentLessonDoc?.title && /\bstrings?\b/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('strings')) return 'python-strings';
             if ((currentLessonDoc?.title && /data\s*types?|numbers?/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('data-types')) return 'python-datatypes-numbers';
             if ((currentLessonDoc?.title && /\bvariables?\b/i.test(currentLessonDoc.title)) || currentLessonDoc?.slug?.includes('variables')) return 'python-variables';
@@ -2721,6 +2725,16 @@ const CourseLearningView = () => {
                                         {visualizerType === 'python-strings' && (
                                             <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
                                                 <PythonStringsVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'python-booleans-comparison' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <PythonBooleansComparisonVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'python-operators-expressions' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <PythonOperatorsExpressionsVisualizer />
                                             </Suspense>
                                         )}
                                         {visualizerType === 'decision' && <DecisionVisualizer />}
