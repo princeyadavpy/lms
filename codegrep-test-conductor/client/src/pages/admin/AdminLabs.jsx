@@ -411,11 +411,10 @@ const AdminLabs = () => {
                                                 key={l.key}
                                                 type="button"
                                                 onClick={() => setActiveStarterLang(l.key)}
-                                                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer border ${
-                                                    activeStarterLang === l.key
+                                                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer border ${activeStarterLang === l.key
                                                         ? 'bg-[var(--color-primary)] text-[var(--color-primary-text)] border-transparent'
                                                         : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
-                                                }`}
+                                                    }`}
                                             >
                                                 {l.key.toUpperCase()}
                                             </button>
@@ -429,7 +428,7 @@ const AdminLabs = () => {
                                         ...form,
                                         starterCode: { ...form.starterCode, [activeStarterLang]: e.target.value }
                                     })}
-                                    className="w-full p-3 rounded-xl bg-[#0F1D24] text-[#EEF5F6] font-mono text-xs border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--color-primary)]"
+                                    className="w-full p-3 rounded-xl bg-[var(--bg-elevated)] text-[var(--text-heading)] font-mono text-xs border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--color-primary)]"
                                 />
                             </div>
 
@@ -510,11 +509,10 @@ const AdminLabs = () => {
                                                         key={b._id}
                                                         type="button"
                                                         onClick={() => toggleBatch(b._id)}
-                                                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer transition-colors ${
-                                                            active
+                                                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer transition-colors ${active
                                                                 ? 'bg-[var(--color-primary)] text-[var(--color-primary-text)] border-transparent'
                                                                 : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
-                                                        }`}
+                                                            }`}
                                                     >
                                                         {active && <Check className="w-3 h-3" />}
                                                         <span>{b.name}</span>

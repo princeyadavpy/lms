@@ -4,9 +4,18 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
 import { AuthContext } from '../../contexts/AuthContext';
 import CodeEditor from '../../components/CodeEditor';
+import InteractiveTerminal from '../../components/InteractiveTerminal';
+import { EXEC_STATES, LANGUAGE_OPTIONS, getStarterCode, getDefaultFileName, downloadTextFile } from '../../services/judge0Client';
 import LiveCodeDemo from '../../components/LiveCodeDemo';
 import ThemeToggle from '../../components/ui/ThemeToggle';
 import { COMPANY_LOGO_URL as companyLogo, getSupabaseImageUrl } from '../../utils/supabase/client';
+import {
+    getUserStorageId,
+    getLocalStudentProgress,
+    setLocalStudentProgress,
+    getLocalLessonNotes,
+    setLocalLessonNotes,
+} from '../../utils/studentStorage';
 import DecisionVisualizer from './python/DecisionVisualizer';
 const PythonIntroHistoryVisualizer = React.lazy(() => import('./python/PythonIntroHistoryVisualizer'));
 const PythonUniqueFeaturesVisualizer = React.lazy(() => import('./python/PythonUniqueFeaturesVisualizer'));
@@ -204,7 +213,8 @@ import {
     Award,
     Printer,
     FileText,
-    Square
+    Square,
+    Download
 } from 'lucide-react';
 
 class VisualizerErrorBoundary extends React.Component {
@@ -305,7 +315,7 @@ const renderMarkdownContent = (raw) => {
         const codePlaceholders = [];
         t = t.replace(/`([^`]+)`/g, (_, code) => {
             const idx = codePlaceholders.length;
-            codePlaceholders.push(`<code class="px-1.5 py-0.5 rounded bg-[#EAF2F3] dark:bg-[#153139] text-[#1D4E4E] dark:text-[#5CE1D2] font-mono text-[0.88em] border border-[#CFE0E2] dark:border-[#25525C] font-semibold">${escapeHtml(code)}</code>`);
+            codePlaceholders.push(`<code class="px-1.5 py-0.5 rounded bg-[var(--color-accent-soft)] text-[var(--primary)] font-mono text-[0.88em] border border-[var(--border)] font-semibold">${escapeHtml(code)}</code>`);
             return `@@CODE_${idx}@@`;
         });
         // Display/Inline math ($...$ or $$...$$)
@@ -347,7 +357,7 @@ const renderMarkdownContent = (raw) => {
             } else if (kw) {
                 out += `<span class="text-purple-700 dark:text-purple-400 font-bold">${kw}</span>`;
             } else if (builtin) {
-                out += `<span class="text-[#1E5E5E] dark:text-[#5CE1D2] font-semibold">${builtin}</span>`;
+                out += `<span class="text-[var(--blue)] font-semibold">${builtin}</span>`;
             } else if (num) {
                 out += `<span class="text-amber-700 dark:text-amber-300 font-medium">${num}</span>`;
             }
@@ -453,7 +463,7 @@ const renderMarkdownContent = (raw) => {
                                 <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80 inline-block"></span>
                                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80 inline-block"></span>
                             </div>
-                            <span class="text-[10px] uppercase font-bold text-[#1E5E5E] dark:text-[#5CE1D2] bg-[#EAF2F3] dark:bg-[#153139] px-2 py-0.5 rounded border border-[#CFE0E2] dark:border-[#25525C] font-mono tracking-wider">${escapeHtml(lang)}</span>
+                            <span class="text-[10px] uppercase font-bold text-[var(--primary)] bg-[var(--color-accent-soft)] px-2 py-0.5 rounded border border-[var(--border)] font-mono tracking-wider">${escapeHtml(lang)}</span>
                         </div>
                         <button
                             type="button"
@@ -510,7 +520,7 @@ const renderMarkdownContent = (raw) => {
             }
             const quoteText = quoteLines.map(ql => formatInline(ql)).join(' ');
             result.push(`
-                <div class="my-4 p-4 rounded-xl bg-[#EAF3F3] dark:bg-[#122D35] border-l-4 border-[#206060] dark:border-[#38A89D] text-[var(--text-body)] leading-[1.7] space-y-1.5" style="font-size:var(--course-body-size)">
+                <div class="my-4 p-4 rounded-xl bg-[var(--color-accent-soft)] border-l-4 border-[var(--primary)] text-[var(--text-body)] leading-[1.7] space-y-1.5" style="font-size:var(--course-body-size)">
                     <p class="font-normal m-0">${quoteText}</p>
                 </div>
             `);
@@ -529,9 +539,13 @@ const renderMarkdownContent = (raw) => {
         if (imgMatch) {
             const altText = imgMatch[1] || 'Diagram';
             const rawSrc = imgMatch[2].trim();
+            const isPythonImg = rawSrc.includes('/images/python/');
             const basePrefix = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
             const localSrc = rawSrc.startsWith('/') ? `${basePrefix}${rawSrc}` : rawSrc;
             const resolvedSrc = rawSrc.startsWith('/images/') ? getSupabaseImageUrl(rawSrc) : localSrc;
+            const imgSizeClasses = isPythonImg
+                ? 'w-auto max-w-full sm:max-w-[480px] lg:max-w-[540px] max-h-[340px]'
+                : 'w-auto max-w-full lg:max-w-[920px] max-h-[620px]';
             result.push(`
                 <div class="my-4 flex flex-col items-center justify-center">
                     <div class="inline-flex flex-col items-center max-w-full">
@@ -543,7 +557,7 @@ const renderMarkdownContent = (raw) => {
                             title="Click to view full size"
                             loading="eager"
                             decoding="sync"
-                            class="w-auto max-w-full lg:max-w-[920px] max-h-[620px] h-auto object-contain rounded-lg cursor-zoom-in transition-transform duration-200 hover:scale-[1.005]"
+                            class="${imgSizeClasses} h-auto object-contain rounded-lg cursor-zoom-in transition-transform duration-200 hover:scale-[1.005]"
                             onerror="if(!this.dataset.localTried && this.dataset.localSrc && this.src !== this.dataset.localSrc){this.dataset.localTried='1';this.src=this.dataset.localSrc;return;} this.parentElement.style.display='none'; if(this.parentElement.nextElementSibling) this.parentElement.nextElementSibling.style.display='flex';"
                         />
                         <span class="mt-2 text-[11px] font-medium text-[#577075] text-center">
@@ -747,6 +761,7 @@ const CourseLearningView = () => {
     const { courseId } = useParams();
     const navigate = useNavigate();
     const { user } = useContext(AuthContext);
+    const userStorageId = getUserStorageId(user);
 
     const [curriculum, setCurriculum] = useState(null);
     const [activeModule, setActiveModule] = useState(null);
@@ -822,8 +837,9 @@ const CourseLearningView = () => {
     // Interactive Code Playground State (Tab 5)
     const [playgroundCode, setPlaygroundCode] = useState('# Write Python code to experiment with this lesson\nname = "Pranshu Pathak"\nage = 20\nprint(f"Hello, {name}! Age: {age}")\n');
     const [playgroundLang, setPlaygroundLang] = useState('python');
-    const [executingCode, setExecutingCode] = useState(false);
-    const [codeOutput, setCodeOutput] = useState('');
+    const [playgroundExecState, setPlaygroundExecState] = useState(EXEC_STATES.IDLE);
+    const playgroundTerminalRef = useRef(null);
+    const executingCode = playgroundExecState === EXEC_STATES.LOADING || playgroundExecState === EXEC_STATES.RUNNING;
 
     // Quiz & Exam State (Tab 3)
     const [quizData, setQuizData] = useState(null);
@@ -882,16 +898,22 @@ const CourseLearningView = () => {
     const isCppCourse = Boolean(courseCategory === 'C++' || courseCode.includes('CPP') || courseTitle.includes('c++'));
     const isJavaCourse = Boolean(courseCategory === 'JAVA' || courseCode.includes('JAVA') || courseTitle.includes('java'));
 
+    const courseDefaultLang = isCCourse ? 'c' : isCppCourse ? 'cpp' : isJavaCourse ? 'java' : isDsaCourse ? 'cpp' : 'python';
+    const courseLangLabel = isCCourse ? 'C' : isCppCourse ? 'C++' : isJavaCourse ? 'Java' : isDsaCourse ? 'C++' : 'Python';
+
+    useEffect(() => {
+        setPlaygroundLang(courseDefaultLang);
+    }, [courseDefaultLang]);
     const courseDomainName = isPythonCourse ? 'PYTHON'
         : isDsaCourse ? 'DSA'
-        : isMlCourse ? 'MACHINE LEARNING'
-        : isDlCourse ? 'DEEP LEARNING'
-        : isGenAiCourse ? 'GENERATIVE AI'
-        : isAgenticCourse ? 'AGENTIC AI'
-        : isCCourse ? 'C SYSTEMS'
-        : isCppCourse ? 'MODERN C++'
-        : isJavaCourse ? 'JAVA ENTERPRISE'
-        : (courseCategory || 'TECHNICAL TRACK');
+            : isMlCourse ? 'MACHINE LEARNING'
+                : isDlCourse ? 'DEEP LEARNING'
+                    : isGenAiCourse ? 'GENERATIVE AI'
+                        : isAgenticCourse ? 'AGENTIC AI'
+                            : isCCourse ? 'C SYSTEMS'
+                                : isCppCourse ? 'MODERN C++'
+                                    : isJavaCourse ? 'JAVA ENTERPRISE'
+                                        : (courseCategory || 'TECHNICAL TRACK');
 
     // Strictly extract the integer module number (1, 2, 3, 4, 5, etc.) to prevent false substring matches
     let moduleNumber = typeof currentModule?.orderIndex === 'number' ? currentModule.orderIndex : null;
@@ -929,7 +951,7 @@ const CourseLearningView = () => {
         if (!isPythonCourse) {
             // Course-wise specialized visualizer workbench for other courses
             if (isDsaCourse) {
-                return resolveDsaVisualizerTarget(moduleNumber, lessonOrder, currentLessonDoc?.title, currentModule?.title)
+                return resolveDsaVisualizerTarget(moduleNumber, lessonOrder, currentLessonDoc?.title, currentModule?.title, '', currentLessonDoc?._id)
                     ? 'course-dsa'
                     : null;
             }
@@ -1364,10 +1386,10 @@ const CourseLearningView = () => {
     const hasVisualizer = Boolean(visualizerType);
 
     useEffect(() => {
-        if (activeTab === 'visualizer' && !hasVisualizer) {
+        if (activeTab === 'visualizer' && !hasVisualizer && !isDsaCourse) {
             setActiveTab('content');
         }
-    }, [hasVisualizer, activeTab]);
+    }, [hasVisualizer, activeTab, isDsaCourse]);
 
     // Helper to mark a lesson completed, persist to localStorage, notify dashboard in real time & sync with backend
     const markLessonAsCompleted = async (targetModId, targetLessonId) => {
@@ -1411,9 +1433,9 @@ const CourseLearningView = () => {
             };
         });
 
-        // Save immediately into localStorage under 'higen_student_progress'
+        // Save immediately into user-scoped localStorage
         try {
-            const stored = JSON.parse(localStorage.getItem('higen_student_progress') || '{}');
+            const stored = getLocalStudentProgress(userStorageId);
             const cKey = courseId.toString();
             const courseProg = stored[cKey] || { completedLessons: [] };
             const lesStr = targetLessonId.toString();
@@ -1424,7 +1446,7 @@ const CourseLearningView = () => {
             courseProg.overallPercentage = calculatedOverall;
             courseProg.lastUpdated = new Date().toISOString();
             stored[cKey] = courseProg;
-            localStorage.setItem('higen_student_progress', JSON.stringify(stored));
+            setLocalStudentProgress(userStorageId, stored);
 
             // Dispatch global event for real-time dashboard sync
             window.dispatchEvent(new CustomEvent('course-progress-updated', {
@@ -1533,7 +1555,30 @@ const CourseLearningView = () => {
                     const dataLessonTotal = (data.modules || []).reduce((acc, m) => acc + (m.lessons?.length || 0), 0);
                     const defaultLessonTotal = defaultCurr.modules.reduce((acc, m) => acc + (m.lessons?.length || 0), 0);
                     if (defaultCurr.code === 'SHU-PY-101' || !data.modules || data.modules.length < defaultCurr.modules.length) {
-                        data.modules = defaultCurr.modules;
+                        const existingMods = data.modules || [];
+                        data.modules = defaultCurr.modules.map((defMod) => {
+                            const matchedDbMod = existingMods.find(m =>
+                                (m._id && m._id.toString() === defMod._id?.toString()) ||
+                                (m.title && defMod.title && m.title.trim().toLowerCase() === defMod.title.trim().toLowerCase())
+                            );
+                            if (!matchedDbMod) return defMod;
+                            const dbLessons = matchedDbMod.lessons || [];
+                            const mergedLessons = (defMod.lessons || []).map((defLes) => {
+                                const matchedDbLes = dbLessons.find(l =>
+                                    (l._id && l._id.toString() === defLes._id?.toString()) ||
+                                    (l.title && defLes.title && l.title.trim().toLowerCase() === defLes.title.trim().toLowerCase())
+                                );
+                                return matchedDbLes
+                                    ? { ...defLes, isCompleted: Boolean(matchedDbLes.isCompleted || defLes.isCompleted) }
+                                    : defLes;
+                            });
+                            return {
+                                ...defMod,
+                                isCompleted: Boolean(matchedDbMod.isCompleted || defMod.isCompleted),
+                                progressPercent: matchedDbMod.progressPercent ?? defMod.progressPercent,
+                                lessons: mergedLessons
+                            };
+                        });
                         if (defaultCurr.title) data.title = defaultCurr.title;
                         if (defaultCurr.code) data.code = defaultCurr.code;
                     } else if (dataLessonTotal < defaultLessonTotal) {
@@ -1548,9 +1593,9 @@ const CourseLearningView = () => {
                     }
                 }
 
-                // Merge with localStorage cached progress for offline & instant persistence
+                // Merge with user-scoped localStorage cached progress for offline & instant persistence
                 try {
-                    const stored = JSON.parse(localStorage.getItem('higen_student_progress') || '{}');
+                    const stored = getLocalStudentProgress(userStorageId);
                     const localProg = stored[courseId?.toString()];
                     if (localProg?.completedLessons?.length > 0 && data.modules) {
                         const localSet = new Set(localProg.completedLessons.map(String));
@@ -1581,14 +1626,14 @@ const CourseLearningView = () => {
                                 ...localProg,
                                 overallPercentage: data.overallPercentage
                             };
-                            localStorage.setItem('higen_student_progress', JSON.stringify(stored));
+                            setLocalStudentProgress(userStorageId, stored);
                         }
                     } else if ((data.overallPercentage || 0) > 0 && courseId) {
                         stored[courseId.toString()] = {
                             ...(localProg || { completedLessons: [] }),
                             overallPercentage: data.overallPercentage
                         };
-                        localStorage.setItem('higen_student_progress', JSON.stringify(stored));
+                        setLocalStudentProgress(userStorageId, stored);
                     }
                 } catch (e) {
                     console.error('Error merging local progress:', e);
@@ -1701,8 +1746,12 @@ const CourseLearningView = () => {
                 lesson: matchedLes,
                 nextLesson: nextLes ? { moduleId: modId, lessonId: nextLes._id } : null
             });
+            const defaultLang = isCCourse ? 'c' : isCppCourse ? 'cpp' : isJavaCourse ? 'java' : isDsaCourse ? 'cpp' : 'python';
+            setPlaygroundLang(defaultLang);
             if (matchedLes.codeSnippets?.[0]?.code) {
                 setPlaygroundCode(matchedLes.codeSnippets[0].code);
+            } else {
+                setPlaygroundCode(getStarterCode(defaultLang, cleanLessonTitle(matchedLes.title)));
             }
             return true;
         };
@@ -1733,8 +1782,12 @@ const CourseLearningView = () => {
                     payload.lesson = applyFrontendEnrichment(matchedMod, payload.lesson);
                 }
                 setActiveLesson(payload);
+                const defaultLang = isCCourse ? 'c' : isCppCourse ? 'cpp' : isJavaCourse ? 'java' : isDsaCourse ? 'cpp' : 'python';
+                setPlaygroundLang(defaultLang);
                 if (payload.lesson?.codeSnippets?.[0]?.code) {
                     setPlaygroundCode(payload.lesson.codeSnippets[0].code);
+                } else if (payload.lesson) {
+                    setPlaygroundCode(getStarterCode(defaultLang, cleanLessonTitle(payload.lesson.title)));
                 }
             }
         } catch (err) {
@@ -1791,7 +1844,7 @@ const CourseLearningView = () => {
             return;
         }
         try {
-            const allNotes = JSON.parse(localStorage.getItem('higen_lesson_notes') || '{}');
+            const allNotes = getLocalLessonNotes(userStorageId);
             setLessonNote(allNotes[`${courseId}_${currentLessonId}`] || '');
             setNoteSavedAt(null);
         } catch {
@@ -1802,39 +1855,26 @@ const CourseLearningView = () => {
                 window.speechSynthesis.cancel();
             }
         };
-    }, [courseId, currentLessonId]);
+    }, [courseId, currentLessonId, userStorageId]);
 
     const handleNoteChange = (value) => {
         setLessonNote(value);
         if (!currentLessonId) return;
         try {
-            const allNotes = JSON.parse(localStorage.getItem('higen_lesson_notes') || '{}');
+            const allNotes = getLocalLessonNotes(userStorageId);
             allNotes[`${courseId}_${currentLessonId}`] = value;
-            localStorage.setItem('higen_lesson_notes', JSON.stringify(allNotes));
+            setLocalLessonNotes(userStorageId, allNotes);
             setNoteSavedAt(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
         } catch { /* ignore storage errors */ }
     };
 
-    // Execute playground code (Tab 5)
-    const handleRunPlaygroundCode = async () => {
-        setExecutingCode(true);
-        setCodeOutput('');
-        try {
-            const langId = isCCourse ? 50 : isCppCourse ? 54 : isJavaCourse ? 62 : isDsaCourse ? 54 : 100;
-            const res = await api.post('/execute/run', {
-                source_code: playgroundCode,
-                language_id: langId,
-                stdin: ''
-            });
-            if (res.data.success) {
-                const out = res.data.data.stdout || res.data.data.stderr || 'Program executed successfully (no output).';
-                setCodeOutput(out);
-            }
-        } catch (err) {
-            setCodeOutput('Execution error: ' + (err.response?.data?.msg || err.message));
-        } finally {
-            setExecutingCode(false);
-        }
+    // Execute playground code (Tab 5) via Interactive Terminal + Judge0
+    const handleRunPlaygroundCode = (stdinOverride = '') => {
+        playgroundTerminalRef.current?.run({
+            source_code: playgroundCode,
+            language: playgroundLang || courseDefaultLang,
+            stdin: typeof stdinOverride === 'string' ? stdinOverride : '',
+        });
     };
 
     // ── Exam Environment Lifecycle & Handlers ────────────────────────────────
@@ -1877,11 +1917,11 @@ const CourseLearningView = () => {
     const toggleExamFullscreen = () => {
         if (!document.fullscreenElement) {
             if (document.documentElement.requestFullscreen) {
-                document.documentElement.requestFullscreen().catch(() => {});
+                document.documentElement.requestFullscreen().catch(() => { });
             }
         } else {
             if (document.exitFullscreen) {
-                document.exitFullscreen().catch(() => {});
+                document.exitFullscreen().catch(() => { });
             }
         }
     };
@@ -1906,7 +1946,7 @@ const CourseLearningView = () => {
         setExamStage('briefing');
         setActiveTab('content');
         if (document.fullscreenElement) {
-            document.exitFullscreen().catch(() => {});
+            document.exitFullscreen().catch(() => { });
         }
     };
 
@@ -1932,7 +1972,7 @@ const CourseLearningView = () => {
                 setQuizResult(res.data.data);
                 setExamStage('result');
                 if (document.fullscreenElement) {
-                    document.exitFullscreen().catch(() => {});
+                    document.exitFullscreen().catch(() => { });
                 }
                 // Refresh curriculum if quiz passed to unlock next module
                 if (res.data.data.passed) {
@@ -2040,15 +2080,14 @@ const CourseLearningView = () => {
                                             });
                                         }}
                                         title={`Module ${moduleNum}: ${(mod.title || '').replace(/^Module\s*\d+:\s*/i, '')}`}
-                                        className={`relative w-10 h-9 mx-auto rounded-xl flex items-center justify-center text-[11px] font-bold transition-all cursor-pointer border ${
-                                            isActiveMod
-                                                ? 'bg-[var(--color-primary)] text-[var(--color-primary-text)] border-[var(--color-primary)] shadow-xs'
-                                                : mod.isCompleted
-                                                    ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/20'
-                                                    : mod.isLocked
-                                                        ? 'bg-[var(--bg-elevated)] text-[var(--text-muted)] border-[var(--border-subtle)] opacity-60'
-                                                        : 'bg-[var(--bg-elevated)] text-[var(--text-heading)] border-[var(--border-subtle)] hover:border-[var(--color-primary)]'
-                                        }`}
+                                        className={`relative w-10 h-9 mx-auto rounded-xl flex items-center justify-center text-[11px] font-bold transition-all cursor-pointer border ${isActiveMod
+                                            ? 'bg-[var(--color-primary)] text-[var(--color-primary-text)] border-[var(--color-primary)] shadow-xs'
+                                            : mod.isCompleted
+                                                ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/20'
+                                                : mod.isLocked
+                                                    ? 'bg-[var(--bg-elevated)] text-[var(--text-muted)] border-[var(--border-subtle)] opacity-60'
+                                                    : 'bg-[var(--bg-elevated)] text-[var(--text-heading)] border-[var(--border-subtle)] hover:border-[var(--color-primary)]'
+                                            }`}
                                     >
                                         <span>M{moduleNum}</span>
                                         {mod.isCompleted && !isActiveMod && (
@@ -2167,8 +2206,8 @@ const CourseLearningView = () => {
                                     <div
                                         key={mod._id}
                                         className={`rounded-xl border transition-all ${isActiveMod
-                                                ? 'bg-[var(--bg-surface)] dark:bg-[#11222A] border-[var(--border-strong)] dark:border-[#284B57]'
-                                                : 'bg-[var(--bg-surface)] dark:bg-[#0E1C23] border-[var(--border-subtle)] dark:border-[#1B313B] hover:border-[var(--border-strong)]'
+                                            ? 'bg-[var(--bg-surface)] dark:bg-[#11222A] border-[var(--border-strong)] dark:border-[#284B57]'
+                                            : 'bg-[var(--bg-surface)] dark:bg-[#0E1C23] border-[var(--border-subtle)] dark:border-[#1B313B] hover:border-[var(--border-strong)]'
                                             }`}
                                     >
                                         {/* Clickable Module Dropdown Header */}
@@ -2239,8 +2278,8 @@ const CourseLearningView = () => {
                                                                     if (window.innerWidth < 1024) setSidebarOpen(false);
                                                                 }}
                                                                 className={`w-full flex items-center justify-between text-left px-3 py-2 rounded-full text-xs transition-all cursor-pointer ${isSelected
-                                                                        ? 'bg-[#1E5E5E] text-white dark:bg-[#56C7BA] dark:text-[#0A2225] font-semibold shadow-xs'
-                                                                        : 'text-[var(--text-body)] hover:text-[var(--text-heading)] hover:bg-[var(--bg-elevated)] font-medium'
+                                                                    ? 'bg-[var(--primary)] text-[var(--on-primary)] font-semibold shadow-xs'
+                                                                    : 'text-[var(--text-body)] hover:text-[var(--text-heading)] hover:bg-[var(--bg-elevated)] font-medium'
                                                                     }`}
                                                             >
                                                                 <div className="flex items-center gap-2 min-w-0 pr-2">
@@ -2279,15 +2318,14 @@ const CourseLearningView = () => {
                                                                     if (mainScrollRef.current) mainScrollRef.current.scrollTo({ top: 0, behavior: 'instant' });
                                                                     if (window.innerWidth < 1024) setSidebarOpen(false);
                                                                 }}
-                                                                className={`w-full flex items-center justify-between text-left px-2.5 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${
-                                                                    activeTab === 'quiz' && isActiveMod
-                                                                        ? 'bg-[var(--color-primary)] text-[var(--color-primary-text)] font-bold shadow-xs'
-                                                                        : isLocked
-                                                                            ? 'text-[var(--text-muted)] hover:bg-[var(--bg-surface)] font-medium'
-                                                                            : isQuizPassed
-                                                                                ? 'text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/10 font-semibold'
-                                                                                : 'text-[var(--color-primary)] hover:bg-[var(--color-accent-soft)] font-semibold'
-                                                                }`}
+                                                                className={`w-full flex items-center justify-between text-left px-2.5 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${activeTab === 'quiz' && isActiveMod
+                                                                    ? 'bg-[var(--color-primary)] text-[var(--color-primary-text)] font-bold shadow-xs'
+                                                                    : isLocked
+                                                                        ? 'text-[var(--text-muted)] hover:bg-[var(--bg-surface)] font-medium'
+                                                                        : isQuizPassed
+                                                                            ? 'text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/10 font-semibold'
+                                                                            : 'text-[var(--color-primary)] hover:bg-[var(--color-accent-soft)] font-semibold'
+                                                                    }`}
                                                             >
                                                                 <div className="flex items-center gap-2 min-w-0">
                                                                     {isLocked ? (
@@ -2299,15 +2337,14 @@ const CourseLearningView = () => {
                                                                     )}
                                                                     <span className="truncate">{mod.quiz?.title || mod.quizTitle || 'Knowledge Exam'}</span>
                                                                 </div>
-                                                                <span className={`text-[9px] font-bold tracking-wider px-1.5 py-0.5 rounded ${
-                                                                    activeTab === 'quiz' && isActiveMod
-                                                                        ? 'bg-white/20'
-                                                                        : isLocked
-                                                                            ? 'bg-[var(--bg-surface)] text-[var(--text-muted)]'
-                                                                            : isQuizPassed
-                                                                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                                                                                : 'bg-[var(--color-accent-soft)] text-[var(--color-primary)]'
-                                                                }`}>
+                                                                <span className={`text-[9px] font-bold tracking-wider px-1.5 py-0.5 rounded ${activeTab === 'quiz' && isActiveMod
+                                                                    ? 'bg-white/20'
+                                                                    : isLocked
+                                                                        ? 'bg-[var(--bg-surface)] text-[var(--text-muted)]'
+                                                                        : isQuizPassed
+                                                                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                                                                            : 'bg-[var(--color-accent-soft)] text-[var(--color-primary)]'
+                                                                    }`}>
                                                                     {isLocked ? `Locked ${modStatus.completedCount}/${modStatus.totalCount}` : isQuizPassed ? 'Passed' : 'Exam Ready'}
                                                                 </span>
                                                             </button>
@@ -2324,8 +2361,8 @@ const CourseLearningView = () => {
                                                                 if (window.innerWidth < 1024) setSidebarOpen(false);
                                                             }}
                                                             className={`w-full flex items-center justify-between text-left px-2.5 py-1.5 rounded-xl text-xs transition-all cursor-pointer ${activeTab === 'assessment' && isActiveMod
-                                                                    ? 'bg-[var(--color-primary)] text-[var(--color-primary-text)] font-bold shadow-xs'
-                                                                    : 'text-[var(--color-primary)] hover:bg-[var(--color-accent-soft)] font-semibold'
+                                                                ? 'bg-[var(--color-primary)] text-[var(--color-primary-text)] font-bold shadow-xs'
+                                                                : 'text-[var(--color-primary)] hover:bg-[var(--color-accent-soft)] font-semibold'
                                                                 }`}
                                                         >
                                                             <div className="flex items-center gap-2 min-w-0">
@@ -2354,24 +2391,22 @@ const CourseLearningView = () => {
                                             if (mainScrollRef.current) mainScrollRef.current.scrollTo({ top: 0, behavior: 'instant' });
                                             if (window.innerWidth < 1024) setSidebarOpen(false);
                                         }}
-                                        className={`w-full flex items-center justify-between gap-2 p-3 rounded-xl border text-left transition-all cursor-pointer ${
-                                            activeTab === 'certificate'
-                                                ? isCourseCertificateUnlocked
-                                                    ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm'
-                                                    : 'bg-[var(--color-primary)] border-[var(--color-primary)] text-[var(--color-primary-text)] shadow-sm'
-                                                : isCourseCertificateUnlocked
-                                                    ? 'bg-emerald-500/10 border-emerald-500/30 hover:bg-emerald-500/15 text-[var(--text-heading)]'
-                                                    : 'bg-[var(--bg-elevated)] border-[var(--border-subtle)] hover:bg-[var(--bg-surface)] text-[var(--text-secondary)]'
-                                        }`}
+                                        className={`w-full flex items-center justify-between gap-2 p-3 rounded-xl border text-left transition-all cursor-pointer ${activeTab === 'certificate'
+                                            ? isCourseCertificateUnlocked
+                                                ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm'
+                                                : 'bg-[var(--color-primary)] border-[var(--color-primary)] text-[var(--color-primary-text)] shadow-sm'
+                                            : isCourseCertificateUnlocked
+                                                ? 'bg-emerald-500/10 border-emerald-500/30 hover:bg-emerald-500/15 text-[var(--text-heading)]'
+                                                : 'bg-[var(--bg-elevated)] border-[var(--border-subtle)] hover:bg-[var(--bg-surface)] text-[var(--text-secondary)]'
+                                            }`}
                                     >
                                         <div className="flex items-center gap-2.5 min-w-0">
-                                            <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
-                                                activeTab === 'certificate'
-                                                    ? 'bg-white/20 text-white'
-                                                    : isCourseCertificateUnlocked
-                                                        ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
-                                                        : 'bg-[var(--bg-surface)] text-[var(--text-muted)]'
-                                            }`}>
+                                            <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${activeTab === 'certificate'
+                                                ? 'bg-white/20 text-white'
+                                                : isCourseCertificateUnlocked
+                                                    ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                                                    : 'bg-[var(--bg-surface)] text-[var(--text-muted)]'
+                                                }`}>
                                                 {isCourseCertificateUnlocked ? <Award className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
                                             </div>
                                             <div className="min-w-0">
@@ -2399,7 +2434,7 @@ const CourseLearningView = () => {
                 <main
                     ref={mainScrollRef}
                     onScroll={handleScroll}
-                    className="flex-1 min-w-0 w-full flex flex-col overflow-y-auto max-h-[calc(100vh-64px)] px-4 sm:px-6 pb-6 pt-0 bg-[var(--bg-page)]"
+                    className="flex-1 min-w-0 w-full flex flex-col overflow-y-auto max-h-[calc(100vh-64px)] px-3 sm:px-4 pb-6 pt-0 bg-[var(--bg-page)]"
                 >
 
                     {/* Content Locked Notification if applicable */}
@@ -2420,7 +2455,7 @@ const CourseLearningView = () => {
                             <p className="text-xs text-[var(--text-muted)] font-mono">Loading lesson...</p>
                         </div>
                     ) : (
-                        <div className="w-full max-w-7xl mx-auto">
+                        <div className="w-full">
 
                             {/* ── Top Utility Bar (Sidebar Toggle, Breadcrumb, Theme Switch, Mark Completed CTA) ── */}
                             {examStage !== 'in_progress' && activeTab !== 'certificate' && (() => {
@@ -2438,7 +2473,7 @@ const CourseLearningView = () => {
 
                                 return (
                                     <>
-                                        <div className="sticky top-0 z-30 pt-2.5 pb-2 bg-[var(--bg-page)]/95 backdrop-blur-xs">
+                                        <div className="pt-2.5 pb-2">
                                             <div className="px-3.5 sm:px-4 py-2 bg-[var(--bg-surface)] rounded-[14px] border border-[var(--border-subtle)] shadow-[var(--shadow-sm)] flex flex-wrap items-center justify-between gap-2.5">
                                                 {/* Left: Sidebar Toggle + Breadcrumb */}
                                                 <div className="flex items-center gap-2.5 min-w-0">
@@ -2462,11 +2497,10 @@ const CourseLearningView = () => {
                                                         <ChevronRight className="w-3.5 h-3.5 shrink-0 opacity-60" />
                                                         <span className="truncate max-w-[180px]">M{activeModule?.orderIndex || 1}: {cleanModName || 'Module'}</span>
                                                         <ChevronRight className="w-3.5 h-3.5 shrink-0 opacity-60" />
-                                                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
-                                                            isCurrentLessonDone
-                                                                ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25'
-                                                                : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border border-[var(--border-subtle)]'
-                                                        }`}>
+                                                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${isCurrentLessonDone
+                                                            ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25'
+                                                            : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border border-[var(--border-subtle)]'
+                                                            }`}>
                                                             {isCurrentLessonDone ? '✓ Completed' : 'In Progress'}
                                                         </span>
                                                     </div>
@@ -2502,11 +2536,10 @@ const CourseLearningView = () => {
                                                     <button
                                                         type="button"
                                                         onClick={handleMarkComplete}
-                                                        className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[10px] text-xs font-semibold transition-all shadow-xs cursor-pointer border ${
-                                                            isCurrentLessonDone
-                                                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/35 hover:bg-emerald-500/20'
-                                                                : 'bg-[var(--color-primary)] text-[var(--color-primary-text)] border-transparent hover:bg-[var(--color-primary-hover)]'
-                                                        }`}
+                                                        className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[10px] text-xs font-semibold transition-all shadow-xs cursor-pointer border ${isCurrentLessonDone
+                                                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/35 hover:bg-emerald-500/20'
+                                                            : 'bg-[var(--color-primary)] text-[var(--color-primary-text)] border-transparent hover:bg-[var(--color-primary-hover)]'
+                                                            }`}
                                                     >
                                                         {isCurrentLessonDone ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Check className="w-3.5 h-3.5" />}
                                                         <span>{isCurrentLessonDone ? 'Completed' : 'Mark Completed'}</span>
@@ -2543,11 +2576,10 @@ const CourseLearningView = () => {
                                                     <button
                                                         type="button"
                                                         onClick={toggleSpeech}
-                                                        className={`inline-flex items-center gap-2 px-4 py-2 rounded-[10px] text-xs font-semibold transition-all cursor-pointer border ${
-                                                            isSpeaking
-                                                                ? 'bg-[var(--color-primary)] text-[var(--color-primary-text)] border-[var(--color-primary)] shadow-sm'
-                                                                : 'bg-[var(--bg-surface)] text-[var(--text-heading)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]'
-                                                        }`}
+                                                        className={`inline-flex items-center gap-2 px-4 py-2 rounded-[10px] text-xs font-semibold transition-all cursor-pointer border ${isSpeaking
+                                                            ? 'bg-[var(--color-primary)] text-[var(--color-primary-text)] border-[var(--color-primary)] shadow-sm'
+                                                            : 'bg-[var(--bg-surface)] text-[var(--text-heading)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]'
+                                                            }`}
                                                         title={isSpeaking ? 'Stop reading aloud' : 'Listen to lesson summary (Text-to-Speech)'}
                                                     >
                                                         {isSpeaking ? (
@@ -2571,18 +2603,22 @@ const CourseLearningView = () => {
 
                             {/* ── 6-Tab Pill Navigation Bar ── */}
                             {examStage !== 'in_progress' && activeTab !== 'certificate' && (
-                                <div className="sticky top-0 z-30 pt-1.5 pb-3 bg-[var(--bg-canvas)]/95 backdrop-blur-md">
+                                <div className="pt-1.5 pb-3">
                                     <div className="p-1.5 bg-[var(--bg-surface)] rounded-[14px] border border-[var(--border-subtle)] shadow-[var(--shadow-sm)] overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                                         <nav className="flex items-center gap-1.5 min-w-max" aria-label="Lesson Tabs">
                                             {[
                                                 { id: 'content', label: 'Lesson Content', icon: BookOpen },
-                                                ...(hasVisualizer ? [{ id: 'visualizer', label: 'Interactive Visualizer', icon: PlayCircle, badge: 'LIVE' }] : []),
+                                                ...(hasVisualizer
+                                                    ? [{ id: 'visualizer', label: 'Interactive Visualizer', icon: PlayCircle, badge: 'LIVE' }]
+                                                    : isDsaCourse
+                                                        ? [{ id: 'visualizer', label: 'Interactive Visualizer', icon: PlayCircle, badge: 'SOON' }]
+                                                        : []),
                                                 ...(isPythonCourse
                                                     ? [{ id: 'exercises', label: 'Exercises & Solutions', icon: Terminal }]
                                                     : [{ id: 'summary', label: 'Summary & Notes', icon: FileText }]),
                                                 { id: 'quiz', label: 'Knowledge Quiz', icon: HelpCircle },
                                                 { id: 'assessment', label: 'Interview Questions', icon: Briefcase },
-                                                { id: 'code', label: 'Code Playground', icon: Code2 },
+                                                { id: 'code', label: `${courseLangLabel} Playground`, icon: Code2 },
                                             ].map((tab) => {
                                                 const isCurrent = activeTab === tab.id;
                                                 const TabIcon = tab.icon;
@@ -2591,20 +2627,18 @@ const CourseLearningView = () => {
                                                         key={tab.id}
                                                         type="button"
                                                         onClick={() => setActiveTab(tab.id)}
-                                                        className={`group relative inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-[13px] font-semibold transition-all cursor-pointer border ${
-                                                            isCurrent
-                                                                ? 'bg-[var(--color-primary)] text-[var(--color-primary-text)] border-[var(--color-primary)] shadow-xs'
-                                                                : 'bg-transparent text-[var(--text-secondary)] border-transparent hover:text-[var(--text-heading)] hover:bg-[var(--bg-elevated)]'
-                                                        }`}
+                                                        className={`group relative inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs sm:text-[13px] font-semibold transition-all cursor-pointer border ${isCurrent
+                                                            ? 'bg-[var(--color-primary)] text-[var(--color-primary-text)] border-[var(--color-primary)] shadow-xs'
+                                                            : 'bg-transparent text-[var(--text-secondary)] border-transparent hover:text-[var(--text-heading)] hover:bg-[var(--bg-elevated)]'
+                                                            }`}
                                                     >
                                                         <TabIcon className={`w-3.5 h-3.5 transition-colors ${isCurrent ? 'text-current' : 'text-[var(--text-muted)] group-hover:text-[var(--text-heading)]'}`} />
                                                         <span>{tab.label}</span>
                                                         {tab.badge && (
-                                                            <span className={`text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.2 rounded-full ${
-                                                                isCurrent
-                                                                    ? 'bg-white/20 text-current'
-                                                                    : 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25'
-                                                            }`}>
+                                                            <span className={`text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.2 rounded-full ${isCurrent
+                                                                ? 'bg-white/20 text-current'
+                                                                : 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25'
+                                                                }`}>
                                                                 {tab.badge}
                                                             </span>
                                                         )}
@@ -2630,55 +2664,71 @@ const CourseLearningView = () => {
                                     : (lessonData?.codeSnippets || []);
 
                                 return (
-                                <div className="space-y-4 text-sm text-[var(--text-body)] leading-relaxed animate-fadeInUp">
+                                    <div className="space-y-4 text-sm text-[var(--text-body)] leading-relaxed animate-fadeInUp">
 
-                                    <div
-                                        className="bg-[var(--bg-surface)] rounded-xl border border-[var(--border-subtle)] p-4 sm:p-6 shadow-[var(--shadow-card)] lesson-markdown-body max-w-none space-y-4"
-                                        onClick={(e) => {
-                                            const img = e.target.closest('img[data-lesson-image="true"]');
-                                            if (img) {
-                                                setFocusedImage({ src: img.getAttribute('src'), alt: img.getAttribute('alt') || 'Diagram' });
-                                            }
-                                        }}
-                                    >
-                                        <div dangerouslySetInnerHTML={{
-                                            __html: renderMarkdownContent(
-                                                isCppCourse && activeModule?.orderIndex >= 3 && rawMd
-                                                    ? rawMd.replace(
-                                                        /^(\s*#{1,4}\s+)\d+\.(\d+\b)/gm,
-                                                        (_, hashes, topicNum) => `${hashes}${activeModule.orderIndex}.${topicNum}`
-                                                    )
-                                                    : rawMd
-                                            )
-                                        }} />
-                                    </div>
-
-                                    {contentSnippets.length > 0 && (
-                                        <div id="live-code-demo" className="space-y-4 pt-2 scroll-mt-36">
-                                            <h3 className="font-heading font-bold text-[var(--text-heading)] tracking-tight" style={{ fontSize: 'var(--course-h3-size)' }}>Live Code Demonstration</h3>
-                                            {contentSnippets.map((cs, idx) => (
-                                                <LiveCodeDemo key={idx} snippet={cs} />
-                                            ))}
-                                        </div>
-                                    )}
-
-                                    <div className="pt-6 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-4">
-                                        <span className="text-xs text-[var(--text-muted)] font-medium">
-                                            Finished reading this lesson?
-                                        </span>
-                                        <button
-                                            onClick={handleMarkComplete}
-                                            className="flex items-center gap-2 px-5 py-2.5 rounded-[10px] text-xs font-semibold bg-[var(--color-primary)] text-[var(--color-primary-text)] hover:bg-[var(--color-primary-hover)] transition-all shadow-xs cursor-pointer border-0"
+                                        <div
+                                            className="bg-[var(--bg-surface)] rounded-xl border border-[var(--border-subtle)] p-4 sm:p-6 shadow-[var(--shadow-card)] lesson-markdown-body max-w-none space-y-4"
+                                            onClick={(e) => {
+                                                const img = e.target.closest('img[data-lesson-image="true"]');
+                                                if (img) {
+                                                    setFocusedImage({ src: img.getAttribute('src'), alt: img.getAttribute('alt') || 'Diagram' });
+                                                }
+                                            }}
                                         >
-                                            <Check className="w-4 h-4" />
-                                            <span>Mark as Completed &amp; Continue</span>
-                                        </button>
+                                            <div dangerouslySetInnerHTML={{
+                                                __html: renderMarkdownContent(
+                                                    isCppCourse && activeModule?.orderIndex >= 3 && rawMd
+                                                        ? rawMd.replace(
+                                                            /^(\s*#{1,4}\s+)\d+\.(\d+\b)/gm,
+                                                            (_, hashes, topicNum) => `${hashes}${activeModule.orderIndex}.${topicNum}`
+                                                        )
+                                                        : isDsaCourse && activeModule?.orderIndex && lessonOrder && rawMd
+                                                            ? rawMd.replace(
+                                                                /^(\s*#{1,4}\s+)\d+\.\d+\b/m,
+                                                                (_, hashes) => `${hashes}${activeModule.orderIndex}.${lessonOrder}`
+                                                            )
+                                                            : rawMd
+                                                )
+                                            }} />
+                                        </div>
+
+                                        {contentSnippets.length > 0 && (
+                                            <div id="live-code-demo" className="space-y-4 pt-2 scroll-mt-36">
+                                                <h3 className="font-heading font-bold text-[var(--text-heading)] tracking-tight" style={{ fontSize: 'var(--course-h3-size)' }}>Live Code Demonstration</h3>
+                                                {contentSnippets.map((cs, idx) => (
+                                                    <LiveCodeDemo key={idx} snippet={cs} />
+                                                ))}
+                                            </div>
+                                        )}
+
+                                        <div className="pt-6 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-4">
+                                            <span className="text-xs text-[var(--text-muted)] font-medium">
+                                                Finished reading this lesson?
+                                            </span>
+                                            <button
+                                                onClick={handleMarkComplete}
+                                                className="flex items-center gap-2 px-5 py-2.5 rounded-[10px] text-xs font-semibold bg-[var(--color-primary)] text-[var(--color-primary-text)] hover:bg-[var(--color-primary-hover)] transition-all shadow-xs cursor-pointer border-0"
+                                            >
+                                                <Check className="w-4 h-4" />
+                                                <span>Mark as Completed &amp; Continue</span>
+                                            </button>
+                                        </div>
                                     </div>
-                                </div>
                                 );
                             })()}
 
                             {/* ── TAB: Interactive Code Visualizer (Protected Logic + Theme Bridge) ─────── */}
+                            {activeTab === 'visualizer' && !hasVisualizer && isDsaCourse && (
+                                <div className="bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)] p-8 text-center space-y-3 animate-fadeInUp">
+                                    <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-500 mx-auto flex items-center justify-center">
+                                        <PlayCircle className="w-6 h-6" />
+                                    </div>
+                                    <h3 className="text-base font-bold text-[var(--text-heading)]">Visualization coming soon</h3>
+                                    <p className="text-xs text-[var(--text-secondary)] max-w-md mx-auto">
+                                        An interactive visualization for <span className="font-semibold">{currentLessonDoc?.title || 'this topic'}</span> is not yet available. Review the Lesson Content, Code Playground, and Summary tabs to master this concept.
+                                    </p>
+                                </div>
+                            )}
                             {activeTab === 'visualizer' && hasVisualizer && (
                                 <VisualizerErrorBoundary key={visualizerType}>
                                     <div className="animate-fadeInUp visualizer-theme-bridge">
@@ -3194,22 +3244,19 @@ const CourseLearningView = () => {
                                 if (examStage === 'result' && quizResult) {
                                     return (
                                         <div className="space-y-4 animate-fadeInUp">
-                                            <div className={`p-6 sm:p-5 rounded-3xl border space-y-4 ${
-                                                quizResult.passed
-                                                    ? 'bg-emerald-500/10 border-emerald-500/30'
-                                                    : 'bg-amber-500/10 border-amber-500/30'
-                                            }`}>
+                                            <div className={`p-6 sm:p-5 rounded-3xl border space-y-4 ${quizResult.passed
+                                                ? 'bg-emerald-500/10 border-emerald-500/30'
+                                                : 'bg-amber-500/10 border-amber-500/30'
+                                                }`}>
                                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                                     <div className="flex items-center gap-4">
-                                                        <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 ${
-                                                            quizResult.passed ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white'
-                                                        }`}>
+                                                        <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 ${quizResult.passed ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white'
+                                                            }`}>
                                                             {quizResult.passed ? <Award className="w-8 h-8" /> : <AlertCircle className="w-8 h-8" />}
                                                         </div>
                                                         <div>
-                                                            <span className={`text-[10px] uppercase font-bold tracking-widest px-2.5 py-0.5 rounded-full ${
-                                                                quizResult.passed ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' : 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
-                                                            }`}>
+                                                            <span className={`text-[10px] uppercase font-bold tracking-widest px-2.5 py-0.5 rounded-full ${quizResult.passed ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' : 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
+                                                                }`}>
                                                                 {quizResult.passed ? 'PASSED & CERTIFIED' : 'ATTEMPT COMPLETED — NEEDS REVIEW'}
                                                             </span>
                                                             <h2 className="text-xl sm:text-2xl font-extrabold mt-1 text-[var(--text-heading)]">
@@ -3272,24 +3319,21 @@ const CourseLearningView = () => {
                                                         <div key={idx} className="p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] space-y-3">
                                                             <div className="flex items-start justify-between gap-4">
                                                                 <div className="flex items-center gap-2.5">
-                                                                    <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
-                                                                        isQCorrect ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' : 'bg-rose-500/20 text-rose-700 dark:text-rose-300'
-                                                                    }`}>
+                                                                    <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${isQCorrect ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' : 'bg-rose-500/20 text-rose-700 dark:text-rose-300'
+                                                                        }`}>
                                                                         {idx + 1}
                                                                     </span>
                                                                     <h4 className="text-sm font-bold text-[var(--text-heading)] m-0">{q.questionText}</h4>
                                                                 </div>
-                                                                <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border shrink-0 ${
-                                                                    isQCorrect ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/30' : 'bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-500/30'
-                                                                }`}>
+                                                                <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border shrink-0 ${isQCorrect ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/30' : 'bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-500/30'
+                                                                    }`}>
                                                                     {isQCorrect ? `+${q.marks || 5} Marks` : '0 Marks'}
                                                                 </span>
                                                             </div>
 
                                                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                                                                <div className={`p-3 rounded-xl border ${
-                                                                    isQCorrect ? 'bg-emerald-500/10 border-emerald-500/30 text-[var(--text-heading)]' : 'bg-rose-500/10 border-rose-500/30 text-[var(--text-heading)]'
-                                                                }`}>
+                                                                <div className={`p-3 rounded-xl border ${isQCorrect ? 'bg-emerald-500/10 border-emerald-500/30 text-[var(--text-heading)]' : 'bg-rose-500/10 border-rose-500/30 text-[var(--text-heading)]'
+                                                                    }`}>
                                                                     <span className="block font-bold text-[10px] uppercase opacity-75">Your Answer:</span>
                                                                     <span className="font-semibold">{rev?.studentAnswer || 'Not Attempted'}</span>
                                                                 </div>
@@ -3444,11 +3488,10 @@ const CourseLearningView = () => {
                                             </div>
 
                                             <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-                                                <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-mono text-xs sm:text-sm font-bold border ${
-                                                    examTimeLeft !== null && examTimeLeft < 120
-                                                        ? 'bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-300 animate-pulse'
-                                                        : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--color-primary)]'
-                                                }`}>
+                                                <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-mono text-xs sm:text-sm font-bold border ${examTimeLeft !== null && examTimeLeft < 120
+                                                    ? 'bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-300 animate-pulse'
+                                                    : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--color-primary)]'
+                                                    }`}>
                                                     <Clock className="w-3.5 h-3.5" />
                                                     <span>{formatExamTime(examTimeLeft)}</span>
                                                 </div>
@@ -3506,15 +3549,13 @@ const CourseLearningView = () => {
                                                                     key={qIdx}
                                                                     type="button"
                                                                     onClick={() => setCurrentQIndex(qIdx)}
-                                                                    className={`w-8 h-8 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center relative ${
-                                                                        isCur ? 'ring-2 ring-[var(--color-primary)] ring-offset-2 ring-offset-[var(--bg-surface)]' : ''
-                                                                    } ${
-                                                                        isRev
+                                                                    className={`w-8 h-8 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center relative ${isCur ? 'ring-2 ring-[var(--color-primary)] ring-offset-2 ring-offset-[var(--bg-surface)]' : ''
+                                                                        } ${isRev
                                                                             ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/40 font-bold'
                                                                             : isAns
                                                                                 ? 'bg-[var(--color-primary)] text-[var(--color-primary-text)] shadow-xs border-0'
                                                                                 : 'bg-[var(--bg-elevated)] text-[var(--text-heading)] hover:bg-[var(--color-accent-soft)] border border-[var(--border-subtle)]'
-                                                                    }`}
+                                                                        }`}
                                                                 >
                                                                     {qIdx + 1}
                                                                     {isRev && <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-amber-500" />}
@@ -3539,11 +3580,10 @@ const CourseLearningView = () => {
                                                             <button
                                                                 type="button"
                                                                 onClick={() => setMarkedForReview(prev => ({ ...prev, [currentQIndex]: !prev[currentQIndex] }))}
-                                                                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 border cursor-pointer ${
-                                                                    isCurrentMarked
-                                                                        ? 'bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-300'
-                                                                        : 'bg-[var(--bg-elevated)] hover:bg-[var(--color-accent-soft)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
-                                                                }`}
+                                                                className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 border cursor-pointer ${isCurrentMarked
+                                                                    ? 'bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-300'
+                                                                    : 'bg-[var(--bg-elevated)] hover:bg-[var(--color-accent-soft)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
+                                                                    }`}
                                                             >
                                                                 <Flag className="w-3.5 h-3.5" />
                                                                 <span>{isCurrentMarked ? 'Marked for Review' : 'Mark for Review'}</span>
@@ -3563,25 +3603,22 @@ const CourseLearningView = () => {
                                                                         key={optIdx}
                                                                         type="button"
                                                                         onClick={() => setSelectedAnswers(prev => ({ ...prev, [currentQIndex]: opt }))}
-                                                                        className={`w-full text-left p-4 rounded-xl text-xs font-medium transition-all flex items-center justify-between border cursor-pointer ${
-                                                                            isSelected
-                                                                                ? 'bg-[var(--color-accent-soft)] border-[var(--color-primary)] text-[var(--text-heading)] shadow-xs'
-                                                                                : 'bg-[var(--bg-elevated)] hover:bg-[var(--color-accent-soft)]/50 border-[var(--border-subtle)] text-[var(--text-body)]'
-                                                                        }`}
+                                                                        className={`w-full text-left p-4 rounded-xl text-xs font-medium transition-all flex items-center justify-between border cursor-pointer ${isSelected
+                                                                            ? 'bg-[var(--color-accent-soft)] border-[var(--color-primary)] text-[var(--text-heading)] shadow-xs'
+                                                                            : 'bg-[var(--bg-elevated)] hover:bg-[var(--color-accent-soft)]/50 border-[var(--border-subtle)] text-[var(--text-body)]'
+                                                                            }`}
                                                                     >
                                                                         <div className="flex items-center gap-3 min-w-0">
-                                                                            <span className={`w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 border ${
-                                                                                isSelected
-                                                                                    ? 'bg-[var(--color-primary)] text-[var(--color-primary-text)] border-transparent'
-                                                                                    : 'bg-[var(--bg-surface)] text-[var(--text-heading)] border-[var(--border-subtle)]'
-                                                                            }`}>
+                                                                            <span className={`w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 border ${isSelected
+                                                                                ? 'bg-[var(--color-primary)] text-[var(--color-primary-text)] border-transparent'
+                                                                                : 'bg-[var(--bg-surface)] text-[var(--text-heading)] border-[var(--border-subtle)]'
+                                                                                }`}>
                                                                                 {optionLetters[optIdx] || optIdx + 1}
                                                                             </span>
                                                                             <span className="font-semibold text-[var(--text-heading)]">{opt}</span>
                                                                         </div>
-                                                                        <div className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
-                                                                            isSelected ? 'border-[var(--color-primary)]' : 'border-[var(--border-strong)]'
-                                                                        }`}>
+                                                                        <div className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${isSelected ? 'border-[var(--color-primary)]' : 'border-[var(--border-strong)]'
+                                                                            }`}>
                                                                             {isSelected && <div className="w-2 h-2 rounded-full bg-[var(--color-primary)]" />}
                                                                         </div>
                                                                     </button>
@@ -3742,34 +3779,67 @@ const CourseLearningView = () => {
                             {/* ── TAB 5: Code Ideas / Labs (Monaco Live Editor & Runner) ──────── */}
                             {activeTab === 'code' && (
                                 <div className="space-y-4 animate-fadeInUp">
-                                    <div className="flex items-center justify-between bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)] px-4 py-3 shadow-[var(--shadow-card)]">
+                                    <div className="flex flex-wrap items-center justify-between gap-3 bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)] px-4 py-3 shadow-[var(--shadow-card)]">
                                         <div className="flex items-center gap-2">
                                             <Terminal className="w-4 h-4 text-[var(--color-primary)]" />
                                             <span className="font-heading text-xs font-bold text-[var(--text-heading)] uppercase tracking-wider">Interactive Playground</span>
                                         </div>
-                                        <button
-                                            onClick={handleRunPlaygroundCode}
-                                            disabled={executingCode}
-                                            className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--color-primary)] text-[var(--color-primary-text)] hover:bg-[var(--color-primary-hover)] transition-all shadow-xs cursor-pointer border-0"
-                                        >
-                                            <Play className="w-3.5 h-3.5 fill-current" />
-                                            <span>{executingCode ? 'Running...' : 'Run Code'}</span>
-                                        </button>
+                                        <div className="flex items-center gap-2.5">
+                                            <select
+                                                value={playgroundLang || courseDefaultLang}
+                                                onChange={(e) => {
+                                                    const nextLang = e.target.value;
+                                                    setPlaygroundLang(nextLang);
+                                                    setPlaygroundCode(getStarterCode(nextLang, cleanLessonTitle(lessonData?.title)));
+                                                }}
+                                                className="px-3 py-1.5 rounded-xl text-xs font-mono font-semibold bg-[var(--bg-input)] border border-[var(--border-subtle)] text-[var(--text-heading)] focus:outline-none focus:border-[var(--color-primary)] cursor-pointer"
+                                            >
+                                                {LANGUAGE_OPTIONS.map((opt) => (
+                                                    <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                                ))}
+                                            </select>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    downloadTextFile(getDefaultFileName(playgroundLang || courseDefaultLang, 'playground'), playgroundCode);
+                                                }}
+                                                disabled={!playgroundCode}
+                                                className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[var(--bg-elevated)] text-[var(--text-heading)] hover:bg-[var(--color-accent-soft)] border border-[var(--border-subtle)] transition-all cursor-pointer disabled:opacity-50"
+                                                title="Download source code file"
+                                            >
+                                                <Download className="w-3.5 h-3.5" />
+                                                <span>Download Code</span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => handleRunPlaygroundCode('')}
+                                                disabled={executingCode}
+                                                className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--color-primary)] text-[var(--color-primary-text)] hover:bg-[var(--color-primary-hover)] transition-all shadow-xs cursor-pointer border-0 disabled:opacity-60"
+                                            >
+                                                <Play className="w-3.5 h-3.5 fill-current" />
+                                                <span>{executingCode ? 'Running...' : 'Run Code'}</span>
+                                            </button>
+                                        </div>
                                     </div>
 
-                                    <div className="h-96 rounded-2xl overflow-hidden border border-[var(--border-subtle)] shadow-[var(--shadow-card)]">
-                                        <CodeEditor
-                                            code={playgroundCode}
-                                            setCode={setPlaygroundCode}
-                                            language={isCCourse ? 'c' : isCppCourse ? 'cpp' : isJavaCourse ? 'java' : isDsaCourse ? 'cpp' : 'python'}
+                                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+                                        <div className="h-[520px] rounded-2xl overflow-hidden border border-[var(--border-subtle)] shadow-[var(--shadow-card)]">
+                                            <CodeEditor
+                                                code={playgroundCode}
+                                                setCode={setPlaygroundCode}
+                                                language={playgroundLang || courseDefaultLang}
+                                            />
+                                        </div>
+
+                                        <InteractiveTerminal
+                                            ref={playgroundTerminalRef}
+                                            title={`Interactive Terminal (${courseLangLabel})`}
+                                            onStateChange={setPlaygroundExecState}
+                                            onRunClick={(stdinText) => handleRunPlaygroundCode(stdinText)}
+                                            minHeight="520px"
+                                            maxHeight="420px"
+                                            className="h-[520px]"
                                         />
-                                    </div>
-
-                                    <div className="p-4 rounded-2xl bg-[#111B24] border border-[var(--border-subtle)] space-y-2 shadow-inner">
-                                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#9DB6C9] block">Execution Output ({courseDomainName})</span>
-                                        <pre className="font-mono text-xs text-emerald-400 whitespace-pre-wrap min-h-[40px] m-0">
-                                            {codeOutput || `Click "Run Code" to compile and execute against the ${courseDomainName} execution engine.`}
-                                        </pre>
                                     </div>
                                 </div>
                             )}
@@ -3839,11 +3909,10 @@ const CourseLearningView = () => {
                                                                 <span className="font-semibold text-[var(--text-heading)] truncate">
                                                                     Module {m.orderIndex || idx + 1}: {m.title}
                                                                 </span>
-                                                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
-                                                                    status.isCompleted
-                                                                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
-                                                                        : 'bg-[var(--bg-elevated)] text-[var(--text-muted)]'
-                                                                }`}>
+                                                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${status.isCompleted
+                                                                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
+                                                                    : 'bg-[var(--bg-elevated)] text-[var(--text-muted)]'
+                                                                    }`}>
                                                                     {status.isCompleted ? '100% Done' : `${status.progressPercent}%`}
                                                                 </span>
                                                             </div>

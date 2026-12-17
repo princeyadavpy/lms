@@ -23,7 +23,8 @@ const QuizzesPortal = () => {
         }).catch(console.error).finally(() => setLoading(false));
     }, []);
 
-    const dynamicQuizzes = courses.flatMap(c =>
+    const enrolledCourses = courses.filter(c => c.isEnrolled !== false);
+    const displayQuizzes = enrolledCourses.flatMap(c =>
         (c.quizzes || []).map(q => ({
             id: `${c._id}-${q.moduleId}`,
             title: q.title,
@@ -40,15 +41,6 @@ const QuizzesPortal = () => {
             prerequisite: `Complete all topics in ${q.moduleTitle} to unlock examination`
         }))
     );
-
-    const fallbackQuizzes = [
-        { id: 'q1', title: 'Quiz 01: Python Variables and Operations', courseName: 'Programming in Python', courseId: courses[0]?._id, status: 'Completed', score: 20, maxMarks: 20, percentage: 100, attempts: 1, timeLimit: 15 },
-        { id: 'q2', title: 'Quiz 02: Control Flow & Branching', courseName: 'Programming in Python', courseId: courses[0]?._id, status: 'Available', maxMarks: 20, attempts: 0, timeLimit: 15 },
-        { id: 'q3', title: "Module 01: Programming Fundamentals & C Life Cycle Exam", courseName: "Programming in 'C'", courseId: courses.find(c => c.category === 'C')?._id, status: 'Available', maxMarks: 20, attempts: 0, timeLimit: 15 },
-        { id: 'q4', title: "Module 02: 'C' Tokens & Data Types Exam", courseName: "Programming in 'C'", courseId: courses.find(c => c.category === 'C')?._id, status: 'Locked', prerequisite: "Complete all topics in Module 02: 'C' Tokens", maxMarks: 20, attempts: 0, timeLimit: 15 },
-    ];
-
-    const displayQuizzes = dynamicQuizzes.length > 0 ? dynamicQuizzes : fallbackQuizzes;
 
     const filteredQuizzes = displayQuizzes.filter(q => {
         if (selectedCourseFilter !== 'ALL' && q.courseId !== selectedCourseFilter) return false;

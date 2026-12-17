@@ -105,6 +105,7 @@ const batchRoutes = require('./routes/batches');
 const courseRoutes = require('./routes/courses');
 const labRoutes = require('./routes/labs');
 const notificationRoutes = require('./routes/notifications');
+const judge0Routes = require('./routes/judge0');
 
 // Mount routes under configured BASE_URL prefix (e.g. /lms/api) as well as /api fallback
 const lmsApiPrefix = `${BASE_URL}/api`.replace(/\/+/g, '/');
@@ -125,6 +126,7 @@ prefixes.forEach(prefix => {
     app.use(`${prefix}/courses`, courseRoutes);
     app.use(`${prefix}/labs`, labRoutes);
     app.use(`${prefix}/notifications`, notificationRoutes);
+    app.use(`${prefix}/judge0`, judge0Routes);
     app.get(`${prefix}/health`, (req, res) => res.json({ status: 'ok', timestamp: new Date().toISOString(), baseUrl: BASE_URL }));
 });
 

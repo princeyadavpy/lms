@@ -1,6 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../api/axios';
+import { AuthContext } from '../../contexts/AuthContext';
+import { getUserStorageId, getLocalStudentProgress } from '../../utils/studentStorage';
 import ScrollReveal from '../../components/ui/ScrollReveal';
 import {
     BookOpen, Clock, Play, Sparkles, Search, GraduationCap,
@@ -24,31 +26,27 @@ const CAT_CFG = {
 const FALLBACK_THUMBNAIL = 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600&auto=format&fit=crop&q=80';
 
 const DEFAULT_COURSES = [
-    { _id: 'seed-dsa', title: 'Data Structures and Algorithms (DSA)', code: 'DSA-MODERN-2', category: 'DSA', level: 'Intermediate', description: 'Complete curriculum in Data Structures and Algorithms based on ANSI C (C89), GNU/Linux environment, Graphviz, Gnuplot, and classical algorithms literature.', thumbnailUrl: FALLBACK_THUMBNAIL, estimatedTotalHours: 51, totalModulesCount: 9, overallPercentage: 0, isEnrolled: true },
+    { _id: 'seed-dsa', title: 'Data Structures and Algorithms (DSA)', code: 'DSA-MODERN-2', category: 'DSA', level: 'Intermediate', description: 'Complete curriculum in Data Structures and Algorithms based on ANSI C (C89), GNU/Linux environment, Graphviz, Gnuplot, and classical algorithms literature.', thumbnailUrl: FALLBACK_THUMBNAIL, estimatedTotalHours: 51, totalModulesCount: 9, overallPercentage: 0, isEnrolled: false },
     { _id: 'seed-ml', title: 'Machine Learning & Predictive Modeling', code: 'ML-201', category: 'ML', level: 'Intermediate', description: 'Supervised and unsupervised learning, regression, classification, random forests, clustering with Scikit-Learn.', thumbnailUrl: 'https://images.unsplash.com/photo-1555949963-ff9fe0c870eb?w=600&auto=format&fit=crop&q=80', estimatedTotalHours: 40, totalModulesCount: 6, overallPercentage: 0, isEnrolled: false },
     { _id: 'seed-dl', title: 'Deep Learning, Neural Networks & PyTorch', code: 'DL-301', category: 'DL', level: 'Advanced', description: 'Multi-layer perceptrons, CNNs for computer vision, RNNs, and transformer architectures using PyTorch.', thumbnailUrl: 'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?w=600&auto=format&fit=crop&q=80', estimatedTotalHours: 50, totalModulesCount: 8, overallPercentage: 0, isEnrolled: false },
     { _id: 'seed-genai', title: 'Generative AI, LLMs & Prompt Engineering', code: 'GENAI-401', category: 'GEN AI', level: 'Advanced', description: 'Large Language Models, attention mechanisms, prompt engineering, fine-tuning, and RAG pipelines.', thumbnailUrl: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=600&auto=format&fit=crop&q=80', estimatedTotalHours: 35, totalModulesCount: 5, overallPercentage: 0, isEnrolled: false },
     { _id: 'seed-agentic', title: 'Agentic AI & Autonomous Multi-Agent Systems', code: 'AGNT-501', category: 'AGENTIC AI', level: 'Advanced', description: 'Autonomous decision-making loops (ReAct), multi-agent coordination, tool calling, and LangGraph workflows.', thumbnailUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600&auto=format&fit=crop&q=80', estimatedTotalHours: 42, totalModulesCount: 6, overallPercentage: 0, isEnrolled: false },
-    { _id: 'seed-py', title: 'Python Programming Masterclass', code: 'SHU-PY-101', category: 'PYTHON', level: 'Beginner', description: 'Comprehensive 12-module Python curriculum: fundamentals, OOP, Multithreading, Databases, and Data Science with NumPy, Pandas, Matplotlib.', thumbnailUrl: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80', estimatedTotalHours: 48, totalModulesCount: 12, overallPercentage: 9, isEnrolled: true },
+    { _id: 'seed-py', title: 'Python Programming Masterclass', code: 'SHU-PY-101', category: 'PYTHON', level: 'Beginner', description: 'Comprehensive 12-module Python curriculum: fundamentals, OOP, Multithreading, Databases, and Data Science with NumPy, Pandas, Matplotlib.', thumbnailUrl: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=600&auto=format&fit=crop&q=80', estimatedTotalHours: 48, totalModulesCount: 12, overallPercentage: 0, isEnrolled: false },
     { _id: 'seed-c', title: "Programming in 'C'", code: 'C-SYS-101', category: 'C', level: 'Beginner', description: "Complete C programming curriculum: Tokens, Control Statements, Loops, Arrays, Functions, Pointers, Structures, File Handling, and Dynamic Memory.", thumbnailUrl: 'https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=600&auto=format&fit=crop&q=80', estimatedTotalHours: 40, totalModulesCount: 11, overallPercentage: 0, isEnrolled: false },
     { _id: 'seed-cpp', title: "Programming in 'C++'", code: 'CPP-OOP-201', category: 'C++', level: 'Intermediate', description: "Complete C++ programming curriculum: OOP Concepts, C++ Tokens, Classes & Objects, Overloading, Constructors, Inheritance, Files, and Exception Handling.", thumbnailUrl: 'https://images.unsplash.com/photo-1542831371-29b0f74f9713?w=600&auto=format&fit=crop&q=80', estimatedTotalHours: 42, totalModulesCount: 9, overallPercentage: 0, isEnrolled: false },
     { _id: 'seed-java', title: 'Java Enterprise & Backend Engineering', code: 'JAVA-ENT-201', category: 'JAVA', level: 'Intermediate', description: 'Core Java, JVM internals, Collections, Multi-threading, Streams API, and Spring Boot microservices.', thumbnailUrl: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&auto=format&fit=crop&q=80', estimatedTotalHours: 45, totalModulesCount: 7, overallPercentage: 0, isEnrolled: false },
 ];
 
 const CoursesPortal = () => {
+    const { user } = useContext(AuthContext);
+    const userStorageId = getUserStorageId(user);
     const [courses, setCourses] = useState([]);
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState('');
     const [cat, setCat] = useState('ALL');
     const [sortBy, setSortBy] = useState('enrolled');
     const [lockedModalCourse, setLockedModalCourse] = useState(null);
-    const [localProgressMap, setLocalProgressMap] = useState(() => {
-        try {
-            return JSON.parse(localStorage.getItem('higen_student_progress') || '{}');
-        } catch {
-            return {};
-        }
-    });
+    const [localProgressMap, setLocalProgressMap] = useState(() => getLocalStudentProgress(userStorageId));
 
     const [backendProgressMap, setBackendProgressMap] = useState({});
 
@@ -92,13 +90,14 @@ const CoursesPortal = () => {
     };
 
     useEffect(() => {
+        setLocalProgressMap(getLocalStudentProgress(userStorageId));
         fetchCourses();
         const handleWindowFocus = () => fetchCourses();
         window.addEventListener('focus', handleWindowFocus);
 
         const handleProgressUpdated = (e) => {
             try {
-                const stored = JSON.parse(localStorage.getItem('higen_student_progress') || '{}');
+                const stored = getLocalStudentProgress(userStorageId);
                 setLocalProgressMap(stored);
                 if (e.detail?.courseId && e.detail?.overallPercentage !== undefined) {
                     setCourses(prev => prev.map(c => {
@@ -122,7 +121,7 @@ const CoursesPortal = () => {
             window.removeEventListener('course-progress-updated', handleProgressUpdated);
             window.removeEventListener('storage', handleProgressUpdated);
         };
-    }, []);
+    }, [userStorageId]);
 
     const getCourseProgress = (course) => {
         const cId = course._id ? course._id.toString() : '';
@@ -172,7 +171,7 @@ const CoursesPortal = () => {
                                 placeholder="Search topic, tech, code..."
                                 value={search}
                                 onChange={e => setSearch(e.target.value)}
-                                className="th-input pl-9"
+                                className="th-input pl-10"
                             />
                         </div>
                         <div className="relative flex items-center">
@@ -181,7 +180,7 @@ const CoursesPortal = () => {
                                 value={sortBy}
                                 onChange={e => setSortBy(e.target.value)}
                                 aria-label="Sort courses"
-                                className="th-input pl-8 pr-3 cursor-pointer"
+                                className="th-input pl-9 pr-8 cursor-pointer"
                             >
                                 <option value="enrolled">Allocated First</option>
                                 <option value="progress">Highest Progress</option>
@@ -219,8 +218,48 @@ const CoursesPortal = () => {
 
             {/* ── Courses Grid ────────────────────────────────────── */}
             {loading ? (
-                <div className="flex justify-center items-center h-56 rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
-                    <div className="hl-spinner w-8 h-8" />
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 animate-pulse" aria-label="Loading courses">
+                    {Array.from({ length: 6 }).map((_, idx) => (
+                        <div
+                            key={idx}
+                            className="rounded-2xl overflow-hidden bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] flex flex-col justify-between"
+                        >
+                            <div>
+                                {/* Thumbnail skeleton */}
+                                <div className="h-44 bg-[var(--bg-elevated)] relative p-3 flex flex-col justify-between">
+                                    <div className="flex items-center justify-between">
+                                        <div className="h-6 w-20 rounded-full bg-[var(--bg-surface)]/80" />
+                                        <div className="h-6 w-20 rounded-full bg-[var(--bg-surface)]/80" />
+                                    </div>
+                                    <div className="h-5 w-24 rounded-md bg-[var(--bg-surface)]/80" />
+                                </div>
+
+                                {/* Card Body skeleton */}
+                                <div className="p-5 pb-3 space-y-3">
+                                    <div className="h-5 w-3/4 rounded-lg bg-[var(--bg-elevated)]" />
+                                    <div className="space-y-1.5">
+                                        <div className="h-3.5 w-full rounded bg-[var(--bg-elevated)]" />
+                                        <div className="h-3.5 w-5/6 rounded bg-[var(--bg-elevated)]" />
+                                    </div>
+                                    <div className="flex items-center justify-between pt-3 border-t border-[var(--border-subtle)]">
+                                        <div className="h-3.5 w-12 rounded bg-[var(--bg-elevated)]" />
+                                        <div className="h-3.5 w-20 rounded bg-[var(--bg-elevated)]" />
+                                        <div className="h-5 w-20 rounded-md bg-[var(--bg-elevated)]" />
+                                    </div>
+                                    <div className="pt-1 space-y-1.5">
+                                        <div className="flex justify-between">
+                                            <div className="h-3 w-16 rounded bg-[var(--bg-elevated)]" />
+                                            <div className="h-3 w-8 rounded bg-[var(--bg-elevated)]" />
+                                        </div>
+                                        <div className="h-1.5 w-full rounded-full bg-[var(--bg-elevated)]" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="px-5 pb-5 pt-2">
+                                <div className="h-10 w-full rounded-xl bg-[var(--bg-elevated)]" />
+                            </div>
+                        </div>
+                    ))}
                 </div>
             ) : filtered.length === 0 ? (
                 <div className="p-6 text-center rounded-3xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]">

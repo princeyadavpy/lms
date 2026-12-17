@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../api/axios';
 import { AuthContext } from '../../contexts/AuthContext';
+import { getUserStorageId, getLocalStudentProgress } from '../../utils/studentStorage';
 import ScrollReveal from '../../components/ui/ScrollReveal';
 import {
     BookOpen, Code2, HelpCircle, Award, BarChart3,
@@ -23,22 +24,12 @@ const ActionLink = ({ to, children, variant = 'primary' }) => (
 
 const StudentDashboard = () => {
     const { user } = useContext(AuthContext);
+    const userStorageId = getUserStorageId(user);
     const [courses, setCourses] = useState([]);
     const [labs, setLabs] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [localProgressMap, setLocalProgressMap] = useState(() => {
-        try {
-            return JSON.parse(localStorage.getItem('higen_student_progress') || '{}');
-        } catch {
-            return {};
-        }
-    });
+    const [localProgressMap, setLocalProgressMap] = useState(() => getLocalStudentProgress(userStorageId));
     const [backendProgressMap, setBackendProgressMap] = useState({});
-
-    const DEFAULT_DASHBOARD_COURSES = [
-        { _id: 'seed-dsa', title: 'Data Structures and Algorithms (DSA)', code: 'DSA-MODERN-2', isEnrolled: true, overallPercentage: 0 },
-        { _id: 'seed-py', title: 'Python Programming Masterclass', code: 'SHU-PY-101', isEnrolled: true, overallPercentage: 0 }
-    ];
 
     const fetchDashboardData = async () => {
         try {
@@ -48,15 +39,13 @@ const StudentDashboard = () => {
                 api.get('/courses/progress/my')
             ]);
             if (cRes.status === 'fulfilled' && cRes.value.data.success) {
-                const list = cRes.value.data.data || [];
-                setCourses(list.length > 0 ? list : DEFAULT_DASHBOARD_COURSES);
+                setCourses(cRes.value.data.data || []);
             } else {
                 try {
                     const retryRes = await api.get('/courses');
-                    const list = retryRes.data?.data || [];
-                    setCourses(list.length > 0 ? list : DEFAULT_DASHBOARD_COURSES);
+                    setCourses(retryRes.data?.data || []);
                 } catch {
-                    setCourses(prev => prev.length > 0 ? prev : DEFAULT_DASHBOARD_COURSES);
+                    setCourses(prev => prev);
                 }
             }
             if (lRes.status === 'fulfilled' && lRes.value.data.success) {
@@ -73,11 +62,12 @@ const StudentDashboard = () => {
     };
 
     useEffect(() => {
+        setLocalProgressMap(getLocalStudentProgress(userStorageId));
         fetchDashboardData();
 
         const handleProgressUpdated = async (e) => {
             try {
-                const stored = JSON.parse(localStorage.getItem('higen_student_progress') || '{}');
+                const stored = getLocalStudentProgress(userStorageId);
                 setLocalProgressMap(stored);
                 if (e.detail?.courseId && e.detail?.overallPercentage !== undefined) {
                     setCourses(prev => prev.map(c => {
@@ -107,7 +97,7 @@ const StudentDashboard = () => {
             window.removeEventListener('course-progress-updated', handleProgressUpdated);
             window.removeEventListener('storage', handleProgressUpdated);
         };
-    }, []);
+    }, [userStorageId]);
 
     const institutionName = user?.institutionId?.name || user?.orgId?.name || '';
     const batchName = user?.batchIds?.[0]?.name || '';
@@ -123,7 +113,7 @@ const StudentDashboard = () => {
     };
 
     const enrolledCourses = courses.filter(c => c.isEnrolled !== false);
-    const activeCourseList = enrolledCourses.length > 0 ? enrolledCourses : courses;
+    const activeCourseList = enrolledCourses;
     const sortedForResume = [...activeCourseList].sort((a, b) => {
         const aId = a._id ? a._id.toString() : '';
         const bId = b._id ? b._id.toString() : '';
@@ -135,10 +125,17 @@ const StudentDashboard = () => {
     const displayCourses = sortedForResume.slice(0, 2);
     const displayLabs = labs.slice(0, 2);
 
-    const upcomingQuizzes = [
-        { id: 'q1', title: 'Quiz – Control Flow', courseName: courses[0]?.title || 'Course Quiz', courseId: courses[0]?._id },
-        { id: 'q2', title: 'Quiz – Backtracking', courseName: courses[1]?.title || 'Course Quiz', courseId: courses[1]?._id }
-    ];
+    const readyQuizzes = activeCourseList.flatMap(c =>
+        (c.quizzes || [])
+            .filter(q => !q.isLocked && !q.isCompleted)
+            .map(q => ({
+                id: `${c._id}-${q.moduleId}`,
+                title: q.title,
+                courseName: c.title,
+                courseId: c._id
+            }))
+    );
+    const upcomingQuizzes = readyQuizzes.slice(0, 2);
     const avgProgress = activeCourseList.length > 0
         ? activeCourseList.reduce((sum, c) => sum + getCourseProgress(c), 0) / activeCourseList.length
         : 0;
@@ -146,7 +143,7 @@ const StudentDashboard = () => {
     const stats = [
         { label: 'Active Courses', value: `${activeCourseList.length}`, sub: 'Enrolled Modules', icon: BookOpen },
         { label: 'Lab Exercises', value: `${labs.length}`, sub: 'Practice Challenges', icon: Code2 },
-        { label: 'Quizzes Ready', value: `${courses.reduce((sum, c) => sum + (c.quizzes?.length || 0), 0) || 6}`, sub: 'Knowledge Checks', icon: HelpCircle },
+        { label: 'Quizzes Ready', value: `${readyQuizzes.length}`, sub: 'Knowledge Checks', icon: HelpCircle },
         { label: 'Overall Progress', value: `${Math.round(avgProgress)}%`, sub: 'Curriculum Mastery', icon: Award },
     ];
 
@@ -257,6 +254,14 @@ const StudentDashboard = () => {
                             </Link>
                         </div>
 
+                        {displayCourses.length === 0 ? (
+                            <div className="flex-1 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] p-6 flex flex-col items-center justify-center text-center gap-2">
+                                <BookOpen size={24} className="text-[var(--text-muted)]" />
+                                <p className="text-xs font-semibold text-[var(--text-heading)] m-0">No Active Courses Yet</p>
+                                <p className="text-xs text-[var(--text-muted)] m-0">Courses assigned or enrolled for your account will appear here.</p>
+                                <ActionLink to="/student/courses" variant="outline">Browse Courses</ActionLink>
+                            </div>
+                        ) : (
                         <div className="flex flex-col gap-3.5">
                             {displayCourses.map((course) => {
                                 const progress = getCourseProgress(course);
@@ -302,6 +307,7 @@ const StudentDashboard = () => {
                                 );
                             })}
                         </div>
+                        )}
                     </div>
 
                     {/* Recommended Labs */}
@@ -375,6 +381,14 @@ const StudentDashboard = () => {
                         </Link>
                     </div>
 
+                    {upcomingQuizzes.length === 0 ? (
+                        <div className="rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] p-6 flex flex-col items-center justify-center text-center gap-2">
+                            <HelpCircle size={24} className="text-[var(--text-muted)]" />
+                            <p className="text-xs font-semibold text-[var(--text-heading)] m-0">No Quizzes Ready Yet</p>
+                            <p className="text-xs text-[var(--text-muted)] m-0">Complete module lessons in your enrolled courses to unlock quizzes.</p>
+                            <ActionLink to="/student/quizzes" variant="outline">View Quizzes</ActionLink>
+                        </div>
+                    ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         {upcomingQuizzes.map(quiz => (
                             <div
@@ -394,6 +408,7 @@ const StudentDashboard = () => {
                             </div>
                         ))}
                     </div>
+                    )}
                 </div>
             </ScrollReveal>
         </div>

@@ -2,20 +2,16 @@ import React, { useState, useEffect, useContext } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../api/axios';
 import { AuthContext } from '../../contexts/AuthContext';
+import { getUserStorageId, getLocalStudentProgress } from '../../utils/studentStorage';
 import ScrollReveal from '../../components/ui/ScrollReveal';
 import { TrendingUp, BookOpen, Award, GraduationCap, ArrowRight, Clock } from 'lucide-react';
 
 const MyProgress = () => {
     const { user } = useContext(AuthContext);
+    const userStorageId = getUserStorageId(user);
     const [courses, setCourses] = useState([]);
     const [backendProgressMap, setBackendProgressMap] = useState({});
-    const [localProgressMap, setLocalProgressMap] = useState(() => {
-        try {
-            return JSON.parse(localStorage.getItem('higen_student_progress') || '{}');
-        } catch {
-            return {};
-        }
-    });
+    const [localProgressMap, setLocalProgressMap] = useState(() => getLocalStudentProgress(userStorageId));
     const [loading, setLoading] = useState(true);
 
     const fetchProgress = async () => {
@@ -30,9 +26,7 @@ const MyProgress = () => {
             if (pRes.status === 'fulfilled' && pRes.value.data?.success) {
                 setBackendProgressMap(pRes.value.data.data || {});
             }
-            try {
-                setLocalProgressMap(JSON.parse(localStorage.getItem('higen_student_progress') || '{}'));
-            } catch { /* ignore */ }
+            setLocalProgressMap(getLocalStudentProgress(userStorageId));
         } catch (err) {
             console.error('Failed to load progress:', err);
         } finally {
@@ -41,11 +35,12 @@ const MyProgress = () => {
     };
 
     useEffect(() => {
+        setLocalProgressMap(getLocalStudentProgress(userStorageId));
         fetchProgress();
 
         const handleProgressUpdated = async (e) => {
             try {
-                const stored = JSON.parse(localStorage.getItem('higen_student_progress') || '{}');
+                const stored = getLocalStudentProgress(userStorageId);
                 setLocalProgressMap(stored);
                 if (e?.detail?.courseId && e?.detail?.overallPercentage !== undefined) {
                     setCourses(prev => prev.map(c => {
@@ -71,7 +66,7 @@ const MyProgress = () => {
             window.removeEventListener('course-progress-updated', handleProgressUpdated);
             window.removeEventListener('storage', handleProgressUpdated);
         };
-    }, []);
+    }, [userStorageId]);
 
     const institutionName = user?.institutionId?.name || user?.orgId?.name || '';
     const batchName = user?.batchIds?.[0]?.name || '';
@@ -93,7 +88,7 @@ const MyProgress = () => {
     };
 
     const enrolledCourses = courses.filter(c => c.isEnrolled !== false);
-    const displayCourses = enrolledCourses.length > 0 ? enrolledCourses : courses;
+    const displayCourses = enrolledCourses;
 
     const avgCompletion = displayCourses.length > 0
         ? Math.round(displayCourses.reduce((sum, c) => sum + getCourseProgress(c), 0) / displayCourses.length)

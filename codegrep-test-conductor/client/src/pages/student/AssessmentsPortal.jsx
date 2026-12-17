@@ -12,24 +12,7 @@ const statusConfig = {
 };
 
 const AssessmentsPortal = () => {
-    const assessments = [
-        {
-            id: 'a1', title: 'Dynamic Pricing Calculator & Cart Checkout',
-            courseName: 'Shoolini – Python Programming', type: 'Coding Assignment',
-            status: 'Submitted', score: '95 / 100', submittedAt: 'Yesterday at 4:30 PM',
-            feedback: 'Excellent edge-case handling for discount calculation and floating-point roundoff.'
-        },
-        {
-            id: 'a2', title: 'N-Queens State Space Tree Solver',
-            courseName: 'Modern DSA II', type: 'Coding Problem',
-            status: 'Upcoming', deadline: 'In 4 days (Nov 24, 2026)', maxMarks: 100
-        },
-        {
-            id: 'a3', title: 'Hospital Management System OOP Architecture',
-            courseName: 'Modern C++ and Object-Oriented Design', type: 'Project Submission',
-            status: 'Under Review', submittedAt: 'Nov 15, 2026', maxMarks: 100
-        },
-    ];
+    const assessments = [];
 
     return (
         <div className="space-y-4 pb-5">
@@ -48,6 +31,22 @@ const AssessmentsPortal = () => {
             </div>
 
             <ScrollReveal>
+                {assessments.length === 0 ? (
+                    <div className="p-10 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-card)] text-center flex flex-col items-center gap-3">
+                        <CheckSquare size={32} className="text-[var(--text-muted)]" />
+                        <h3 className="text-base font-bold text-[var(--text-heading)] m-0">No Assessments Assigned Yet</h3>
+                        <p className="text-xs text-[var(--text-muted)] m-0 max-w-md">
+                            Course assignments and practical submissions will appear here once assigned or unlocked in your courses.
+                        </p>
+                        <Link
+                            to="/student/courses"
+                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[var(--color-primary)] text-[var(--color-primary-text)] hover:bg-[var(--color-primary-hover)] no-underline transition-colors"
+                        >
+                            <span>Browse Courses</span>
+                            <ArrowRight size={13} />
+                        </Link>
+                    </div>
+                ) : (
                 <div className="flex flex-col gap-4">
                     {assessments.map(ass => {
                         const stCls = statusConfig[ass.status] || statusConfig.Upcoming;
@@ -102,6 +101,7 @@ const AssessmentsPortal = () => {
                         );
                     })}
                 </div>
+                )}
             </ScrollReveal>
         </div>
     );

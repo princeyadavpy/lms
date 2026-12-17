@@ -1,7 +1,8 @@
 // Course-Wise default curricula with complete module and topic breakdowns
 import { cEnrichedData } from './cEnrichedData';
 import { cppEnrichedData, getCppEnrichmentForLesson } from './cppEnrichedData';
-import { dsaEnrichedData } from './dsaEnrichedData';
+import { dsaEnrichedData, getDsaEnrichmentForLesson } from './dsaEnrichedData';
+import { getDsaTopicMeta } from './dsaCurriculumRegistry';
 import { getPythonDefaultCurriculum } from './pythonCurriculum';
 
 export const getCourseWiseDefaultCurriculum = (courseId = '', code = '', title = '', category = '') => {
@@ -471,9 +472,26 @@ export const getCourseWiseDefaultCurriculum = (courseId = '', code = '', title =
             overallPercentage: 0,
             modules: [
                 {
-                    _id: 'dsa-mod-1',
+                    _id: 'dsa-mod-fund',
                     orderIndex: 1,
-                    title: "Module 1: Introduction to Algorithms and Complexity",
+                    title: "Module 1: Programming Fundamentals and Problem-Solving Basics",
+                    isLocked: false,
+                    isCompleted: false,
+                    progressPercent: 0,
+                    lessons: [
+                        { _id: 'dsa-l-fund-1', orderIndex: 1, title: "1.1 Introduction to Programming", isCompleted: false, content: "" },
+                        { _id: 'dsa-l-fund-2', orderIndex: 2, title: "1.2 Variables, Data Types and Operators", isCompleted: false, content: "" },
+                        { _id: 'dsa-l-fund-3', orderIndex: 3, title: "1.3 Control Flow Statements", isCompleted: false, content: "" },
+                        { _id: 'dsa-l-fund-4', orderIndex: 4, title: "1.4 Functions and Modular Programming", isCompleted: false, content: "" },
+                        { _id: 'dsa-l-fund-5', orderIndex: 5, title: "1.5 Memory Management and Pointers", isCompleted: false, content: "" },
+                        { _id: 'dsa-l-fund-6', orderIndex: 6, title: "1.6 Basic Problem-Solving Techniques", isCompleted: false, content: "" }
+                    ]
+                },
+                {
+                    _id: 'dsa-mod-1',
+                    orderIndex: 2,
+                    enrichIdx: 1,
+                    title: "Module 2: Introduction to Algorithms and Complexity",
                     isLocked: false,
                     isCompleted: false,
                     progressPercent: 0,
@@ -487,13 +505,15 @@ export const getCourseWiseDefaultCurriculum = (courseId = '', code = '', title =
                         { _id: 'dsa-l1-7', orderIndex: 7, title: "1.7 Big O, Big Omega and Big Theta Notations", isCompleted: false, content: "### 1.7 Big O, Big Omega and Big Theta Notations\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Big O, Big Omega and Big Theta Notations** coming up next." },
                         { _id: 'dsa-l1-8', orderIndex: 8, title: "1.8 Asymptotic Analysis", isCompleted: false, content: "### 1.8 Asymptotic Analysis\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Asymptotic Analysis** coming up next." },
                         { _id: 'dsa-l1-9', orderIndex: 9, title: "1.9 Arrays: 1D and 2D", isCompleted: false, content: "### 1.9 Arrays: 1D and 2D\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Arrays: 1D and 2D** coming up next." },
-                        { _id: 'dsa-l1-10', orderIndex: 10, title: "1.10 Dynamic Memory Allocation: malloc(), calloc(), realloc(), free()", isCompleted: false, content: "### 1.10 Dynamic Memory Allocation: malloc(), calloc(), realloc(), free()\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Dynamic Memory Allocation: malloc(), calloc(), realloc(), free()** coming up next." }
+                        { _id: 'dsa-l1-10', orderIndex: 10, title: "1.10 Dynamic Memory Allocation: malloc(), calloc(), realloc(), free()", isCompleted: false, content: "### 1.10 Dynamic Memory Allocation: malloc(), calloc(), realloc(), free()\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Dynamic Memory Allocation: malloc(), calloc(), realloc(), free()** coming up next." },
+                        { _id: 'dsa-l1-11', orderIndex: 11, title: "1.11 Advanced Complexity Analysis: Recurrences & Amortized", isCompleted: false, content: "" }
                     ]
                 },
                 {
                     _id: 'dsa-mod-2',
-                    orderIndex: 2,
-                    title: "Module 2: Arrays and Strings",
+                    orderIndex: 3,
+                    enrichIdx: 2,
+                    title: "Module 3: Arrays and Strings",
                     isLocked: false,
                     isCompleted: false,
                     progressPercent: 0,
@@ -508,13 +528,16 @@ export const getCourseWiseDefaultCurriculum = (courseId = '', code = '', title =
                         { _id: 'dsa-l2-8', orderIndex: 8, title: "2.8 String Matching Algorithms", isCompleted: false, content: "### 2.8 String Matching Algorithms\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **String Matching Algorithms** coming up next." },
                         { _id: 'dsa-l2-9', orderIndex: 9, title: "2.9 Two-Pointer Technique", isCompleted: false, content: "### 2.9 Two-Pointer Technique\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Two-Pointer Technique** coming up next." },
                         { _id: 'dsa-l2-10', orderIndex: 10, title: "2.10 Sliding Window Technique", isCompleted: false, content: "### 2.10 Sliding Window Technique\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Sliding Window Technique** coming up next." },
-                        { _id: 'dsa-l2-11', orderIndex: 11, title: "2.11 Prefix Sum and Subarrays", isCompleted: false, content: "### 2.11 Prefix Sum and Subarrays\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Prefix Sum and Subarrays** coming up next." }
+                        { _id: 'dsa-l2-11', orderIndex: 11, title: "2.11 Prefix Sum and Subarrays", isCompleted: false, content: "### 2.11 Prefix Sum and Subarrays\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Prefix Sum and Subarrays** coming up next." },
+                        { _id: 'dsa-l2-12', orderIndex: 12, title: "2.12 Array-Based Problem-Solving: Rotation, Kadane's & Dynamic Arrays", isCompleted: false, content: "" },
+                        { _id: 'dsa-l2-13', orderIndex: 13, title: "2.13 String Processing: Subsequences & Longest Unique Substring", isCompleted: false, content: "" }
                     ]
                 },
                 {
                     _id: 'dsa-mod-3',
-                    orderIndex: 3,
-                    title: "Module 3: Linked Lists",
+                    orderIndex: 4,
+                    enrichIdx: 3,
+                    title: "Module 4: Linked Lists",
                     isLocked: false,
                     isCompleted: false,
                     progressPercent: 0,
@@ -528,13 +551,15 @@ export const getCourseWiseDefaultCurriculum = (courseId = '', code = '', title =
                         { _id: 'dsa-l3-7', orderIndex: 7, title: "3.7 Reversing a Linked List", isCompleted: false, content: "### 3.7 Reversing a Linked List\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Reversing a Linked List** coming up next." },
                         { _id: 'dsa-l3-8', orderIndex: 8, title: "3.8 Detecting Loops (Floyd's Cycle Detection)", isCompleted: false, content: "### 3.8 Detecting Loops (Floyd's Cycle Detection)\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Detecting Loops (Floyd's Cycle Detection)** coming up next." },
                         { _id: 'dsa-l3-9', orderIndex: 9, title: "3.9 Merge Two Sorted Linked Lists", isCompleted: false, content: "### 3.9 Merge Two Sorted Linked Lists\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Merge Two Sorted Linked Lists** coming up next." },
-                        { _id: 'dsa-l3-10', orderIndex: 10, title: "3.10 Fast and Slow Pointer Technique", isCompleted: false, content: "### 3.10 Fast and Slow Pointer Technique\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Fast and Slow Pointer Technique** coming up next." }
+                        { _id: 'dsa-l3-10', orderIndex: 10, title: "3.10 Fast and Slow Pointer Technique", isCompleted: false, content: "### 3.10 Fast and Slow Pointer Technique\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Fast and Slow Pointer Technique** coming up next." },
+                        { _id: 'dsa-l3-11', orderIndex: 11, title: "3.11 Advanced Linked List Problems: Intersection, Palindrome & Circular Doubly", isCompleted: false, content: "" }
                     ]
                 },
                 {
                     _id: 'dsa-mod-4',
-                    orderIndex: 4,
-                    title: "Module 4: Stacks and Queues",
+                    orderIndex: 5,
+                    enrichIdx: 4,
+                    title: "Module 5: Stacks and Queues",
                     isLocked: false,
                     isCompleted: false,
                     progressPercent: 0,
@@ -551,13 +576,17 @@ export const getCourseWiseDefaultCurriculum = (courseId = '', code = '', title =
                         { _id: 'dsa-l4-10', orderIndex: 10, title: "4.10 Circular Queue", isCompleted: false, content: "### 4.10 Circular Queue\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Circular Queue** coming up next." },
                         { _id: 'dsa-l4-11', orderIndex: 11, title: "4.11 Priority Queue", isCompleted: false, content: "### 4.11 Priority Queue\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Priority Queue** coming up next." },
                         { _id: 'dsa-l4-12', orderIndex: 12, title: "4.12 Deque (Double-Ended Queue)", isCompleted: false, content: "### 4.12 Deque (Double-Ended Queue)\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Deque (Double-Ended Queue)** coming up next." },
-                        { _id: 'dsa-l4-13', orderIndex: 13, title: "4.13 Queue Implementation Using Stacks", isCompleted: false, content: "### 4.13 Queue Implementation Using Stacks\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Queue Implementation Using Stacks** coming up next." }
+                        { _id: 'dsa-l4-13', orderIndex: 13, title: "4.13 Queue Implementation Using Stacks", isCompleted: false, content: "### 4.13 Queue Implementation Using Stacks\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Queue Implementation Using Stacks** coming up next." },
+                        { _id: 'dsa-l4-14', orderIndex: 14, title: "4.14 Stack Implementation Using Queues", isCompleted: false, content: "" },
+                        { _id: 'dsa-l4-15', orderIndex: 15, title: "4.15 Monotonic Stack, Stock Span & Largest Rectangle in Histogram", isCompleted: false, content: "" },
+                        { _id: 'dsa-l4-16', orderIndex: 16, title: "4.16 Sliding Window Maximum & Advanced Queue Applications", isCompleted: false, content: "" }
                     ]
                 },
                 {
                     _id: 'dsa-mod-5',
-                    orderIndex: 5,
-                    title: "Module 5: Recursion and Backtracking",
+                    orderIndex: 6,
+                    enrichIdx: 5,
+                    title: "Module 6: Recursion and Backtracking",
                     isLocked: false,
                     isCompleted: false,
                     progressPercent: 0,
@@ -573,13 +602,15 @@ export const getCourseWiseDefaultCurriculum = (courseId = '', code = '', title =
                         { _id: 'dsa-l5-9', orderIndex: 9, title: "5.9 N-Queens Problem", isCompleted: false, content: "### 5.9 N-Queens Problem\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **N-Queens Problem** coming up next." },
                         { _id: 'dsa-l5-10', orderIndex: 10, title: "5.10 Rat in a Maze", isCompleted: false, content: "### 5.10 Rat in a Maze\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Rat in a Maze** coming up next." },
                         { _id: 'dsa-l5-11', orderIndex: 11, title: "5.11 Sudoku Solver", isCompleted: false, content: "### 5.11 Sudoku Solver\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Sudoku Solver** coming up next." },
-                        { _id: 'dsa-l5-12', orderIndex: 12, title: "5.12 Subsets and Permutations", isCompleted: false, content: "### 5.12 Subsets and Permutations\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Subsets and Permutations** coming up next." }
+                        { _id: 'dsa-l5-12', orderIndex: 12, title: "5.12 Subsets and Permutations", isCompleted: false, content: "### 5.12 Subsets and Permutations\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Subsets and Permutations** coming up next." },
+                        { _id: 'dsa-l5-13', orderIndex: 13, title: "5.13 Advanced Backtracking: Combinations, Word Search & Palindrome Partitioning", isCompleted: false, content: "" }
                     ]
                 },
                 {
                     _id: 'dsa-mod-6',
-                    orderIndex: 6,
-                    title: "Module 6: Searching Algorithms",
+                    orderIndex: 7,
+                    enrichIdx: 6,
+                    title: "Module 7: Searching Algorithms",
                     isLocked: false,
                     isCompleted: false,
                     progressPercent: 0,
@@ -590,13 +621,17 @@ export const getCourseWiseDefaultCurriculum = (courseId = '', code = '', title =
                         { _id: 'dsa-l6-4', orderIndex: 4, title: "6.4 First and Last Occurrence", isCompleted: false, content: "### 6.4 First and Last Occurrence\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **First and Last Occurrence** coming up next." },
                         { _id: 'dsa-l6-5', orderIndex: 5, title: "6.5 Search in Rotated Sorted Array", isCompleted: false, content: "### 6.5 Search in Rotated Sorted Array\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Search in Rotated Sorted Array** coming up next." },
                         { _id: 'dsa-l6-6', orderIndex: 6, title: "6.6 Ternary Search", isCompleted: false, content: "### 6.6 Ternary Search\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Ternary Search** coming up next." },
-                        { _id: 'dsa-l6-7', orderIndex: 7, title: "6.7 Quickselect Algorithm", isCompleted: false, content: "### 6.7 Quickselect Algorithm\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Quickselect Algorithm** coming up next." }
+                        { _id: 'dsa-l6-7', orderIndex: 7, title: "6.7 Quickselect Algorithm", isCompleted: false, content: "### 6.7 Quickselect Algorithm\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Quickselect Algorithm** coming up next." },
+                        { _id: 'dsa-l6-8', orderIndex: 8, title: "6.8 Lower Bound, Upper Bound, Insert Position & 2D Matrix Search", isCompleted: false, content: "" },
+                        { _id: 'dsa-l6-9', orderIndex: 9, title: "6.9 Peak Element, Nearly Sorted Search, Allocate Books & Aggressive Cows", isCompleted: false, content: "" },
+                        { _id: 'dsa-l6-10', orderIndex: 10, title: "6.10 Median of Two Sorted Arrays", isCompleted: false, content: "" }
                     ]
                 },
                 {
                     _id: 'dsa-mod-7',
-                    orderIndex: 7,
-                    title: "Module 7: Sorting Algorithms",
+                    orderIndex: 8,
+                    enrichIdx: 7,
+                    title: "Module 8: Sorting Algorithms",
                     isLocked: false,
                     isCompleted: false,
                     progressPercent: 0,
@@ -612,13 +647,15 @@ export const getCourseWiseDefaultCurriculum = (courseId = '', code = '', title =
                         { _id: 'dsa-l7-9', orderIndex: 9, title: "7.9 Bucket Sort", isCompleted: false, content: "### 7.9 Bucket Sort\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Bucket Sort** coming up next." },
                         { _id: 'dsa-l7-10', orderIndex: 10, title: "7.10 Shell Sort", isCompleted: false, content: "### 7.10 Shell Sort\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Shell Sort** coming up next." },
                         { _id: 'dsa-l7-11', orderIndex: 11, title: "7.11 Stability and In-place Sorting", isCompleted: false, content: "### 7.11 Stability and In-place Sorting\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Stability and In-place Sorting** coming up next." },
-                        { _id: 'dsa-l7-12', orderIndex: 12, title: "7.12 Comparison of Sorting Algorithms", isCompleted: false, content: "### 7.12 Comparison of Sorting Algorithms\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Comparison of Sorting Algorithms** coming up next." }
+                        { _id: 'dsa-l7-12', orderIndex: 12, title: "7.12 Comparison of Sorting Algorithms", isCompleted: false, content: "### 7.12 Comparison of Sorting Algorithms\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Comparison of Sorting Algorithms** coming up next." },
+                        { _id: 'dsa-l7-13', orderIndex: 13, title: "7.13 TimSort, Custom Object Sorting & Comparison Lower Bounds", isCompleted: false, content: "" }
                     ]
                 },
                 {
                     _id: 'dsa-mod-8',
-                    orderIndex: 8,
-                    title: "Module 8: Hashing",
+                    orderIndex: 9,
+                    enrichIdx: 8,
+                    title: "Module 9: Hashing",
                     isLocked: false,
                     isCompleted: false,
                     progressPercent: 0,
@@ -633,13 +670,15 @@ export const getCourseWiseDefaultCurriculum = (courseId = '', code = '', title =
                         { _id: 'dsa-l8-8', orderIndex: 8, title: "8.8 Double Hashing", isCompleted: false, content: "### 8.8 Double Hashing\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Double Hashing** coming up next." },
                         { _id: 'dsa-l8-9', orderIndex: 9, title: "8.9 Load Factor and Rehashing", isCompleted: false, content: "### 8.9 Load Factor and Rehashing\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Load Factor and Rehashing** coming up next." },
                         { _id: 'dsa-l8-10', orderIndex: 10, title: "8.10 Applications of Hashing", isCompleted: false, content: "### 8.10 Applications of Hashing\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Applications of Hashing** coming up next." },
-                        { _id: 'dsa-l8-11', orderIndex: 11, title: "8.11 HashMap and HashSet", isCompleted: false, content: "### 8.11 HashMap and HashSet\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **HashMap and HashSet** coming up next." }
+                        { _id: 'dsa-l8-11', orderIndex: 11, title: "8.11 HashMap and HashSet", isCompleted: false, content: "### 8.11 HashMap and HashSet\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **HashMap and HashSet** coming up next." },
+                        { _id: 'dsa-l8-12', orderIndex: 12, title: "8.12 Introduction to Bloom Filters & Probabilistic Hashing", isCompleted: false, content: "" }
                     ]
                 },
                 {
                     _id: 'dsa-mod-9',
-                    orderIndex: 9,
-                    title: "Module 9: Trees and Binary Search Trees",
+                    orderIndex: 10,
+                    enrichIdx: 9,
+                    title: "Module 10: Trees and Binary Search Trees",
                     isLocked: false,
                     isCompleted: false,
                     progressPercent: 0,
@@ -658,13 +697,92 @@ export const getCourseWiseDefaultCurriculum = (courseId = '', code = '', title =
                         { _id: 'dsa-l9-12', orderIndex: 12, title: "9.12 Height and Depth of Trees", isCompleted: false, content: "### 9.12 Height and Depth of Trees\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Height and Depth of Trees** coming up next." },
                         { _id: 'dsa-l9-13', orderIndex: 13, title: "9.13 Lowest Common Ancestor", isCompleted: false, content: "### 9.13 Lowest Common Ancestor\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Lowest Common Ancestor** coming up next." },
                         { _id: 'dsa-l9-14', orderIndex: 14, title: "9.14 Diameter of a Binary Tree", isCompleted: false, content: "### 9.14 Diameter of a Binary Tree\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Diameter of a Binary Tree** coming up next." },
-                        { _id: 'dsa-l9-15', orderIndex: 15, title: "9.15 Balanced Binary Trees", isCompleted: false, content: "### 9.15 Balanced Binary Trees\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Balanced Binary Trees** coming up next." }
+                        { _id: 'dsa-l9-15', orderIndex: 15, title: "9.15 Balanced Binary Trees", isCompleted: false, content: "### 9.15 Balanced Binary Trees\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Balanced Binary Trees** coming up next." },
+                        { _id: 'dsa-l9-16', orderIndex: 16, title: "9.16 BST Validation, Inorder Predecessor & Successor", isCompleted: false, content: "" },
+                        { _id: 'dsa-l9-17', orderIndex: 17, title: "9.17 Constructing Trees from Traversals, Tree Views & Boundary Traversal", isCompleted: false, content: "" },
+                        { _id: 'dsa-l9-18', orderIndex: 18, title: "9.18 Root-to-Leaf Paths & Maximum Path Sum", isCompleted: false, content: "" }
+                    ]
+                },
+                {
+                    _id: 'dsa-mod-heaps',
+                    orderIndex: 11,
+                    title: "Module 11: Heaps and Priority Queues",
+                    isLocked: false,
+                    isCompleted: false,
+                    progressPercent: 0,
+                    lessons: [
+                        { _id: 'dsa-l-heap-1', orderIndex: 1, title: "11.1 Introduction to Heaps & Array Representation", isCompleted: false, content: "" },
+                        { _id: 'dsa-l-heap-2', orderIndex: 2, title: "11.2 Heap Operations: Insertion, Deletion, Heapify & Build Heap", isCompleted: false, content: "" },
+                        { _id: 'dsa-l-heap-3', orderIndex: 3, title: "11.3 Priority Queue Using Heaps", isCompleted: false, content: "" },
+                        { _id: 'dsa-l-heap-4', orderIndex: 4, title: "11.4 Heap-Based Problem Solving: Top K, Merge K & Two Heaps Median", isCompleted: false, content: "" },
+                        { _id: 'dsa-l-heap-5', orderIndex: 5, title: "11.5 Advanced Heap Structures: Binomial & Fibonacci Heaps", isCompleted: false, content: "" }
+                    ]
+                },
+                {
+                    _id: 'dsa-mod-graphs',
+                    orderIndex: 12,
+                    title: "Module 12: Graph Data Structures and Algorithms",
+                    isLocked: false,
+                    isCompleted: false,
+                    progressPercent: 0,
+                    lessons: [
+                        { _id: 'dsa-l-graph-1', orderIndex: 1, title: "12.1 Introduction to Graphs & Terminology", isCompleted: false, content: "" },
+                        { _id: 'dsa-l-graph-2', orderIndex: 2, title: "12.2 Graph Representation: Adjacency Matrix, List & Edge List", isCompleted: false, content: "" },
+                        { _id: 'dsa-l-graph-3', orderIndex: 3, title: "12.3 Graph Traversal: BFS, DFS, Components & Cycle Detection", isCompleted: false, content: "" },
+                        { _id: 'dsa-l-graph-4', orderIndex: 4, title: "12.4 Directed Graph Algorithms: DAG, Topological Sort & SCC", isCompleted: false, content: "" },
+                        { _id: 'dsa-l-graph-5', orderIndex: 5, title: "12.5 Shortest Path Algorithms: Dijkstra, Bellman-Ford & Floyd-Warshall", isCompleted: false, content: "" },
+                        { _id: 'dsa-l-graph-6', orderIndex: 6, title: "12.6 Minimum Spanning Trees, Disjoint Set Union & Bridges", isCompleted: false, content: "" }
+                    ]
+                },
+                {
+                    _id: 'dsa-mod-greedy',
+                    orderIndex: 13,
+                    title: "Module 13: Greedy Algorithms",
+                    isLocked: false,
+                    isCompleted: false,
+                    progressPercent: 0,
+                    lessons: [
+                        { _id: 'dsa-l-greedy-1', orderIndex: 1, title: "13.1 Introduction to Greedy Algorithms", isCompleted: false, content: "" },
+                        { _id: 'dsa-l-greedy-2', orderIndex: 2, title: "13.2 Classic Greedy Problems: Activity Selection, Fractional Knapsack & Huffman", isCompleted: false, content: "" },
+                        { _id: 'dsa-l-greedy-3', orderIndex: 3, title: "13.3 Greedy Applications: Gas Station, Jump Game & Greedy vs DP", isCompleted: false, content: "" }
+                    ]
+                },
+                {
+                    _id: 'dsa-mod-dp',
+                    orderIndex: 14,
+                    title: "Module 14: Dynamic Programming",
+                    isLocked: false,
+                    isCompleted: false,
+                    progressPercent: 0,
+                    lessons: [
+                        { _id: 'dsa-l-dp-1', orderIndex: 1, title: "14.1 Introduction to Dynamic Programming: Memoization & Tabulation", isCompleted: false, content: "" },
+                        { _id: 'dsa-l-dp-2', orderIndex: 2, title: "14.2 One-Dimensional Dynamic Programming", isCompleted: false, content: "" },
+                        { _id: 'dsa-l-dp-3', orderIndex: 3, title: "14.3 Two-Dimensional and Grid Dynamic Programming", isCompleted: false, content: "" },
+                        { _id: 'dsa-l-dp-4', orderIndex: 4, title: "14.4 Knapsack and Subset-Based Dynamic Programming", isCompleted: false, content: "" },
+                        { _id: 'dsa-l-dp-5', orderIndex: 5, title: "14.5 Sequence and String Dynamic Programming", isCompleted: false, content: "" },
+                        { _id: 'dsa-l-dp-6', orderIndex: 6, title: "14.6 Advanced Dynamic Programming: MCM, Trees, Intervals & Bitmasks", isCompleted: false, content: "" }
+                    ]
+                },
+                {
+                    _id: 'dsa-mod-adv-ds',
+                    orderIndex: 15,
+                    title: "Module 15: Advanced Data Structures",
+                    isLocked: false,
+                    isCompleted: false,
+                    progressPercent: 0,
+                    lessons: [
+                        { _id: 'dsa-l-advds-1', orderIndex: 1, title: "15.1 Balanced Search Trees: AVL, Red-Black, B-Trees & B+ Trees", isCompleted: false, content: "" },
+                        { _id: 'dsa-l-advds-2', orderIndex: 2, title: "15.2 Trie Data Structure (Prefix Trees)", isCompleted: false, content: "" },
+                        { _id: 'dsa-l-advds-3', orderIndex: 3, title: "15.3 Range Query Data Structures: Segment Trees & Lazy Propagation", isCompleted: false, content: "" },
+                        { _id: 'dsa-l-advds-4', orderIndex: 4, title: "15.4 Advanced Query Data Structures: Fenwick Trees (BIT) & Sparse Tables", isCompleted: false, content: "" },
+                        { _id: 'dsa-l-advds-5', orderIndex: 5, title: "15.5 Other Advanced Data Structures: Skip Lists, Suffix Arrays & Suffix Trees", isCompleted: false, content: "" }
                     ]
                 },
                 {
                     _id: 'dsa-mod-10',
-                    orderIndex: 10,
-                    title: "Module 10: Advanced Algorithmic Techniques",
+                    orderIndex: 16,
+                    enrichIdx: 10,
+                    title: "Module 16: Advanced Algorithmic Techniques",
                     isLocked: false,
                     isCompleted: false,
                     progressPercent: 0,
@@ -678,7 +796,23 @@ export const getCourseWiseDefaultCurriculum = (courseId = '', code = '', title =
                         { _id: 'dsa-l10-7', orderIndex: 7, title: "10.7 Prefix Sum and Difference Arrays", isCompleted: false, content: "### 10.7 Prefix Sum and Difference Arrays\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Prefix Sum and Difference Arrays**." },
                         { _id: 'dsa-l10-8', orderIndex: 8, title: "10.8 Monotonic Stack and Queue", isCompleted: false, content: "### 10.8 Monotonic Stack and Queue\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Monotonic Stack and Queue**." },
                         { _id: 'dsa-l10-9', orderIndex: 9, title: "10.9 Meet in the Middle", isCompleted: false, content: "### 10.9 Meet in the Middle\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Meet in the Middle**." },
-                        { _id: 'dsa-l10-10', orderIndex: 10, title: "10.10 Randomized Algorithms", isCompleted: false, content: "### 10.10 Randomized Algorithms\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Randomized Algorithms**." }
+                        { _id: 'dsa-l10-10', orderIndex: 10, title: "10.10 Randomized Algorithms", isCompleted: false, content: "### 10.10 Randomized Algorithms\n\nDetailed notes, visual diagrams, complexity tables, and code examples for **Randomized Algorithms**." },
+                        { _id: 'dsa-l10-11', orderIndex: 11, title: "10.11 Reservoir Sampling, Coordinate Compression, Sweep Line & Mo's Algorithm", isCompleted: false, content: "" }
+                    ]
+                },
+                {
+                    _id: 'dsa-mod-math',
+                    orderIndex: 17,
+                    title: "Module 17: Mathematical Algorithms and Advanced Algorithm Analysis",
+                    isLocked: false,
+                    isCompleted: false,
+                    progressPercent: 0,
+                    lessons: [
+                        { _id: 'dsa-l-math-1', orderIndex: 1, title: "17.1 Number Theory: Primes, GCD/LCM, Extended Euclidean & Sieve", isCompleted: false, content: "" },
+                        { _id: 'dsa-l-math-2', orderIndex: 2, title: "17.2 Modular Arithmetic, Fast Exponentiation & Combinatorics", isCompleted: false, content: "" },
+                        { _id: 'dsa-l-math-3', orderIndex: 3, title: "17.3 Mathematical Foundations: Induction, Loop Invariants & Correctness", isCompleted: false, content: "" },
+                        { _id: 'dsa-l-math-4', orderIndex: 4, title: "17.4 Computational Complexity: P, NP, NP-Complete & Approximation", isCompleted: false, content: "" },
+                        { _id: 'dsa-l-math-5', orderIndex: 5, title: "17.5 Advanced Graph Optimization: Network Flow & Max-Flow Min-Cut", isCompleted: false, content: "" }
                     ]
                 }
             ]
@@ -687,15 +821,26 @@ export const getCourseWiseDefaultCurriculum = (courseId = '', code = '', title =
         dsaCurriculum.modules = dsaCurriculum.modules.map(mod => ({
             ...mod,
             lessons: (mod.lessons || []).map(les => {
-                const key = `${mod.orderIndex}-${les.orderIndex}`;
-                const candidate = dsaEnrichedData[key];
-                const enrichment = (candidate && candidate.title === les.title) ? candidate : null;
+                const enrichment = getDsaEnrichmentForLesson(mod, les);
+                const meta = getDsaTopicMeta(les._id, les.title);
+                const rawTitle = enrichment?.title || les.title;
+                const cleanTitle = rawTitle.replace(/^\s*\d+\.\d+\s*/, '');
+                const numberedTitle = `${mod.orderIndex}.${les.orderIndex} ${cleanTitle}`;
+                const rawContent = enrichment?.content || les.content || '';
+                const numberedContent = rawContent.replace(
+                    /^(\s*#{1,4}\s+)\d+\.\d+\b/m,
+                    (_, hashes) => `${hashes}${mod.orderIndex}.${les.orderIndex}`
+                );
                 return {
                     ...les,
-                    title: enrichment?.title || les.title,
-                    content: enrichment?.content || les.content,
+                    title: numberedTitle,
+                    content: numberedContent,
                     codeSnippets: enrichment?.codeSnippets || les.codeSnippets || [],
-                    aiSummary: enrichment?.aiSummary || les.aiSummary || null
+                    aiSummary: enrichment?.aiSummary || les.aiSummary || null,
+                    subtopics: meta?.subtopics || [],
+                    image: meta?.image || null,
+                    visualizerTarget: meta?.visualizerTarget || null,
+                    contentStatus: meta?.contentStatus || (enrichment ? 'enriched' : 'pending')
                 };
             })
         }));

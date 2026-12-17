@@ -2647,7 +2647,8 @@ export default function DSAInteractiveVisualizer({
             effectiveOrder,
             currentLessonDoc?.title,
             currentModule?.title,
-            visualizerType
+            visualizerType,
+            currentLessonDoc?._id
         );
     }, [moduleNumber, lessonOrder, currentModule, currentLessonDoc, visualizerType]);
 

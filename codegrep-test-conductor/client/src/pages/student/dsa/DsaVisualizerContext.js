@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react';
+import { getDsaVisualizerMapping } from '../courseWise/dsaCurriculumRegistry';
 
 export const DsaVisualizerContext = createContext(null);
 
@@ -39,7 +40,12 @@ const DSA_CURRICULUM_VIZ_MAP = {
     '10-6': [10, 'adv-two-pointer'], '10-7': [10, 'adv-prefix-diff-array'], '10-8': [10, 'adv-monotonic-stack-queue'], '10-9': [10, 'adv-meet-in-middle'], '10-10': [10, 'adv-randomized-algos'],
 };
 
-export function resolveDsaVisualizerTarget(moduleNumber, lessonOrder, lessonTitle = '', moduleTitle = '', visualizerType = '') {
+export function resolveDsaVisualizerTarget(moduleNumber, lessonOrder, lessonTitle = '', moduleTitle = '', visualizerType = '', lessonId = null) {
+    const registryMatch = getDsaVisualizerMapping(lessonId, lessonTitle);
+    if (registryMatch.found) {
+        return registryMatch.target;
+    }
+
     const lTitle = (lessonTitle || '').toLowerCase();
     const mTitle = (moduleTitle || '').toLowerCase();
 

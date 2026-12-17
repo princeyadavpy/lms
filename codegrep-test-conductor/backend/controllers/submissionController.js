@@ -1,6 +1,7 @@
 const Submission = require('../models/Submission');
 const Test = require('../models/Test');
 const Question = require('../models/Question');
+const judge0Service = require('../services/judge0Service');
 
 // ─── Start Exam ─────────────────────────────────────────────────────────────
 exports.startExam = async (req, res) => {
@@ -110,7 +111,28 @@ exports.submitExam = async (req, res) => {
                     marksAwarded = -((question.marks || 1) * negFrac);
                 }
             } else if (qType === 'coding') {
-                status = 'Pending'; // async evaluation
+                const codePayload = ans.answerData && typeof ans.answerData === 'object'
+                    ? ans.answerData
+                    : { code: String(ans.answerData || ''), language: 'python' };
+
+                if (codePayload.code && String(codePayload.code).trim() && Array.isArray(question.testCases) && question.testCases.length > 0) {
+                    try {
+                        const evalRes = await judge0Service.evaluateTestCases({
+                            source_code: codePayload.code,
+                            language: codePayload.language || 'python',
+                            testCases: question.testCases,
+                            maxScore: question.marks || 1,
+                        });
+                        marksAwarded = evalRes.scoreAwarded || 0;
+                        status = 'Evaluated';
+                    } catch (evalErr) {
+                        console.error('Coding question auto-eval failed:', evalErr.message);
+                        status = 'Pending';
+                    }
+                } else {
+                    status = 'Evaluated';
+                    marksAwarded = 0;
+                }
             }
 
             totalMarks += marksAwarded;

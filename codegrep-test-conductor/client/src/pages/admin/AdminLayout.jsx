@@ -1,8 +1,8 @@
 import React, { useContext, useState } from 'react';
 import { AuthContext } from '../../contexts/AuthContext';
 import { useNavigate, Outlet, Link, useLocation } from 'react-router-dom';
-import { COMPANY_LOGO_URL as companyLogo } from '../../utils/supabase/client';
 import ThemeToggle from '../../components/ui/ThemeToggle';
+import BrandLogo from '../../components/ui/BrandLogo';
 import LMSFooter from '../../components/layout/LMSFooter';
 import {
     LayoutDashboard,
@@ -69,17 +69,7 @@ const AdminLayout = () => {
         <>
             {/* Brand Header */}
             <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border-subtle)] h-16">
-                <Link to="/admin" className="flex items-center gap-2.5 no-underline">
-                    <img src={companyLogo} alt="HiGen Labs" className="h-8 w-auto object-contain shrink-0" />
-                    <div className="flex flex-col leading-none">
-                        <span className="text-base font-extrabold tracking-tight text-[var(--text-heading)]" style={{ fontFamily: 'var(--font-heading)' }}>
-                            HiGen Labs
-                        </span>
-                        <span className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider mt-0.5">
-                            Admin Console
-                        </span>
-                    </div>
-                </Link>
+                <BrandLogo to="/admin" iconClassName="h-8 w-auto" />
                 {onNavClick && (
                     <button
                         type="button"

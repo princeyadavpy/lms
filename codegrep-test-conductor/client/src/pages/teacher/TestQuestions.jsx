@@ -74,7 +74,7 @@ const TestCaseEditor = ({ testCases, addFn, removeFn, updateFn }) => (
                                 type="checkbox"
                                 checked={tc.isHidden}
                                 onChange={e => updateFn(i, 'isHidden', e.target.checked)}
-                                className="w-4 h-4 rounded accent-[#206060] dark:accent-[#339999]"
+                                className="w-4 h-4 rounded accent-[var(--primary)]"
                             />
                             <Lock size={12} /> Hidden
                         </label>
@@ -310,11 +310,10 @@ const TestQuestions = () => {
                 </h1>
                 <div className="ml-auto flex items-center gap-3 flex-wrap">
                     <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
-                            test?.published
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${test?.published
                                 ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
                                 : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
-                        }`}
+                            }`}
                     >
                         {test?.published ? 'Published' : 'Draft'}
                     </span>
@@ -583,11 +582,10 @@ const TestQuestions = () => {
                                             <p className="text-sm font-semibold truncate" style={{ color: 'var(--text-heading)' }}>{q.title}</p>
                                             <div className="flex flex-wrap items-center gap-2 mt-1">
                                                 <span
-                                                    className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
-                                                        q.type === 'Coding'
+                                                    className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${q.type === 'Coding'
                                                             ? 'bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25'
                                                             : 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/25'
-                                                    }`}
+                                                        }`}
                                                 >
                                                     {q.type}
                                                 </span>
@@ -670,11 +668,10 @@ const TestQuestions = () => {
                                                         return (
                                                             <div
                                                                 key={oi}
-                                                                className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border text-sm font-medium ${
-                                                                    isCorrect
+                                                                className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border text-sm font-medium ${isCorrect
                                                                         ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-700 dark:text-emerald-300'
                                                                         : ''
-                                                                }`}
+                                                                    }`}
                                                                 style={!isCorrect ? {
                                                                     backgroundColor: 'var(--bg-surface)',
                                                                     borderColor: 'var(--border-subtle)',
@@ -779,9 +776,8 @@ const TestQuestions = () => {
                                                         key={type}
                                                         type="button"
                                                         onClick={() => setEditType(type)}
-                                                        className={`py-2.5 px-4 rounded-xl text-sm font-semibold border flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                                                            active ? 'th-btn-primary border-transparent' : 'th-btn-outline'
-                                                        }`}
+                                                        className={`py-2.5 px-4 rounded-xl text-sm font-semibold border flex items-center justify-center gap-2 transition-all cursor-pointer ${active ? 'th-btn-primary border-transparent' : 'th-btn-outline'
+                                                            }`}
                                                     >
                                                         {type === 'Coding' ? <Code2 size={16} /> : <ListChecks size={16} />}
                                                         <span>{type}</span>
@@ -942,9 +938,8 @@ const TestQuestions = () => {
                                         key={type}
                                         type="button"
                                         onClick={() => setQuestionType(type)}
-                                        className={`py-3 px-4 rounded-xl text-sm font-semibold border flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                                            active ? 'th-btn-primary border-transparent' : 'th-btn-outline'
-                                        }`}
+                                        className={`py-3 px-4 rounded-xl text-sm font-semibold border flex items-center justify-center gap-2 transition-all cursor-pointer ${active ? 'th-btn-primary border-transparent' : 'th-btn-outline'
+                                            }`}
                                     >
                                         {type === 'Coding' ? <Code2 size={17} /> : <ListChecks size={17} />}
                                         <span>{type}</span>

@@ -2,8 +2,8 @@ import React, { useContext, useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../contexts/AuthContext';
 import api from '../../api/axios';
-import { COMPANY_LOGO_URL as companyLogo } from '../../utils/supabase/client';
 import ThemeToggle from '../ui/ThemeToggle';
+import BrandLogo from '../ui/BrandLogo';
 import {
     LayoutDashboard, BookOpen, Code2, CheckSquare, HelpCircle,
     TrendingUp, Bell, ChevronDown, LogOut, User, Shield, Award, Menu, X
@@ -97,30 +97,14 @@ const LMSNavbar = () => {
             ref={navRef}
             className="sticky top-0 z-50 w-full border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md transition-colors duration-200"
         >
-            <div className="w-full max-w-7xl mx-auto px-4 sm:px-6">
-                <div className="flex items-center justify-between gap-3 h-16">
+            <div className="w-full px-3 sm:px-5">
+                <div className="flex items-center justify-between gap-2 sm:gap-3 h-16">
                     {/* ── Left: Brand + Desktop Nav ─────────────────────────── */}
-                    <div className="flex items-center gap-4 xl:gap-5 min-w-0 flex-1">
-                        <Link
-                            to="/student"
-                            className="flex items-center gap-2.5 no-underline group min-w-0 shrink-0"
-                        >
-                            <img src={companyLogo} alt="HiGen Labs" className="h-8 w-auto object-contain shrink-0 transition-transform duration-200 group-hover:scale-105" />
-                            <div className="flex flex-col justify-center min-w-0">
-                                <span
-                                    className="text-base sm:text-lg font-extrabold tracking-tight leading-none text-[var(--text-heading)] truncate"
-                                    style={{ fontFamily: 'var(--font-heading)' }}
-                                >
-                                    HiGen Labs
-                                </span>
-                                <span className="hidden sm:block text-[10px] font-medium text-[var(--text-muted)] tracking-wide mt-0.5 leading-none">
-                                    Empowering Future Engineers
-                                </span>
-                            </div>
-                        </Link>
+                    <div className="flex items-center gap-3 xl:gap-5 min-w-0 flex-1">
+                        <BrandLogo to="/student" hideTaglineOnMobile />
 
                         {/* Desktop Nav Links */}
-                        <nav className="hidden lg:flex items-center gap-1 flex-nowrap" aria-label="Main Navigation">
+                        <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1 flex-nowrap" aria-label="Main Navigation">
                             {navLinks.map((link) => {
                                 const active = isActive(link);
                                 const Icon = link.icon;

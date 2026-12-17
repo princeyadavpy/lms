@@ -3,11 +3,13 @@ import Split from 'react-split';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
 import CodeEditor from '../../components/CodeEditor';
+import InteractiveTerminal from '../../components/InteractiveTerminal';
+import { EXEC_STATES, resolveLanguageId, getDefaultFileName, downloadTextFile } from '../../services/judge0Client';
 import ThemeToggle from '../../components/ui/ThemeToggle';
 import { useTheme } from '../../contexts/ThemeContext';
 import { detectVirtualMachine } from '../../utils/vmDetection';
 import { COMPANY_LOGO_URL as companyLogo } from '../../utils/supabase/client';
-import { Clock, Shield, AlertTriangle, ArrowLeft, ArrowRight, Play, CheckCircle2, Award, Check, Laptop } from 'lucide-react';
+import { Clock, Shield, AlertTriangle, ArrowLeft, ArrowRight, Play, CheckCircle2, Award, Check, Laptop, Download } from 'lucide-react';
 
 const TestTaker = () => {
     const { id } = useParams();
@@ -26,6 +28,8 @@ const TestTaker = () => {
     const [code, setCode] = useState('// Write your code here\n');
     const [language, setLanguage] = useState('javascript');
     const [theme, setTheme] = useState(() => (isDark ? 'vs-dark' : 'light'));
+    const [examExecState, setExamExecState] = useState(EXEC_STATES.IDLE);
+    const examTerminalRef = useRef(null);
 
     useEffect(() => {
         setTheme(isDark ? 'vs-dark' : 'light');
@@ -273,7 +277,7 @@ const TestTaker = () => {
             // Block PrintScreen
             if (e.key === 'PrintScreen') {
                 e.preventDefault();
-                try { navigator.clipboard?.writeText?.(''); } catch (_) {}
+                try { navigator.clipboard?.writeText?.(''); } catch (_) { }
                 logViolation('SCREENSHOT_ATTEMPT', 'PrintScreen key pressed! Screenshots are strictly forbidden.');
                 return;
             }
@@ -333,7 +337,7 @@ const TestTaker = () => {
 
     const enterFullscreen = () => {
         if (document.documentElement.requestFullscreen) {
-            document.documentElement.requestFullscreen().catch(() => {});
+            document.documentElement.requestFullscreen().catch(() => { });
         }
         setIsFullscreen(true);
     };
@@ -376,39 +380,27 @@ const TestTaker = () => {
         }));
     };
 
-    // Run Code against Sample Test Cases
+    // Run Code against Sample Test Cases via Judge0 Interactive Terminal
     const handleRun = async () => {
         if (!currentQuestion) return;
         setIsRunning(true);
         setRunResult(null);
         setOutputTab('result');
 
+        const sampleCases = (currentQuestion.testCases || []).filter(tc => !tc.isHidden);
+        const inputData = sampleCases[0]?.input || '';
         try {
-            const sampleCases = (currentQuestion.testCases || []).filter(tc => !tc.isHidden);
-            const inputData = sampleCases[0]?.input || '';
-            const res = await api.post('/execute/run', {
+            await examTerminalRef.current?.run({
                 source_code: code,
-                language_id: 100, // Python / C++ default mapping
-                stdin: inputData
+                language,
+                stdin: inputData,
             });
-
-            if (res.data.success) {
-                setRunResult({
-                    passed: true,
-                    stdout: res.data.data.stdout,
-                    stderr: res.data.data.stderr
-                });
-            } else {
-                setRunResult({ error: res.data.msg || 'Runtime error' });
-            }
-        } catch (err) {
-            setRunResult({ error: err.response?.data?.msg || err.message });
         } finally {
             setIsRunning(false);
         }
     };
 
-    // Submit Code for Evaluation
+    // Submit Code for Secure Graded Test Case Evaluation
     const handleSubmitCode = async () => {
         if (!currentQuestion) return;
         setIsSubmittingCode(true);
@@ -416,17 +408,21 @@ const TestTaker = () => {
         setOutputTab('submission');
 
         try {
-            const res = await api.post('/execute/testcases', {
+            const res = await runTestCasesOnJudge0({
                 source_code: code,
-                language_id: 100,
-                test_cases: currentQuestion.testCases || []
+                language,
+                questionId: currentQuestion._id,
+                test_cases: currentQuestion.testCases || [],
             });
 
-            if (res.data.success) {
-                setSubmitResult(res.data.data);
+            if (res.success) {
+                setSubmitResult(res.data);
+            } else {
+                setSubmitResult({ error: res.msg || 'Test case evaluation failed.' });
             }
         } catch (err) {
             console.error('Testcase submission error:', err);
+            setSubmitResult({ error: err.response?.data?.msg || err.message });
         } finally {
             setIsSubmittingCode(false);
         }
@@ -473,7 +469,7 @@ const TestTaker = () => {
                 if (res.data.success) {
                     setSubmissionResult(res.data.data || { totalMarks: 0 });
                     if (document.fullscreenElement) {
-                        document.exitFullscreen().catch(() => {});
+                        document.exitFullscreen().catch(() => { });
                     }
                 } else {
                     showViolationAlert(res.data.msg || 'Failed to submit exam. Please try again.');
@@ -481,7 +477,7 @@ const TestTaker = () => {
             } else {
                 setSubmissionResult({ totalMarks: 30, percentile: 95, rank: 2 });
                 if (document.fullscreenElement) {
-                    document.exitFullscreen().catch(() => {});
+                    document.exitFullscreen().catch(() => { });
                 }
             }
         } catch (err) {
@@ -492,7 +488,7 @@ const TestTaker = () => {
         }
     };
 
-    const handleEditorDidMount = () => {};
+    const handleEditorDidMount = () => { };
 
     // ── Mobile / Tablet Exam Restriction ─────────────────────────────────────
     if (!isDesktop) {
@@ -816,11 +812,10 @@ const TestTaker = () => {
                 <div className="flex items-center gap-2 sm:gap-3 shrink-0">
                     {timeLeft !== null && (
                         <div
-                            className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-mono font-bold border ${
-                                timeLeft < 300
-                                    ? 'bg-rose-500/12 text-rose-600 dark:text-rose-300 border-rose-500/30'
-                                    : ''
-                            }`}
+                            className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-mono font-bold border ${timeLeft < 300
+                                ? 'bg-rose-500/12 text-rose-600 dark:text-rose-300 border-rose-500/30'
+                                : ''
+                                }`}
                             style={timeLeft >= 300 ? {
                                 backgroundColor: 'var(--accent-blue-dim)',
                                 color: 'var(--text-heading)',
@@ -834,11 +829,10 @@ const TestTaker = () => {
 
                     <div className="hidden sm:flex items-center text-xs">
                         <span
-                            className={`px-3 py-1.5 rounded-xl font-semibold flex items-center gap-1.5 border ${
-                                warningCount > 0
-                                    ? 'bg-rose-500/12 text-rose-600 dark:text-rose-300 border-rose-500/30'
-                                    : 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
-                            }`}
+                            className={`px-3 py-1.5 rounded-xl font-semibold flex items-center gap-1.5 border ${warningCount > 0
+                                ? 'bg-rose-500/12 text-rose-600 dark:text-rose-300 border-rose-500/30'
+                                : 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                                }`}
                         >
                             <Shield size={13} />
                             {warningCount > 0 ? `${warningCount} Warning(s)` : 'Proctored Secure'}
@@ -875,13 +869,12 @@ const TestTaker = () => {
                                             <button
                                                 key={q._id}
                                                 onClick={() => switchQuestion(i)}
-                                                className={`w-9 h-9 rounded-xl text-xs font-bold transition-all flex items-center justify-center relative cursor-pointer border ${
-                                                    isActive
-                                                        ? 'th-btn-primary border-transparent shadow-sm'
-                                                        : isAnswered
-                                                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/35'
-                                                            : 'th-btn-outline'
-                                                }`}
+                                                className={`w-9 h-9 rounded-xl text-xs font-bold transition-all flex items-center justify-center relative cursor-pointer border ${isActive
+                                                    ? 'th-btn-primary border-transparent shadow-sm'
+                                                    : isAnswered
+                                                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/35'
+                                                        : 'th-btn-outline'
+                                                    }`}
                                             >
                                                 {i + 1}
                                                 {markedForReview[q._id] && (
@@ -929,11 +922,10 @@ const TestTaker = () => {
                                             </div>
                                             <button
                                                 onClick={toggleMarkForReview}
-                                                className={`text-xs px-3.5 py-1.5 rounded-xl font-semibold transition-all cursor-pointer border ${
-                                                    markedForReview[currentQuestion._id]
-                                                        ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/35'
-                                                        : 'th-btn-outline'
-                                                }`}
+                                                className={`text-xs px-3.5 py-1.5 rounded-xl font-semibold transition-all cursor-pointer border ${markedForReview[currentQuestion._id]
+                                                    ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/35'
+                                                    : 'th-btn-outline'
+                                                    }`}
                                             >
                                                 {markedForReview[currentQuestion._id] ? 'Marked for Review' : 'Mark for Review'}
                                             </button>
@@ -968,7 +960,7 @@ const TestTaker = () => {
                                                                 name={`mcq_${currentQuestion._id}`}
                                                                 checked={isSelected}
                                                                 onChange={() => handleMCQAnswer(opt)}
-                                                                className="w-4 h-4 accent-[#206060] dark:accent-[#339999]"
+                                                                className="w-4 h-4 accent-[var(--primary)]"
                                                             />
                                                             <span className="ml-3 text-sm">{opt}</span>
                                                         </label>
@@ -1028,13 +1020,12 @@ const TestTaker = () => {
                                                 <button
                                                     key={q._id}
                                                     onClick={() => switchQuestion(i)}
-                                                    className={`w-8 h-8 rounded-xl text-xs font-bold transition-all flex items-center justify-center relative cursor-pointer border ${
-                                                        isActive
-                                                            ? 'th-btn-primary border-transparent shadow-sm'
-                                                            : isAnswered
-                                                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/35'
-                                                                : 'th-btn-outline'
-                                                    }`}
+                                                    className={`w-8 h-8 rounded-xl text-xs font-bold transition-all flex items-center justify-center relative cursor-pointer border ${isActive
+                                                        ? 'th-btn-primary border-transparent shadow-sm'
+                                                        : isAnswered
+                                                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/35'
+                                                            : 'th-btn-outline'
+                                                        }`}
                                                 >
                                                     {i + 1}
                                                     {markedForReview[q._id] && (
@@ -1081,11 +1072,10 @@ const TestTaker = () => {
                                             </div>
                                             <button
                                                 onClick={toggleMarkForReview}
-                                                className={`text-xs px-3 py-1.5 rounded-xl font-semibold transition-all cursor-pointer border ${
-                                                    markedForReview[currentQuestion._id]
-                                                        ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/35'
-                                                        : 'th-btn-outline'
-                                                }`}
+                                                className={`text-xs px-3 py-1.5 rounded-xl font-semibold transition-all cursor-pointer border ${markedForReview[currentQuestion._id]
+                                                    ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/35'
+                                                    : 'th-btn-outline'
+                                                    }`}
                                             >
                                                 {markedForReview[currentQuestion._id] ? 'Marked' : 'Mark'}
                                             </button>
@@ -1196,6 +1186,16 @@ const TestTaker = () => {
                                                 <option value="light">Light Editor</option>
                                             </select>
                                         </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => downloadTextFile(getDefaultFileName(language, 'exam_solution'), code)}
+                                            disabled={!code}
+                                            className="th-btn-outline text-xs font-semibold px-2.5 py-1.5 rounded-lg inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                                            title="Download source code file"
+                                        >
+                                            <Download size={13} />
+                                            <span>Download Code</span>
+                                        </button>
                                     </div>
                                     <div className="flex-1 w-full h-full min-h-0 min-w-0 relative">
                                         <CodeEditor code={code} setCode={handleCodeChange} language={language} theme={theme} onMount={handleEditorDidMount} />
@@ -1250,35 +1250,58 @@ const TestTaker = () => {
 
                                     <div
                                         className="flex-1 overflow-y-auto p-3 sm:p-4 text-xs font-mono"
-                                        style={{ backgroundColor: '#111B24', color: '#F7F4F3' }}
+                                        style={{ backgroundColor: 'var(--bg)', color: 'var(--text)' }}
                                     >
                                         {outputTab === 'result' && (
-                                            <>
-                                                {!runResult && !isRunning && <div className="text-[#9DB6C9]">Run code to see test execution output here.</div>}
-                                                {isRunning && <div className="text-[#9DB6C9]">Executing code against test cases...</div>}
-                                                {runResult && !isRunning && (
-                                                    runResult.error ? (
-                                                        <div className="text-rose-400">{runResult.error}</div>
-                                                    ) : (
-                                                        <div className="space-y-2">
-                                                            <div className="text-emerald-400 font-bold">Standard Output:</div>
-                                                            <pre className="text-[#F7F4F3]/90 whitespace-pre-wrap">{runResult.stdout || 'Execution complete (no output).'}</pre>
-                                                            {runResult.stderr && <pre className="text-rose-400 whitespace-pre-wrap">{runResult.stderr}</pre>}
-                                                        </div>
-                                                    )
-                                                )}
-                                            </>
+                                            <InteractiveTerminal
+                                                ref={examTerminalRef}
+                                                title={`Sample Run (${language.toUpperCase()})`}
+                                                onStateChange={(st) => {
+                                                    setExamExecState(st);
+                                                    setIsRunning(st === EXEC_STATES.LOADING || st === EXEC_STATES.RUNNING);
+                                                }}
+                                                minHeight="130px"
+                                                maxHeight="220px"
+                                            />
                                         )}
                                         {outputTab === 'submission' && (
                                             <>
-                                                {!submitResult && !isSubmittingCode && <div className="text-[#9DB6C9]">Click &ldquo;Submit Code&rdquo; to test against hidden judge cases.</div>}
-                                                {isSubmittingCode && <div className="text-[#9DB6C9]">Evaluating against all test cases...</div>}
+                                                {!submitResult && !isSubmittingCode && <div className="text-[var(--muted)]">Click &ldquo;Submit Code&rdquo; to evaluate against all visible and hidden judge test cases.</div>}
+                                                {isSubmittingCode && <div className="text-[var(--muted)]">Evaluating against all test cases on Judge0...</div>}
                                                 {submitResult && !isSubmittingCode && (
-                                                    <div className="space-y-2">
-                                                        <div className="font-bold text-emerald-400">
-                                                            Cases Passed: {submitResult.passedCount || 0} / {submitResult.totalCount || 0}
+                                                    submitResult.error ? (
+                                                        <div className="text-[var(--error)]">{submitResult.error}</div>
+                                                    ) : (
+                                                        <div className="space-y-2.5">
+                                                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                                                <span className={`font-bold ${submitResult.failedCount === 0 ? 'text-[var(--success)]' : 'text-[var(--warning)]'}`}>
+                                                                    Cases Passed: {submitResult.passedCount || 0} / {submitResult.totalCases ?? submitResult.totalCount ?? 0}
+                                                                </span>
+                                                                {submitResult.maxMarks > 0 && (
+                                                                    <span className="text-[var(--text)] font-bold">
+                                                                        Score: {submitResult.scoreAwarded} / {submitResult.maxMarks}
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                            {(submitResult.results || []).map((tcRes, idx) => (
+                                                                <div key={idx} className="p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] flex flex-col gap-1">
+                                                                    <div className="flex items-center justify-between">
+                                                                        <span className={`font-bold ${tcRes.passed ? 'text-[var(--success)]' : 'text-[var(--error)]'}`}>
+                                                                            Test Case #{idx + 1} {tcRes.isHidden ? '(Hidden)' : ''} — {tcRes.passed ? 'Passed' : (tcRes.statusDescription || 'Failed')}
+                                                                        </span>
+                                                                        <span className="text-[11px] text-[var(--muted)]">
+                                                                            {tcRes.time ? `${tcRes.time}s` : ''} {tcRes.memory ? `• ${Math.round(tcRes.memory / 1024)} MB` : ''}
+                                                                        </span>
+                                                                    </div>
+                                                                    {(tcRes.compileOutput || tcRes.stderr) && (
+                                                                        <pre className="m-0 text-[11px] text-[var(--error)] whitespace-pre-wrap">
+                                                                            {tcRes.compileOutput || tcRes.stderr}
+                                                                        </pre>
+                                                                    )}
+                                                                </div>
+                                                            ))}
                                                         </div>
-                                                    </div>
+                                                    )
                                                 )}
                                             </>
                                         )}

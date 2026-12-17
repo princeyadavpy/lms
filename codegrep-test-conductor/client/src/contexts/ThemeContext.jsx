@@ -21,6 +21,7 @@ function getInitialTheme() {
 function applyThemeToDOM(theme) {
     if (typeof document === 'undefined') return;
     const root = document.documentElement;
+    root.dataset.theme = theme === 'dark' ? 'dark' : 'light';
     if (theme === 'dark') {
         root.classList.add('dark');
     } else {
@@ -29,7 +30,7 @@ function applyThemeToDOM(theme) {
     root.style.colorScheme = theme;
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-        meta.setAttribute('content', theme === 'dark' ? '#0F1D24' : '#206060');
+        meta.setAttribute('content', theme === 'dark' ? '#0F0E1A' : '#6D3FE0');
     }
 }
 
@@ -104,8 +105,8 @@ export const useTheme = () => {
         return {
             theme: 'light',
             isDark: false,
-            setTheme: () => {},
-            toggleTheme: () => {},
+            setTheme: () => { },
+            toggleTheme: () => { },
         };
     }
     return ctx;

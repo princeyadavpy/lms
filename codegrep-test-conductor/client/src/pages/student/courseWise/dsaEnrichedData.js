@@ -1,6 +1,8 @@
 // Comprehensive, Unique Enriched Data Structures & Algorithms (DSA) Curriculum
 // Rigorously structured for Academic Mastery, GATE, and High-Performance Technical Interviews.
 
+import { dsaExtendedData } from './dsaExtendedData';
+
 export const dsaEnrichedData = {
     // ═════════════════════════════════════════════════════════════════════════
     // MODULE 01: ALGORITHMS, COMPLEXITY & DYNAMIC MEMORY
@@ -45,7 +47,21 @@ int main(void) {
 \`\`\`output
 Index 2 score: 91
 Found 91 at index 2
-\`\`\``,
+\`\`\`
+
+#### Algorithm Design & Correctness
+Good **algorithm design** starts with decomposing the problem, choosing an appropriate data structure, and verifying **correctness** (base cases, loop invariants, and termination on all valid inputs).
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to explore Data Structure vs Algorithm fundamentals and see how memory organization impacts lookup efficiency.
+
+#### Common Mistakes & Edge Cases
+- **Confusing Data Structures with Algorithms**: A data structure organizes data in memory; an algorithm is the finite procedure operating on it.
+- **Ignoring Finiteness**: Loops without guaranteed termination violate the finiteness property of algorithms.
+
+#### Practice & Assessment
+1. *(Beginner)* Name the five essential properties of an algorithm. (**Answer:** Input, Output, Definiteness, Finiteness, Effectiveness.)
+2. *(Intermediate)* Why does searching 1,000,000 records take ~20 steps in a sorted array vs ~500,000 steps in an unsorted array? (**Answer:** Binary search halves the search space each step — log2(1,000,000) ≈ 20 — whereas linear search scans O(n) elements.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -122,7 +138,18 @@ int main(void) {
 
 \`\`\`output
 Static[1]=20, Dynamic=99
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Use the **Interactive Visualizer** tab to inspect linear vs non-linear and static vs dynamic taxonomy classifications.
+
+#### Common Mistakes & Edge Cases
+- **Assuming Non-Linear Means Unordered**: Trees and Heaps are non-linear yet strictly structured (e.g., BST or Heap order invariants).
+- **Choosing Static Arrays for Unbounded Growth**: Fixed stack arrays cannot resize at runtime; use dynamic heap allocation when size is unknown.
+
+#### Practice & Assessment
+1. *(Beginner)* Classify a Linked List along all three dimensions. (**Answer:** Non-primitive, Linear, Dynamic.)
+2. *(Intermediate)* Give one real-world use case for a non-linear graph structure. (**Answer:** Road networks / GPS routing, social networks, or dependency graphs.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -192,7 +219,18 @@ int main(void) {
 
 \`\`\`output
 Popped: 20, Next: 10
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to see how an ADT interface separates public operations from concrete memory implementations.
+
+#### Common Mistakes & Edge Cases
+- **Leaking Internal Details**: Letting callers mutate \`s->top\` or \`arr[]\` directly breaks ADT encapsulation and makes swapping implementations impossible.
+- **Missing Empty/Full Checks**: Calling \`pop()\` on an empty Stack ADT without checking \`isEmpty()\` causes underflow.
+
+#### Practice & Assessment
+1. *(Beginner)* What is the core difference between an ADT and a Data Structure? (**Answer:** ADT defines *what* operations exist and their behavior; a Data Structure defines *how* they are implemented in memory.)
+2. *(Intermediate)* How can a Stack ADT be implemented without changing any client code? (**Answer:** Swap an array-backed implementation for a singly linked list implementation behind the same \`push/pop/peek\` interface.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -263,7 +301,21 @@ int main(void) {
 \`\`\`output
 7 is Odd
 12 is Even
-\`\`\``,
+\`\`\`
+
+#### Characteristics of a Good Algorithm
+Every reliable algorithm should be **unambiguous** (clear steps), **finite** (terminates), **correct** (valid output for every legal input), **efficient** (optimal time & space), and **language-independent** when expressed as pseudocode or a flowchart.
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to view flowchart control-flow blocks and pseudocode translation.
+
+#### Common Mistakes & Edge Cases
+- **Language-Specific Syntax in Pseudocode**: Pseudocode should remain readable to any programmer without compiler-specific boilerplate.
+- **Ambiguous Decision Branches**: Every diamond decision node in a flowchart must clearly label both **Yes/True** and **No/False** paths.
+
+#### Practice & Assessment
+1. *(Beginner)* Which flowchart shape represents a boolean condition? (**Answer:** Diamond.)
+2. *(Intermediate)* Write pseudocode to find the largest of three numbers \`a, b, c\` and trace it on \`(7, 12, 5)\`.`,
         codeSnippets: [
             {
                 language: "c",
@@ -334,7 +386,18 @@ int main(void) {
 
 \`\`\`output
 Sum=30, Loop Ops=5 (O(n) Time, O(1) Space)
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to compare Time vs Auxiliary Space scaling across iterative and recursive routines.
+
+#### Common Mistakes & Edge Cases
+- **Forgetting Recursion Call Stack Space**: A recursive function with no extra arrays still uses \`O(depth)\` auxiliary space on the call stack.
+- **Counting Input Array in Auxiliary Space**: Auxiliary space excludes the input itself and measures only extra working memory.
+
+#### Practice & Assessment
+1. *(Beginner)* What does "In-Place" mean? (**Answer:** Uses \`O(1)\` auxiliary space.)
+2. *(Intermediate)* What is the auxiliary space complexity of recursive factorial \`fact(n)\`? (**Answer:** \`O(n)\` due to \`n\` active stack frames.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -403,7 +466,18 @@ int main(void) {
 
 \`\`\`output
 Best (10): 1 comp | Worst (99): 5 comps
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to compare Best, Average, and Worst-Case operation counts on sample inputs.
+
+#### Common Mistakes & Edge Cases
+- **Confusing Case Analysis with Asymptotic Notation**: Best/Average/Worst describe *input scenarios*; \`Ω / Θ / O\` describe *mathematical bounds* on any of those scenarios.
+- **Benchmarking Only Sorted Inputs**: Quick Sort runs in \`O(n log n)\` on average, but degrades to \`O(n²)\` on already-sorted inputs with a naive pivot.
+
+#### Practice & Assessment
+1. *(Beginner)* When does Linear Search hit its best case? (**Answer:** When the target is at index \`0\` — 1 comparison.)
+2. *(Intermediate)* Why do production SLAs focus on Worst-Case complexity? (**Answer:** To guarantee bounded latency even under adversarial or skewed inputs.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -473,7 +547,18 @@ int main(void) {
 
 \`\`\`output
 n=1024 -> O(log n)=10 steps, O(n)=1024 steps
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to inspect Big-O, Big-Omega, and Big-Theta growth bounds.
+
+#### Common Mistakes & Edge Cases
+- **Using Big-O When Tight Bound Is Meant**: \`f(n) = n\` is technically \`O(n²)\` (valid upper bound), but its tight bound is \`Θ(n)\`.
+- **Keeping Constant Factors**: Write \`O(n)\`, never \`O(2n)\` or \`O(n + 5)\`.
+
+#### Practice & Assessment
+1. *(Beginner)* Which notation represents a tight two-sided bound? (**Answer:** Big-Theta \`Θ\`.)
+2. *(Intermediate)* Prove that \`5n + 10 = Θ(n)\` by choosing valid constants \`c1, c2, n0\`. (**Answer:** For \`n >= 1\`, \`5n <= 5n + 10 <= 15n\`, so \`c1 = 5, c2 = 15, n0 = 1\`.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -542,7 +627,18 @@ int main(void) {
 
 \`\`\`output
 n=16 -> n * log2(n) = 64 ops
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to explore asymptotic growth hierarchies and loop operation counts.
+
+#### Common Mistakes & Edge Cases
+- **Assuming \`i += 2\` Is Logarithmic**: Stepping by a constant (\`i += 2\`) is still \`O(n)\`; only multiplying/dividing the loop variable (\`i *= 2\` or \`i /= 2\`) gives \`O(log n)\`.
+- **Submitting \`O(n²)\` for \`n = 10^5\`**: \`(10^5)² = 10^{10}\` operations will time out in 1-second judges.
+
+#### Practice & Assessment
+1. *(Beginner)* Order these from fastest to slowest growth: \`O(n²), O(1), O(n log n), O(log n), O(n)\`. (**Answer:** \`O(1) < O(log n) < O(n) < O(n log n) < O(n²)\`.)
+2. *(Intermediate)* What is the complexity of \`for (i=1; i<n; i*=2) for (j=0; j<n; j++)\`? (**Answer:** \`O(n log n)\`.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -612,7 +708,18 @@ A[0][2]=3 (offset +8 bytes)
 A[1][0]=4 (offset +12 bytes)
 A[1][1]=5 (offset +16 bytes)
 A[1][2]=6 (offset +20 bytes)
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to experiment with 1D and 2D row-major memory address offsets.
+
+#### Common Mistakes & Edge Cases
+- **Swapping \`R\` and \`C\` in Row-Major Formula**: For \`A[R][C]\`, address is \`Base + (i * C + j) * sizeof(T)\` — multiply row index \`i\` by the number of **columns** \`C\`, not rows \`R\`.
+- **Column-Major Traversal in C**: Iterating \`c\` outer and \`r\` inner causes frequent L1 cache misses on large matrices.
+
+#### Practice & Assessment
+1. *(Beginner)* Given \`int A[3][4]\` at base \`1000\` (\`sizeof(int)=4\`), what is the address of \`A[1][2]\` in row-major order? (**Answer:** \`1000 + (1 * 4 + 2) * 4 = 1024\`.)
+2. *(Intermediate)* Why is row-by-row traversal faster than column-by-column in C? (**Answer:** Sequential reads leverage 64-byte CPU cache lines (spatial locality).)`,
         codeSnippets: [
             {
                 language: "c",
@@ -686,7 +793,18 @@ int main(void) {
 
 \`\`\`output
 Heap array: 10, 20, 30
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to allocate, resize, and free heap memory blocks interactively (\`malloc\`, \`calloc\`, \`realloc\`, \`free\`).
+
+#### Common Mistakes & Edge Cases
+- **Overwriting Pointer Before \`realloc\` Null Check**: \`a = realloc(a, ...)\` leaks the original block if \`realloc\` returns \`NULL\`; always assign to a temporary pointer first.
+- **Use-After-Free & Double-Free**: Always set \`ptr = NULL;\` immediately after \`free(ptr);\`.
+
+#### Practice & Assessment
+1. *(Beginner)* What is the key difference between \`malloc(n * sizeof(int))\` and \`calloc(n, sizeof(int))\`? (**Answer:** \`malloc\` leaves memory uninitialized; \`calloc\` zero-initializes every byte to \`0\`.)
+2. *(Intermediate)* Why must every \`malloc\`/\`calloc\` have a matching \`free\`? (**Answer:** Heap memory is not reclaimed automatically when a function returns; failing to free causes memory leaks.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -752,7 +870,18 @@ int main(void) {
 \`\`\`output
 Element at [3] = 40
 Stride between [0] and [1] = 4 bytes
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to see 0-based array indexing, contiguous memory addresses, and \`O(1)\` random access in action.
+
+#### Common Mistakes & Edge Cases
+- **Out-of-Bounds Indexing**: Valid indices for size \`n\` are \`0\` through \`n - 1\`; accessing \`arr[n]\` causes undefined behavior.
+- **Forgetting Array Size Parameter**: In C, arrays decay to pointers when passed to functions, so always pass \`int n\` alongside \`int arr[]\`.
+
+#### Practice & Assessment
+1. *(Beginner)* Why is accessing \`arr[i]\` \`O(1)\` regardless of array size? (**Answer:** Address is computed directly via \`Base + i * sizeof(T)\`.)
+2. *(Intermediate)* What is the byte offset of \`int arr[4]\` from \`arr[0]\`? (**Answer:** \`4 * 4 = 16\` bytes on 4-byte \`int\` systems.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -819,7 +948,22 @@ int main(void) {
 
 \`\`\`output
 10 25 30 40 
-\`\`\``,
+\`\`\`
+
+#### Merging Arrays & Removing Duplicates
+- **Merging Two Sorted Arrays**: Use two pointers \`i\` and \`j\` to copy the smaller element into a result array in \`O(n + m)\` time.
+- **Removing Duplicates from Sorted Array**: Keep a slow write index \`k = 1\` and overwrite \`a[k++] = a[i]\` whenever \`a[i] != a[i - 1]\` in \`O(n)\` time and \`O(1)\` space.
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to insert and delete elements and watch the element-shifting cost (\`O(n)\`) vs end operations (\`O(1)\`).
+
+#### Common Mistakes & Edge Cases
+- **Shifting in the Wrong Direction**: Inserting at index \`idx\` requires shifting **right-to-left** (\`n\` down to \`idx + 1\`) to avoid overwriting elements; deleting shifts **left-to-right**.
+- **Ignoring Full Capacity**: Inserting into a fixed array when \`size == capacity\` overflows the buffer.
+
+#### Practice & Assessment
+1. *(Beginner)* What is the worst-case time complexity of inserting at index \`0\` in an array of \`n\` elements? (**Answer:** \`O(n)\`, since all \`n\` elements shift right.)
+2. *(Intermediate)* How do you reverse an array in-place in \`O(n)\` time and \`O(1)\` space? (**Answer:** Swap \`arr[l]\` and \`arr[r]\` while \`l < r\`, incrementing \`l\` and decrementing \`r\`.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -889,7 +1033,18 @@ int main(void) {
 
 \`\`\`output
 54 found at index: 5
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to compare Linear Search (\`O(n)\`) and Binary Search (\`O(log n)\`) step-by-step.
+
+#### Common Mistakes & Edge Cases
+- **Running Binary Search on Unsorted Data**: Binary search requires monotonic/sorted order; unsorted arrays require Linear Search or sorting first.
+- **Overflow in Midpoint**: Use \`lo + (hi - lo) / 2\` instead of \`(lo + hi) / 2\`.
+
+#### Practice & Assessment
+1. *(Beginner)* When should you use Linear Search instead of Binary Search? (**Answer:** When the array is unsorted or very small.)
+2. *(Intermediate)* How many comparisons does Binary Search need at most for \`n = 1024\`? (**Answer:** \`log2(1024) + 1 = 11\` comparisons.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -963,7 +1118,18 @@ int main(void) {
 1 4
 2 5
 3 6
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to visualize 2D matrix traversal, transpose, and matrix multiplication.
+
+#### Common Mistakes & Edge Cases
+- **Dimension Mismatch in Multiplication**: \`A[R1][C1] * B[R2][C2]\` is only valid when \`C1 == R2\`, producing size \`R1 x C2\`.
+- **In-Place Transpose on Non-Square Matrices**: Only \`N x N\` square matrices can be transposed in-place by swapping \`A[i][j]\` and \`A[j][i]\` for \`j > i\`.
+
+#### Practice & Assessment
+1. *(Beginner)* What is the time complexity of multiplying two \`N x N\` matrices naively? (**Answer:** \`O(N^3)\`.)
+2. *(Intermediate)* Describe the 4-boundary pattern used for Spiral Matrix traversal. (**Answer:** Maintain \`top, bottom, left, right\` bounds and shrink each boundary after traversing its edge.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -1030,7 +1196,16 @@ int main(void) {
 
 \`\`\`output
 3D Tensor Sum = 36
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to inspect multi-dimensional 3D tensor memory offsets.
+
+#### Common Mistakes & Edge Cases
+- **Hardcoding Strides**: In a 3D array \`T[B][R][C]\`, moving \`+1\` in the block index jumps \`R * C\` elements.
+
+#### Practice & Assessment
+1. *(Beginner)* Name two real-world uses of 3D arrays. (**Answer:** RGB images \`[Height][Width][3]\` and 3D voxel grids.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -1095,7 +1270,16 @@ int main(void) {
 
 \`\`\`output
 Text=HELLO | strlen=5 | sizeof=6 | s[5]=0
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to inspect null-terminated C character buffers (\`'\0'\`).
+
+#### Common Mistakes & Edge Cases
+- **Missing Null Terminator**: Allocating \`char s[5]\` for \`"HELLO"\` leaves no room for \`'\0'\`; always allocate \`len + 1\` bytes.
+
+#### Practice & Assessment
+1. *(Beginner)* Why must a C string of 5 characters occupy at least 6 bytes? (**Answer:** The 6th byte holds the mandatory \`'\0'\` null terminator.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -1163,7 +1347,16 @@ int main(void) {
 
 \`\`\`output
 Reversed=OLLEH | RACECAR palindrome=1
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to step through string reversal, palindrome checks, and anagram frequency counting.
+
+#### Common Mistakes & Edge Cases
+- **Calling \`strlen(s)\` Inside a Loop Condition**: \`for (int i = 0; i < strlen(s); i++)\` is \`O(n²)\` because \`strlen\` scans to \`'\0'\` every iteration; cache \`int n = strlen(s);\` first.
+
+#### Practice & Assessment
+1. *(Beginner)* How do you check if two lowercase strings are anagrams in \`O(n)\` time? (**Answer:** Increment \`freq[s1[i]-'a']\` and decrement \`freq[s2[i]-'a']\`, then verify all 26 counts are \`0\`.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -1235,7 +1428,20 @@ int main(void) {
 
 \`\`\`output
 Pattern found at index 10
-\`\`\``,
+\`\`\`
+
+#### Knuth-Morris-Pratt (KMP) Note
+The **Knuth-Morris-Pratt (KMP)** algorithm precomputes the **Longest Prefix Suffix (LPS)** table in \`O(m)\` time so mismatches never re-scan already matched text characters, guaranteeing \`O(n + m)\` worst-case matching.
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to step through pattern matching and Rabin-Karp rolling hash comparisons.
+
+#### Common Mistakes & Edge Cases
+- **Spurious Hash Hits in Rabin-Karp**: Always verify characters when rolling hashes match to handle hash collisions.
+- **Off-by-One in KMP LPS Fallback**: Reset \`len = lps[len - 1]\` without incrementing \`i\` when \`pat[i] != pat[len]\`.
+
+#### Practice & Assessment
+1. *(Intermediate)* What is the worst-case time complexity of KMP vs Naive string matching? (**Answer:** KMP is \`O(n + m)\`; Naive is \`O(n * m)\`.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -1305,7 +1511,16 @@ int main(void) {
 
 \`\`\`output
 Pair: 1 + 8 = 9 (indices 0, 4)
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to watch left and right pointers converge in \`O(n)\` time.
+
+#### Common Mistakes & Edge Cases
+- **Using Converging Two-Pointers on Unsorted Two-Sum**: Moving \`l++\` or \`r--\` based on sum comparison only works when the array is sorted.
+
+#### Practice & Assessment
+1. *(Beginner)* What is the space complexity of the Two-Pointer technique? (**Answer:** \`O(1)\` auxiliary space.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -1374,7 +1589,16 @@ int main(void) {
 
 \`\`\`output
 Max sum of size 3 = 9
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to practice fixed and variable-size Sliding Window expansion and contraction.
+
+#### Common Mistakes & Edge Cases
+- **Using Variable Sliding Window with Negative Numbers**: Shrinking \`left\` when \`sum > target\` fails if negative numbers exist (use Prefix Sum + Hash Map instead).
+
+#### Practice & Assessment
+1. *(Intermediate)* Why does a variable-size sliding window run in \`O(n)\` despite having an inner \`while\` loop? (**Answer:** Both \`left\` and \`right\` only move forward from \`0\` to \`n - 1\`, so each element enters and leaves the window at most once.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -1441,7 +1665,17 @@ int main(void) {
 
 \`\`\`output
 Sum(2..4) = 10
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to build prefix sum arrays and answer \`O(1)\` range sum queries.
+
+#### Common Mistakes & Edge Cases
+- **Forgetting \`l == 0\` Guard**: Use a 1-indexed \`pref[n + 1]\` with \`pref[0] = 0\` so \`sum(l, r) = pref[r + 1] - pref[l]\` works cleanly even when \`l == 0\`.
+- **32-Bit Overflow**: Prefix sums can exceed \`INT_MAX\`; use \`long long\`.
+
+#### Practice & Assessment
+1. *(Beginner)* How do you query the sum of \`arr[l..r]\` in \`O(1)\` using a 1-indexed prefix array? (**Answer:** \`pref[r + 1] - pref[l]\`.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -1508,7 +1742,19 @@ int main(void) {
 
 \`\`\`output
 10 -> 20 -> NULL
-\`\`\``,
+\`\`\`
+
+#### Definition & Real-World Applications
+By **definition**, a Linked List is a linear collection of dynamic heap nodes linked via pointers. Real-world applications include **LRU Caches** (doubly linked list + hash map), **undo/redo stacks**, **music playlists**, and **adjacency lists** in graphs.
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to compare non-contiguous heap-allocated Linked List nodes with contiguous Arrays.
+
+#### Common Mistakes & Edge Cases
+- **Assuming \`O(1)\` Indexing**: Linked Lists require \`O(n)\` sequential traversal to reach index \`k\`.
+
+#### Practice & Assessment
+1. *(Beginner)* Why does a Linked List not require contiguous memory? (**Answer:** Each node stores a \`next\` pointer to the heap address of its successor.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -1582,7 +1828,16 @@ int main(void) {
 
 \`\`\`output
 10 -> 20 -> 30 -> NULL
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to trace Singly Linked List node links and \`NULL\` termination.
+
+#### Common Mistakes & Edge Cases
+- **Losing the \`head\` Pointer**: Never advance \`head\` directly during traversal; use a temporary \`Node *cur = head;\`.
+
+#### Practice & Assessment
+1. *(Beginner)* What does the last node's \`next\` pointer hold in a Singly Linked List? (**Answer:** \`NULL\`.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -1656,7 +1911,16 @@ int main(void) {
 \`\`\`output
 Forward:  10 20 30 
 Backward: 30 20 10 
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to inspect bidirectional \`prev\` and \`next\` pointers in a Doubly Linked List.
+
+#### Common Mistakes & Edge Cases
+- **Forgetting to Update \`prev\` Pointers**: Inserting or deleting a node requires updating up to 4 pointer links; always check \`node->next != NULL\` before setting \`node->next->prev\`.
+
+#### Practice & Assessment
+1. *(Intermediate)* Why is deleting a known node \`O(1)\` in a Doubly Linked List but \`O(n)\` in a Singly Linked List? (**Answer:** Doubly Linked List has direct \`node->prev\` access without scanning from \`head\`.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -1730,7 +1994,16 @@ int main(void) {
 
 \`\`\`output
 10 -> 20 -> 30 -> (back to head)
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to trace wrap-around traversal in a Circular Linked List.
+
+#### Common Mistakes & Edge Cases
+- **Infinite Traversal Loop**: Circular lists have no \`NULL\`; stop traversal with a \`do { ... } while (cur != head);\` loop!
+
+#### Practice & Assessment
+1. *(Beginner)* How do you detect the end of a full pass in a Circular Linked List? (**Answer:** Stop when \`cur\` returns to \`head\`.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -1802,7 +2075,17 @@ int main(void) {
 
 \`\`\`output
 10 -> 25 -> 30 -> NULL
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to perform head, tail, and middle insertions/deletions and watch pointer rewiring.
+
+#### Common Mistakes & Edge Cases
+- **Rewiring Order Bug**: When inserting \`newNode\` after \`prev\`, set \`newNode->next = prev->next\` **before** \`prev->next = newNode\`, or you lose the rest of the list!
+- **Forgetting \`free()\` on Deletion**: Always \`free(target)\` after unlinking to prevent memory leaks.
+
+#### Practice & Assessment
+1. *(Intermediate)* Why does a dummy sentinel node simplify insertion/deletion? (**Answer:** It eliminates special-case \`head == NULL\` and head-deletion branches.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -1874,7 +2157,16 @@ int main(void) {
 
 \`\`\`output
 30 found at index: 2 | 99 found at: -1
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to trace sequential search across Linked List nodes.
+
+#### Common Mistakes & Edge Cases
+- **Dereferencing \`cur->data\` Before Null Check**: Always write \`while (cur != NULL && cur->data != key)\`.
+
+#### Practice & Assessment
+1. *(Beginner)* Why can't Binary Search run in \`O(log n)\` on a Linked List? (**Answer:** Finding the middle node takes \`O(n)\` without \`O(1)\` random access.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -1952,7 +2244,16 @@ int main(void) {
 
 \`\`\`output
 30 -> 20 -> 10 -> NULL
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to step through 3-pointer (\`prev\`, \`curr\`, \`next\`) iterative reversal.
+
+#### Common Mistakes & Edge Cases
+- **Dropping \`curr->next\`**: Always save \`Node *nxt = curr->next;\` *before* reversing \`curr->next = prev;\`.
+
+#### Practice & Assessment
+1. *(Intermediate)* What are the time and space complexities of iterative 3-pointer reversal? (**Answer:** \`O(n)\` time, \`O(1)\` auxiliary space.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -2029,7 +2330,16 @@ int main(void) {
 
 \`\`\`output
 Cycle detected: YES
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to watch Floyd's Tortoise (\`+1\`) and Hare (\`+2\`) pointers detect a cycle.
+
+#### Common Mistakes & Edge Cases
+- **Null Pointer Crash in Fast Pointer**: Always check \`while (fast != NULL && fast->next != NULL)\` before advancing \`fast = fast->next->next\`.
+
+#### Practice & Assessment
+1. *(Intermediate)* How do you find the exact cycle entry node after \`slow == fast\`? (**Answer:** Reset \`slow = head\`, then advance both \`slow\` and \`fast\` by 1 step until they meet again.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -2109,7 +2419,16 @@ int main(void) {
 
 \`\`\`output
 1 2 3 4 5 6 
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to trace merging two sorted linked lists with a dummy sentinel node.
+
+#### Common Mistakes & Edge Cases
+- **Forgetting Remainder Attachment**: After the \`while (l1 && l2)\` loop ends, attach \`tail->next = l1 ? l1 : l2;\` in \`O(1)\`.
+
+#### Practice & Assessment
+1. *(Beginner)* What is the auxiliary space complexity of iterative sorted list merging? (**Answer:** \`O(1)\` — it reuses existing nodes.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -2186,7 +2505,16 @@ int main(void) {
 
 \`\`\`output
 Middle node = 30
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to find the middle node and kth-from-end node in a single pass using Fast & Slow pointers.
+
+#### Common Mistakes & Edge Cases
+- **Even-Length Middle Off-by-One**: Decide whether you want the first middle (\`fast->next && fast->next->next\`) or second middle (\`fast && fast->next\`).
+
+#### Practice & Assessment
+1. *(Intermediate)* How do you find the \`k\`th node from the end in one pass? (**Answer:** Advance \`fast\` by \`k\` steps first, then move \`slow\` and \`fast\` together until \`fast == NULL\`.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -2256,7 +2584,16 @@ int main(void) {
 \`\`\`output
 Popped: 70
 New Top: 40
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to push and pop elements in the LIFO Stack chamber and observe \`top\` pointer movement.
+
+#### Common Mistakes & Edge Cases
+- **Accessing \`top\` on an Empty Stack**: Always check \`isEmpty()\` (\`top == -1\`) before \`peek()\` or \`pop()\`.
+
+#### Practice & Assessment
+1. *(Beginner)* If you push \`10, 20, 30\` onto an empty stack and pop twice, what remains? (**Answer:** \`[10]\`.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -2320,7 +2657,16 @@ int main(void) {
 \`\`\`output
 Overflow on 40!
 Top = 30
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to watch fixed-capacity array stack \`top\` increments and overflow guards.
+
+#### Common Mistakes & Edge Cases
+- **Stack Overflow**: Pushing when \`top == capacity - 1\` writes past the array boundary.
+
+#### Practice & Assessment
+1. *(Beginner)* What value should \`top\` be initialized to for an empty 0-indexed array stack? (**Answer:** \`-1\`.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -2394,7 +2740,16 @@ int main(void) {
 
 \`\`\`output
 Popped: 30, Next: 20
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to observe head-only \`O(1)\` push/pop pointer rewiring in a Linked-List Stack.
+
+#### Common Mistakes & Edge Cases
+- **Pushing/Popping at Tail**: Always push and pop at \`head\` so both operations remain \`O(1)\` without tail traversal.
+
+#### Practice & Assessment
+1. *(Intermediate)* Compare Array Stack vs Linked-List Stack memory overhead. (**Answer:** Array Stack is cache-friendly with no per-node pointer overhead, while Linked-List Stack grows dynamically without resizing.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -2467,7 +2822,16 @@ int main(void) {
 Peek: 42 (top=0)
 Pop:  42 (top=-1)
 Stack Underflow on next pop!
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to test \`push\`, \`pop\`, and \`peek\` with boundary underflow/overflow checks.
+
+#### Common Mistakes & Edge Cases
+- **Pre-increment vs Post-increment**: \`arr[++top] = x\` increments before writing; \`arr[top--]\` reads before decrementing.
+
+#### Practice & Assessment
+1. *(Beginner)* What is the time complexity of \`push\`, \`pop\`, and \`peek\`? (**Answer:** All \`O(1)\`.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -2538,7 +2902,16 @@ int main(void) {
 
 \`\`\`output
 A B C * + 
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to trace operator precedence and parentheses in Infix, Prefix, and Postfix notations.
+
+#### Common Mistakes & Edge Cases
+- **Right-Associative Exponentiation (\`^\`)**: Unlike \`+\`, \`-\`, \`*\`, \`/\` (left-associative), \`^\` is right-associative (\`2^3^2 = 2^9\`).
+
+#### Practice & Assessment
+1. *(Intermediate)* Convert \`A + B * C\` to Postfix. (**Answer:** \`A B C * +\`.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -2614,7 +2987,16 @@ int main(void) {
 
 \`\`\`output
 Evaluated Result = 7
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to run the Shunting-Yard Infix-to-Postfix converter and Postfix Stack Evaluator step-by-step.
+
+#### Common Mistakes & Edge Cases
+- **Operand Order on \`-\` and \`/\`**: When popping \`op2\` then \`op1\` for postfix evaluation, compute \`op1 - op2\` (not \`op2 - op1\`).
+
+#### Practice & Assessment
+1. *(Intermediate)* Evaluate postfix \`5 3 2 * + 4 -\`. (**Answer:** \`5 + (3 * 2) - 4 = 7\`.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -2696,7 +3078,16 @@ int main(void) {
 \`\`\`output
 {[()]} -> Balanced
 ([)]   -> Unbalanced
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to watch opening brackets push and closing brackets match-and-pop in real time.
+
+#### Common Mistakes & Edge Cases
+- **Non-Empty Stack at End of String**: \`"(()"\` has no mismatch mid-scan, so you must verify \`isEmpty(stack)\` at the end!
+
+#### Practice & Assessment
+1. *(Beginner)* Why is \`"([)]"\` invalid even though bracket counts match? (**Answer:** Nesting order violates LIFO: \`')'\` arrives while \`'['\` is on top.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -2769,7 +3160,16 @@ int main(void) {
 \`\`\`output
 Dequeued: 12
 Next Front: 30
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to enqueue and dequeue items and observe FIFO \`front\` and \`rear\` movement.
+
+#### Common Mistakes & Edge Cases
+- **Dequeuing from Empty Queue**: Guard \`size == 0\` (or \`front > rear\`) before reading \`front\`.
+
+#### Practice & Assessment
+1. *(Beginner)* Which end of a standard queue handles insertions vs deletions? (**Answer:** Insertions at \`rear\`, deletions at \`front\`.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -2831,7 +3231,16 @@ int main(void) {
 \`\`\`output
 Dequeued: 10
 False Overflow! rear=2 blocks enqueue even though [0] is free.
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to trigger "false overflow" in a Linear Array Queue and see why Circular Queues are needed.
+
+#### Common Mistakes & Edge Cases
+- **Wasted Front Slots**: In a linear array queue, \`rear == cap - 1\` blocks further enqueues even when \`front > 0\` has freed slots.
+
+#### Practice & Assessment
+1. *(Beginner)* Why is it called "false overflow"? (**Answer:** The array has free slots at indices \`0 .. front - 1\`, yet \`rear\` reached the end.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -2896,7 +3305,16 @@ int main(void) {
 \`\`\`output
 Dequeue: 10
 Wrapped front=1, rear=1, size=3
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to watch \`(rear + 1) % capacity\` wrap around seamlessly in a Circular Queue.
+
+#### Common Mistakes & Edge Cases
+- **Full vs Empty Ambiguity**: Track \`size\` explicitly (or leave 1 empty sentinel slot so \`(rear + 1) % cap == front\` means full).
+
+#### Practice & Assessment
+1. *(Intermediate)* In a size-5 circular queue with \`front = 3\` and \`rear = 4\`, what index does the next \`enqueue\` write to? (**Answer:** \`(4 + 1) % 5 = 0\`.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -2963,7 +3381,16 @@ int main(void) {
 
 \`\`\`output
 Highest Priority Peek = 99
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to insert keyed priorities and extract the highest-priority item.
+
+#### Common Mistakes & Edge Cases
+- **Using Linear Scan for Priority Queue**: A sorted/unsorted array takes \`O(n)\` for insert or extract; a Binary Heap achieves \`O(log n)\` for both.
+
+#### Practice & Assessment
+1. *(Beginner)* Name two real-world uses of Priority Queues. (**Answer:** Dijkstra's shortest path and OS task scheduling.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -3027,7 +3454,16 @@ int main(void) {
 
 \`\`\`output
 Front=10, Back=30
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to push and pop from both \`front\` and \`rear\` ends of a Deque.
+
+#### Common Mistakes & Edge Cases
+- **Negative Modulo on \`front--\`**: In C, \`(-1) % cap\` is \`-1\`, so always wrap backward using \`(front - 1 + cap) % cap\`.
+
+#### Practice & Assessment
+1. *(Beginner)* How can a Deque simulate both a Stack and a Queue? (**Answer:** Stack: push/pop at rear; Queue: push at rear, pop at front.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -3089,7 +3525,16 @@ int main(void) {
 \`\`\`output
 Dequeue 1: 10
 Dequeue 2: 20
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to watch amortized \`O(1)\` two-stack queue transfers (\`inStack\` → \`outStack\`).
+
+#### Common Mistakes & Edge Cases
+- **Pouring \`inStack\` into \`outStack\` When \`outStack\` Is Not Empty**: Only transfer when \`outStack\` is completely empty, or FIFO order breaks!
+
+#### Practice & Assessment
+1. *(Intermediate)* Why is \`dequeue()\` \`O(1)\` amortized even though a transfer takes \`O(n)\`? (**Answer:** Each element is moved from \`inStack\` to \`outStack\` at most once in its lifetime.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -3154,7 +3599,16 @@ int main(void) {
 
 \`\`\`output
 factorial(4) = 24
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to watch recursion stack frames push and unwind step-by-step.
+
+#### Common Mistakes & Edge Cases
+- **Missing Base Case**: Without a terminating base case, infinite recursion triggers a Stack Overflow crash.
+
+#### Practice & Assessment
+1. *(Beginner)* What data structure does the CPU use to manage recursive function calls? (**Answer:** The Call Stack (LIFO).)`,
         codeSnippets: [
             {
                 language: "c",
@@ -3217,7 +3671,16 @@ int main(void) { trace(3); return 0; }
 
 \`\`\`output
 Wind:3 Wind:2 Wind:1 Unwind:1 Unwind:2 Unwind:3 
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to compare work done before (winding) vs after (unwinding) the recursive call.
+
+#### Common Mistakes & Edge Cases
+- **Unreachable Base Case**: Decrementing \`n - 1\` when \`n\` can start negative skips \`n == 0\`; use \`n <= 0\` instead.
+
+#### Practice & Assessment
+1. *(Intermediate)* Distinguish direct vs indirect recursion. (**Answer:** Direct calls itself; indirect calls another function that calls it back.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -3279,7 +3742,16 @@ int main(void) {
 
 \`\`\`output
 2^5 = 32
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to see how the Base Case stops recursion and starts the return cascade.
+
+#### Common Mistakes & Edge Cases
+- **Side Effects After Return**: Any code placed *after* \`return\` in a base case is unreachable.
+
+#### Practice & Assessment
+1. *(Beginner)* What are the two mandatory parts of every recursive function? (**Answer:** Base case and Recursive case.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -3344,7 +3816,16 @@ int main(void) {
 
 \`\`\`output
 fib(5) = 5, Total Tree Nodes (calls) = 15
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to inspect the full Recursion Tree, branching factor, and overlapping subproblems.
+
+#### Common Mistakes & Edge Cases
+- **Confusing Tree Depth with Total Nodes**: Space complexity is proportional to **tree height (depth)**, whereas time complexity is proportional to **total tree nodes**.
+
+#### Practice & Assessment
+1. *(Intermediate)* A recursive function makes 2 calls of size \`n - 1\` at each step. What is its time vs space complexity? (**Answer:** Time \`O(2^n)\`, Space \`O(n)\`.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -3409,7 +3890,16 @@ int main(void) {
 
 \`\`\`output
 Tail Factorial(5) = 120
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to compare Tail Recursion (accumulator-based) vs Non-Tail Recursion.
+
+#### Common Mistakes & Edge Cases
+- **Thinking \`return n * fact(n - 1)\` Is Tail Recursive**: Multiplying by \`n\` happens *after* the recursive call returns, so it is **non-tail** recursive!
+
+#### Practice & Assessment
+1. *(Intermediate)* Why can compilers optimize tail recursion into a loop (TCO)? (**Answer:** Nothing remains to be computed after the recursive call, so the current stack frame can be reused.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -3474,7 +3964,16 @@ int main(void) {
 
 \`\`\`output
 0 1 1 2 3 5 8 13 
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to see exponential \`O(2^n)\` naive Fibonacci calls vs \`O(n)\` iterative/memoized execution.
+
+#### Common Mistakes & Edge Cases
+- **Using Naive Recursive Fibonacci for \`n > 40\`**: Recomputing \`fib(k)\` exponentially causes severe slowdowns; use memoization or iteration.
+
+#### Practice & Assessment
+1. *(Beginner)* Why does naive \`fib(5)\` compute \`fib(2)\` multiple times? (**Answer:** Overlapping subproblems in the recursion tree.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -3546,7 +4045,19 @@ Move disk 3: A -> C
 Move disk 1: B -> A
 Move disk 2: B -> C
 Move disk 1: A -> C
-\`\`\``,
+\`\`\`
+
+#### Sum of Natural Numbers (Recursive Base & Step)
+\`sum(n) = n + sum(n - 1)\` with base case \`sum(0) = 0\` computes \`1 + 2 + ... + n\` in \`O(n)\` time and \`O(n)\` call-stack space.
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to watch Factorial stack unwinding and Tower of Hanoi disk transfers (\`2^n - 1\` moves).
+
+#### Common Mistakes & Edge Cases
+- **Factorial Overflow**: \`13!\` overflows 32-bit \`int\`, and \`21!\` overflows 64-bit \`unsigned long long\`.
+
+#### Practice & Assessment
+1. *(Intermediate)* How many moves does Tower of Hanoi require for \`n = 4\` disks? (**Answer:** \`2^4 - 1 = 15\` moves.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -3612,7 +4123,16 @@ int main(void) { char buf[4]; gen_bin(0, 2, buf); return 0; }
 
 \`\`\`output
 00 01 10 11 
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to trace state-space exploration and pruning in Backtracking.
+
+#### Common Mistakes & Edge Cases
+- **Forgetting the Undo/Unchoose Step**: Mutating shared state without restoring it after returning corrupts sibling branches.
+
+#### Practice & Assessment
+1. *(Beginner)* How does backtracking differ from brute-force recursion? (**Answer:** Backtracking prunes invalid partial states immediately instead of generating all full candidates first.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -3679,7 +4199,16 @@ int main(void) { solve(0, 4); printf("4-Queens total solutions = %d\\n", sols); 
 
 \`\`\`output
 4-Queens total solutions = 2
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to place Queens row-by-row on an \`N x N\` board and watch diagonal conflict backtracking.
+
+#### Common Mistakes & Edge Cases
+- **\`O(n)\` Diagonal Scanning**: Track \`col[]\`, \`diag1[r - c + n]\`, and \`diag2[r + c]\` arrays for \`O(1)\` safety checks instead of scanning the board.
+
+#### Practice & Assessment
+1. *(Intermediate)* Why is \`N = 2\` and \`N = 3\` impossible for N-Queens? (**Answer:** Every placement leaves at least one row/column/diagonal attacking the next queen.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -3750,7 +4279,16 @@ int main(void) { printf("Path exists: %s\\n", dfs(0, 0) ? "YES" : "NO"); return 
 
 \`\`\`output
 Path exists: YES
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to watch the Rat explore maze paths, mark visited cells, and backtrack from dead ends.
+
+#### Common Mistakes & Edge Cases
+- **Not Marking Visited Cells**: Without a \`visited\` matrix, the rat cycles infinitely between adjacent open cells.
+
+#### Practice & Assessment
+1. *(Beginner)* What happens if the starting cell \`maze[0][0]\` is \`0\` (blocked)? (**Answer:** Immediately return no path.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -3819,7 +4357,16 @@ int main(void) {
 
 \`\`\`output
 Can place 2 at (0,1)? YES | Can place 1 at (0,1)? NO
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to watch Sudoku constraint propagation and backtracking fill empty cells.
+
+#### Common Mistakes & Edge Cases
+- **Wrong 3x3 Box Formula**: Top-left of the 3x3 subgrid for \`(r, c)\` is \`boxR = (r / 3) * 3\`, \`boxC = (c / 3) * 3\`.
+
+#### Practice & Assessment
+1. *(Intermediate)* Why do we check row, column, and 3x3 box *before* recursing? (**Answer:** Early pruning eliminates invalid digits immediately.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -3888,7 +4435,16 @@ int main(void) { int a[]={1,2}, b[2]; subsets(a, 2, 0, b, 0); return 0; }
 
 \`\`\`output
 [] [2] [1] [1,2] 
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to compare Subset inclusion/exclusion trees with Permutation swap trees.
+
+#### Common Mistakes & Edge Cases
+- **Forgetting Swap-Back in Permutations**: Swap \`a[idx]\` and \`a[i]\` again after the recursive call returns.
+
+#### Practice & Assessment
+1. *(Beginner)* How many subsets vs permutations exist for \`n = 4\` distinct elements? (**Answer:** \`2^4 = 16\` subsets and \`4! = 24\` permutations.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -3958,7 +4514,19 @@ int main(void) {
 \`\`\`output
 Target 42 at index: 2
 Target 99 at index: -1
-\`\`\``,
+\`\`\`
+
+#### Searching Concepts & Applications
+**Searching** is the process of locating a target key (or verifying its absence) in a collection. Linear Search applies to unsorted streams, small lists, and linked lists where random access is unavailable.
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to step through Linear Search comparisons one element at a time.
+
+#### Common Mistakes & Edge Cases
+- **Empty Array**: Always check \`n <= 0\` and return \`-1\` cleanly.
+
+#### Practice & Assessment
+1. *(Beginner)* What are the best-case and worst-case time complexities of Linear Search? (**Answer:** Best \`Ω(1)\`, Worst \`O(n)\`.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -4031,7 +4599,17 @@ int main(void) {
 
 \`\`\`output
 Target 54 at index: 5
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to watch \`lo\`, \`mid\`, and \`hi\` halve the sorted search space in \`O(log n)\` steps.
+
+#### Common Mistakes & Edge Cases
+- **Overflow in \`(lo + hi) / 2\`**: Use \`lo + (hi - lo) / 2\`.
+- **Loop Condition \`lo < hi\` vs \`lo <= hi\`**: When returning inside the loop on exact match, use \`lo <= hi\`.
+
+#### Practice & Assessment
+1. *(Beginner)* Why must the array be sorted before running Binary Search? (**Answer:** Discarding half the array relies on monotonic ordering.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -4104,7 +4682,16 @@ int main(void) {
 
 \`\`\`output
 floor(sqrt(40)) = 6
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to test monotonic feasibility predicates on an answer range.
+
+#### Common Mistakes & Edge Cases
+- **Wrong Search Bounds**: Always set \`lo\` to the minimum possible valid answer and \`hi\` to the maximum possible valid answer.
+
+#### Practice & Assessment
+1. *(Intermediate)* When can you apply Binary Search on Answer? (**Answer:** Whenever the feasibility function \`canDo(x)\` is monotonic (\`F...F, T...T\` or \`T...T, F...F\`).)`,
         codeSnippets: [
             {
                 language: "c",
@@ -4179,7 +4766,16 @@ int main(void) {
 
 \`\`\`output
 First=1, Last=3, Count=3
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to see how continuing left/right after a match finds First and Last Occurrence.
+
+#### Common Mistakes & Edge Cases
+- **Stopping on First Match**: Save \`ans = mid\` and keep moving \`hi = mid - 1\` (for first) or \`lo = mid + 1\` (for last).
+
+#### Practice & Assessment
+1. *(Intermediate)* How do you count occurrences of \`k\` in a sorted array in \`O(log n)\`? (**Answer:** \`lastIdx - firstIdx + 1\`, or \`0\` if not found.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -4259,7 +4855,16 @@ int main(void) {
 
 \`\`\`output
 Target 0 at index: 4
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to observe which half (\`[lo..mid]\` or \`[mid..hi]\`) is sorted at every step.
+
+#### Common Mistakes & Edge Cases
+- **Using \`a[lo] < a[mid]\` Instead of \`<=\`**: When \`lo == mid\` (2-element subarray), \`a[lo] <= a[mid]\` correctly identifies the left half as sorted.
+
+#### Practice & Assessment
+1. *(Intermediate)* In a rotated sorted array with distinct elements, is at least one half around \`mid\` always sorted? (**Answer:** Yes!)`,
         codeSnippets: [
             {
                 language: "c",
@@ -4333,7 +4938,16 @@ int main(void) {
 
 \`\`\`output
 Peak at x = 5.00, f(x) = 25.00
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to watch \`mid1\` and \`mid2\` trisect a unimodal function.
+
+#### Common Mistakes & Edge Cases
+- **Using Ternary Search on Non-Unimodal Data**: Ternary search for extrema only works when the function increases then decreases (or vice versa) with a single peak/valley.
+
+#### Practice & Assessment
+1. *(Beginner)* Why is Binary Search preferred over Ternary Search for sorted arrays? (**Answer:** Binary search does 1 comparison per step (\`2 log2 n\`) vs Ternary's 2 comparisons per step (\`2 log3 n ≈ 1.26 * 2 log2 n\`).)`,
         codeSnippets: [
             {
                 language: "c",
@@ -4406,7 +5020,16 @@ int main(void) {
 
 \`\`\`output
 3rd smallest (k=2) = 10
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to watch Lomuto/Hoare partitioning isolate the \`k\`th smallest element in \`O(n)\` expected time.
+
+#### Common Mistakes & Edge Cases
+- **Worst-Case \`O(n²)\` on Sorted Inputs**: Randomize pivot selection to guarantee \`O(n)\` expected runtime.
+
+#### Practice & Assessment
+1. *(Intermediate)* Why is Quickselect \`O(n)\` expected time instead of \`O(n log n)\`? (**Answer:** It only recurses into **one** side of the partition (\`n + n/2 + n/4 + ... = 2n\`).)`,
         codeSnippets: [
             {
                 language: "c",
@@ -4481,7 +5104,16 @@ int main(void) {
 
 \`\`\`output
 1 2 4 5 8 
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to watch adjacent swaps bubble the largest unsorted element to the end on each pass.
+
+#### Common Mistakes & Edge Cases
+- **Missing Early-Exit \`swapped\` Flag**: Without a \`swapped\` boolean, Bubble Sort stays \`O(n²)\` even on an already-sorted array.
+
+#### Practice & Assessment
+1. *(Beginner)* Is Bubble Sort stable and in-place? (**Answer:** Yes, both!)`,
         codeSnippets: [
             {
                 language: "c",
@@ -4567,7 +5199,16 @@ int main() {
 
 \`\`\`output
 11 12 22 25 64
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to observe minimum-element selection and single-swap-per-pass behavior.
+
+#### Common Mistakes & Edge Cases
+- **Assuming Selection Sort Is Stable**: Swapping \`a[i]\` with \`a[minIdx]\` across distant elements can reorder equal keys (unstable).
+
+#### Practice & Assessment
+1. *(Beginner)* How many swaps does Selection Sort perform in the worst case? (**Answer:** At most \`n - 1\` swaps — useful when writes are expensive.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -4658,7 +5299,16 @@ int main() {
 
 \`\`\`output
 5 6 11 12 13
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to watch each card shift left into its sorted prefix.
+
+#### Common Mistakes & Edge Cases
+- **Swapping Repeatedly Instead of Shifting**: Saving \`key = a[i]\` and shifting elements right avoids redundant 3-assignment swaps.
+
+#### Practice & Assessment
+1. *(Beginner)* What is Insertion Sort's best-case time complexity? (**Answer:** \`Ω(n)\` on an already-sorted array.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -4754,7 +5404,16 @@ int main() {
 
 \`\`\`output
 3 9 10 27 38 43 82
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to watch recursive splitting and two-finger sorted merging.
+
+#### Common Mistakes & Edge Cases
+- **Forgetting Auxiliary Space**: Standard array Merge Sort requires \`O(n)\` temporary buffer space (not in-place).
+
+#### Practice & Assessment
+1. *(Intermediate)* Why is Merge Sort guaranteed \`O(n log n)\` even in the worst case? (**Answer:** It always splits the array in half regardless of input values.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -4859,7 +5518,16 @@ int main() {
 
 \`\`\`output
 10 30 40 50 70 80 90
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to watch pivot partitioning and recursive sub-array sorting.
+
+#### Common Mistakes & Edge Cases
+- **Deterministic Last-Element Pivot on Sorted Input**: Triggers \`O(n²)\` worst case; use randomized or median-of-three pivot.
+
+#### Practice & Assessment
+1. *(Intermediate)* Compare Quick Sort vs Merge Sort. (**Answer:** Quick Sort is \`O(log n)\` space and cache-friendly in-place, but \`O(n²)\` worst-case and unstable; Merge Sort is \`O(n log n)\` worst-case and stable, but \`O(n)\` space.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -4961,7 +5629,16 @@ int main() {
 
 \`\`\`output
 5 6 7 11 12 13
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to watch \`buildMaxHeap\` followed by root-extraction and \`siftDown\`.
+
+#### Common Mistakes & Edge Cases
+- **Off-by-One in Heap Children**: For 0-indexed arrays, \`left = 2*i + 1\`, \`right = 2*i + 2\`.
+
+#### Practice & Assessment
+1. *(Beginner)* What are Heap Sort's time and auxiliary space complexities? (**Answer:** \`O(n log n)\` worst-case time, \`O(1)\` auxiliary space.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -5052,7 +5729,17 @@ int main() {
 
 \`\`\`output
 1 2 2 3 3 4 8
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to watch frequency counting and prefix-sum placement in \`O(n + k)\` time.
+
+#### Common Mistakes & Edge Cases
+- **Large Key Range \`k\`**: Counting Sort is impractical if \`maxVal\` is \`10^9\` (\`O(k)\` memory).
+- **Iterating Left-to-Right During Placement**: Iterate \`i = n - 1\` down to \`0\` to preserve **stability** (required by Radix Sort!).
+
+#### Practice & Assessment
+1. *(Intermediate)* Why must Counting Sort be stable when used inside Radix Sort? (**Answer:** So ties on more-significant digits preserve the ordering established by less-significant digits.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -5145,7 +5832,16 @@ int main() {
 
 \`\`\`output
 2 24 45 66 75 90 170 802
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to watch digit-by-digit LSD sorting passes.
+
+#### Common Mistakes & Edge Cases
+- **Handling Negative Numbers**: Shift values or separate negatives from positives before running digit passes.
+
+#### Practice & Assessment
+1. *(Intermediate)* What is the time complexity of Radix Sort for \`n\` \`d\`-digit numbers in base \`b\`? (**Answer:** \`O(d * (n + b))\`.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -5248,7 +5944,16 @@ int main() {
 
 \`\`\`output
 0.12 0.17 0.21 0.26 0.39 0.72 0.78 0.94
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to see uniform distribution into buckets followed by per-bucket sorting.
+
+#### Common Mistakes & Edge Cases
+- **Skewed Input Distribution**: If all items land in one bucket, Bucket Sort degrades to the inner sort's complexity (\`O(n²)\` or \`O(n log n)\`).
+
+#### Practice & Assessment
+1. *(Beginner)* When does Bucket Sort run in \`O(n)\` average time? (**Answer:** When inputs are uniformly distributed over a known range.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -5345,7 +6050,16 @@ int main() {
 
 \`\`\`output
 1 2 3 8 12 23 34 54
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to watch gap-h Insertion Sort passes shrink the gap down to \`1\`.
+
+#### Common Mistakes & Edge Cases
+- **Gap Sequence Not Ending at \`1\`**: The final pass must always have \`gap == 1\` to guarantee a fully sorted array.
+
+#### Practice & Assessment
+1. *(Beginner)* Is Shell Sort stable? (**Answer:** No, long-distance gap swaps can reorder equal elements.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -5424,7 +6138,16 @@ int main(void) {
 
 \`\`\`output
 (2,X) (4,A) (4,B) 
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to compare stable vs unstable sorts and in-place vs \`O(n)\`-buffer sorts.
+
+#### Common Mistakes & Edge Cases
+- **Using Unstable Sort for Multi-Column UI Tables**: Sorting by column B then column A requires a **stable** sort so ties in A keep B's order.
+
+#### Practice & Assessment
+1. *(Beginner)* Name two stable \`O(n log n)\` sorts. (**Answer:** Merge Sort and TimSort.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -5504,7 +6227,16 @@ int main() {
 
 \`\`\`output
 -5 7 7 19 42 100
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to compare all sorting algorithms side by side.
+
+#### Common Mistakes & Edge Cases
+- **Ignoring Cache Locality**: In practice, Quick Sort often beats Merge Sort and Heap Sort on primitive arrays due to sequential cache access.
+
+#### Practice & Assessment
+1. *(Intermediate)* Which sorting algorithm would you choose for a nearly sorted array vs a linked list? (**Answer:** Insertion Sort / TimSort for nearly sorted array; Merge Sort for a linked list.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -5586,7 +6318,16 @@ alice    -> bucket 1
 bob      -> bucket 2
 charlie  -> bucket 5
 david    -> bucket 4
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to see keys mapped directly to bucket indices in \`O(1)\` expected time.
+
+#### Common Mistakes & Edge Cases
+- **Assuming Guaranteed \`O(1)\` Worst Case**: Pathological hash collisions can degrade lookup to \`O(n)\` without good hash functions or rehashing.
+
+#### Practice & Assessment
+1. *(Beginner)* What makes a Hash Table fast compared to a sorted array? (**Answer:** Direct \`O(1)\` index computation via \`hash(key) % tableSize\` instead of \`O(log n)\` comparisons.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -5657,7 +6398,16 @@ int main(void) {
 
 \`\`\`output
 div_hash(42, 11) = 9 | div_hash(-5, 11) = 6
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to test Division, Multiplication, and Polynomial String Hash functions.
+
+#### Common Mistakes & Edge Cases
+- **Negative Modulo in C**: \`(-5) % 10 == -5\` in C; always normalize with \`((h % m) + m) % m\`.
+
+#### Practice & Assessment
+1. *(Beginner)* Why are prime table sizes preferred for the Division Method \`k % m\`? (**Answer:** Prime \`m\` avoids clustering when keys share common factors with \`m\`.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -5717,7 +6467,16 @@ int main(void) {
 
 \`\`\`output
 Lookup key 16 -> value 95 (at bucket 2)
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to insert, search, and delete keys in a Hash Table.
+
+#### Common Mistakes & Edge Cases
+- **Mutable Keys in Hash Tables**: Mutating a key after insertion changes its hash bucket and makes it unreachable.
+
+#### Practice & Assessment
+1. *(Beginner)* What is the average vs worst-case lookup time of a Hash Table? (**Answer:** Average \`O(1)\`, Worst \`O(n)\`.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -5777,7 +6536,16 @@ int main(void) {
 
 \`\`\`output
 h(10) = 3, h(17) = 3 -> COLLISION!
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to compare Separate Chaining vs Open Addressing collision handling.
+
+#### Common Mistakes & Edge Cases
+- **Ignoring Pigeonhole Principle**: When \`n > tableSize\`, collisions are mathematically guaranteed.
+
+#### Practice & Assessment
+1. *(Beginner)* Name the two main families of collision resolution. (**Answer:** Separate Chaining (buckets hold linked lists) and Open Addressing (probing inside the table array).)`,
         codeSnippets: [
             {
                 language: "c",
@@ -5859,7 +6627,16 @@ int main() {
 
 \`\`\`output
 10->100 17->200 24->300
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to insert keys into Separate Chaining linked buckets and watch chain lengths.
+
+#### Common Mistakes & Edge Cases
+- **Deleting Without Relinking Bucket Head**: When removing the first node in a bucket chain, update \`table[idx] = cur->next\`.
+
+#### Practice & Assessment
+1. *(Intermediate)* What is the expected chain length when \`n\` keys are hashed uniformly into \`m\` buckets? (**Answer:** \`alpha = n / m\`.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -5972,7 +6749,16 @@ int main() {
 
 \`\`\`output
 28 -> 3, 21 -> -1
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to watch Linear Probing \`(h(k) + i) % m\` and observe primary clustering.
+
+#### Common Mistakes & Edge Cases
+- **Setting Deleted Slot to \`EMPTY\`**: Deleting by marking \`EMPTY\` breaks probe chains for later keys; always mark \`DELETED\` (tombstone)!
+
+#### Practice & Assessment
+1. *(Intermediate)* What is primary clustering? (**Answer:** Long contiguous runs of occupied slots in Linear Probing that grow faster and slow down probes.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -6082,7 +6868,16 @@ key 10 -> slot 10
 key 21 -> slot 0
 key 32 -> slot 3
 key 43 -> slot 8
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to observe Quadratic Probing \`(h(k) + i²) % m\` leaps.
+
+#### Common Mistakes & Edge Cases
+- **Load Factor \`>= 0.5\`**: Quadratic probing is only guaranteed to find an empty slot when \`tableSize\` is prime and \`alpha < 0.5\`.
+
+#### Practice & Assessment
+1. *(Intermediate)* Does Quadratic Probing eliminate secondary clustering? (**Answer:** It eliminates primary clustering, but keys with the same initial hash still follow the same probe sequence (secondary clustering).)`,
         codeSnippets: [
             {
                 language: "c",
@@ -6186,7 +6981,16 @@ key 10 (h2=4) -> slot 10
 key 21 (h2=7) -> slot 6
 key 32 (h2=3) -> slot 2
 key 43 (h2=6) -> slot 5
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to trace Double Hashing \`(h1(k) + i * h2(k)) % m\`.
+
+#### Common Mistakes & Edge Cases
+- **\`h2(k) == 0\`**: If the second hash returns \`0\`, probing stays stuck at \`h1(k)\` forever; ensure \`h2(k) = prime - (k % prime)\` is always \`>= 1\`.
+
+#### Practice & Assessment
+1. *(Intermediate)* Why must \`h2(k)\` be coprime to \`tableSize\`? (**Answer:** So the probe sequence visits all \`m\` slots before repeating.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -6297,7 +7101,16 @@ slot 4: 15
 slot 7: 7
 slot 9: 20
 slot 10: 10
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to watch Load Factor \`alpha = n / m\` cross the threshold and trigger \`2×\` Rehashing.
+
+#### Common Mistakes & Edge Cases
+- **Copying Buckets Directly During Rehash**: You must recompute \`hash(key) % newCap\` for every key because \`newCap\` changed!
+
+#### Practice & Assessment
+1. *(Intermediate)* What is the amortized time of \`insert\` with \`2×\` rehashing? (**Answer:** \`O(1)\` amortized.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -6394,7 +7207,16 @@ int main() {
 
 \`\`\`output
 Pair indices: (0, 1)
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to trace \`O(n)\` Hash-based Two-Sum and Subarray-Sum-Equals-K.
+
+#### Common Mistakes & Edge Cases
+- **Inserting Before Checking Complement in Two-Sum**: Check \`map.contains(target - a[i])\` *before* inserting \`a[i]\` so an element is not paired with itself.
+
+#### Practice & Assessment
+1. *(Beginner)* How does Hashing optimize Two-Sum from \`O(n²)\` to \`O(n)\`? (**Answer:** \`O(1)\` lookup of \`target - a[i]\` in a single pass.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -6464,7 +7286,16 @@ int main(void) {
 
 \`\`\`output
 Unique elements: 4 2 7 9 
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to compare HashMap (key→value) and HashSet (unique keys) operations.
+
+#### Common Mistakes & Edge Cases
+- **Expecting Sorted Iteration Order**: Standard HashMaps/HashSets do not maintain sorted key order (use a BST-backed TreeMap/std::map if sorted order is needed).
+
+#### Practice & Assessment
+1. *(Beginner)* When do you choose HashSet vs HashMap? (**Answer:** HashSet for membership/deduplication; HashMap when associating each key with a count, index, or value.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -6546,7 +7377,16 @@ int main() {
 
 \`\`\`output
 Nodes = 4, Edges = 3
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to explore hierarchical tree nodes, edges, and parent-child links.
+
+#### Common Mistakes & Edge Cases
+- **Forgetting \`E = V - 1\`**: Any connected tree with \`V\` nodes always has exactly \`V - 1\` edges and zero cycles.
+
+#### Practice & Assessment
+1. *(Beginner)* How many edges does a tree with 15 nodes have? (**Answer:** \`14\`.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -6632,7 +7472,16 @@ int main(void) {
 
 \`\`\`output
 Total leaf nodes = 3
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to inspect Root, Leaf, Internal Node, Height, and Depth definitions.
+
+#### Common Mistakes & Edge Cases
+- **Confusing Height vs Depth**: Depth is distance from **root** downward; Height is distance to the **deepest leaf** upward.
+
+#### Practice & Assessment
+1. *(Beginner)* What is the depth of the root node? (**Answer:** \`0\` (edge-based convention).)`,
         codeSnippets: [
             {
                 language: "c",
@@ -6715,7 +7564,16 @@ int main() {
 
 \`\`\`output
 Leaf count = 3
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to build Binary Trees with at most 2 children (\`left\`, \`right\`) per node.
+
+#### Common Mistakes & Edge Cases
+- **Null Root Guard**: Always handle \`if (!root) return;\` at the start of every recursive tree function.
+
+#### Practice & Assessment
+1. *(Beginner)* What is the maximum number of nodes at level \`L\` (0-indexed) in a binary tree? (**Answer:** \`2^L\`.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -6793,7 +7651,16 @@ int main(void) {
 
 \`\`\`output
 Is Full Binary Tree? YES
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to compare Full, Complete, and Perfect Binary Tree shapes.
+
+#### Common Mistakes & Edge Cases
+- **Confusing Full vs Complete**: Full means every node has \`0\` or \`2\` children; Complete means all levels are filled except possibly the last, which is filled left-to-right.
+
+#### Practice & Assessment
+1. *(Beginner)* How many nodes are in a Perfect Binary Tree of height \`h\` (0-indexed)? (**Answer:** \`2^(h + 1) - 1\`.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -6856,7 +7723,16 @@ int main(void) {
 
 \`\`\`output
 Node=20 -> Left=40, Right=50, Parent=10
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to compare Linked Node representation vs Heap-style Array representation.
+
+#### Common Mistakes & Edge Cases
+- **Using Array Representation for Skewed Trees**: A skewed tree of \`n\` nodes wastes \`O(2^n)\` array indices!
+
+#### Practice & Assessment
+1. *(Beginner)* In a 0-indexed array tree, what are the left and right child indices of node \`i\`? (**Answer:** \`2i + 1\` and \`2i + 2\`.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -6930,7 +7806,16 @@ int main() {
 
 \`\`\`output
 4 2 5 1 3
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to watch Inorder (\`Left -> Root -> Right\`) traversal step-by-step.
+
+#### Common Mistakes & Edge Cases
+- **Expecting Sorted Output on Non-BST**: Inorder only yields sorted keys on a **Binary Search Tree**.
+
+#### Practice & Assessment
+1. *(Beginner)* What order does Inorder Traversal visit? (**Answer:** Left subtree, Root, Right subtree.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -7011,7 +7896,16 @@ int main() {
 
 \`\`\`output
 1 2 4 5 3
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to watch Preorder (\`Root -> Left -> Right\`) traversal step-by-step.
+
+#### Common Mistakes & Edge Cases
+- **Stack Push Order in Iterative Preorder**: Push \`right\` child *before* \`left\` child onto the stack so \`left\` pops first!
+
+#### Practice & Assessment
+1. *(Beginner)* Where does the root appear in Preorder output? (**Answer:** Always first.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -7089,7 +7983,16 @@ int main() {
 
 \`\`\`output
 4 5 2 3 1
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to watch Postorder (\`Left -> Right -> Root\`) traversal step-by-step.
+
+#### Common Mistakes & Edge Cases
+- **Deleting Tree Nodes in Preorder**: Freeing \`root\` before visiting its children loses child pointers; always free trees in **Postorder**!
+
+#### Practice & Assessment
+1. *(Beginner)* Why is Postorder used for freeing a tree or evaluating expression trees? (**Answer:** Both children are processed before the parent.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -7171,7 +8074,16 @@ int main() {
 
 \`\`\`output
 1 2 3 4 5
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to watch Level-Order BFS Queue traversal level by level.
+
+#### Common Mistakes & Edge Cases
+- **Missing Level Boundary Snapshot**: Save \`int levelSize = q.size();\` before the inner loop to group nodes by level.
+
+#### Practice & Assessment
+1. *(Beginner)* What data structure powers Level-Order Traversal? (**Answer:** A FIFO Queue.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -7259,7 +8171,16 @@ int main() {
 
 \`\`\`output
 Valid BST? NO
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to explore the BST invariant (\`Left < Root < Right\`) and \`O(h)\` search paths.
+
+#### Common Mistakes & Edge Cases
+- **Assuming BST Is Always \`O(log n)\`**: Inserting sorted keys into an unbalanced BST creates a skewed chain of height \`n\` (\`O(n)\` search).
+
+#### Practice & Assessment
+1. *(Beginner)* What is the worst-case search time in an unbalanced BST? (**Answer:** \`O(n)\`.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -7360,7 +8281,16 @@ int main() {
 
 \`\`\`output
 20 30 40 60 70 80
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to perform BST Insertion, Search, and 3-Case Deletion (0, 1, or 2 children).
+
+#### Common Mistakes & Edge Cases
+- **2-Child Deletion**: Replace the node with its **inorder successor** (smallest node in right subtree), then recursively delete that successor.
+
+#### Practice & Assessment
+1. *(Intermediate)* Describe the three cases of BST deletion. (**Answer:** Leaf: remove directly; 1 child: bypass node; 2 children: copy inorder successor and delete successor.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -7460,7 +8390,16 @@ int main() {
 
 \`\`\`output
 Tree height (nodes) = 3
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to compute Height and Depth bottom-up and top-down.
+
+#### Common Mistakes & Edge Cases
+- **Node-Count vs Edge-Count Height**: Clarify whether an empty tree has height \`-1\` (edge-based) or \`0\` (node-based).
+
+#### Practice & Assessment
+1. *(Beginner)* What is the time and space complexity of computing tree height? (**Answer:** \`O(n)\` time, \`O(h)\` recursion stack space.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -7545,7 +8484,16 @@ int main() {
 \`\`\`output
 LCA(6, 2) = 5
 LCA(6, 1) = 3
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to trace Lowest Common Ancestor (LCA) in Binary Trees and BSTs.
+
+#### Common Mistakes & Edge Cases
+- **Using BST Split Logic on a General Binary Tree**: \`p < root < q\` only works in a **BST**; general binary trees require checking both left and right subtrees.
+
+#### Practice & Assessment
+1. *(Intermediate)* Why is LCA in a BST \`O(h)\` time and \`O(1)\` iterative space? (**Answer:** You follow only a single path down based on whether \`p, q\` are both smaller or both larger than \`cur->val\`.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -7629,7 +8577,16 @@ int main() {
 
 \`\`\`output
 Diameter (edges) = 3
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to see why the longest path (Diameter) may not pass through the root.
+
+#### Common Mistakes & Edge Cases
+- **Calling \`height()\` Inside Every Node**: Computing \`height(left) + height(right)\` separately takes \`O(n²)\`; compute height and update \`diameter\` in a single \`O(n)\` post-order DFS.
+
+#### Practice & Assessment
+1. *(Intermediate)* Does the Diameter of a tree always pass through the root? (**Answer:** No, it can lie entirely inside a single deep subtree.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -7720,7 +8677,16 @@ int main() {
 
 \`\`\`output
 New root=20, left=10, right=30
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to check height-balance factors (\`|h(L) - h(R)| <= 1\`) across every subtree.
+
+#### Common Mistakes & Edge Cases
+- **Checking Balance Only at Root**: Every subtree in the tree must also be balanced; return \`-1\` early in bottom-up DFS for \`O(n)\` time.
+
+#### Practice & Assessment
+1. *(Intermediate)* What is the time complexity of bottom-up vs top-down balance checking? (**Answer:** Bottom-up is \`O(n)\`; naive top-down calling \`height()\` per node is \`O(n²)\`.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -7802,7 +8768,19 @@ int main(void) {
 
 \`\`\`output
 Max element = 92
-\`\`\``,
+\`\`\`
+
+#### Problem Decomposition
+**Problem decomposition** breaks a large problem into independent smaller subproblems of the same structure, solves each recursively, and merges their results cleanly.
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to trace Divide & Conquer problem splitting, base-case resolution, and bottom-up merging.
+
+#### Common Mistakes & Edge Cases
+- **Missing Base Case for \`n <= 1\`**: Without a base case, recursive splitting loops indefinitely.
+
+#### Practice & Assessment
+1. *(Beginner)* What are the three phases of Divide and Conquer? (**Answer:** Divide, Conquer, Combine.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -7872,7 +8850,16 @@ int main(void) {
 
 \`\`\`output
 Set bits in 29 (11101) = 4 | Is 16 power of 2? 1
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to test bit manipulation recipes (checking, setting, clearing, toggling bits, and \`n & (n - 1)\`).
+
+#### Common Mistakes & Edge Cases
+- **Operator Precedence Bug**: \`==\` binds tighter than \`&\` in C! Always write \`if ((n & 1) == 0)\`, never \`if (n & 1 == 0)\`.
+
+#### Practice & Assessment
+1. *(Beginner)* What does \`n & (n - 1)\` do? (**Answer:** Clears the lowest set \`1\` bit of \`n\`.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -7947,7 +8934,16 @@ int main() {
 \`\`\`output
 Set bits in 29 = 4
 Is 16 power of 2? YES
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to experiment with bitwise AND, OR, XOR, NOT, and bit-shift truth tables.
+
+#### Common Mistakes & Edge Cases
+- **Shifting a Signed Negative Integer or Shifting \`>= 32\` Bits**: Undefined behavior in C; use \`unsigned int\` (\`1U << k\`) for bitmasks!
+
+#### Practice & Assessment
+1. *(Beginner)* Why is \`x ^ x == 0\` useful in DSA? (**Answer:** Pairwise duplicates cancel out to \`0\`, leaving the single unique number in \`O(n)\` time and \`O(1)\` space.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -8025,7 +9021,16 @@ int main() {
 { 10 30 }
 { 20 30 }
 { 10 20 30 }
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to iterate through all \`2^n\` bitmasks and watch each subset form.
+
+#### Common Mistakes & Edge Cases
+- **Using Bitmask Subsets for \`n > 25\`**: \`2^n\` grows exponentially; bitmask enumeration is only practical for \`n <= 20\`.
+
+#### Practice & Assessment
+1. *(Beginner)* How do you test if the \`j\`-th element is included in \`mask\`? (**Answer:** \`(mask >> j) & 1\`.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -8107,7 +9112,16 @@ int main() {
 
 \`\`\`output
 Max sum (k=3) = 9
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to solve Longest Substring with At Most K Distinct Characters using variable Sliding Window.
+
+#### Common Mistakes & Edge Cases
+- **Forgetting to Delete Zero-Count Keys**: Decrement \`distinct\` only when \`freq[c]\` drops to \`0\`.
+
+#### Practice & Assessment
+1. *(Intermediate)* What is the time complexity of sliding window with a frequency map? (**Answer:** \`O(n)\`.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -8178,7 +9192,16 @@ int main() {
 
 \`\`\`output
 Pair: 2 + 14 = 16
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to step through Container With Most Water and 3-Sum Two-Pointer convergence.
+
+#### Common Mistakes & Edge Cases
+- **Duplicate Triplets in 3-Sum**: Sort first and skip duplicate values at \`i\`, \`left\`, and \`right\`.
+
+#### Practice & Assessment
+1. *(Intermediate)* In Container With Most Water, why do we always move the pointer at the **shorter** wall? (**Answer:** Moving the taller wall can only decrease width without ever increasing height, which is bottlenecked by the shorter wall.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -8249,7 +9272,16 @@ int main() {
 \`\`\`output
 Sum[1..4] = 11
 Diff updates: 3 11 14 11 5 9
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to perform \`O(1)\` Difference Array range updates and 2D Prefix Sum rectangle queries.
+
+#### Common Mistakes & Edge Cases
+- **Off-by-One on \`diff[r + 1]\`**: Allocate \`diff[n + 1]\` so \`diff[r + 1] -= val\` never writes out of bounds when \`r == n - 1\`.
+
+#### Practice & Assessment
+1. *(Intermediate)* How does a Difference Array apply \`+val\` to \`[l..r]\` in \`O(1)\`? (**Answer:** \`diff[l] += val; diff[r + 1] -= val;\`, then take a final prefix sum.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -8323,7 +9355,16 @@ int main() {
 
 \`\`\`output
 4->5 5->10 2->10 10->-1 8->-1
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to trace Monotonic Stack (Next Greater Element) and Monotonic Deque (Sliding Window Maximum).
+
+#### Common Mistakes & Edge Cases
+- **Popping With \`<\` vs \`<=\`**: Match strict vs non-strict inequality to whether equal elements count as greater/smaller.
+
+#### Practice & Assessment
+1. *(Beginner)* Why is Monotonic Stack/Queue \`O(n)\` total? (**Answer:** Each element is pushed once and popped at most once.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -8409,7 +9450,16 @@ int main() {
 
 \`\`\`output
 Subset sum 9 exists? YES
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to watch Meet in the Middle split \`N = 40\` into two \`2^20\` halves.
+
+#### Common Mistakes & Edge Cases
+- **Forgetting to Sort the Second Half**: Binary search / two-pointer matching across halves requires sorting the second half's subset sums (\`O(2^(N/2) log 2^(N/2))\`).
+
+#### Practice & Assessment
+1. *(Intermediate)* How does Meet in the Middle reduce \`O(2^40)\` subset sum to feasible runtime? (**Answer:** Splits into two halves of size \`20\`, reducing \`2^40 ≈ 10^12\` to \`2^20 ≈ 10^6\` per half.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -8492,7 +9542,16 @@ int main(void) {
 
 \`\`\`output
 2 5 4 3 1 
-\`\`\``,
+\`\`\`
+
+#### Interactive Visualizer Guide
+Open the **Interactive Visualizer** tab to run Fisher-Yates \`O(n)\` shuffle and Randomized Quickselect simulations.
+
+#### Common Mistakes & Edge Cases
+- **Biased Shuffle**: Swapping \`i\` with \`rand() % n\` instead of \`rand() % (i + 1)\` produces \`n^n\` outcomes instead of \`n!\` uniform permutations.
+
+#### Practice & Assessment
+1. *(Beginner)* Distinguish Las Vegas vs Monte Carlo randomized algorithms. (**Answer:** Las Vegas is always exact with random runtime (e.g., Randomized QuickSort); Monte Carlo has fixed runtime with high-probability correctness.)`,
         codeSnippets: [
             {
                 language: "c",
@@ -8528,9 +9587,10 @@ int main(void) {
 
 export function getDsaEnrichmentForLesson(mod, les) {
     if (!les) return null;
-    const normalizedTitle = (les.title || '').trim().toLowerCase();
+    const stripNum = (t) => (t || '').replace(/^\s*\d+\.\d+\s*/, '').trim().toLowerCase();
+    const normalizedTitle = stripNum(les.title);
     const matchesTitle = (entry) =>
-        Boolean(entry && normalizedTitle && (entry.title || '').trim().toLowerCase() === normalizedTitle);
+        Boolean(entry && normalizedTitle && stripNum(entry.title) === normalizedTitle);
 
     const modIdx = mod?.enrichIdx || mod?.orderIndex;
     const lesIdx = les?.orderIndex;
@@ -8545,6 +9605,14 @@ export function getDsaEnrichmentForLesson(mod, les) {
     }
     if (normalizedTitle) {
         for (const entry of Object.values(dsaEnrichedData)) {
+            if (matchesTitle(entry)) return entry;
+        }
+    }
+    if (les?._id && dsaExtendedData[les._id]) {
+        return dsaExtendedData[les._id];
+    }
+    if (normalizedTitle) {
+        for (const entry of Object.values(dsaExtendedData)) {
             if (matchesTitle(entry)) return entry;
         }
     }

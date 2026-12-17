@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { COMPANY_LOGO_URL as companyLogo } from '../utils/supabase/client';
 import ThemeToggle from '../components/ui/ThemeToggle';
+import BrandLogo from '../components/ui/BrandLogo';
 import ScrollReveal from '../components/ui/ScrollReveal';
 import {
     BookOpen, Code2, Award, ShieldCheck, ArrowRight, PlayCircle,
@@ -49,12 +49,7 @@ const Landing = () => {
             {/* Sticky Glass Header */}
             <header className="sticky top-0 z-50 w-full border-b border-[var(--border-subtle)] bg-[var(--bg-header)] backdrop-blur-md">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-5 h-16 flex items-center justify-between gap-4">
-                    <Link to="/" className="flex items-center gap-2.5 no-underline">
-                        <img src={companyLogo} alt="HiGen Labs" className="h-8 w-auto object-contain shrink-0" />
-                        <span className="text-lg font-extrabold tracking-tight text-[var(--text-heading)]" style={{ fontFamily: 'var(--font-heading)' }}>
-                            HiGen Labs
-                        </span>
-                    </Link>
+                    <BrandLogo to="/" />
 
                     <div className="flex items-center gap-2.5">
                         <ThemeToggle />
@@ -74,39 +69,39 @@ const Landing = () => {
                 </div>
             </header>
 
-            {/* Hero Section (Trainers Hive Theme) */}
-            <section className="relative overflow-hidden border-b border-[var(--border-subtle)] bg-[#0F1D24] text-[#EEF5F6] py-16 md:py-24">
+            {/* Hero Section */}
+            <section className="relative overflow-hidden border-b border-[var(--border-subtle)] bg-[#0F0E1A] text-[#EDEBFA] py-16 md:py-24">
                 <div
                     className="absolute inset-0 pointer-events-none opacity-85"
-                    style={{ background: 'radial-gradient(ellipse at top right, rgba(51, 153, 153, 0.24), #0F1D24 65%)' }}
+                    style={{ background: 'radial-gradient(ellipse at top right, rgba(157, 123, 255, 0.24), #0F0E1A 65%)' }}
                 />
                 <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-5">
                     <div className="max-w-3xl animate-fadeInUp">
-                        <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[#339999]/40 bg-[#339999]/15 text-[#9ADCDC] text-xs font-semibold mb-6">
+                        <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[#9D7BFF]/40 bg-[#9D7BFF]/15 text-[#6FD3F2] text-xs font-semibold mb-6">
                             <GraduationCap className="w-3.5 h-3.5" />
                             <span>Modern Learning &amp; Assessment Platform</span>
                         </span>
 
-                        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] text-[#EEF5F6] mb-5" style={{ fontFamily: 'var(--font-heading)' }}>
+                        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] text-[#EDEBFA] mb-5" style={{ fontFamily: 'var(--font-heading)' }}>
                             Master engineering with{' '}
-                            <span className="text-[#5CC4C4]">interactive visualizers</span> and live labs.
+                            <span className="bg-clip-text text-transparent" style={{ backgroundImage: 'var(--brand-gradient)' }}>interactive visualizers</span> and live labs.
                         </h1>
 
-                        <p className="text-base sm:text-lg text-[#D2E1E4] leading-relaxed max-w-2xl mb-5">
+                        <p className="text-base sm:text-lg text-[#A5A2C3] leading-relaxed max-w-2xl mb-5">
                             Structured technical courses, step-by-step code visualizers, multi-language coding sandboxes, and proctored assessments unified in one cohesive workspace.
                         </p>
 
                         <div className="flex flex-wrap gap-3.5">
                             <Link
                                 to="/login"
-                                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-[#339999] hover:bg-[#3EB2B2] text-[#0D1D26] text-sm font-bold no-underline shadow-lg transition-all"
+                                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-[#9D7BFF] hover:bg-[#B49AFF] text-[#0F0E1A] text-sm font-bold no-underline shadow-lg transition-all"
                             >
                                 <span>Open Learning Portal</span>
                                 <ArrowRight className="w-4 h-4" />
                             </Link>
                             <Link
                                 to="/register"
-                                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl border border-[#376C6E] bg-[#14262E]/85 hover:bg-[#1C313B] text-[#EEF5F6] text-sm font-semibold no-underline transition-all"
+                                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl border border-[#2E2B4D] bg-[#1A1830]/85 hover:bg-[#232040] text-[#EDEBFA] text-sm font-semibold no-underline transition-all"
                             >
                                 <Terminal className="w-4 h-4" />
                                 <span>Create Student Account</span>

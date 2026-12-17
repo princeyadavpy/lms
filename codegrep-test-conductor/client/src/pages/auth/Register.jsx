@@ -1,8 +1,8 @@
 import React, { useState, useContext } from 'react';
 import { AuthContext } from '../../contexts/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
-import { COMPANY_LOGO_URL as companyLogo } from '../../utils/supabase/client';
 import ThemeToggle from '../../components/ui/ThemeToggle';
+import BrandLogo from '../../components/ui/BrandLogo';
 import { User, Mail, Lock, ArrowRight, GraduationCap } from 'lucide-react';
 
 const Register = () => {
@@ -36,17 +36,7 @@ const Register = () => {
             <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-[var(--color-secondary)]/15 rounded-full blur-3xl pointer-events-none translate-y-1/2" />
 
             <header className="sticky top-0 w-full h-16 bg-[var(--bg-header)] backdrop-blur-md border-b border-[var(--border-subtle)] px-4 sm:px-5 lg:px-12 flex items-center justify-between z-20 transition-colors">
-                <Link to="/login" className="flex items-center gap-2.5 no-underline group">
-                    <img src={companyLogo} alt="HiGen Labs" className="h-8 w-auto object-contain shrink-0 transition-transform group-hover:scale-105" />
-                    <div className="flex flex-col">
-                        <span className="text-base sm:text-lg font-extrabold tracking-tight text-[var(--text-heading)] leading-none" style={{ fontFamily: 'var(--font-heading)' }}>
-                            HiGen Labs
-                        </span>
-                        <span className="text-[10px] font-semibold tracking-wider text-[var(--text-muted)] uppercase mt-0.5">
-                            LMS &amp; Assessment
-                        </span>
-                    </div>
-                </Link>
+                <BrandLogo to="/login" />
 
                 <div className="flex items-center gap-2.5">
                     <ThemeToggle />
