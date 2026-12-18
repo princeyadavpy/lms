@@ -542,6 +542,7 @@ const renderMarkdownContent = (raw) => {
             const basePrefix = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
             const localSrc = rawSrc.startsWith('/') ? `${basePrefix}${rawSrc}` : rawSrc;
             const resolvedSrc = rawSrc.startsWith('/images/') ? getSupabaseImageUrl(rawSrc) : localSrc;
+            const isFirstLessonImage = !result.some(item => item.includes('data-lesson-image="true"'));
             const imgSizeClasses = 'w-auto max-w-full sm:max-w-[520px] lg:max-w-[580px] max-h-[360px]';
             result.push(`
                 <div class="my-4 flex flex-col items-center justify-center">
@@ -552,9 +553,10 @@ const renderMarkdownContent = (raw) => {
                             alt="${escapeHtml(altText)}"
                             data-lesson-image="true"
                             title="Click to view full size"
-                            loading="eager"
-                            decoding="sync"
-                            class="${imgSizeClasses} h-auto object-contain rounded-lg cursor-zoom-in transition-transform duration-200 hover:scale-[1.005]"
+                            loading="${isFirstLessonImage ? 'eager' : 'lazy'}"
+                            fetchpriority="${isFirstLessonImage ? 'high' : 'auto'}"
+                            decoding="async"
+                            class="${imgSizeClasses} h-auto object-contain rounded-lg cursor-zoom-in transition-transform duration-200 hover:scale-[1.005] bg-[var(--bg-elevated)]"
                             onerror="if(!this.dataset.localTried && this.dataset.localSrc && this.src !== this.dataset.localSrc){this.dataset.localTried='1';this.src=this.dataset.localSrc;return;} this.parentElement.style.display='none'; if(this.parentElement.nextElementSibling) this.parentElement.nextElementSibling.style.display='flex';"
                         />
                         <span class="mt-2 text-[11px] font-medium text-[#577075] text-center">
@@ -1752,6 +1754,29 @@ const CourseLearningView = () => {
             }
             return true;
         };
+
+    // Preload next lesson's images in the background so switching lessons feels instant across all courses
+    useEffect(() => {
+        const nextRef = activeLesson?.nextLesson;
+        if (!nextRef || !curriculum?.modules) return;
+        const timer = setTimeout(() => {
+            const mod = curriculum.modules.find(m => m._id?.toString() === nextRef.moduleId?.toString());
+            const rawNext = mod?.lessons?.find(l => l._id?.toString() === nextRef.lessonId?.toString());
+            if (!rawNext) return;
+            const enrichedNext = applyFrontendEnrichment(mod, rawNext);
+            const content = enrichedNext?.content || '';
+            const matches = content.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g);
+            for (const m of matches) {
+                const raw = (m[1] || '').trim();
+                if (raw.startsWith('/images/')) {
+                    const img = new Image();
+                    img.decoding = 'async';
+                    img.src = getSupabaseImageUrl(raw);
+                }
+            }
+        }, 600);
+        return () => clearTimeout(timer);
+    }, [activeLesson?.lesson?._id, activeLesson?.nextLesson?.lessonId, curriculum]);
 
         try {
             setContentLoading(true);
