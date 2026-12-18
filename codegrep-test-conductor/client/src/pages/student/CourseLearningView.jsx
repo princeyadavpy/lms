@@ -553,10 +553,11 @@ const renderMarkdownContent = (raw) => {
                             alt="${escapeHtml(altText)}"
                             data-lesson-image="true"
                             title="Click to view full size"
-                            loading="${isFirstLessonImage ? 'eager' : 'lazy'}"
-                            fetchpriority="${isFirstLessonImage ? 'high' : 'auto'}"
+                            loading="eager"
+                            fetchpriority="${isFirstLessonImage ? 'high' : 'low'}"
                             decoding="async"
-                            class="${imgSizeClasses} h-auto object-contain rounded-lg cursor-zoom-in transition-transform duration-200 hover:scale-[1.005] bg-[var(--bg-elevated)]"
+                            onload="this.classList.remove('opacity-0')"
+                            class="${imgSizeClasses} min-h-[160px] h-auto object-contain rounded-lg cursor-zoom-in opacity-0 transition-opacity duration-300 hover:scale-[1.005] bg-[var(--bg-elevated)]"
                             onerror="if(!this.dataset.localTried && this.dataset.localSrc && this.src !== this.dataset.localSrc){this.dataset.localTried='1';this.src=this.dataset.localSrc;return;} this.parentElement.style.display='none'; if(this.parentElement.nextElementSibling) this.parentElement.nextElementSibling.style.display='flex';"
                         />
                         <span class="mt-2 text-[11px] font-medium text-[#577075] text-center">
@@ -1702,6 +1703,84 @@ const CourseLearningView = () => {
         fetchCurriculum();
     }, [courseId]);
 
+    // Client-side queued preloader for the active module's images (current lesson first, then remaining lessons, 2 at a time)
+    useEffect(() => {
+        if (!activeModule?.lessons?.length || !curriculum) return;
+        let cancelled = false;
+
+        const currCode = (curriculum?.code || '').toUpperCase();
+        const currTitle = (curriculum?.title || '').toLowerCase();
+        const currCat = (curriculum?.category || '').toUpperCase();
+        const isCppCurr = isCppCourse || currCat === 'C++' || currCode.includes('CPP') || currTitle.includes('c++');
+        const isCCurr = !isCppCurr && (isCCourse || currCat === 'C' || (currCode.startsWith('C-') && !currCode.startsWith('CPP-')) || currTitle.includes("programming in 'c'") || currTitle.includes('programming in c') || currTitle.includes('c systems'));
+        const isPythonCurr = isPythonCourse || currCat === 'PYTHON' || currCode.includes('PY') || currTitle.includes('python');
+        const isDsaCurr = isDsaCourse || currCat === 'DSA' || currCode.includes('DSA') || currTitle.includes('data structure') || currTitle.includes('algorithm');
+
+        const getEnrichedContent = (lessonObj) => {
+            let enrichment = null;
+            if (isCppCurr) enrichment = getCppEnrichmentForLesson(activeModule, lessonObj);
+            else if (isPythonCurr) enrichment = getPythonEnrichmentForLesson(activeModule, lessonObj);
+            else if (isCCurr) enrichment = getCEnrichmentForLesson(activeModule, lessonObj);
+            else if (isDsaCurr) enrichment = getDsaEnrichmentForLesson(activeModule, lessonObj);
+            return enrichment?.content || lessonObj?.content || '';
+        };
+
+        const currentId = activeLesson?.lesson?._id?.toString();
+        const orderedLessons = [
+            ...activeModule.lessons.filter(l => l._id?.toString() === currentId),
+            ...activeModule.lessons.filter(l => l._id?.toString() !== currentId),
+        ];
+
+        const queue = [];
+        const seen = new Set();
+        for (const les of orderedLessons) {
+            const content = getEnrichedContent(les);
+            for (const m of content.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)) {
+                const raw = (m[1] || '').trim();
+                if (!raw.startsWith('/images/')) continue;
+                const url = getSupabaseImageUrl(raw);
+                if (!seen.has(url)) {
+                    seen.add(url);
+                    queue.push(url);
+                }
+            }
+        }
+
+        if (!queue.length) return;
+
+        let idx = 0;
+        const CONCURRENCY = 2;
+        const loadNext = () => {
+            if (cancelled || idx >= queue.length) return;
+            const url = queue[idx++];
+            const img = new Image();
+            img.decoding = 'async';
+            const done = () => {
+                if (!cancelled) loadNext();
+            };
+            img.onload = () => {
+                if (typeof img.decode === 'function') {
+                    img.decode().catch(() => {}).finally(done);
+                } else {
+                    done();
+                }
+            };
+            img.onerror = done;
+            img.src = url;
+        };
+
+        const timer = setTimeout(() => {
+            for (let w = 0; w < Math.min(CONCURRENCY, queue.length); w++) {
+                loadNext();
+            }
+        }, 150);
+
+        return () => {
+            cancelled = true;
+            clearTimeout(timer);
+        };
+    }, [activeModule?._id, activeLesson?.lesson?._id, curriculum]);
+
     // Load specific lesson content with sequential lock verification
     const loadLesson = async (modId, lesId, curriculumOverride = null) => {
         const curr = curriculumOverride || curriculum;
@@ -1754,29 +1833,6 @@ const CourseLearningView = () => {
             }
             return true;
         };
-
-    // Preload next lesson's images in the background so switching lessons feels instant across all courses
-    useEffect(() => {
-        const nextRef = activeLesson?.nextLesson;
-        if (!nextRef || !curriculum?.modules) return;
-        const timer = setTimeout(() => {
-            const mod = curriculum.modules.find(m => m._id?.toString() === nextRef.moduleId?.toString());
-            const rawNext = mod?.lessons?.find(l => l._id?.toString() === nextRef.lessonId?.toString());
-            if (!rawNext) return;
-            const enrichedNext = applyFrontendEnrichment(mod, rawNext);
-            const content = enrichedNext?.content || '';
-            const matches = content.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g);
-            for (const m of matches) {
-                const raw = (m[1] || '').trim();
-                if (raw.startsWith('/images/')) {
-                    const img = new Image();
-                    img.decoding = 'async';
-                    img.src = getSupabaseImageUrl(raw);
-                }
-            }
-        }, 600);
-        return () => clearTimeout(timer);
-    }, [activeLesson?.lesson?._id, activeLesson?.nextLesson?.lessonId, curriculum]);
 
         try {
             setContentLoading(true);
