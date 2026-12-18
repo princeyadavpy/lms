@@ -539,13 +539,10 @@ const renderMarkdownContent = (raw) => {
         if (imgMatch) {
             const altText = imgMatch[1] || 'Diagram';
             const rawSrc = imgMatch[2].trim();
-            const isPythonImg = rawSrc.includes('/images/python/');
             const basePrefix = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
             const localSrc = rawSrc.startsWith('/') ? `${basePrefix}${rawSrc}` : rawSrc;
             const resolvedSrc = rawSrc.startsWith('/images/') ? getSupabaseImageUrl(rawSrc) : localSrc;
-            const imgSizeClasses = isPythonImg
-                ? 'w-auto max-w-full sm:max-w-[480px] lg:max-w-[540px] max-h-[340px]'
-                : 'w-auto max-w-full lg:max-w-[920px] max-h-[620px]';
+            const imgSizeClasses = 'w-auto max-w-full sm:max-w-[520px] lg:max-w-[580px] max-h-[360px]';
             result.push(`
                 <div class="my-4 flex flex-col items-center justify-center">
                     <div class="inline-flex flex-col items-center max-w-full">

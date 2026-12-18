@@ -82,12 +82,12 @@ const LMSNavbar = () => {
     const currentPath = location.pathname;
 
     const navLinks = [
-        { to: '/student', label: 'Dashboard', icon: LayoutDashboard, exact: true },
-        { to: '/student/courses', label: 'Courses', icon: BookOpen },
-        { to: '/student/labs', label: 'Labs', icon: Code2 },
-        { to: '/student/assessments', label: 'Assessments', icon: CheckSquare },
-        { to: '/student/quizzes', label: 'Quizzes', icon: HelpCircle },
-        { to: '/student/progress', label: 'My Progress', icon: TrendingUp },
+        { to: '/student', label: 'Home', icon: LayoutDashboard, exact: true },
+        { to: '/student/courses', label: 'Learn', icon: BookOpen },
+        { to: '/student/labs', label: 'Practice', icon: Code2 },
+        { to: '/student/assessments', label: 'Tests', icon: CheckSquare },
+        { to: '/student/quizzes', label: 'Quick Check', icon: HelpCircle },
+        { to: '/student/progress', label: 'Analytics', icon: TrendingUp },
     ];
 
     const isActive = (link) => (link.exact ? currentPath === link.to : currentPath.startsWith(link.to));

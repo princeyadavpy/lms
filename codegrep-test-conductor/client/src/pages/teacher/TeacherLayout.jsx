@@ -50,7 +50,7 @@ const TeacherLayout = () => {
     const SidebarContent = ({ onNavClick }) => (
         <>
             <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border-subtle)] h-16">
-                <BrandLogo to="/teacher" iconClassName="h-8 w-auto" />
+                <BrandLogo to="/teacher" iconClassName="h-11 w-auto" />
                 {onNavClick && (
                     <button
                         type="button"

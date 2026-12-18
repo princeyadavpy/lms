@@ -6,7 +6,7 @@ import { COMPANY_LOGO_URL as companyLogo } from '../../utils/supabase/client';
  * Shared HiGen Labs brand lockup matching the official header logo:
  * gradient H mark + "HiGen Labs" + "Empowering the Future with AI".
  */
-const BrandLogo = ({ to = '/', className = '', iconClassName = 'h-8 sm:h-9 w-auto', hideTaglineOnMobile = false }) => {
+const BrandLogo = ({ to = '/', className = '', iconClassName = 'h-11 sm:h-12 w-auto', hideTaglineOnMobile = false }) => {
     const content = (
         <>
             <img
