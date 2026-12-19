@@ -534,16 +534,16 @@ function ProctorDetail({ sub, onViewAnswer }) {
                                             {ev.timestamp ? new Date(ev.timestamp).toLocaleTimeString('en-IN') : `Event ${i + 1}`}
                                         </span>
                                         <span className="px-2 py-0.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--color-primary)] font-bold">
-                                            {ev.type}
+                                            {ev.type || ev.event}
                                         </span>
-                                        <span className="text-[var(--text-body)] font-medium">{ev.message || '—'}</span>
+                                        <span className="text-[var(--text-body)] font-medium">{ev.message || ev.detail || '—'}</span>
                                     </div>
                                 ))}
                             </div>
                         </div>
                     )}
 
-                    {sub.answers?.length > 0 && (
+                    {sub.answers?.length > 0 ? (
                         <div>
                             <p className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider mb-2">Student Solutions ({sub.answers.length} questions)</p>
                             <div className="grid grid-cols-1 gap-2 max-h-64 overflow-y-auto pr-1">
@@ -586,6 +586,10 @@ function ProctorDetail({ sub, onViewAnswer }) {
                                     );
                                 })}
                             </div>
+                        </div>
+                    ) : (
+                        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs text-[var(--text-muted)]">
+                            No answers were submitted for this attempt.
                         </div>
                     )}
                 </div>

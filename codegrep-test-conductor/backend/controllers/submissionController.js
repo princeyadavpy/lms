@@ -75,7 +75,7 @@ exports.startExam = async (req, res) => {
 exports.submitExam = async (req, res) => {
     try {
         const { testId, submissionId } = req.params;
-        const { answers: rawAnswers = [], isAutoSubmitted } = req.body;
+        const { answers: rawAnswers = [], isAutoSubmitted, securityLog = [] } = req.body;
         const answers = Array.isArray(rawAnswers)
             ? rawAnswers
             : Object.entries(rawAnswers || {}).map(([questionId, answerData]) => ({ questionId, answerData }));
@@ -141,7 +141,7 @@ exports.submitExam = async (req, res) => {
                 type: question.type,
                 answerData: ans.answerData,
                 timeTaken: ans.timeTaken || 0,
-                marks: marksAwarded,
+                marksAwarded,
                 status
             });
         }
@@ -151,6 +151,33 @@ exports.submitExam = async (req, res) => {
         submission.status = 'Submitted';
         submission.submitTime = new Date();
         submission.isAutoSubmitted = !!isAutoSubmitted;
+
+        // Persist batched securityLog into proctorLog (zero extra requests during exam)
+        if (Array.isArray(securityLog) && securityLog.length > 0) {
+            const log = submission.proctorLog || {};
+            const existingEvents = Array.isArray(log.flaggedEvents) ? log.flaggedEvents : [];
+            for (const ev of securityLog) {
+                const evType = String(ev?.type || ev?.event || '').toUpperCase();
+                if (evType === 'TAB_SWITCH' || evType === 'WINDOW_BLUR') {
+                    log.tabSwitches = (log.tabSwitches || 0) + 1;
+                } else if (evType === 'FULLSCREEN_EXIT') {
+                    log.fullscreenExits = (log.fullscreenExits || 0) + 1;
+                } else if (evType === 'COPY_ATTEMPT' || evType === 'CUT_ATTEMPT') {
+                    log.copyAttempts = (log.copyAttempts || 0) + 1;
+                } else if (evType === 'PASTE_ATTEMPT') {
+                    log.pasteAttempts = (log.pasteAttempts || 0) + 1;
+                } else if (evType === 'DEVTOOLS_ATTEMPT' || evType === 'DEVTOOLS') {
+                    log.devToolsDetected = (log.devToolsDetected || 0) + 1;
+                }
+                existingEvents.push({
+                    event: evType || 'VIOLATION',
+                    timestamp: ev?.timestamp ? new Date(ev.timestamp) : new Date(),
+                    detail: ev?.message || ev?.detail || '',
+                });
+            }
+            log.flaggedEvents = existingEvents;
+            submission.proctorLog = log;
+        }
 
         await submission.save();
 
