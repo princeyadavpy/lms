@@ -22,10 +22,10 @@ const LMSFooter = () => {
                 { to: '/teacher/submissions', label: 'Submissions' },
             ]
             : [
-                { to: '/student', label: 'Dashboard' },
-                { to: '/student/courses', label: 'Courses' },
-                { to: '/student/labs', label: 'Practice Labs' },
-                { to: '/student/quizzes', label: 'Quizzes' },
+                { to: '/student', label: 'Home' },
+                { to: '/student/courses', label: 'Learn' },
+                { to: '/student/labs', label: 'Practice' },
+                { to: '/student/quizzes', label: 'Quick Check' },
                 { to: '/student/exams', label: 'Exams' },
                 { to: '/student/profile', label: 'Profile' },
             ];
