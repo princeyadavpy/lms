@@ -20,6 +20,7 @@ import {
 import { useExamTimer } from './hooks/useExamTimer';
 import { useJitteredSync } from './hooks/useJitteredSync';
 import { useGuaranteedSubmit } from './hooks/useGuaranteedSubmit';
+import { useExamLockdown } from './hooks/useExamLockdown';
 import PreExamScreen from './components/PreExamScreen';
 import ExamWorkspace from './components/ExamWorkspace';
 import ReviewSubmitScreen from './components/ReviewSubmitScreen';
@@ -59,6 +60,9 @@ export default function ExamConductorPage() {
 
   const handleConfirmed = useCallback(
     async (receipt) => {
+      // Ensure the student clearly sees the full-screen saving state briefly
+      await new Promise((r) => setTimeout(r, 900));
+
       const current = attemptRef.current;
       const answeredCount = Object.values(current?.answers || {}).filter(
         (v) => v !== undefined && v !== null && v !== '' && !(Array.isArray(v) && v.length === 0)
@@ -213,6 +217,11 @@ export default function ExamConductorPage() {
     },
   });
 
+  const lockdown = useExamLockdown({
+    enabled: Boolean(attemptState?.phase === EXAM_PHASES.WORKSPACE && !inputsLocked),
+    requireFullscreen: Boolean(exam?.fullscreenRecommended),
+  });
+
   // ── Workspace Handlers ───────────────────────────────────────────────────
   const handleStartExam = () => {
     updateAttempt((prev) => ({
@@ -358,7 +367,7 @@ export default function ExamConductorPage() {
   }
 
   if (attemptState.phase === EXAM_PHASES.SUBMITTING || submitState.isSubmitting) {
-    return <SubmittingScreen submitState={submitState} />;
+    return <SubmittingScreen submitState={submitState} examTitle={exam.title} />;
   }
 
   if (attemptState.phase === EXAM_PHASES.INSTRUCTIONS) {
@@ -400,6 +409,7 @@ export default function ExamConductorPage() {
       onSectionChange={handleSectionChange}
       onGoToReview={() => updateAttempt({ phase: EXAM_PHASES.REVIEW })}
       mockControls={mockControls}
+      lockdown={lockdown}
     />
   );
 }

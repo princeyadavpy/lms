@@ -1,0 +1,5 @@
+/exam/*
+  Permissions-Policy: display-capture=(), picture-in-picture=()
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+

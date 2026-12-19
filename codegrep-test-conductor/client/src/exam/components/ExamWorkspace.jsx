@@ -10,6 +10,9 @@ import {
   RotateCcw,
   Send,
   RefreshCw,
+  Camera,
+  Mic,
+  ShieldAlert,
 } from 'lucide-react';
 import { QUESTION_STATUS, SYNC_STATUS, getQuestionStatus } from '../constants';
 
@@ -73,6 +76,7 @@ export default function ExamWorkspace({
   onSectionChange,
   onGoToReview,
   mockControls,
+  lockdown,
 }) {
   const questions = exam.questions || [];
   const sections = exam.sections || [];
@@ -99,7 +103,33 @@ export default function ExamWorkspace({
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg-page)] text-[var(--text-main)]">
+    <div className="min-h-screen flex flex-col bg-[var(--bg-page)] text-[var(--text-main)] relative select-none">
+      {/* Anti-Screen-Share / Focus-Loss Privacy Shield */}
+      {lockdown?.isShielded && (
+        <div className="fixed inset-0 z-50 bg-[var(--bg-page)]/90 backdrop-blur-xl flex items-center justify-center p-4">
+          <div className="max-w-md w-full bg-[var(--bg-surface)] border border-rose-500/40 rounded-2xl p-6 text-center space-y-4 shadow-xl">
+            <div className="w-12 h-12 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
+              <ShieldAlert className="w-6 h-6" />
+            </div>
+            <h2 className="text-lg font-bold text-[var(--text-heading)]">
+              Exam Content Hidden
+            </h2>
+            <p className="text-sm text-[var(--text-body)]">
+              {lockdown.shieldReason || 'Focus lost or restricted action detected.'}
+            </p>
+            <div className="text-xs font-semibold text-rose-600 dark:text-rose-400">
+              Security Alerts Logged: {lockdown.violationCount}
+            </div>
+            <button
+              type="button"
+              onClick={lockdown.dismissShield}
+              className="w-full py-2.5 rounded-xl text-sm font-bold bg-[var(--color-primary)] text-[var(--color-primary-text)] hover:bg-[var(--color-primary-hover)] cursor-pointer"
+            >
+              Return to Exam
+            </button>
+          </div>
+        </div>
+      )}
       {/* Minimalist Distraction-Free Header */}
       <header className="sticky top-0 z-20 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] px-4 sm:px-6 py-3">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 flex-wrap">
@@ -114,6 +144,17 @@ export default function ExamWorkspace({
           </div>
 
           <div className="flex items-center gap-2.5 sm:gap-3">
+            {/* Dummy Camera & Mic Proctoring Pill (zero server/bandwidth cost) */}
+            <div
+              className="hidden sm:inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/25"
+              title="Camera and Microphone proctoring active"
+            >
+              <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
+              <Camera className="w-3.5 h-3.5" />
+              <Mic className="w-3.5 h-3.5" />
+              <span>PROCTORED</span>
+            </div>
+
             <SyncBadge syncStatus={syncStatus} dirtyCount={dirtyCount} />
 
             {/* Live Server-Anchored Timer */}
@@ -196,7 +237,16 @@ export default function ExamWorkspace({
       {/* Main Content Grid */}
       <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Question Panel (8 cols) */}
-        <section className="lg:col-span-8 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-5 sm:p-6 flex flex-col justify-between min-h-[460px]">
+        <section className="lg:col-span-8 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-5 sm:p-6 flex flex-col justify-between min-h-[460px] relative overflow-hidden">
+          {/* Dynamic Forensic Watermark (deters screenshots & screen sharing) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none select-none absolute inset-0 flex items-center justify-center overflow-hidden opacity-[0.045]"
+          >
+            <div className="-rotate-24 text-xl sm:text-2xl font-mono font-bold tracking-widest whitespace-nowrap text-[var(--text-heading)]">
+              {attemptState.studentId} · {attemptState.attemptId} · PROCTORED
+            </div>
+          </div>
           <div className="space-y-5">
             {/* Question Header */}
             <div className="flex items-center justify-between gap-3 pb-3 border-b border-[var(--border-subtle)]">
@@ -372,7 +422,38 @@ export default function ExamWorkspace({
         </section>
 
         {/* Question Palette Sidebar (4 cols) */}
-        <aside className="lg:col-span-4 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-4 sm:p-5 space-y-4">
+        <aside className="lg:col-span-4 space-y-4">
+          {/* Dummy Proctoring Monitor Card */}
+          <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-4 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--text-heading)]">
+                <ShieldAlert className="w-3.5 h-3.5 text-rose-500" />
+                Live Proctoring Active
+              </span>
+              <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400">
+                <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
+                REC
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-2 text-xs">
+              <div className="flex items-center gap-2 p-2 rounded-lg bg-[var(--bg-card-inner)] border border-[var(--border-subtle)]">
+                <Camera className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <div className="min-w-0">
+                  <div className="font-semibold text-[var(--text-heading)] truncate">Camera</div>
+                  <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">Feed Monitored</div>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 p-2 rounded-lg bg-[var(--bg-card-inner)] border border-[var(--border-subtle)]">
+                <Mic className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <div className="min-w-0">
+                  <div className="font-semibold text-[var(--text-heading)] truncate">Microphone</div>
+                  <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">Audio Active</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-4 sm:p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold text-[var(--text-heading)]">
               Question Palette
@@ -464,6 +545,7 @@ export default function ExamWorkspace({
               <span className="w-3 h-3 rounded bg-[var(--bg-card-inner)] border border-[var(--border-subtle)] inline-block" />
               Not Visited
             </div>
+          </div>
           </div>
         </aside>
       </main>

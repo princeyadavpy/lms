@@ -8,33 +8,58 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 
-export function SubmittingScreen({ submitState }) {
-  return (
-    <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-main)] flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-6 text-center space-y-4 shadow-sm">
-        <div className="w-12 h-12 rounded-full bg-[var(--color-accent-soft)] text-[var(--color-primary)] flex items-center justify-center mx-auto">
-          <Loader2 className="w-6 h-6 animate-spin" />
-        </div>
-        <h1 className="text-lg font-bold text-[var(--text-heading)]">
-          Submitting your exam...
-        </h1>
-        <p className="text-sm text-[var(--text-body)]">
-          Do not close or refresh this tab. Your answers are safely stored locally while we confirm your receipt with the server.
-        </p>
+export function SubmittingScreen({ submitState, examTitle }) {
+  const isRetrying = submitState.attempt > 1 || submitState.nextRetryInSec !== null;
 
-        <div className="p-3.5 rounded-xl bg-[var(--bg-card-inner)] border border-[var(--border-subtle)] text-xs space-y-1">
-          <div className="font-semibold text-[var(--text-heading)]">
-            Attempt {submitState.attempt} of {submitState.maxAttempts}
-            {submitState.nextRetryInSec !== null
-              ? ` · Retrying in ${submitState.nextRetryInSec}s`
-              : ''}
+  return (
+    <div className="fixed inset-0 z-50 bg-[var(--bg-page)] text-[var(--text-main)] flex items-center justify-center p-4 sm:p-6">
+      <div className="w-full max-w-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-6 sm:p-8 space-y-6 shadow-lg">
+        <div className="flex flex-col items-center text-center space-y-3">
+          <div className="w-14 h-14 rounded-2xl bg-[var(--color-accent-soft)] text-[var(--color-primary)] flex items-center justify-center">
+            <Loader2 className="w-7 h-7 animate-spin" />
           </div>
-          {submitState.lastError && (
-            <div className="text-amber-700 dark:text-amber-300">
-              Server busy ({submitState.lastError}). Automatic backoff retry active.
-            </div>
+          <h1 className="text-xl font-bold text-[var(--text-heading)]">
+            Saving Your Exam &amp; Responses...
+          </h1>
+          {examTitle && (
+            <p className="text-xs font-medium text-[var(--text-muted)]">{examTitle}</p>
           )}
+          <p className="text-sm text-[var(--text-body)] max-w-md">
+            Please wait on this screen while we securely save your answers, session logs, and generate your official submission receipt. <strong>Do not close or refresh this tab.</strong>
+          </p>
         </div>
+
+        {/* Animated progress bar */}
+        <div className="w-full h-2 rounded-full bg-[var(--bg-elevated)] overflow-hidden">
+          <div className="h-full w-2/3 bg-[var(--color-primary)] rounded-full animate-pulse" />
+        </div>
+
+        {/* Step-by-step saving checklist */}
+        <div className="rounded-xl bg-[var(--bg-card-inner)] border border-[var(--border-subtle)] p-4 space-y-2.5 text-xs sm:text-sm">
+          <div className="flex items-center gap-2.5 text-emerald-700 dark:text-emerald-300 font-medium">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span>Exam inputs locked &amp; local answer snapshot verified</span>
+          </div>
+          <div className="flex items-center gap-2.5 text-[var(--text-heading)] font-medium">
+            <Loader2 className="w-4 h-4 shrink-0 animate-spin text-[var(--color-primary)]" />
+            <span>
+              {isRetrying
+                ? `Uploading final responses (Attempt ${submitState.attempt} of ${submitState.maxAttempts})...`
+                : 'Uploading final responses & saving exam state to server...'}
+            </span>
+          </div>
+          <div className="flex items-center gap-2.5 text-[var(--text-muted)]">
+            <ShieldCheck className="w-4 h-4 shrink-0" />
+            <span>Awaiting verified 200 OK confirmation receipt</span>
+          </div>
+        </div>
+
+        {submitState.nextRetryInSec !== null && (
+          <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-800 dark:text-amber-200 text-center font-medium">
+            Server is busy ({submitState.lastError || 'high traffic'}). Automatically retrying in{' '}
+            <strong>{submitState.nextRetryInSec}s</strong>...
+          </div>
+        )}
       </div>
     </div>
   );

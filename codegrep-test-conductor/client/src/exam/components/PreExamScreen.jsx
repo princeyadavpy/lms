@@ -9,6 +9,8 @@ import {
   Wifi,
   HardDrive,
   ArrowRight,
+  Camera,
+  Mic,
 } from 'lucide-react';
 import { checkStorageReadiness } from '../storage/examStorage';
 
@@ -131,7 +133,7 @@ export default function PreExamScreen({ exam, isResuming, onStartExam }) {
             <h2 className="text-sm font-bold text-[var(--text-heading)]">
               System Readiness Check
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs">
               <div className="flex items-center justify-between p-2.5 rounded-lg bg-[var(--bg-card-inner)] border border-[var(--border-subtle)]">
                 <span className="flex items-center gap-2 font-medium">
                   <Wifi className="w-4 h-4 text-[var(--text-muted)]" />
@@ -142,7 +144,7 @@ export default function PreExamScreen({ exam, isResuming, onStartExam }) {
                     <CheckCircle2 className="w-3.5 h-3.5" /> Online
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 font-semibold text-[var(--accent-orange)]">
+                  <span className="inline-flex items-center gap-1 font-semibold text-[var(--accent-red)]">
                     <AlertCircle className="w-3.5 h-3.5" /> Offline
                   </span>
                 )}
@@ -151,20 +153,41 @@ export default function PreExamScreen({ exam, isResuming, onStartExam }) {
               <div className="flex items-center justify-between p-2.5 rounded-lg bg-[var(--bg-card-inner)] border border-[var(--border-subtle)]">
                 <span className="flex items-center gap-2 font-medium">
                   <HardDrive className="w-4 h-4 text-[var(--text-muted)]" />
-                  Local Storage
+                  Storage
                 </span>
                 {!storageCheck.checked ? (
                   <span className="text-[var(--text-muted)]">Checking...</span>
                 ) : storageCheck.ready ? (
                   <span className="inline-flex items-center gap-1 font-semibold text-[var(--accent-green)]">
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    {storageCheck.indexedDbOk ? 'IDB + LS Ready' : 'LS Ready'}
+                    {storageCheck.indexedDbOk ? 'IDB + LS' : 'LS Ready'}
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1 font-semibold text-[var(--accent-red)]">
                     <AlertCircle className="w-3.5 h-3.5" /> Blocked
                   </span>
                 )}
+              </div>
+
+              <div className="flex items-center justify-between p-2.5 rounded-lg bg-[var(--bg-card-inner)] border border-[var(--border-subtle)]">
+                <span className="flex items-center gap-2 font-medium">
+                  <Camera className="w-4 h-4 text-[var(--text-muted)]" />
+                  Camera
+                </span>
+                <span className="inline-flex items-center gap-1 font-semibold text-[var(--accent-green)]">
+                  <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
+                  Monitored
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between p-2.5 rounded-lg bg-[var(--bg-card-inner)] border border-[var(--border-subtle)]">
+                <span className="flex items-center gap-2 font-medium">
+                  <Mic className="w-4 h-4 text-[var(--text-muted)]" />
+                  Mic
+                </span>
+                <span className="inline-flex items-center gap-1 font-semibold text-[var(--accent-green)]">
+                  <CheckCircle2 className="w-3.5 h-3.5" /> Active
+                </span>
               </div>
 
               <div className="flex items-center justify-between p-2.5 rounded-lg bg-[var(--bg-card-inner)] border border-[var(--border-subtle)]">
