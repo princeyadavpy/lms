@@ -23,6 +23,7 @@ import { useGuaranteedSubmit } from './hooks/useGuaranteedSubmit';
 import { useExamLockdown } from './hooks/useExamLockdown';
 import PreExamScreen from './components/PreExamScreen';
 import ExamWorkspace from './components/ExamWorkspace';
+import ResumeExamScreen from './components/ResumeExamScreen';
 import ReviewSubmitScreen from './components/ReviewSubmitScreen';
 import {
   ConfirmationScreen,
@@ -164,6 +165,32 @@ export default function ExamConductorPage() {
         }
 
         if (!active) return;
+
+        // If student suddenly left/reloaded after starting the exam:
+        // - If time already expired while away, auto-submit immediately.
+        // - If time still remains, show ResumeExamScreen (time was NOT paused).
+        const wasInExam =
+          savedAttempt.phase === EXAM_PHASES.WORKSPACE ||
+          savedAttempt.phase === EXAM_PHASES.REVIEW ||
+          savedAttempt.phase === EXAM_PHASES.PAUSED;
+
+        if (wasInExam && !savedAttempt.pendingSubmission) {
+          const endAt = savedAttempt.serverStartedAt + savedAttempt.durationSeconds * 1000;
+          const adjustedNow = Date.now() + (savedAttempt.serverClockOffsetMs || 0);
+          if (adjustedNow >= endAt) {
+            setExam(cachedExam);
+            setAttemptState(savedAttempt);
+            setInputsLocked(true);
+            setLoading(false);
+            executeSubmit(savedAttempt);
+            return;
+          }
+          savedAttempt = saveAttemptStateSync({
+            ...savedAttempt,
+            phase: EXAM_PHASES.PAUSED,
+          });
+        }
+
         setExam(cachedExam);
         setAttemptState(savedAttempt);
         setLoading(false);
@@ -187,6 +214,7 @@ export default function ExamConductorPage() {
 
   const isExamActive =
     attemptState?.phase === EXAM_PHASES.WORKSPACE ||
+    attemptState?.phase === EXAM_PHASES.PAUSED ||
     attemptState?.phase === EXAM_PHASES.REVIEW;
 
   const timer = useExamTimer({
@@ -380,6 +408,27 @@ export default function ExamConductorPage() {
     );
   }
 
+  if (attemptState.phase === EXAM_PHASES.PAUSED) {
+    return (
+      <ResumeExamScreen
+        exam={exam}
+        attemptState={attemptState}
+        timer={timer}
+        onResumeExam={async () => {
+          if (exam.fullscreenRecommended && !document.fullscreenElement && document.documentElement.requestFullscreen) {
+            try {
+              await document.documentElement.requestFullscreen();
+            } catch {
+              // Non-fatal
+            }
+          }
+          updateAttempt({ phase: EXAM_PHASES.WORKSPACE });
+        }}
+        onSubmitNow={() => updateAttempt({ phase: EXAM_PHASES.REVIEW })}
+      />
+    );
+  }
+
   if (attemptState.phase === EXAM_PHASES.REVIEW) {
     return (
       <ReviewSubmitScreen
@@ -407,6 +456,7 @@ export default function ExamConductorPage() {
       onToggleFlag={handleToggleFlag}
       onNavigateQuestion={handleNavigateQuestion}
       onSectionChange={handleSectionChange}
+      onPauseExam={() => updateAttempt({ phase: EXAM_PHASES.PAUSED })}
       onGoToReview={() => updateAttempt({ phase: EXAM_PHASES.REVIEW })}
       mockControls={mockControls}
       lockdown={lockdown}

@@ -1,6 +1,7 @@
 export const EXAM_PHASES = {
   INSTRUCTIONS: 'instructions',
   WORKSPACE: 'workspace',
+  PAUSED: 'paused',
   REVIEW: 'review',
   SUBMITTING: 'submitting',
   CONFIRMED: 'confirmed',

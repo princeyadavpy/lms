@@ -13,6 +13,7 @@ import {
   Camera,
   Mic,
   ShieldAlert,
+  PauseCircle,
 } from 'lucide-react';
 import { QUESTION_STATUS, SYNC_STATUS, getQuestionStatus } from '../constants';
 
@@ -74,6 +75,7 @@ export default function ExamWorkspace({
   onToggleFlag,
   onNavigateQuestion,
   onSectionChange,
+  onPauseExam,
   onGoToReview,
   mockControls,
   lockdown,
@@ -171,6 +173,17 @@ export default function ExamWorkspace({
               <Clock className="w-4 h-4" />
               <span>{timer.formatted}</span>
             </div>
+
+            <button
+              type="button"
+              disabled={inputsLocked}
+              onClick={onPauseExam}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-[var(--border-subtle)] bg-[var(--bg-card-inner)] hover:bg-[var(--bg-elevated)] disabled:opacity-50 transition-colors cursor-pointer"
+              title="Pause exam (timer continues running)"
+            >
+              <PauseCircle className="w-3.5 h-3.5" />
+              Pause
+            </button>
 
             <button
               type="button"
