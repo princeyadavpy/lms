@@ -782,12 +782,17 @@ const TestTaker = () => {
         setExamPhase(EXAM_PHASES.SUBMITTING);
 
         const baseAttempt = overrideAttempt || attemptMeta;
-        const mergedAnswers = { ...(baseAttempt?.answers || answers) };
+        const latestLocal = await loadAttemptState(examId, studentId);
+        // Merge in priority: persisted local snapshot + live React answers + active coding editor
+        const mergedAnswers = overrideAttempt
+            ? { ...(latestLocal?.answers || {}), ...(overrideAttempt.answers || {}) }
+            : { ...(baseAttempt?.answers || {}), ...(latestLocal?.answers || {}), ...answers };
+
         if (!overrideAttempt && currentQuestion && currentQuestion.type?.toUpperCase() !== 'MCQ') {
             mergedAnswers[currentQuestion._id] = { language, code };
         }
         const finalSecurityLog =
-            (securityLog && securityLog.length > 0 ? securityLog : baseAttempt?.securityLog) || [];
+            (securityLog && securityLog.length > 0 ? securityLog : (latestLocal?.securityLog || baseAttempt?.securityLog)) || [];
 
         // Persist pendingSubmission before first request for crash/refresh recovery
         if (baseAttempt) {
