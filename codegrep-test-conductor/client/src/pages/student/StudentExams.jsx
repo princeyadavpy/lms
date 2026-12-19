@@ -2,10 +2,10 @@ import React, { useState, useEffect, useContext } from 'react';
 import api from '../../api/axios';
 import { Link, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../contexts/AuthContext';
-import { loadAttemptState } from '../../exam/storage/examStorage';
+import { loadAttemptState, clearExamLocalState } from '../../exam/storage/examStorage';
 import { EXAM_PHASES } from '../../exam/constants';
 import ScrollReveal from '../../components/ui/ScrollReveal';
-import { Award, Clock, HelpCircle, Key, ArrowRight, Laptop, Play } from 'lucide-react';
+import { Award, Clock, HelpCircle, Key, ArrowRight, Laptop, Play, CheckCircle2 } from 'lucide-react';
 
 const isMobileOrTabletDevice = () => {
     if (typeof window === 'undefined') return false;
@@ -25,6 +25,8 @@ const StudentExams = () => {
     const [joinError, setJoinError] = useState('');
     const [isRestrictedDevice, setIsRestrictedDevice] = useState(isMobileOrTabletDevice);
     const [resumableMap, setResumableMap] = useState({});
+    const [submittedMap, setSubmittedMap] = useState({});
+    const [attemptInfoMap, setAttemptInfoMap] = useState({});
 
     useEffect(() => {
         const onResize = () => setIsRestrictedDevice(isMobileOrTabletDevice());
@@ -33,8 +35,35 @@ const StudentExams = () => {
     }, []);
 
     useEffect(() => {
-        api.get('/tests').then(res => {
-            if (res.data.success) setTests(res.data.data.filter(t => t.published));
+        Promise.all([
+            api.get('/tests'),
+            api.get('/submissions/mine').catch(() => ({ data: { success: false, data: [] } })),
+        ]).then(([testsRes, subsRes]) => {
+            if (testsRes.data.success) {
+                const published = testsRes.data.data.filter(t => t.published);
+                setTests(published);
+
+                const subs = subsRes.data?.success ? subsRes.data.data : [];
+                const counts = {};
+                for (const s of subs) {
+                    if (s.status === 'Submitted') {
+                        const tid = typeof s.testId === 'object' ? s.testId?._id : s.testId;
+                        if (tid) counts[tid] = (counts[tid] || 0) + 1;
+                    }
+                }
+                const locked = {};
+                const info = {};
+                for (const t of published) {
+                    const used = counts[t._id] || 0;
+                    const maxAtt = t.config?.maxAttempts || 1;
+                    info[t._id] = { used, maxAtt };
+                    if (used >= maxAtt) {
+                        locked[t._id] = true;
+                    }
+                }
+                setAttemptInfoMap(info);
+                setSubmittedMap(locked);
+            }
         }).catch(() => { }).finally(() => setLoading(false));
     }, []);
 
@@ -45,22 +74,37 @@ const StudentExams = () => {
         Promise.all(
             tests.map(async (t) => {
                 const attempt = await loadAttemptState(t._id, studentId);
-                if (!attempt || attempt.phase === EXAM_PHASES.CONFIRMED) return [t._id, null];
+                if (!attempt) return [t._id, null, false];
+                const maxAtt = t.config?.maxAttempts || 1;
+                if (attempt.phase === EXAM_PHASES.CONFIRMED) {
+                    // Only lock locally if single-attempt; multi-attempt tests allow Retry
+                    return [t._id, null, maxAtt <= 1];
+                }
                 const started =
                     attempt.phase === EXAM_PHASES.WORKSPACE ||
                     attempt.phase === EXAM_PHASES.PAUSED ||
                     attempt.phase === EXAM_PHASES.REVIEW ||
                     attempt.pendingSubmission;
-                if (!started) return [t._id, null];
+                if (!started) return [t._id, null, false];
 
                 const endAt = (attempt.serverStartedAt || 0) + (attempt.durationSeconds || 0) * 1000;
                 const remainingSec = Math.max(0, Math.ceil((endAt - (Date.now() + (attempt.serverClockOffsetMs || 0))) / 1000));
-                if (remainingSec <= 0 && !attempt.pendingSubmission) return [t._id, null];
+                if (remainingSec <= 0 && !attempt.pendingSubmission) return [t._id, null, false];
 
-                return [t._id, { remainingMin: Math.max(1, Math.ceil(remainingSec / 60)), pending: Boolean(attempt.pendingSubmission) }];
+                return [t._id, { remainingMin: Math.max(1, Math.ceil(remainingSec / 60)), pending: Boolean(attempt.pendingSubmission) }, false];
             })
         ).then((entries) => {
-            if (active) setResumableMap(Object.fromEntries(entries));
+            if (!active) return;
+            const nextResumable = {};
+            const localSubmitted = {};
+            for (const [tid, resumeInfo, isConfirmed] of entries) {
+                if (resumeInfo) nextResumable[tid] = resumeInfo;
+                if (isConfirmed) localSubmitted[tid] = true;
+            }
+            setResumableMap(nextResumable);
+            if (Object.keys(localSubmitted).length > 0) {
+                setSubmittedMap(prev => ({ ...prev, ...localSubmitted }));
+            }
         });
         return () => { active = false; };
     }, [tests, studentId]);
@@ -243,6 +287,11 @@ const StudentExams = () => {
                                     <div className="mt-5 pt-4 border-t border-[var(--border-subtle)]">
                                         {!test.published ? (
                                             <button disabled className="w-full py-2.5 rounded-xl text-xs font-bold bg-[var(--bg-elevated)] text-[var(--text-muted)] cursor-not-allowed border border-[var(--border-subtle)]">Not Published</button>
+                                        ) : submittedMap[test._id] ? (
+                                            <button disabled className="w-full py-2.5 rounded-xl text-xs font-bold bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 cursor-not-allowed flex items-center justify-center gap-2">
+                                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                                <span>Submitted</span>
+                                            </button>
                                         ) : hasEnded ? (
                                             <button disabled className="w-full py-2.5 rounded-xl text-xs font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 cursor-not-allowed border border-rose-500/25">Exam Ended</button>
                                         ) : !hasStarted ? (
@@ -258,6 +307,20 @@ const StudentExams = () => {
                                                         : `Resume Exam (~${resumableMap[test._id].remainingMin}m left)`}
                                                 </span>
                                             </Link>
+                                        ) : (attemptInfoMap[test._id]?.used || 0) > 0 && (attemptInfoMap[test._id]?.maxAtt || 1) > 1 ? (
+                                            <button
+                                                type="button"
+                                                onClick={async () => {
+                                                    await clearExamLocalState(test._id, studentId);
+                                                    navigate(`/exam/${test._id}`);
+                                                }}
+                                                className="w-full py-2.5 rounded-xl text-xs font-bold bg-[var(--color-primary)] text-[var(--color-primary-text)] hover:bg-[var(--color-primary-hover)] flex items-center justify-center gap-2 cursor-pointer transition-all shadow-xs"
+                                            >
+                                                <span>
+                                                    Retry Exam ({attemptInfoMap[test._id].used}/{attemptInfoMap[test._id].maxAtt} used)
+                                                </span>
+                                                <ArrowRight className="w-3.5 h-3.5" />
+                                            </button>
                                         ) : (
                                             <Link to={`/exam/${test._id}`} className="w-full py-2.5 rounded-xl text-xs font-bold bg-[var(--color-primary)] text-[var(--color-primary-text)] hover:bg-[var(--color-primary-hover)] flex items-center justify-center gap-2 no-underline transition-all shadow-xs">
                                                 <span>Start Exam</span>

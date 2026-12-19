@@ -214,13 +214,14 @@ const TestTaker = () => {
         showViolationAlert(message);
     }, [showViolationAlert]);
 
-    // Auto-persist answers & flags locally on every change (zero backend calls)
+    // Auto-persist answers, flags & securityLog locally on every change (zero backend calls)
     useEffect(() => {
-        if (!attemptMeta) return;
+        if (!attemptMeta || attemptMeta.phase === EXAM_PHASES.CONFIRMED) return;
         saveAttemptStateSync({
             ...attemptMeta,
             answers,
             flagged: markedForReview,
+            securityLog,
             syncedAnswers,
             phase: examPhase,
             currentQuestionIndex: currentQIndex,
@@ -231,7 +232,7 @@ const TestTaker = () => {
         } else if (hasUnsyncedChanges(answers, syncedAnswers)) {
             setSyncStatus(SYNC_STATUS.SAVED_LOCALLY);
         }
-    }, [answers, markedForReview, examPhase, currentQIndex, submissionId]);
+    }, [answers, markedForReview, securityLog, examPhase, currentQIndex, submissionId]);
 
     // Load Exam Data (Local-first cache; never re-fetch on refresh)
     useEffect(() => {
@@ -333,11 +334,22 @@ const TestTaker = () => {
                 if (!active) return;
 
                 setTest(testData);
+
+                // If exam was already submitted, lock it permanently and show the receipt
+                if (savedAttempt.phase === EXAM_PHASES.CONFIRMED && savedAttempt.receipt) {
+                    setAttemptMeta(savedAttempt);
+                    setSubmissionResult(savedAttempt.receipt);
+                    setExamPhase(EXAM_PHASES.CONFIRMED);
+                    setTestLoading(false);
+                    return;
+                }
+
                 setAttemptMeta(savedAttempt);
                 setSubmissionId(savedAttempt.submissionId || activeSubId);
                 setAnswers(savedAttempt.answers || {});
                 setSyncedAnswers(savedAttempt.syncedAnswers || {});
                 setMarkedForReview(savedAttempt.flagged || {});
+                setSecurityLog(savedAttempt.securityLog || []);
                 const restoredIdx = Math.min(
                     savedAttempt.currentQuestionIndex || 0,
                     Math.max(0, (testData.questions?.length || 1) - 1)
@@ -774,6 +786,8 @@ const TestTaker = () => {
         if (!overrideAttempt && currentQuestion && currentQuestion.type?.toUpperCase() !== 'MCQ') {
             mergedAnswers[currentQuestion._id] = { language, code };
         }
+        const finalSecurityLog =
+            (securityLog && securityLog.length > 0 ? securityLog : baseAttempt?.securityLog) || [];
 
         // Persist pendingSubmission before first request for crash/refresh recovery
         if (baseAttempt) {
@@ -781,6 +795,7 @@ const TestTaker = () => {
                 ...baseAttempt,
                 answers: mergedAnswers,
                 flagged: markedForReview,
+                securityLog: finalSecurityLog,
                 phase: EXAM_PHASES.SUBMITTING,
                 pendingSubmission: true,
             });
@@ -823,14 +838,14 @@ const TestTaker = () => {
                             idempotencyKey,
                             answers: formattedAnswers,
                             isAutoSubmitted: auto,
-                            securityLog,
+                            securityLog: finalSecurityLog,
                         }, { timeout: TRAFFIC_CONFIG.SUBMIT_TIMEOUT_MS })
                         : await api.post('/submissions', {
                             idempotencyKey,
                             testId: examId,
                             answers: formattedAnswers,
                             isAutoSubmitted: auto,
-                            securityLog,
+                            securityLog: finalSecurityLog,
                         }, { timeout: TRAFFIC_CONFIG.SUBMIT_TIMEOUT_MS });
 
                     if (!res.data.success) {
@@ -860,6 +875,19 @@ const TestTaker = () => {
                 await new Promise((r) => setTimeout(r, 900));
 
                 await clearExamLocalState(examId, studentId);
+                // Persist a compact CONFIRMED marker so the student cannot re-enter/resume after submitting
+                const confirmedRecord = saveAttemptStateSync({
+                    examId,
+                    studentId,
+                    attemptId: baseAttempt?.attemptId || submissionId || 'submitted',
+                    phase: EXAM_PHASES.CONFIRMED,
+                    pendingSubmission: false,
+                    receipt: resultData,
+                    answers: {},
+                    flagged: {},
+                    securityLog: [],
+                });
+                setAttemptMeta(confirmedRecord);
                 setExamPhase(EXAM_PHASES.CONFIRMED);
                 setSubmissionResult(resultData);
                 if (document.fullscreenElement) {
@@ -1045,12 +1073,27 @@ const TestTaker = () => {
                         Results will be published by your instructor after evaluation.
                     </p>
 
-                    <button
-                        onClick={() => navigate('/student')}
-                        className="th-btn-primary w-full py-3 rounded-xl font-semibold text-sm cursor-pointer"
-                    >
-                        Return to Student Dashboard
-                    </button>
+                    <div className="flex flex-col gap-2.5">
+                        {(test?.config?.maxAttempts || 1) > 1 && (
+                            <button
+                                type="button"
+                                onClick={async () => {
+                                    await clearExamLocalState(examId, studentId);
+                                    window.location.reload();
+                                }}
+                                className="th-btn-outline w-full py-2.5 rounded-xl font-semibold text-sm cursor-pointer inline-flex items-center justify-center gap-2"
+                            >
+                                <RefreshCw size={14} />
+                                <span>Retry Exam (New Attempt)</span>
+                            </button>
+                        )}
+                        <button
+                            onClick={() => navigate('/student/exams')}
+                            className="th-btn-primary w-full py-3 rounded-xl font-semibold text-sm cursor-pointer"
+                        >
+                            Return to Exams
+                        </button>
+                    </div>
                 </div>
             </div>
         );
