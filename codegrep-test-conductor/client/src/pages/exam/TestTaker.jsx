@@ -838,10 +838,22 @@ const TestTaker = () => {
                         err.response = { status: 400, data: res.data };
                         throw err;
                     }
-                    resultData = res.data.data || { totalMarks: 0 };
+                    const serverData = res.data.data || {};
+                    resultData = {
+                        ...serverData,
+                        receiptId: serverData.receiptId || serverData._id || activeSubId || idempotencyKey.slice(-8).toUpperCase(),
+                        submittedAt: serverData.submittedAt || new Date().toISOString(),
+                        answeredCount: Object.keys(mergedAnswers).length,
+                        isAutoSubmitted: auto,
+                    };
                 } else {
                     await new Promise((r) => setTimeout(r, 300));
-                    resultData = { totalMarks: 30, percentile: 95, rank: 2 };
+                    resultData = {
+                        receiptId: `MOCK-${Date.now().toString(36).toUpperCase()}`,
+                        submittedAt: new Date().toISOString(),
+                        answeredCount: Object.keys(mergedAnswers).length,
+                        isAutoSubmitted: auto,
+                    };
                 }
 
                 // Keep saving screen visible briefly so student clearly sees confirmation
@@ -993,30 +1005,44 @@ const TestTaker = () => {
                             Exam Submitted!
                         </h2>
                         <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>
-                            Your responses have been recorded and evaluated.
+                            Your responses have been securely saved and recorded.
                         </p>
                     </div>
 
                     <div
-                        className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-2xl border text-center"
+                        className="space-y-2.5 p-4 rounded-2xl border text-left text-xs"
                         style={{ backgroundColor: 'var(--bg-elevated)', borderColor: 'var(--border-subtle)' }}
                     >
-                        <div>
-                            <span className="text-[11px] font-semibold block uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>Score</span>
-                            <span className="text-xl font-bold mt-0.5 block" style={{ color: 'var(--text-heading)' }}>{submissionResult.totalMarks || 30} pts</span>
+                        <div className="flex items-center justify-between gap-2">
+                            <span style={{ color: 'var(--text-secondary)' }}>Confirmation ID</span>
+                            <span className="font-mono font-bold" style={{ color: 'var(--text-heading)' }}>
+                                {submissionResult.receiptId || 'VERIFIED'}
+                            </span>
                         </div>
-                        <div>
-                            <span className="text-[11px] font-semibold block uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>Percentile</span>
-                            <span className="text-xl font-bold text-emerald-600 dark:text-emerald-300 mt-0.5 block">{submissionResult.percentile || 95}%</span>
+                        <div className="flex items-center justify-between gap-2">
+                            <span style={{ color: 'var(--text-secondary)' }}>Submitted At</span>
+                            <span className="font-semibold" style={{ color: 'var(--text-heading)' }}>
+                                {submissionResult.submittedAt
+                                    ? new Date(submissionResult.submittedAt).toLocaleString()
+                                    : new Date().toLocaleString()}
+                            </span>
                         </div>
-                        <div>
-                            <span className="text-[11px] font-semibold block uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>Rank</span>
-                            <span className="text-xl font-bold text-amber-600 dark:text-amber-300 mt-0.5 block">#{submissionResult.rank || 1}</span>
+                        <div className="flex items-center justify-between gap-2">
+                            <span style={{ color: 'var(--text-secondary)' }}>Submission Mode</span>
+                            <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                                {submissionResult.isAutoSubmitted ? 'Auto-Submitted (Time Expired)' : 'Manual · Verified'}
+                            </span>
+                        </div>
+                        <div className="flex items-center justify-between gap-2">
+                            <span style={{ color: 'var(--text-secondary)' }}>Questions Answered</span>
+                            <span className="font-bold" style={{ color: 'var(--text-heading)' }}>
+                                {submissionResult.answeredCount ?? Object.keys(answers).length} / {test?.questions?.length || 0}
+                            </span>
                         </div>
                     </div>
 
                     <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-                        You answered {Object.keys(answers).length} of {test?.questions?.length || 0} questions.
+                        Results will be published by your instructor after evaluation.
                     </p>
 
                     <button
