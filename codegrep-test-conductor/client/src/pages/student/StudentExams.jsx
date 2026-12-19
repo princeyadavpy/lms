@@ -1,8 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import api from '../../api/axios';
 import { Link, useNavigate } from 'react-router-dom';
+import { AuthContext } from '../../contexts/AuthContext';
+import { loadAttemptState } from '../../exam/storage/examStorage';
+import { EXAM_PHASES } from '../../exam/constants';
 import ScrollReveal from '../../components/ui/ScrollReveal';
-import { Award, Clock, HelpCircle, Key, ArrowRight, Laptop, AlertTriangle } from 'lucide-react';
+import { Award, Clock, HelpCircle, Key, ArrowRight, Laptop, Play } from 'lucide-react';
 
 const isMobileOrTabletDevice = () => {
     if (typeof window === 'undefined') return false;
@@ -13,12 +16,15 @@ const isMobileOrTabletDevice = () => {
 
 const StudentExams = () => {
     const navigate = useNavigate();
+    const { user } = useContext(AuthContext) || {};
+    const studentId = user?._id || user?.id || 'guest_student';
     const [tests, setTests] = useState([]);
     const [loading, setLoading] = useState(true);
     const [joinCode, setJoinCode] = useState('');
     const [joinLoading, setJoinLoading] = useState(false);
     const [joinError, setJoinError] = useState('');
     const [isRestrictedDevice, setIsRestrictedDevice] = useState(isMobileOrTabletDevice);
+    const [resumableMap, setResumableMap] = useState({});
 
     useEffect(() => {
         const onResize = () => setIsRestrictedDevice(isMobileOrTabletDevice());
@@ -31,6 +37,33 @@ const StudentExams = () => {
             if (res.data.success) setTests(res.data.data.filter(t => t.published));
         }).catch(() => { }).finally(() => setLoading(false));
     }, []);
+
+    // Detect any accidentally exited / in-progress exam attempts that still have time left
+    useEffect(() => {
+        if (!tests.length) return;
+        let active = true;
+        Promise.all(
+            tests.map(async (t) => {
+                const attempt = await loadAttemptState(t._id, studentId);
+                if (!attempt || attempt.phase === EXAM_PHASES.CONFIRMED) return [t._id, null];
+                const started =
+                    attempt.phase === EXAM_PHASES.WORKSPACE ||
+                    attempt.phase === EXAM_PHASES.PAUSED ||
+                    attempt.phase === EXAM_PHASES.REVIEW ||
+                    attempt.pendingSubmission;
+                if (!started) return [t._id, null];
+
+                const endAt = (attempt.serverStartedAt || 0) + (attempt.durationSeconds || 0) * 1000;
+                const remainingSec = Math.max(0, Math.ceil((endAt - (Date.now() + (attempt.serverClockOffsetMs || 0))) / 1000));
+                if (remainingSec <= 0 && !attempt.pendingSubmission) return [t._id, null];
+
+                return [t._id, { remainingMin: Math.max(1, Math.ceil(remainingSec / 60)), pending: Boolean(attempt.pendingSubmission) }];
+            })
+        ).then((entries) => {
+            if (active) setResumableMap(Object.fromEntries(entries));
+        });
+        return () => { active = false; };
+    }, [tests, studentId]);
 
     const handleJoin = async (e) => {
         e.preventDefault();
@@ -216,6 +249,15 @@ const StudentExams = () => {
                                             <button disabled className="w-full py-2.5 rounded-xl text-xs font-bold bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/25 cursor-not-allowed">
                                                 Starts {startTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                             </button>
+                                        ) : resumableMap[test._id] ? (
+                                            <Link to={`/exam/${test._id}`} className="w-full py-2.5 rounded-xl text-xs font-bold bg-amber-600 text-white hover:bg-amber-700 flex items-center justify-center gap-2 no-underline transition-all shadow-xs">
+                                                <Play className="w-3.5 h-3.5 fill-current" />
+                                                <span>
+                                                    {resumableMap[test._id].pending
+                                                        ? 'Resume Submission'
+                                                        : `Resume Exam (~${resumableMap[test._id].remainingMin}m left)`}
+                                                </span>
+                                            </Link>
                                         ) : (
                                             <Link to={`/exam/${test._id}`} className="w-full py-2.5 rounded-xl text-xs font-bold bg-[var(--color-primary)] text-[var(--color-primary-text)] hover:bg-[var(--color-primary-hover)] flex items-center justify-center gap-2 no-underline transition-all shadow-xs">
                                                 <span>Start Exam</span>

@@ -5,7 +5,7 @@ import api from '../../api/axios';
 import { AuthContext } from '../../contexts/AuthContext';
 import CodeEditor from '../../components/CodeEditor';
 import InteractiveTerminal from '../../components/InteractiveTerminal';
-import { EXEC_STATES, resolveLanguageId, getDefaultFileName, downloadTextFile } from '../../services/judge0Client';
+import { EXEC_STATES } from '../../services/judge0Client';
 import ThemeToggle from '../../components/ui/ThemeToggle';
 import { useTheme } from '../../contexts/ThemeContext';
 import { detectVirtualMachine } from '../../utils/vmDetection';
@@ -42,10 +42,8 @@ import {
     Award,
     Check,
     Laptop,
-    Download,
     Camera,
     Mic,
-    PauseCircle,
     Cloud,
     CloudOff,
     RefreshCw,
@@ -154,6 +152,50 @@ const TestTaker = () => {
     const [activeViolationToast, setActiveViolationToast] = useState(null);
     const toastTimeoutRef = useRef(null);
     const [mediaStream, setMediaStream] = useState(null);
+    const [mediaStatus, setMediaStatus] = useState('idle'); // 'idle' | 'active' | 'denied'
+    const selfVideoRef = useRef(null);
+
+    // Utilize browser Camera & Mic for live proctoring preview ONLY (no MediaRecorder, no saving/uploading)
+    useEffect(() => {
+        if (!hasAgreedConsent || examPhase !== EXAM_PHASES.WORKSPACE || submissionResult) {
+            return undefined;
+        }
+        let cancelled = false;
+        let activeStream = null;
+
+        if (navigator.mediaDevices?.getUserMedia) {
+            navigator.mediaDevices
+                .getUserMedia({ video: true, audio: true })
+                .then((stream) => {
+                    if (cancelled) {
+                        stream.getTracks().forEach((t) => t.stop());
+                        return;
+                    }
+                    activeStream = stream;
+                    setMediaStream(stream);
+                    setMediaStatus('active');
+                })
+                .catch(() => {
+                    if (!cancelled) setMediaStatus('denied');
+                });
+        } else {
+            setMediaStatus('denied');
+        }
+
+        return () => {
+            cancelled = true;
+            if (activeStream) {
+                activeStream.getTracks().forEach((t) => t.stop());
+            }
+            setMediaStream(null);
+        };
+    }, [hasAgreedConsent, examPhase, submissionResult]);
+
+    useEffect(() => {
+        if (selfVideoRef.current && mediaStream) {
+            selfVideoRef.current.srcObject = mediaStream;
+        }
+    }, [mediaStream]);
 
     const showViolationAlert = useCallback((msg) => {
         setActiveViolationToast(msg);
@@ -1317,17 +1359,6 @@ const TestTaker = () => {
                     <ThemeToggle />
 
                     <button
-                        type="button"
-                        disabled={inputsLocked}
-                        onClick={() => setExamPhase(EXAM_PHASES.PAUSED)}
-                        className="th-btn-outline px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
-                        title="Pause exam (timer continues running)"
-                    >
-                        <PauseCircle size={14} />
-                        <span className="hidden sm:inline">Pause</span>
-                    </button>
-
-                    <button
                         disabled={inputsLocked}
                         onClick={() => setShowSubmitModal(true)}
                         className="th-btn-primary px-3 sm:px-5 py-2 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap disabled:opacity-50"
@@ -1354,6 +1385,39 @@ const TestTaker = () => {
                         {studentId} · {examId} · PROCTORED
                     </div>
                 </div>
+
+                {/* Live Camera & Mic Self-View (utilized in-browser only, never recorded or saved) */}
+                {hasAgreedConsent && examPhase === EXAM_PHASES.WORKSPACE && !submissionResult && (
+                    <div
+                        className="fixed bottom-4 right-4 z-40 rounded-2xl overflow-hidden border shadow-lg bg-black/90 flex flex-col w-36"
+                        style={{ borderColor: 'var(--border-strong)' }}
+                    >
+                        {mediaStatus === 'active' && mediaStream ? (
+                            <video
+                                ref={selfVideoRef}
+                                autoPlay
+                                muted
+                                playsInline
+                                className="w-full h-24 object-cover -scale-x-100"
+                            />
+                        ) : (
+                            <div className="w-full h-20 flex flex-col items-center justify-center text-white/70 text-[10px] px-2 text-center gap-1">
+                                <Camera size={16} />
+                                <span>{mediaStatus === 'denied' ? 'Cam Blocked' : 'Starting Cam...'}</span>
+                            </div>
+                        )}
+                        <div className="px-2 py-1 bg-black/80 text-[10px] font-semibold text-white flex items-center justify-between">
+                            <span className="inline-flex items-center gap-1 text-rose-400">
+                                <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
+                                LIVE
+                            </span>
+                            <span className="inline-flex items-center gap-1 text-emerald-400">
+                                <Mic size={10} />
+                                {mediaStatus === 'active' ? 'ON' : 'OFF'}
+                            </span>
+                        </div>
+                    </div>
+                )}
                 {currentQuestion?.type?.toUpperCase() === 'MCQ' ? (
                     /* Centered Single-Column Layout for MCQ Questions */
                     <div className="h-full w-full flex flex-col overflow-hidden" style={{ backgroundColor: 'var(--bg-page)' }}>
@@ -1688,16 +1752,6 @@ const TestTaker = () => {
                                                 <option value="light">Light Editor</option>
                                             </select>
                                         </div>
-                                        <button
-                                            type="button"
-                                            onClick={() => downloadTextFile(getDefaultFileName(language, 'exam_solution'), code)}
-                                            disabled={!code}
-                                            className="th-btn-outline text-xs font-semibold px-2.5 py-1.5 rounded-lg inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                                            title="Download source code file"
-                                        >
-                                            <Download size={13} />
-                                            <span>Download Code</span>
-                                        </button>
                                     </div>
                                     <div className="flex-1 w-full h-full min-h-0 min-w-0 relative">
                                         <CodeEditor code={code} setCode={handleCodeChange} language={language} theme={theme} onMount={handleEditorDidMount} />
