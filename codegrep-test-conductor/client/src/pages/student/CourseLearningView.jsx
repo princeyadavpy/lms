@@ -28,6 +28,11 @@ const PythonDataTypesNumbersVisualizer = React.lazy(() => import('./python/Pytho
 const PythonStringsVisualizer = React.lazy(() => import('./python/PythonStringsVisualizer'));
 const PythonBooleansComparisonVisualizer = React.lazy(() => import('./python/PythonBooleansComparisonVisualizer'));
 const PythonOperatorsExpressionsVisualizer = React.lazy(() => import('./python/PythonOperatorsExpressionsVisualizer'));
+const DsaIntroToProgrammingVisualizer = React.lazy(() => import('./dsa/DsaIntroToProgrammingVisualizer'));
+const DsaVariablesTypesOperatorsVisualizer = React.lazy(() => import('./dsa/DsaVariablesTypesOperatorsVisualizer'));
+const DsaControlFlowVisualizer = React.lazy(() => import('./dsa/DsaControlFlowVisualizer'));
+const DsaFunctionsModularVisualizer = React.lazy(() => import('./dsa/DsaFunctionsModularVisualizer'));
+const DsaMemoryPointersVisualizer = React.lazy(() => import('./dsa/DsaMemoryPointersVisualizer'));
 import WhileLoopVisualizer from './python/WhileLoopVisualizer';
 import ForLoopVisualizer from './python/ForLoopVisualizer';
 import LoopControlVisualizer from './python/LoopControlVisualizer';
@@ -951,6 +956,47 @@ const CourseLearningView = () => {
         if (!isPythonCourse) {
             // Course-wise specialized visualizer workbench for other courses
             if (isDsaCourse) {
+                if (
+                    isModule1 &&
+                    ((currentLessonDoc?.title && /introduction\s+to\s+programming/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('introduction-to-programming') ||
+                        currentLessonDoc?.slug?.includes('intro-to-programming') ||
+                        (lessonOrder === 1 && !/data\s+structures|algorithms/i.test(currentLessonDoc?.title || '')))
+                ) {
+                    return 'dsa-intro-programming';
+                }
+                if (
+                    isModule1 &&
+                    ((currentLessonDoc?.title && /variables|data\s*types|operators/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('variables-data-types') ||
+                        (lessonOrder === 2 && !/classification|data\s*structures/i.test(currentLessonDoc?.title || '')))
+                ) {
+                    return 'dsa-variables-types-operators';
+                }
+                if (
+                    isModule1 &&
+                    ((currentLessonDoc?.title && /control\s*flow/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('control-flow') ||
+                        (lessonOrder === 3 && !/abstract\s*data|adt/i.test(currentLessonDoc?.title || '')))
+                ) {
+                    return 'dsa-control-flow';
+                }
+                if (
+                    isModule1 &&
+                    ((currentLessonDoc?.title && /functions?|modular/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('functions') ||
+                        (lessonOrder === 4 && !/pseudocode|flowchart/i.test(currentLessonDoc?.title || '')))
+                ) {
+                    return 'dsa-functions-modular';
+                }
+                if (
+                    isModule1 &&
+                    ((currentLessonDoc?.title && /memory\s*management|pointers?/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('memory-management') ||
+                        (lessonOrder === 5 && !/time\s*complexity|space\s*complexity/i.test(currentLessonDoc?.title || '')))
+                ) {
+                    return 'dsa-memory-pointers';
+                }
                 return resolveDsaVisualizerTarget(moduleNumber, lessonOrder, currentLessonDoc?.title, currentModule?.title, '', currentLessonDoc?._id)
                     ? 'course-dsa'
                     : null;
@@ -2921,6 +2967,31 @@ const CourseLearningView = () => {
                                         {visualizerType === 'student-results-project' && <StudentResultsProjectVisualizer />}
 
                                         {/* Course-Wise Specialized Visualizers for non-Python tracks */}
+                                        {visualizerType === 'dsa-intro-programming' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaIntroToProgrammingVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-variables-types-operators' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaVariablesTypesOperatorsVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-control-flow' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaControlFlowVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-functions-modular' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaFunctionsModularVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-memory-pointers' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaMemoryPointersVisualizer />
+                                            </Suspense>
+                                        )}
                                         {visualizerType === 'course-dsa' && (
                                             <DSAVisualizer
                                                 activeLesson={activeLesson}
@@ -4129,17 +4200,4 @@ const CourseLearningView = () => {
                             style={{ filter: 'url(#diagram-sharpen) contrast(1.03)' }}
                             className="max-w-[min(92vw,1024px)] max-h-[85vh] w-auto h-auto object-contain rounded-xl bg-white p-2 sm:p-3 shadow-2xl border border-[var(--border-subtle)]"
                         />
-                        {focusedImage.alt && (
-                            <p className="mt-3 text-xs sm:text-sm font-medium text-white/90 text-center">
-                                {focusedImage.alt}
-                            </p>
-                        )}
-                    </div>
-                </div>
-            )}
-        </div>
-    );
-};
-
-export default CourseLearningView;
-
+                 INDX( 	 +j˜6          (   8   Ë       ›  T 2 j $ ›                      ◊ö   9 o˜.©è›”F©è›”F©è›”F©è› @      í3              P Y A 2 8 7 ~ 1 . J S               ◊ö   9 nm0©è›j%G©è›j%G©è›j%G©è› @      π8              P Y D 5 0 B ~ 1 . J S               ◊ö   9 nm0©è›j%G©è›j%G©è›j%G©è› @      π8              P Y D 5 0 B ~ 1 . J S            
