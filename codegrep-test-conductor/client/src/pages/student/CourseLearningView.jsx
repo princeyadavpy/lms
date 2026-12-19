@@ -4200,4 +4200,17 @@ const CourseLearningView = () => {
                             style={{ filter: 'url(#diagram-sharpen) contrast(1.03)' }}
                             className="max-w-[min(92vw,1024px)] max-h-[85vh] w-auto h-auto object-contain rounded-xl bg-white p-2 sm:p-3 shadow-2xl border border-[var(--border-subtle)]"
                         />
-                 INDX( 	 +j˜6          (   8   Ë       ›  T 2 j $ ›                      ◊ö   9 o˜.©è›”F©è›”F©è›”F©è› @      í3              P Y A 2 8 7 ~ 1 . J S               ◊ö   9 nm0©è›j%G©è›j%G©è›j%G©è› @      π8              P Y D 5 0 B ~ 1 . J S               ◊ö   9 nm0©è›j%G©è›j%G©è›j%G©è› @      π8              P Y D 5 0 B ~ 1 . J S            
+                        {focusedImage.alt && (
+                            <p className="mt-3 text-xs sm:text-sm font-medium text-white/90 text-center">
+                                {focusedImage.alt}
+                            </p>
+                        )}
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+};
+
+export default CourseLearningView;
+
