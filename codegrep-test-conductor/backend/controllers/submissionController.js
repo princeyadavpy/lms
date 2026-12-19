@@ -136,9 +136,10 @@ exports.submitExam = async (req, res) => {
             }
 
             totalMarks += marksAwarded;
+            const normalizedType = qType === 'mcq' ? 'MCQ' : 'Coding';
             evaluatedAnswers.push({
                 questionId: question._id,
-                type: question.type,
+                type: normalizedType,
                 answerData: ans.answerData,
                 timeTaken: ans.timeTaken || 0,
                 marksAwarded,
@@ -154,20 +155,26 @@ exports.submitExam = async (req, res) => {
 
         // Persist batched securityLog into proctorLog (zero extra requests during exam)
         if (Array.isArray(securityLog) && securityLog.length > 0) {
-            const log = submission.proctorLog || {};
-            const existingEvents = Array.isArray(log.flaggedEvents) ? log.flaggedEvents : [];
+            const existing = submission.proctorLog ? submission.proctorLog.toObject?.() || submission.proctorLog : {};
+            const existingEvents = Array.isArray(existing.flaggedEvents) ? [...existing.flaggedEvents] : [];
+            let tabSwitches = existing.tabSwitches || 0;
+            let fullscreenExits = existing.fullscreenExits || 0;
+            let copyAttempts = existing.copyAttempts || 0;
+            let pasteAttempts = existing.pasteAttempts || 0;
+            let devToolsDetected = existing.devToolsDetected || 0;
+
             for (const ev of securityLog) {
                 const evType = String(ev?.type || ev?.event || '').toUpperCase();
                 if (evType === 'TAB_SWITCH' || evType === 'WINDOW_BLUR') {
-                    log.tabSwitches = (log.tabSwitches || 0) + 1;
+                    tabSwitches += 1;
                 } else if (evType === 'FULLSCREEN_EXIT') {
-                    log.fullscreenExits = (log.fullscreenExits || 0) + 1;
+                    fullscreenExits += 1;
                 } else if (evType === 'COPY_ATTEMPT' || evType === 'CUT_ATTEMPT') {
-                    log.copyAttempts = (log.copyAttempts || 0) + 1;
+                    copyAttempts += 1;
                 } else if (evType === 'PASTE_ATTEMPT') {
-                    log.pasteAttempts = (log.pasteAttempts || 0) + 1;
+                    pasteAttempts += 1;
                 } else if (evType === 'DEVTOOLS_ATTEMPT' || evType === 'DEVTOOLS') {
-                    log.devToolsDetected = (log.devToolsDetected || 0) + 1;
+                    devToolsDetected += 1;
                 }
                 existingEvents.push({
                     event: evType || 'VIOLATION',
@@ -175,8 +182,24 @@ exports.submitExam = async (req, res) => {
                     detail: ev?.message || ev?.detail || '',
                 });
             }
-            log.flaggedEvents = existingEvents;
-            submission.proctorLog = log;
+
+            let riskLevel = existing.riskLevel || 'Low';
+            if (tabSwitches >= 5 || fullscreenExits >= 5 || copyAttempts >= 3) {
+                riskLevel = 'High';
+            } else if (tabSwitches >= 2 || fullscreenExits >= 2 || copyAttempts >= 2) {
+                riskLevel = 'Medium';
+            }
+
+            submission.proctorLog = {
+                tabSwitches,
+                fullscreenExits,
+                copyAttempts,
+                pasteAttempts,
+                devToolsDetected,
+                flaggedEvents: existingEvents,
+                riskLevel,
+            };
+            submission.markModified('proctorLog');
         }
 
         await submission.save();

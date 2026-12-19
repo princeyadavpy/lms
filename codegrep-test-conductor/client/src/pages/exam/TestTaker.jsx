@@ -5,7 +5,7 @@ import api from '../../api/axios';
 import { AuthContext } from '../../contexts/AuthContext';
 import CodeEditor from '../../components/CodeEditor';
 import InteractiveTerminal from '../../components/InteractiveTerminal';
-import { EXEC_STATES } from '../../services/judge0Client';
+import { EXEC_STATES, evaluateTestCases } from '../../services/judge0Client';
 import ThemeToggle from '../../components/ui/ThemeToggle';
 import { useTheme } from '../../contexts/ThemeContext';
 import { detectVirtualMachine } from '../../utils/vmDetection';
@@ -151,6 +151,16 @@ const TestTaker = () => {
     const [securityLog, setSecurityLog] = useState([]);
     const [activeViolationToast, setActiveViolationToast] = useState(null);
     const toastTimeoutRef = useRef(null);
+
+    // Live refs so timer auto-submit / async callbacks never read stale state
+    const answersRef = useRef(answers);
+    const securityLogRef = useRef(securityLog);
+    const codeRef = useRef(code);
+    const languageRef = useRef(language);
+    useEffect(() => { answersRef.current = answers; }, [answers]);
+    useEffect(() => { securityLogRef.current = securityLog; }, [securityLog]);
+    useEffect(() => { codeRef.current = code; }, [code]);
+    useEffect(() => { languageRef.current = language; }, [language]);
     const [mediaStream, setMediaStream] = useState(null);
     const [mediaStatus, setMediaStatus] = useState('idle'); // 'idle' | 'active' | 'denied'
     const selfVideoRef = useRef(null);
@@ -752,18 +762,13 @@ const TestTaker = () => {
         setOutputTab('submission');
 
         try {
-            const res = await runTestCasesOnJudge0({
+            const data = await evaluateTestCases({
                 source_code: code,
                 language,
                 questionId: currentQuestion._id,
-                test_cases: currentQuestion.testCases || [],
+                testCases: currentQuestion.testCases || [],
             });
-
-            if (res.success) {
-                setSubmitResult(res.data);
-            } else {
-                setSubmitResult({ error: res.msg || 'Test case evaluation failed.' });
-            }
+            setSubmitResult(data);
         } catch (err) {
             console.error('Testcase submission error:', err);
             setSubmitResult({ error: err.response?.data?.msg || err.message });
@@ -783,16 +788,19 @@ const TestTaker = () => {
 
         const baseAttempt = overrideAttempt || attemptMeta;
         const latestLocal = await loadAttemptState(examId, studentId);
-        // Merge in priority: persisted local snapshot + live React answers + active coding editor
+        // Merge in priority: persisted local snapshot + live React answersRef + active coding editor
+        const liveAnswers = answersRef.current || answers;
         const mergedAnswers = overrideAttempt
             ? { ...(latestLocal?.answers || {}), ...(overrideAttempt.answers || {}) }
-            : { ...(baseAttempt?.answers || {}), ...(latestLocal?.answers || {}), ...answers };
+            : { ...(baseAttempt?.answers || {}), ...(latestLocal?.answers || {}), ...liveAnswers };
 
-        if (!overrideAttempt && currentQuestion && currentQuestion.type?.toUpperCase() !== 'MCQ') {
-            mergedAnswers[currentQuestion._id] = { language, code };
+        const activeQ = test?.questions?.[currentQIndex];
+        if (!overrideAttempt && activeQ && activeQ.type?.toUpperCase() !== 'MCQ') {
+            mergedAnswers[activeQ._id] = { language: languageRef.current, code: codeRef.current };
         }
+        const liveSecLog = securityLogRef.current || securityLog;
         const finalSecurityLog =
-            (securityLog && securityLog.length > 0 ? securityLog : (latestLocal?.securityLog || baseAttempt?.securityLog)) || [];
+            (liveSecLog && liveSecLog.length > 0 ? liveSecLog : (latestLocal?.securityLog || baseAttempt?.securityLog)) || [];
 
         // Persist pendingSubmission before first request for crash/refresh recovery
         if (baseAttempt) {
