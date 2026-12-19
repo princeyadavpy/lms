@@ -7,6 +7,7 @@ import Register from './pages/auth/Register';
 import OAuthCallback from './pages/auth/OAuthCallback';
 import Landing from './pages/Landing';
 import TestTaker from './pages/exam/TestTaker';
+import ExamConductorPage from './exam/ExamConductorPage';
 import { COMPANY_LOGO_URL as companyLogo } from './utils/supabase/client';
 
 import StudentLayout from './pages/student/StudentLayout';
@@ -117,6 +118,12 @@ const App = () => {
             <Route path="/register" element={<Register />} />
             <Route path="/auth/oauth-callback" element={<OAuthCallback />} />
 
+            <Route path="/exam/conductor/mock" element={<ExamConductorPage />} />
+            <Route path="/exam/conductor/:id" element={
+              <PrivateRoute>
+                <ExamConductorPage />
+              </PrivateRoute>
+            } />
             <Route path="/exam/mock" element={<TestTaker />} />
             <Route path="/exam/:id" element={
               <PrivateRoute>
