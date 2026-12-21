@@ -37,6 +37,25 @@ const DsaProblemSolvingVisualizer = React.lazy(() => import('./dsa/DsaProblemSol
 const DsaArrayProblemSolvingVisualizer = React.lazy(() => import('./dsa/DsaArrayProblemSolvingVisualizer'));
 const DsaStackUsingQueuesVisualizer = React.lazy(() => import('./dsa/DsaStackUsingQueuesVisualizer'));
 const DsaSlidingWindowQueueVisualizer = React.lazy(() => import('./dsa/DsaSlidingWindowQueueVisualizer'));
+const DsaMonotonicStackVisualizer = React.lazy(() => import('./dsa/DsaMonotonicStackVisualizer'));
+const DsaBinarySearchAppsVisualizer = React.lazy(() => import('./dsa/DsaBinarySearchAppsVisualizer'));
+const DsaMedianSortedArraysVisualizer = React.lazy(() => import('./dsa/DsaMedianSortedArraysVisualizer'));
+const DsaBloomFilterVisualizer = React.lazy(() => import('./dsa/DsaBloomFilterVisualizer'));
+const DsaTimSortAndBoundsVisualizer = React.lazy(() => import('./dsa/DsaTimSortAndBoundsVisualizer'));
+const DsaBstValidationPredSuccVisualizer = React.lazy(() => import('./dsa/DsaBstValidationPredSuccVisualizer'));
+const DsaTreeViewsBoundaryVisualizer = React.lazy(() => import('./dsa/DsaTreeViewsBoundaryVisualizer'));
+const DsaRootToLeafMaxPathVisualizer = React.lazy(() => import('./dsa/DsaRootToLeafMaxPathVisualizer'));
+const DsaHeapIntroArrayVisualizer = React.lazy(() => import('./dsa/DsaHeapIntroArrayVisualizer'));
+const DsaHeapOperationsVisualizer = React.lazy(() => import('./dsa/DsaHeapOperationsVisualizer'));
+const DsaPriorityQueueVisualizer = React.lazy(() => import('./dsa/DsaPriorityQueueVisualizer'));
+const DsaHeapProblemSolvingVisualizer = React.lazy(() => import('./dsa/DsaHeapProblemSolvingVisualizer'));
+const DsaBinomialFibonacciHeapVisualizer = React.lazy(() => import('./dsa/DsaBinomialFibonacciHeapVisualizer'));
+const DsaDirectedGraphTopoSccVisualizer = React.lazy(() => import('./dsa/DsaDirectedGraphTopoSccVisualizer'));
+const DsaShortestPathVisualizer = React.lazy(() => import('./dsa/DsaShortestPathVisualizer'));
+const DsaMstDsuBridgesVisualizer = React.lazy(() => import('./dsa/DsaMstDsuBridgesVisualizer'));
+const DsaGreedyIntroVisualizer = React.lazy(() => import('./dsa/DsaGreedyIntroVisualizer'));
+const DsaClassicGreedyVisualizer = React.lazy(() => import('./dsa/DsaClassicGreedyVisualizer'));
+const DsaGreedyApplicationsVisualizer = React.lazy(() => import('./dsa/DsaGreedyApplicationsVisualizer'));
 import WhileLoopVisualizer from './python/WhileLoopVisualizer';
 import ForLoopVisualizer from './python/ForLoopVisualizer';
 import LoopControlVisualizer from './python/LoopControlVisualizer';
@@ -948,6 +967,7 @@ const CourseLearningView = () => {
     const isModule10 = moduleNumber === 10;
     const isModule11 = moduleNumber === 11;
     const isModule12 = moduleNumber === 12;
+    const isModule13 = moduleNumber === 13;
 
     // Robust lesson order detection: use orderIndex, or fallback to index in currentModule.lessons
     const lessonIdxInModule = (currentModule?.lessons || []).findIndex(
@@ -1028,11 +1048,171 @@ const CourseLearningView = () => {
                 }
                 if (
                     isModule5 &&
+                    ((currentLessonDoc?.title && /monotonic\s*stack|stock\s*span|largest\s*rectangle|histogram/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('monotonic-stack') ||
+                        lessonOrder === 15)
+                ) {
+                    return 'dsa-monotonic-stack';
+                }
+                if (
+                    isModule5 &&
                     ((currentLessonDoc?.title && /sliding\s*window\s*maximum|advanced\s*queue\s*applications/i.test(currentLessonDoc.title)) ||
                         currentLessonDoc?.slug?.includes('sliding-window-maximum') ||
                         lessonOrder === 16)
                 ) {
                     return 'dsa-sliding-window-queue';
+                }
+                if (
+                    isModule7 &&
+                    ((currentLessonDoc?.title && /peak\s*element|nearly\s*sorted|allocate\s*books|aggressive\s*cows/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('peak-element') ||
+                        currentLessonDoc?.slug?.includes('allocate-books') ||
+                        lessonOrder === 9)
+                ) {
+                    return 'dsa-binary-search-apps';
+                }
+                if (
+                    isModule7 &&
+                    ((currentLessonDoc?.title && /median\s+of\s+two\s+sorted\s+arrays/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('median-of-two-sorted-arrays') ||
+                        lessonOrder === 10)
+                ) {
+                    return 'dsa-median-sorted-arrays';
+                }
+                if (
+                    isModule9 &&
+                    ((currentLessonDoc?.title && /bloom\s*filter|probabilistic\s*hashing/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('bloom-filter') ||
+                        lessonOrder === 12)
+                ) {
+                    return 'dsa-bloom-filter';
+                }
+                if (
+                    isModule8 &&
+                    ((currentLessonDoc?.title && /timsort|custom\s*object\s*sorting|lower\s*bounds?/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('timsort') ||
+                        lessonOrder === 13)
+                ) {
+                    return 'dsa-timsort-bounds';
+                }
+                if (
+                    isModule10 &&
+                    ((currentLessonDoc?.title && /bst\s*validation|predecessor|successor/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('bst-validation') ||
+                        lessonOrder === 16)
+                ) {
+                    return 'dsa-bst-validation-pred-succ';
+                }
+                if (
+                    isModule10 &&
+                    ((currentLessonDoc?.title && /constructing\s*trees|tree\s*views|boundary\s*traversal/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('tree-views') ||
+                        currentLessonDoc?.slug?.includes('constructing-trees') ||
+                        lessonOrder === 17)
+                ) {
+                    return 'dsa-tree-views-boundary';
+                }
+                if (
+                    isModule10 &&
+                    ((currentLessonDoc?.title && /root-to-leaf|maximum\s*path\s*sum/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('root-to-leaf') ||
+                        currentLessonDoc?.slug?.includes('maximum-path-sum') ||
+                        lessonOrder === 18)
+                ) {
+                    return 'dsa-root-to-leaf-max-path';
+                }
+                if (
+                    isModule11 &&
+                    ((currentLessonDoc?.title && /introduction\s+to\s+heaps|array\s*representation/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('introduction-to-heaps') ||
+                        lessonOrder === 1)
+                ) {
+                    return 'dsa-heap-intro-array';
+                }
+                if (
+                    isModule11 &&
+                    ((currentLessonDoc?.title && /heap\s*operations|heapify|build\s*heap/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('heap-operations') ||
+                        lessonOrder === 2)
+                ) {
+                    return 'dsa-heap-operations';
+                }
+                if (
+                    isModule11 &&
+                    ((currentLessonDoc?.title && /priority\s*queue/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('priority-queue') ||
+                        lessonOrder === 3)
+                ) {
+                    return 'dsa-priority-queue';
+                }
+                if (
+                    isModule11 &&
+                    ((currentLessonDoc?.title && /heap-based\s*problem|top\s*k|merge\s*k|two\s*heaps\s*median/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('heap-based-problem') ||
+                        lessonOrder === 4)
+                ) {
+                    return 'dsa-heap-problem-solving';
+                }
+                if (
+                    isModule11 &&
+                    ((currentLessonDoc?.title && /binomial|fibonacci|advanced\s*heap/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('binomial') ||
+                        currentLessonDoc?.slug?.includes('fibonacci') ||
+                        lessonOrder === 5)
+                ) {
+                    return 'dsa-binomial-fibonacci-heap';
+                }
+                if (
+                    isModule12 &&
+                    ((currentLessonDoc?.title && /directed\s*graph|topological|dag|scc/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('directed-graph') ||
+                        currentLessonDoc?.slug?.includes('topological') ||
+                        lessonOrder === 4)
+                ) {
+                    return 'dsa-directed-graph-topo-scc';
+                }
+                if (
+                    isModule12 &&
+                    ((currentLessonDoc?.title && /shortest\s*path|dijkstra|bellman|floyd/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('shortest-path') ||
+                        lessonOrder === 5)
+                ) {
+                    return 'dsa-shortest-path';
+                }
+                if (
+                    isModule12 &&
+                    ((currentLessonDoc?.title && /minimum\s*spanning|mst|kruskal|prim|disjoint\s*set|dsu|bridge/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('minimum-spanning') ||
+                        currentLessonDoc?.slug?.includes('disjoint-set') ||
+                        lessonOrder === 6)
+                ) {
+                    return 'dsa-mst-dsu-bridges';
+                }
+                if (
+                    isModule13 &&
+                    ((currentLessonDoc?.title && /introduction\s*to\s*greedy/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('introduction-to-greedy') ||
+                        lessonOrder === 1)
+                ) {
+                    return 'dsa-greedy-intro';
+                }
+                if (
+                    isModule13 &&
+                    ((currentLessonDoc?.title && /classic\s*greedy|activity\s*selection|fractional\s*knapsack|huffman/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('classic-greedy') ||
+                        currentLessonDoc?.slug?.includes('activity-selection') ||
+                        lessonOrder === 2)
+                ) {
+                    return 'dsa-classic-greedy';
+                }
+                if (
+                    isModule13 &&
+                    ((currentLessonDoc?.title && /greedy\s*application|gas\s*station|jump\s*game|greedy\s*vs\s*dp/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('greedy-applications') ||
+                        currentLessonDoc?.slug?.includes('gas-station') ||
+                        lessonOrder === 3)
+                ) {
+                    return 'dsa-greedy-applications';
                 }
                 return resolveDsaVisualizerTarget(moduleNumber, lessonOrder, currentLessonDoc?.title, currentModule?.title, '', currentLessonDoc?._id)
                     ? 'course-dsa'
@@ -3044,9 +3224,104 @@ const CourseLearningView = () => {
                                                 <DsaStackUsingQueuesVisualizer />
                                             </Suspense>
                                         )}
+                                        {visualizerType === 'dsa-monotonic-stack' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaMonotonicStackVisualizer />
+                                            </Suspense>
+                                        )}
                                         {visualizerType === 'dsa-sliding-window-queue' && (
                                             <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
                                                 <DsaSlidingWindowQueueVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-binary-search-apps' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaBinarySearchAppsVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-median-sorted-arrays' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaMedianSortedArraysVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-bloom-filter' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaBloomFilterVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-timsort-bounds' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaTimSortAndBoundsVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-bst-validation-pred-succ' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaBstValidationPredSuccVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-tree-views-boundary' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaTreeViewsBoundaryVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-root-to-leaf-max-path' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaRootToLeafMaxPathVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-heap-intro-array' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaHeapIntroArrayVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-heap-operations' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaHeapOperationsVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-priority-queue' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaPriorityQueueVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-heap-problem-solving' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaHeapProblemSolvingVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-binomial-fibonacci-heap' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaBinomialFibonacciHeapVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-directed-graph-topo-scc' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaDirectedGraphTopoSccVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-shortest-path' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaShortestPathVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-mst-dsu-bridges' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaMstDsuBridgesVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-greedy-intro' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaGreedyIntroVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-classic-greedy' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaClassicGreedyVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-greedy-applications' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaGreedyApplicationsVisualizer />
                                             </Suspense>
                                         )}
                                         {visualizerType === 'course-dsa' && (
