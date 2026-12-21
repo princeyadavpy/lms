@@ -51,11 +51,26 @@ const DsaPriorityQueueVisualizer = React.lazy(() => import('./dsa/DsaPriorityQue
 const DsaHeapProblemSolvingVisualizer = React.lazy(() => import('./dsa/DsaHeapProblemSolvingVisualizer'));
 const DsaBinomialFibonacciHeapVisualizer = React.lazy(() => import('./dsa/DsaBinomialFibonacciHeapVisualizer'));
 const DsaDirectedGraphTopoSccVisualizer = React.lazy(() => import('./dsa/DsaDirectedGraphTopoSccVisualizer'));
+const DsaGraphIntroTerminologyVisualizer = React.lazy(() => import('./dsa/DsaGraphIntroTerminologyVisualizer'));
+const DsaGraphRepresentationVisualizer = React.lazy(() => import('./dsa/DsaGraphRepresentationVisualizer'));
 const DsaShortestPathVisualizer = React.lazy(() => import('./dsa/DsaShortestPathVisualizer'));
 const DsaMstDsuBridgesVisualizer = React.lazy(() => import('./dsa/DsaMstDsuBridgesVisualizer'));
 const DsaGreedyIntroVisualizer = React.lazy(() => import('./dsa/DsaGreedyIntroVisualizer'));
 const DsaClassicGreedyVisualizer = React.lazy(() => import('./dsa/DsaClassicGreedyVisualizer'));
 const DsaGreedyApplicationsVisualizer = React.lazy(() => import('./dsa/DsaGreedyApplicationsVisualizer'));
+const DsaDpIntroMemoTabVisualizer = React.lazy(() => import('./dsa/DsaDpIntroMemoTabVisualizer'));
+const DsaOneDimDpVisualizer = React.lazy(() => import('./dsa/DsaOneDimDpVisualizer'));
+const DsaTwoDimGridDpVisualizer = React.lazy(() => import('./dsa/DsaTwoDimGridDpVisualizer'));
+const DsaKnapsackSubsetDpVisualizer = React.lazy(() => import('./dsa/DsaKnapsackSubsetDpVisualizer'));
+const DsaSequenceStringDpVisualizer = React.lazy(() => import('./dsa/DsaSequenceStringDpVisualizer'));
+const DsaSequenceStringDpPart2Visualizer = React.lazy(() => import('./dsa/DsaSequenceStringDpPart2Visualizer'));
+const DsaAdvancedDpVisualizer = React.lazy(() => import('./dsa/DsaAdvancedDpVisualizer'));
+const DsaBalancedTreesVisualizer = React.lazy(() => import('./dsa/DsaBalancedTreesVisualizer'));
+const DsaTriePrefixTreeVisualizer = React.lazy(() => import('./dsa/DsaTriePrefixTreeVisualizer'));
+const DsaSegmentTreeLazyVisualizer = React.lazy(() => import('./dsa/DsaSegmentTreeLazyVisualizer'));
+const DsaFenwickSparseTableVisualizer = React.lazy(() => import('./dsa/DsaFenwickSparseTableVisualizer'));
+const DsaSkipListSuffixVisualizer = React.lazy(() => import('./dsa/DsaSkipListSuffixVisualizer'));
+const DsaAdvancedTechniquesVisualizer = React.lazy(() => import('./dsa/DsaAdvancedTechniquesVisualizer'));
 import WhileLoopVisualizer from './python/WhileLoopVisualizer';
 import ForLoopVisualizer from './python/ForLoopVisualizer';
 import LoopControlVisualizer from './python/LoopControlVisualizer';
@@ -968,6 +983,9 @@ const CourseLearningView = () => {
     const isModule11 = moduleNumber === 11;
     const isModule12 = moduleNumber === 12;
     const isModule13 = moduleNumber === 13;
+    const isModule14 = moduleNumber === 14;
+    const isModule15 = moduleNumber === 15;
+    const isModule16 = moduleNumber === 16;
 
     // Robust lesson order detection: use orderIndex, or fallback to index in currentModule.lessons
     const lessonIdxInModule = (currentModule?.lessons || []).findIndex(
@@ -1164,6 +1182,22 @@ const CourseLearningView = () => {
                 }
                 if (
                     isModule12 &&
+                    ((currentLessonDoc?.title && /introduction\s*to\s*graphs|graph\s*terminology/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('introduction-to-graphs') ||
+                        lessonOrder === 1)
+                ) {
+                    return 'dsa-graph-intro-terminology';
+                }
+                if (
+                    isModule12 &&
+                    ((currentLessonDoc?.title && /graph\s*representation|adjacency\s*matrix|adjacency\s*list|edge\s*list/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('graph-representation') ||
+                        lessonOrder === 2)
+                ) {
+                    return 'dsa-graph-representation';
+                }
+                if (
+                    isModule12 &&
                     ((currentLessonDoc?.title && /directed\s*graph|topological|dag|scc/i.test(currentLessonDoc.title)) ||
                         currentLessonDoc?.slug?.includes('directed-graph') ||
                         currentLessonDoc?.slug?.includes('topological') ||
@@ -1213,6 +1247,114 @@ const CourseLearningView = () => {
                         lessonOrder === 3)
                 ) {
                     return 'dsa-greedy-applications';
+                }
+                if (
+                    isModule14 &&
+                    ((currentLessonDoc?.title && /introduction\s*to\s*dynamic\s*programming|memoization\s*&\s*tabulation/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('introduction-to-dynamic-programming') ||
+                        lessonOrder === 1)
+                ) {
+                    return 'dsa-dp-intro-memo-tab';
+                }
+                if (
+                    isModule14 &&
+                    ((currentLessonDoc?.title && /one-dimensional\s*dynamic\s*programming|1d\s*dp/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('one-dimensional-dynamic-programming') ||
+                        lessonOrder === 2)
+                ) {
+                    return 'dsa-one-dim-dp';
+                }
+                if (
+                    isModule14 &&
+                    ((currentLessonDoc?.title && /two-dimensional|grid\s*dynamic\s*programming|2d\s*dp/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('two-dimensional') ||
+                        currentLessonDoc?.slug?.includes('grid-dynamic-programming') ||
+                        lessonOrder === 3)
+                ) {
+                    return 'dsa-two-dim-grid-dp';
+                }
+                if (
+                    isModule14 &&
+                    ((currentLessonDoc?.title && /knapsack|subset-based|subset\s*sum/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('knapsack') ||
+                        currentLessonDoc?.slug?.includes('subset') ||
+                        lessonOrder === 4)
+                ) {
+                    return 'dsa-knapsack-subset-dp';
+                }
+                if (
+                    isModule14 &&
+                    (currentLessonDoc?.slug?.includes('word-break') ||
+                        currentLessonDoc?.slug?.includes('distinct-subsequences'))
+                ) {
+                    return 'dsa-sequence-string-dp-2';
+                }
+                if (
+                    isModule14 &&
+                    ((currentLessonDoc?.title && /advanced\s*dynamic\s*programming|mcm|bitmask/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('advanced-dynamic-programming') ||
+                        lessonOrder === 6)
+                ) {
+                    return 'dsa-advanced-dp';
+                }
+                if (
+                    isModule15 &&
+                    ((currentLessonDoc?.title && /balanced\s*search\s*trees|avl|red-black|b-trees/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('balanced-search-trees') ||
+                        lessonOrder === 1)
+                ) {
+                    return 'dsa-balanced-trees';
+                }
+                if (
+                    isModule15 &&
+                    ((currentLessonDoc?.title && /trie|prefix\s*trees/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('trie') ||
+                        lessonOrder === 2)
+                ) {
+                    return 'dsa-trie-prefix-tree';
+                }
+                if (
+                    isModule15 &&
+                    ((currentLessonDoc?.title && /segment\s*trees|lazy\s*propagation|range\s*query/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('segment-tree') ||
+                        lessonOrder === 3)
+                ) {
+                    return 'dsa-segment-tree-lazy';
+                }
+                if (
+                    isModule15 &&
+                    ((currentLessonDoc?.title && /fenwick|sparse\s*table|binary\s*indexed/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('fenwick') ||
+                        currentLessonDoc?.slug?.includes('sparse-table') ||
+                        lessonOrder === 4)
+                ) {
+                    return 'dsa-fenwick-sparse-table';
+                }
+                if (
+                    isModule15 &&
+                    ((currentLessonDoc?.title && /skip\s*list|suffix\s*array|suffix\s*tree/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('skip-list') ||
+                        currentLessonDoc?.slug?.includes('suffix') ||
+                        lessonOrder === 5)
+                ) {
+                    return 'dsa-skip-list-suffix';
+                }
+                if (
+                    isModule16 &&
+                    ((currentLessonDoc?.title && /reservoir\s*sampling|coordinate\s*compression|sweep\s*line|mo'?s\s*algorithm/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('reservoir-sampling') ||
+                        currentLessonDoc?.slug?.includes('sweep-line') ||
+                        lessonOrder === 11)
+                ) {
+                    return 'dsa-advanced-techniques';
+                }
+                if (
+                    isModule14 &&
+                    ((currentLessonDoc?.title && /sequence\s*and\s*string|edit\s*distance|longest\s*increasing/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('sequence-and-string') ||
+                        lessonOrder === 5)
+                ) {
+                    return 'dsa-sequence-string-dp';
                 }
                 return resolveDsaVisualizerTarget(moduleNumber, lessonOrder, currentLessonDoc?.title, currentModule?.title, '', currentLessonDoc?._id)
                     ? 'course-dsa'
@@ -3294,6 +3436,16 @@ const CourseLearningView = () => {
                                                 <DsaBinomialFibonacciHeapVisualizer />
                                             </Suspense>
                                         )}
+                                        {visualizerType === 'dsa-graph-intro-terminology' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaGraphIntroTerminologyVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-graph-representation' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaGraphRepresentationVisualizer />
+                                            </Suspense>
+                                        )}
                                         {visualizerType === 'dsa-directed-graph-topo-scc' && (
                                             <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
                                                 <DsaDirectedGraphTopoSccVisualizer />
@@ -3322,6 +3474,71 @@ const CourseLearningView = () => {
                                         {visualizerType === 'dsa-greedy-applications' && (
                                             <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
                                                 <DsaGreedyApplicationsVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-dp-intro-memo-tab' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaDpIntroMemoTabVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-one-dim-dp' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaOneDimDpVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-two-dim-grid-dp' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaTwoDimGridDpVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-knapsack-subset-dp' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaKnapsackSubsetDpVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-sequence-string-dp' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaSequenceStringDpVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-sequence-string-dp-2' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaSequenceStringDpPart2Visualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-advanced-dp' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaAdvancedDpVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-balanced-trees' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaBalancedTreesVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-trie-prefix-tree' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaTriePrefixTreeVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-segment-tree-lazy' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaSegmentTreeLazyVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-fenwick-sparse-table' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaFenwickSparseTableVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-skip-list-suffix' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaSkipListSuffixVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-advanced-techniques' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaAdvancedTechniquesVisualizer />
                                             </Suspense>
                                         )}
                                         {visualizerType === 'course-dsa' && (
