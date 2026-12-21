@@ -33,6 +33,10 @@ const DsaVariablesTypesOperatorsVisualizer = React.lazy(() => import('./dsa/DsaV
 const DsaControlFlowVisualizer = React.lazy(() => import('./dsa/DsaControlFlowVisualizer'));
 const DsaFunctionsModularVisualizer = React.lazy(() => import('./dsa/DsaFunctionsModularVisualizer'));
 const DsaMemoryPointersVisualizer = React.lazy(() => import('./dsa/DsaMemoryPointersVisualizer'));
+const DsaProblemSolvingVisualizer = React.lazy(() => import('./dsa/DsaProblemSolvingVisualizer'));
+const DsaArrayProblemSolvingVisualizer = React.lazy(() => import('./dsa/DsaArrayProblemSolvingVisualizer'));
+const DsaStackUsingQueuesVisualizer = React.lazy(() => import('./dsa/DsaStackUsingQueuesVisualizer'));
+const DsaSlidingWindowQueueVisualizer = React.lazy(() => import('./dsa/DsaSlidingWindowQueueVisualizer'));
 import WhileLoopVisualizer from './python/WhileLoopVisualizer';
 import ForLoopVisualizer from './python/ForLoopVisualizer';
 import LoopControlVisualizer from './python/LoopControlVisualizer';
@@ -996,6 +1000,39 @@ const CourseLearningView = () => {
                         (lessonOrder === 5 && !/time\s*complexity|space\s*complexity/i.test(currentLessonDoc?.title || '')))
                 ) {
                     return 'dsa-memory-pointers';
+                }
+                if (
+                    isModule1 &&
+                    ((currentLessonDoc?.title && /problem[-\s]*solving/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('problem-solving') ||
+                        (lessonOrder === 6 && !/best|average|worst/i.test(currentLessonDoc?.title || '')))
+                ) {
+                    return 'dsa-problem-solving';
+                }
+                if (
+                    isModule3 &&
+                    ((currentLessonDoc?.title && /array-based\s*problem|kadane|rotation|dynamic\s*arrays?/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('array-based-problem') ||
+                        lessonOrder === 12)
+                ) {
+                    return 'dsa-array-problem-solving';
+                }
+                if (
+                    isModule5 &&
+                    ((currentLessonDoc?.title && /stack.*using\s*queues?|stack\s+implementation\s+using\s+queues/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('stack-using-queues') ||
+                        currentLessonDoc?.slug?.includes('stack-implementation-using-queues') ||
+                        lessonOrder === 14)
+                ) {
+                    return 'dsa-stack-using-queues';
+                }
+                if (
+                    isModule5 &&
+                    ((currentLessonDoc?.title && /sliding\s*window\s*maximum|advanced\s*queue\s*applications/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('sliding-window-maximum') ||
+                        lessonOrder === 16)
+                ) {
+                    return 'dsa-sliding-window-queue';
                 }
                 return resolveDsaVisualizerTarget(moduleNumber, lessonOrder, currentLessonDoc?.title, currentModule?.title, '', currentLessonDoc?._id)
                     ? 'course-dsa'
@@ -2990,6 +3027,26 @@ const CourseLearningView = () => {
                                         {visualizerType === 'dsa-memory-pointers' && (
                                             <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
                                                 <DsaMemoryPointersVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-problem-solving' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaProblemSolvingVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-array-problem-solving' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaArrayProblemSolvingVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-stack-using-queues' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaStackUsingQueuesVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-sliding-window-queue' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaSlidingWindowQueueVisualizer />
                                             </Suspense>
                                         )}
                                         {visualizerType === 'course-dsa' && (
