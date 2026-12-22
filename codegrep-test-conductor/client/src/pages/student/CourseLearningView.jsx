@@ -35,9 +35,13 @@ const DsaFunctionsModularVisualizer = React.lazy(() => import('./dsa/DsaFunction
 const DsaMemoryPointersVisualizer = React.lazy(() => import('./dsa/DsaMemoryPointersVisualizer'));
 const DsaProblemSolvingVisualizer = React.lazy(() => import('./dsa/DsaProblemSolvingVisualizer'));
 const DsaArrayProblemSolvingVisualizer = React.lazy(() => import('./dsa/DsaArrayProblemSolvingVisualizer'));
+const DsaStringSubseqUniqueVisualizer = React.lazy(() => import('./dsa/DsaStringSubseqUniqueVisualizer'));
+const DsaLinkedListAdvancedVisualizer = React.lazy(() => import('./dsa/DsaLinkedListAdvancedVisualizer'));
+const DsaAdvancedBacktrackingVisualizer = React.lazy(() => import('./dsa/DsaAdvancedBacktrackingVisualizer'));
 const DsaStackUsingQueuesVisualizer = React.lazy(() => import('./dsa/DsaStackUsingQueuesVisualizer'));
 const DsaSlidingWindowQueueVisualizer = React.lazy(() => import('./dsa/DsaSlidingWindowQueueVisualizer'));
 const DsaMonotonicStackVisualizer = React.lazy(() => import('./dsa/DsaMonotonicStackVisualizer'));
+const DsaBoundsInsertMatrixSearchVisualizer = React.lazy(() => import('./dsa/DsaBoundsInsertMatrixSearchVisualizer'));
 const DsaBinarySearchAppsVisualizer = React.lazy(() => import('./dsa/DsaBinarySearchAppsVisualizer'));
 const DsaMedianSortedArraysVisualizer = React.lazy(() => import('./dsa/DsaMedianSortedArraysVisualizer'));
 const DsaBloomFilterVisualizer = React.lazy(() => import('./dsa/DsaBloomFilterVisualizer'));
@@ -71,6 +75,11 @@ const DsaSegmentTreeLazyVisualizer = React.lazy(() => import('./dsa/DsaSegmentTr
 const DsaFenwickSparseTableVisualizer = React.lazy(() => import('./dsa/DsaFenwickSparseTableVisualizer'));
 const DsaSkipListSuffixVisualizer = React.lazy(() => import('./dsa/DsaSkipListSuffixVisualizer'));
 const DsaAdvancedTechniquesVisualizer = React.lazy(() => import('./dsa/DsaAdvancedTechniquesVisualizer'));
+const DsaNumberTheoryVisualizer = React.lazy(() => import('./dsa/DsaNumberTheoryVisualizer'));
+const DsaModularCombinatoricsVisualizer = React.lazy(() => import('./dsa/DsaModularCombinatoricsVisualizer'));
+const DsaInductionInvariantsVisualizer = React.lazy(() => import('./dsa/DsaInductionInvariantsVisualizer'));
+const DsaComplexityClassesVisualizer = React.lazy(() => import('./dsa/DsaComplexityClassesVisualizer'));
+const DsaNetworkFlowVisualizer = React.lazy(() => import('./dsa/DsaNetworkFlowVisualizer'));
 import WhileLoopVisualizer from './python/WhileLoopVisualizer';
 import ForLoopVisualizer from './python/ForLoopVisualizer';
 import LoopControlVisualizer from './python/LoopControlVisualizer';
@@ -986,6 +995,7 @@ const CourseLearningView = () => {
     const isModule14 = moduleNumber === 14;
     const isModule15 = moduleNumber === 15;
     const isModule16 = moduleNumber === 16;
+    const isModule17 = moduleNumber === 17;
 
     // Robust lesson order detection: use orderIndex, or fallback to index in currentModule.lessons
     const lessonIdxInModule = (currentModule?.lessons || []).findIndex(
@@ -1056,6 +1066,23 @@ const CourseLearningView = () => {
                     return 'dsa-array-problem-solving';
                 }
                 if (
+                    isModule3 &&
+                    ((currentLessonDoc?.title && /string\s*processing|subsequences|longest\s*unique\s*substring/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('string-processing') ||
+                        currentLessonDoc?.slug?.includes('longest-unique-substring') ||
+                        lessonOrder === 13)
+                ) {
+                    return 'dsa-string-subseq-unique';
+                }
+                if (
+                    isModule4 &&
+                    ((currentLessonDoc?.title && /advanced\s*linked\s*list|circular\s*doubly/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('advanced-linked-list') ||
+                        lessonOrder === 11)
+                ) {
+                    return 'dsa-linked-list-advanced';
+                }
+                if (
                     isModule5 &&
                     ((currentLessonDoc?.title && /stack.*using\s*queues?|stack\s+implementation\s+using\s+queues/i.test(currentLessonDoc.title)) ||
                         currentLessonDoc?.slug?.includes('stack-using-queues') ||
@@ -1079,6 +1106,23 @@ const CourseLearningView = () => {
                         lessonOrder === 16)
                 ) {
                     return 'dsa-sliding-window-queue';
+                }
+                if (
+                    isModule6 &&
+                    ((currentLessonDoc?.title && /advanced\s*backtracking|palindrome\s*partitioning|word\s*search/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('advanced-backtracking') ||
+                        lessonOrder === 13)
+                ) {
+                    return 'dsa-advanced-backtracking';
+                }
+                if (
+                    isModule7 &&
+                    ((currentLessonDoc?.title && /lower\s*bound|upper\s*bound|insert\s*position|2d\s*matrix\s*search/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('lower-bound') ||
+                        currentLessonDoc?.slug?.includes('2d-matrix-search') ||
+                        lessonOrder === 8)
+                ) {
+                    return 'dsa-bounds-insert-matrix-search';
                 }
                 if (
                     isModule7 &&
@@ -1347,6 +1391,51 @@ const CourseLearningView = () => {
                         lessonOrder === 11)
                 ) {
                     return 'dsa-advanced-techniques';
+                }
+                if (
+                    isModule17 &&
+                    ((currentLessonDoc?.title && /number\s*theory|primes|gcd\/lcm|extended\s*euclidean|sieve/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('number-theory') ||
+                        currentLessonDoc?.slug?.includes('sieve') ||
+                        lessonOrder === 1)
+                ) {
+                    return 'dsa-number-theory';
+                }
+                if (
+                    isModule17 &&
+                    ((currentLessonDoc?.title && /modular\s*arithmetic|fast\s*exponentiation|combinatorics/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('modular-arithmetic') ||
+                        currentLessonDoc?.slug?.includes('combinatorics') ||
+                        lessonOrder === 2)
+                ) {
+                    return 'dsa-modular-combinatorics';
+                }
+                if (
+                    isModule17 &&
+                    ((currentLessonDoc?.title && /mathematical\s*foundations|induction|loop\s*invariants|correctness/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('induction') ||
+                        currentLessonDoc?.slug?.includes('loop-invariants') ||
+                        lessonOrder === 3)
+                ) {
+                    return 'dsa-induction-invariants';
+                }
+                if (
+                    isModule17 &&
+                    ((currentLessonDoc?.title && /computational\s*complexity|np-complete|approximation|\bp,\s*np/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('computational-complexity') ||
+                        currentLessonDoc?.slug?.includes('np-complete') ||
+                        lessonOrder === 4)
+                ) {
+                    return 'dsa-complexity-classes';
+                }
+                if (
+                    isModule17 &&
+                    ((currentLessonDoc?.title && /advanced\s*graph\s*optimization|network\s*flow|max-flow|min-cut/i.test(currentLessonDoc.title)) ||
+                        currentLessonDoc?.slug?.includes('network-flow') ||
+                        currentLessonDoc?.slug?.includes('max-flow') ||
+                        lessonOrder === 5)
+                ) {
+                    return 'dsa-network-flow';
                 }
                 if (
                     isModule14 &&
@@ -3361,6 +3450,21 @@ const CourseLearningView = () => {
                                                 <DsaArrayProblemSolvingVisualizer />
                                             </Suspense>
                                         )}
+                                        {visualizerType === 'dsa-string-subseq-unique' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaStringSubseqUniqueVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-linked-list-advanced' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaLinkedListAdvancedVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-advanced-backtracking' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaAdvancedBacktrackingVisualizer />
+                                            </Suspense>
+                                        )}
                                         {visualizerType === 'dsa-stack-using-queues' && (
                                             <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
                                                 <DsaStackUsingQueuesVisualizer />
@@ -3374,6 +3478,11 @@ const CourseLearningView = () => {
                                         {visualizerType === 'dsa-sliding-window-queue' && (
                                             <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
                                                 <DsaSlidingWindowQueueVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-bounds-insert-matrix-search' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaBoundsInsertMatrixSearchVisualizer />
                                             </Suspense>
                                         )}
                                         {visualizerType === 'dsa-binary-search-apps' && (
@@ -3539,6 +3648,31 @@ const CourseLearningView = () => {
                                         {visualizerType === 'dsa-advanced-techniques' && (
                                             <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
                                                 <DsaAdvancedTechniquesVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-number-theory' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaNumberTheoryVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-modular-combinatorics' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaModularCombinatoricsVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-induction-invariants' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaInductionInvariantsVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-complexity-classes' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaComplexityClassesVisualizer />
+                                            </Suspense>
+                                        )}
+                                        {visualizerType === 'dsa-network-flow' && (
+                                            <Suspense fallback={<div className="p-6 text-xs font-mono text-slate-400">Loading visualizer...</div>}>
+                                                <DsaNetworkFlowVisualizer />
                                             </Suspense>
                                         )}
                                         {visualizerType === 'course-dsa' && (
